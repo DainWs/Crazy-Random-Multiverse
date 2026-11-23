@@ -299,7 +299,7 @@ The darkening of the accessible mode (`VIEW-45`) is drawn by `ScenerySystem` wit
 
 ### Layers
 
-What is drawn over what is `VIEW-68` (`docs/specs/ui/draw-order.md`). Each of its layers has a name, instead of the depths spread over `core/Constants.ts`: making it is Phase 11.9 of `docs/roadmap/roadmap.md`, which checks first what the `Layer` of Phaser 4 allows with containers (`docs/guides/phaser4-troubleshooting.md`). Decided by the product owner on 2026-11-22.
+What is drawn over what is `VIEW-68` (`docs/specs/ui/draw-order.md`). Each of its layers has a name, instead of the depths spread over `core/Constants.ts`: making it is Phase 11.9 of `docs/roadmap/roadmap.md`, which checks first what the `Layer` of Phaser 4 allows with containers, with the input of the pointer across layers, with the scroll factor and with `HandView` following the camera (`docs/guides/phaser4-troubleshooting.md`). Decided by the product owner on 2026-11-22 and 2026-11-23.
 
 - **Today.** The button to leave and the confirmation dialog are drawn over the result (`LEAVE_BUTTON_DEPTH`, `CONFIRM_DIALOG_DEPTH`); the notices and the message of a rejected action (`TURN_NOTICE_DEPTH`, `REJECTION_MESSAGE_DEPTH`) are over the confirmation dialog; and each card of the hand takes its depth in `HandView`, under the HUD by depth (`499` against `HUD_DEPTH`), while whether the pointer reaches a button of the HUD over a card of the hand is checked in Phase 11.9. `VIEW-68` changes the three.
 - **What stays.** The texts of combat are over the hand, and a dragged card is over the board and the hand and under the texts of combat (`VIEW-68`). Decided by the product owner on 2026-11-23.
