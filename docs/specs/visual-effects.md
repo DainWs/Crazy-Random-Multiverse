@@ -34,7 +34,7 @@ Effects and skins that go beyond the base appearance of `docs/specs/ui/readme.md
 
 - **FX-10** **[Post-MVP]** A skin changes the look of one element of the interface, without changing its layout or behavior. There is no skin of the whole interface: each element has skins of its own. The elements with skins are two:
   - The HUD of `VIEW-62`, all of it: the colors, fonts and frames of its parts, and the look of its buttons under the pointer. Also the result (`VIEW-23`), which is not part of the HUD but is drawn by Phaser with the same pieces (`FX-17`).
-  - The battlefield: the surface under the zones, the slots and the cards, and what is seen around it. It can be any surface, such as a table, a floor or a map, and it does not change the zones, the slots or the cards.
+  - The battlefield: the surface under the zones, the slots and the cards, and what is seen around it. It can be any surface, such as a table, a floor or a map, and it does not change the zones, the slots or the cards. Each skin says whether what is seen around the surface is fixed on the screen or moves with the camera (`VIEW-68`): the default look has it fixed on the screen. Decided by the product owner on 2026-11-23.
 
   The marks of the board follow the skin of the HUD keeping what the legend of the help panel (`VIEW-58`) says of each one: where it is drawn, what it marks, its second signal (`VIEW-39`) and the color the legend names. A skin changes how a mark is drawn, that is the shade of its color, the thickness and the shape of its frame and its texture, and never which mark it is, so the legend, drawn with the default look, tells every mark with any skin.
 

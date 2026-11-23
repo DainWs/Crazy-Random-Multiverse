@@ -252,16 +252,17 @@ Interface
     └── Game screen (UI-17)
         ├── ScenerySystem ── BattlefieldSkin
         │   └── Battlefield (FX-10)
-        │       ├── Surroundings: what is seen around the table
-        │       ├── Effect layer behind the table, with no skin (FX-23)
+        │       ├── Surroundings: what is seen around the table, fixed on the screen or moving with the camera (VIEW-68)
+        │       ├── Effect layer behind the table, with no skin (FX-23), Post-MVP
         │       ├── Darkening of the accessible mode, with no skin (VIEW-45)
         │       ├── Table: its surface, its edge and its grid (VIEW-26), and its sides and legs (VIEW-57)
-        │       └── Effect layer over the table, with no skin (FX-23)
+        │       └── Effect layer over the table, with no skin (FX-23), Post-MVP
         ├── HudSystem ── HudSkin
         │   ├── HUD (VIEW-62)
         │   │   ├── Buttons
         │   │   │   ├── End turn and surrender (VIEW-43)
         │   │   │   ├── Leave, of a spectator (UI-8)
+        │   │   │   ├── Help (VIEW-60), until Phase 12
         │   │   │   └── Game menu (VIEW-60), single
         │   │   ├── Label of a spectator (VIEW-28), single
         │   │   ├── Round and turn (VIEW-44), single
@@ -300,7 +301,9 @@ The darkening of the accessible mode (`VIEW-45`) is drawn by `ScenerySystem` wit
 
 What is drawn over what is `VIEW-68` (`docs/specs/ui/draw-order.md`). Each of its layers has a name, instead of the depths spread over `core/Constants.ts`: making it is Phase 11.9 of `docs/roadmap/roadmap.md`, which checks first what the `Layer` of Phaser 4 allows with containers (`docs/guides/phaser4-troubleshooting.md`). Decided by the product owner on 2026-11-22.
 
-- **Today.** The button to leave and the confirmation dialog are drawn over the result (`LEAVE_BUTTON_DEPTH`, `CONFIRM_DIALOG_DEPTH`); the notices and the message of a rejected action (`TURN_NOTICE_DEPTH`, `REJECTION_MESSAGE_DEPTH`) are over the confirmation dialog; and each card of the hand takes its depth in `HandView`. `VIEW-68` changes the three.
+- **Today.** The button to leave and the confirmation dialog are drawn over the result (`LEAVE_BUTTON_DEPTH`, `CONFIRM_DIALOG_DEPTH`); the notices and the message of a rejected action (`TURN_NOTICE_DEPTH`, `REJECTION_MESSAGE_DEPTH`) are over the confirmation dialog; and each card of the hand takes its depth in `HandView`, under the HUD by depth (`499` against `HUD_DEPTH`), while whether the pointer reaches a button of the HUD over a card of the hand is checked in Phase 11.9. `VIEW-68` changes the three.
+- **What stays.** The texts of combat are over the hand, and a dragged card is over the board and the hand and under the texts of combat (`VIEW-68`). Decided by the product owner on 2026-11-23.
+- **The pointer follows the layers.** What is seen on top is what is clicked. `InteractiveObjectManager.getTopGameObjectAtCursor` compares the `depth` of the objects today, which does not tell which is on top across layers, so it follows the order of the layers instead. Decided by the product owner on 2026-11-23.
 - **`hide()` stays.** The order of the layers puts the result over the HUD, but `VIEW-23` asks that the HUD is not drawn at all, not that it is under the veil.
 
 ### The two systems
@@ -319,17 +322,18 @@ core
 │   ├── hide() / show()  → the parts of the HUD, not those of the result
 │   └── setSkin(skin)  → restyles every part it created
 └── ScenerySystem ── BattlefieldSkin
-    ├── createBattlefield(scene, options)  → the SkinnedPart of each part of the battlefield, the darkening and the two effect layers
-    ├── effectLayer(place) / battlefieldArea()  → where an effect of the battlefield draws, and inside what
+    ├── createBattlefield(scene, options)  → the SkinnedPart of each part of the battlefield and the darkening
+    ├── effectLayer(place) / battlefieldArea()  → Post-MVP, with the first effect (FX-23): where it draws, and inside what
     └── setSkin(skin)  → restyles every part it created
 ```
 
 - **Creating.** One method for each kind of piece, never one for each part: what tells one part from another of the same kind goes in the options the method receives, so a new part does not add a method. A button to leave is `createButton(scene, { text: getText('ui.game.leave'), role: 'NEUTRAL' })`, not `createLeaveButton(scene)`, and its text comes from `core/Texts.ts`, as every text. The method receives the scene, because the system exists before any scene, and returns a `SkinnedPart`.
-  - For the HUD: `createButton`, `createPanel`, `createText`, `createFocusFrame` and `createMark`. `createMark` receives which mark of the legend of `VIEW-58` it is, as a key of a literal union (section 4): `ZoneSlotView` asks `HudSystem.createMark(this.scene, { mark: 'ATTACK_NOT_ALLOWED' })`, gives it the corners of its slot and keeps the mark as a child.
+  - For the HUD: `createButton`, `createPanel`, `createText`, `createFocusFrame` and `createMark`. `createMark` receives which mark of the legend of `VIEW-58` it is, as a key of a literal union (section 4): `ZoneSlotView` asks `HudSystem.createMark(this.scene, { mark: 'ATTACK_NOT_ALLOWED' })`, gives it the corners of its slot and keeps the mark as a child. A button shows a text or an icon, such as the gear of the menu button (`VIEW-60`). Decided by the product owner on 2026-11-23.
+  - **The legend of the help panel.** Its samples are not parts of `HudSystem`: the help panel is of Vue, draws them as `<svg>` (`views/HelpPanel.vue`, `game/hud/HelpLegendLayout.ts`) with the default look (`VIEW-58`, `FX-10`), and takes their shapes and sizes from the same source as the marks of `createMark` (`game/zone/SlotMarkLayout.ts`), so the legend draws each mark as the board does. Decided by the product owner on 2026-11-23.
   - For the battlefield: `createBattlefield(scene, { battlefield })`, whose mode picks how it is drawn.
   - **Single parts.** A part that exists only once on the screen has a method of its own, which creates it on the first call and returns the same instance on the next ones: `getTurnPanel` (`VIEW-44`), `getMenuButton` (`VIEW-60`), `getSpectatorLabel` (`VIEW-28`) and `getCardSidePanel` (`VIEW-14`). They are the only parts with a method of their own, besides the result (`createResult`, see `HudSystem`).
   - **Values of the skin.** `accentColor`, `accentAlpha`, `buttonFill` and `panelBackground` give a value of the active skin to a view that needs it, read at every call, so a view never keeps one.
-  - **[OPEN]** Which piece of `FX-17` draws the health bar of a leader (`VIEW-50`), the veil of the confirmation dialog, the veil of the result and the background and the shadow of the side panel of a card, which have none today. Until it is decided they keep the colors of `Palette`, and a skin does not change them.
+  - **[OPEN]** Which piece of `FX-17` draws the health bar of a leader (`VIEW-50`), the veil of the confirmation dialog, the veil of the result and the background and the shadow of the side panel of a card, which have none today. Until it is decided they keep the colors of `Palette`, and a skin does not change them. The health bar and the background and the shadow of the side panel stay drawn by their views until then, so `hide()` does not reach them and they are seen under the veil of the result (Pending tasks of `docs/roadmap/roadmap.md`), accepted by the product owner on 2026-11-23.
 
   Decided by the product owner on 2026-11-22.
 - **Placing and sizing.** A view asks the system for a part; the system creates it, or takes the single one, and gives it back. The view then places and sizes it with the methods of the part, when its kind allows it: every part has a position; a panel and a focus frame, a width and a height; a mark, the corners of its slot; a text and a button take their size from their text. The view can change them at any time, as the panel of the turn when its text changes, and the part is drawn again inside them. They are methods of the part, with no interface of TypeScript: one becomes an interface when two implementations of it exist (`docs/constitution.md`, section 4). The system draws only inside the size of the part (`FX-18`), does not place, does not animate and does not know the game state. The second signal of a mark (`VIEW-39`) is not of the skin (`FX-10`) nor of the game state: `HudSystem` reads it from `EffectSettings`, which reads it once when the page loads (`UI-31`). Decided by the product owner on 2026-11-22.
@@ -342,7 +346,7 @@ core
 One part drawn with a skin. A concrete class, generic over the type of the skin, used by composition from both systems, with no interface and no inheritance (`docs/constitution.md`, section 4). Decided by the product owner on 2026-11-22.
 
 - **Two layers.** It has a container of the view, whose place, visibility, alpha and tweens are of the view. Inside, the layer it draws, which only the `SkinnedPart` touches. So showing the HUD again does not show a mark that the view had hidden, such as the frame of a card lifted as the attacker (`VIEW-4`). A container has no origin, and its scroll factor only reaches its children with `updateChildren`, which the input of a button fixed on the screen needs: what building it finds goes in `docs/guides/phaser4-troubleshooting.md`.
-- **Role.** The view never gives a part a color: it gives it a role of the skin, that is a level of text, an accent (`LOCAL_TURN`, `POSITIVE`, `NEGATIVE`, `DISABLED`) or a kind of button, and changes it at any time. The text of the turn takes `LOCAL_TURN` on the turn of the local player, and the title of the result `POSITIVE` or `NEGATIVE`.
+- **Role.** The view never gives a part a color: it gives it a role of the skin, that is a level of text, an accent (`LOCAL_TURN`, `POSITIVE`, `NEGATIVE`, `DISABLED`, `NEXT_PLAYER`, `SPECTATING`) or a kind of button, and changes it at any time. The text of the turn takes `LOCAL_TURN` on the turn of the local player, the title of the result `POSITIVE` or `NEGATIVE`, the label of the player who plays next `NEXT_PLAYER` (`VIEW-51`) and the label of a spectator `SPECTATING` (`VIEW-28`). The last two were added by the product owner on 2026-11-23, so a skin can give each one a color of its own.
 - **Style.** It keeps the function that gives the style of the skin to its layer, and its role. `restyle(skin)` calls it again with the new skin, the role it has and what the layer shows at that moment: a text keeps its text and its role and takes the font and the color of the skin for that role, and a mark is drawn again over the corners it has, with the look of the skin. So a new skin never takes away the color of the turn.
 - **Hidden.** `hide()` and `show()` hide or show its layer. They do not touch the input: Phaser 4 does not send the pointer to a hidden object nor to the children of a hidden container (`InputManager.inputCandidate`), so a hidden button cannot be clicked. The keyboard handlers of a view are not covered by it, which is why the result closes the confirmation dialog (`VIEW-23`).
 
@@ -356,8 +360,8 @@ Decided by the product owner on 2026-11-22.
 #### `ScenerySystem`
 
 - **Its parts.** The parts of the battlefield of `FX-10`: the surface under the zones, its edge, its grid, its sides and its legs (`VIEW-57`), and what is seen around it. The zones, the slots and the cards are not its parts, since the battlefield does not change them (`FX-10`).
-- **The surroundings.** Today what is seen around the table is the background image of the page (the `background-image` of `html` and `body` in `App.vue`), which the menus share. `createBattlefield` draws it in Phaser, so a skin of the battlefield changes it and the menus keep the background of the page.
-- **The darkening of the accessible mode** (`VIEW-45`). `createBattlefield` draws it, with no skin, between the effect layer behind the table and the table (`VIEW-68`). Today it is the background color of the camera (`GameScene.init`), under the whole canvas, which the surroundings would cover once Phaser draws them.
+- **The surroundings.** Today what is seen around the table is the background image of the page (the `background-image` of `html` and `body` in `App.vue`), which the menus share. `createBattlefield` draws it in Phaser, so a skin of the battlefield changes it and the menus keep the background of the page. The skin says whether its surroundings are fixed on the screen or move with the camera (`VIEW-68`, `FX-10`): the default ones, the gold background of today, are fixed on the screen, as today, and their image is loaded when the game starts (`scenes/Preloader.ts`). Decided by the product owner on 2026-11-23.
+- **The darkening of the accessible mode** (`VIEW-45`). `createBattlefield` draws it, with no skin, over the whole window and under the table, and over the effect layer behind the table once it exists (`VIEW-68`). Today it is the background color of the camera (`GameScene.init`), under the whole canvas, which the surroundings would cover once Phaser draws them.
 - **Mode and skin.** The mode of the board picks how the battlefield is drawn, with `BattlefieldViewStrategy` and its dispatcher (section 3), and the skin only gives its values. The mode is `battlefieldType`, which today is in `domain/BattlefieldSkin` (`battlefield.skin.battlefieldType`) and moves to `domain/Battlefield` with the value it has today, while the skin leaves the domain: it is a preference of the player, not game state (`FX-12`).
 - **No `hide()` nor `show()`**: no rule hides the battlefield, and the result leaves it under its veil (`VIEW-23`).
 
