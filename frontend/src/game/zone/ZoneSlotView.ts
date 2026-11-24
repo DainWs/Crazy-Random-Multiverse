@@ -26,6 +26,7 @@ import { ownZoneLines, readyCorners, sourceDashes } from "@/game/zone/SlotMarkLa
 
 class ZoneSlotView extends Phaser.GameObjects.Container implements CombatantViewHolder {
   private backgroundGraphics: Phaser.GameObjects.Graphics;
+  private ownTintGraphics: Phaser.GameObjects.Graphics;
   private mark: Phaser.GameObjects.Image;
   private crownGraphics?: Phaser.GameObjects.Graphics;
   private ownZoneLinesGraphics?: Phaser.GameObjects.Graphics;
@@ -78,11 +79,13 @@ class ZoneSlotView extends Phaser.GameObjects.Container implements CombatantView
 
   private initializeView() {
     this.backgroundGraphics = this.scene.add.graphics();
+    this.ownTintGraphics = this.scene.add.graphics();
     this.mark = this.scene.add.image(0, 0, this.zoneSlot.getMaskTexture());
 
     ZoneSlotViewRenderer.render(this.backgroundGraphics, this.mark, this);
+    this.ownTintGraphics.setVisible(false);
 
-    this.add([ this.backgroundGraphics, this.mark ]);
+    this.add([ this.backgroundGraphics, this.ownTintGraphics, this.mark ]);
   }
 
   public setZone(zone: Zone) {
@@ -93,11 +96,20 @@ class ZoneSlotView extends Phaser.GameObjects.Container implements CombatantView
   /** The slots of the local player's zone are tinted, so their cards are told apart from the rivals' (VIEW-27). */
   public restoreBackground() {
     if (this.zone.isPlayerOwner(StoreSystem.getPlayer())) {
-      this.setBackgroundColor(paletteFill('SLOT_OWN_TINT'), paletteFill('SLOT_OWN_BORDER'));
+      this.backgroundGraphics.clear();
+      this.showOwnTint();
       this.showOwnZoneLines();
     } else {
       this.setBackgroundColor(paletteFill('SLOT_FILL'));
     }
+  }
+
+  /** Drawn in place of the background, not over it, so the transparency of both does not pile up (VIEW-27). */
+  private showOwnTint() {
+    ZoneSlotViewRenderer.renderBackground(
+      this.ownTintGraphics, this.corners, paletteFill('SLOT_OWN_TINT'), paletteFill('SLOT_OWN_BORDER')
+    );
+    this.ownTintGraphics.setVisible(true);
   }
 
   /** With the extra marks on, the diagonal lines tell the own zone apart without color, under the cards (VIEW-39). */
@@ -110,7 +122,7 @@ class ZoneSlotView extends Phaser.GameObjects.Container implements CombatantView
     ZoneSlotViewRenderer.renderPaths(
       this.ownZoneLinesGraphics, ownZoneLines(this.corners), paletteFill('OWN_ZONE_LINES'), OWN_ZONE_LINE_WIDTH
     );
-    this.addAt(this.ownZoneLinesGraphics, 1);
+    this.addAt(this.ownZoneLinesGraphics, 2);
   }
 
   public canReceive(card: Card): boolean {
@@ -344,7 +356,9 @@ class ZoneSlotView extends Phaser.GameObjects.Container implements CombatantView
     this.forbiddenGraphics = undefined;
   }
 
+  /** A color given to the background replaces the tint of the own zone until `restoreBackground` (VIEW-27). */
   public setBackgroundColor(color: number, borderColor?: number, alpha?: number): void {
+    this.ownTintGraphics.setVisible(false);
     ZoneSlotViewRenderer.renderBackground(this.backgroundGraphics, this.corners, color, borderColor, alpha);
   }
 
