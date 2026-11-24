@@ -106,29 +106,44 @@ class ScenerySystem {
     dispatchBattlefieldViewStrategy(role.battlefield).render(graphics, role.battlefield, skin);
   }
 
-  /** The surroundings and the darkening keep the whole window at any zoom of the camera and any size of the window (VIEW-68). */
+  /** The surroundings and the darkening keep the whole window at any zoom of the camera and any size of the window (VIEW-68).
+   * Every frame only compares what the placement depends on, so nothing is created while none of it changes. */
   private static keepOnScreen(scene: GameScene, surroundings: SurroundingsPart, darkening?: DarkeningPart) {
-    const place = () => {
-      const screen = toLogicalScreen(scene.scale, Constants.RENDER_SCALE);
-      const layout = new SceneryLayout(screen);
-      const { width, height } = layout.windowSize();
+    const placedFor = { width: 0, height: 0, zoom: 0, texture: '' };
+    const placeWhenChanged = () => {
+      const { width, height } = scene.scale;
       const zoom = scene.cameraSystem.getCamera().zoom;
-      const { x, y, scale } = calculateScreenFixedTransform(width, height, zoom, Constants.RENDER_SCALE);
-      const source = scene.textures.get(this.skin.surroundingsTexture).getSourceImage();
-      const tilePosition = layout.surroundingsTilePosition({ width: source.width, height: source.height });
+      const texture = this.skin.surroundingsTexture;
+      const hasChanged =
+        width !== placedFor.width || height !== placedFor.height || zoom !== placedFor.zoom || texture !== placedFor.texture;
 
-      for (const container of [surroundings.container, darkening?.container]) {
-        container?.setPosition(x, y).setScale(scale);
+      if (hasChanged) {
+        Object.assign(placedFor, { width, height, zoom, texture });
+        this.place(scene, surroundings, darkening);
       }
-
-      surroundings.layer.setSize(width, height);
-      surroundings.layer.setTilePosition(tilePosition.x, tilePosition.y);
-      darkening?.layer.setSize(width, height);
     };
 
-    place();
-    scene.events.on(Phaser.Scenes.Events.PRE_RENDER, place);
-    surroundings.whenDestroyed(() => scene.events.off(Phaser.Scenes.Events.PRE_RENDER, place));
+    placeWhenChanged();
+    scene.events.on(Phaser.Scenes.Events.PRE_RENDER, placeWhenChanged);
+    surroundings.whenDestroyed(() => scene.events.off(Phaser.Scenes.Events.PRE_RENDER, placeWhenChanged));
+  }
+
+  private static place(scene: GameScene, surroundings: SurroundingsPart, darkening?: DarkeningPart) {
+    const screen = toLogicalScreen(scene.scale, Constants.RENDER_SCALE);
+    const layout = new SceneryLayout(screen);
+    const { width, height } = layout.windowSize();
+    const zoom = scene.cameraSystem.getCamera().zoom;
+    const { x, y, scale } = calculateScreenFixedTransform(width, height, zoom, Constants.RENDER_SCALE);
+    const source = scene.textures.get(this.skin.surroundingsTexture).getSourceImage();
+    const tilePosition = layout.surroundingsTilePosition({ width: source.width, height: source.height });
+
+    for (const container of [surroundings.container, darkening?.container]) {
+      container?.setPosition(x, y).setScale(scale);
+    }
+
+    surroundings.layer.setSize(width, height);
+    surroundings.layer.setTilePosition(tilePosition.x, tilePosition.y);
+    darkening?.layer.setSize(width, height);
   }
 
   /** The system keeps the part until its container is destroyed: the board is drawn again on every change, and what is not

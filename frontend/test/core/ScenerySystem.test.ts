@@ -15,12 +15,13 @@ type Listener = () => void;
 
 class FakeTiles {
   public size = [0, 0];
+  public sizings = 0;
   public tilePosition = [0, 0];
   public texture = '';
   public setOrigin() { return this; }
   public setVisible() { return this; }
   public setScrollFactor() { return this; }
-  public setSize(width: number, height: number) { this.size = [width, height]; return this; }
+  public setSize(width: number, height: number) { this.size = [width, height]; this.sizings += 1; return this; }
   public setTilePosition(x: number, y: number) { this.tilePosition = [x, y]; return this; }
   public setTexture(texture: string) { this.texture = texture; return this; }
 }
@@ -63,7 +64,9 @@ describe('ScenerySystem', () => {
   let placed: Array<[string, FakeContainer]>;
   let sceneListeners: Map<string, Listener[]>;
   let screen: { width: number; height: number };
+  let zoom: number;
   const battlefield = {} as Battlefield;
+  const drawFrame = () => sceneListeners.get('prerender')!.forEach((listener) => listener());
 
   beforeEach(() => {
     tiles = [];
@@ -72,10 +75,11 @@ describe('ScenerySystem', () => {
     placed = [];
     sceneListeners = new Map();
     screen = { width: 1920 * RENDER_SCALE, height: 1080 * RENDER_SCALE };
+    zoom = 1;
     render.mockClear();
     scene = {
       scale: screen,
-      cameraSystem: { getCamera: () => ({ zoom: 1 }) },
+      cameraSystem: { getCamera: () => ({ zoom }) },
       textures: { get: () => ({ getSourceImage: () => ({ width: 1920, height: 1080 }) }) },
       getLayer: (name: string) => ({ add: (container: FakeContainer) => placed.push([name, container]) }),
       events: {
@@ -149,9 +153,42 @@ describe('ScenerySystem', () => {
       ScenerySystem.createBattlefield(scene, { battlefield });
       screen.width = 1000 * RENDER_SCALE;
 
-      sceneListeners.get('prerender')!.forEach((listener) => listener());
+      drawFrame();
 
       expect(tiles[0].size).toEqual([1000, 1080]);
+    });
+
+    // VIEW-68
+    it('follows the zoom of the camera', () => {
+      ScenerySystem.createBattlefield(scene, { battlefield });
+      const scaleAtStart = containers[0].scale;
+      zoom = 0.5;
+
+      drawFrame();
+
+      expect(containers[0].scale).not.toBe(scaleAtStart);
+    });
+
+    // VIEW-68
+    it('places the surroundings again when the skin changes their image', () => {
+      ScenerySystem.createBattlefield(scene, { battlefield });
+      const placingsAtStart = tiles[0].sizings;
+
+      ScenerySystem.setSkin({ ...DEFAULT_SKIN, surroundingsTexture: 'surroundings-night' });
+      drawFrame();
+
+      expect(tiles[0].sizings).toBe(placingsAtStart + 1);
+    });
+
+    // VIEW-68
+    it('does not place the surroundings again on a frame where nothing changed', () => {
+      ScenerySystem.createBattlefield(scene, { battlefield });
+      const placingsAtStart = tiles[0].sizings;
+
+      drawFrame();
+      drawFrame();
+
+      expect(tiles[0].sizings).toBe(placingsAtStart);
     });
 
     // VIEW-68
