@@ -4,6 +4,7 @@ import type { Corners3D } from '@/domain/Geometry';
 import type { HudSkin } from '@/game/hud/HudSkin';
 import HudSystem from '@/core/HudSystem';
 import { DEFAULT_HUD_SKIN } from '@/game/hud/HudSkin';
+import { paletteText } from '@/game/utils/Palette';
 
 type Listener = () => void;
 
@@ -13,6 +14,7 @@ type TweenConfig = { targets: object; value: number; duration: number; ease: str
 class FakeText {
   public text: string;
   public background = '';
+  public stroke: unknown[] = [];
   public color = '';
   public fontFamily = '';
   public fontSize = '';
@@ -28,6 +30,7 @@ class FakeText {
 
   public setBackgroundColor(background: string) { this.background = background; return this; }
   public setColor(color: string) { this.color = color; return this; }
+  public setStroke(...stroke: unknown[]) { this.stroke = stroke; return this; }
   public setFontFamily(fontFamily: string) { this.fontFamily = fontFamily; return this; }
   public setFontSize(fontSize: string) { this.fontSize = fontSize; return this; }
   public setFontStyle(fontStyle: string) { this.fontStyle = fontStyle; return this; }
@@ -180,6 +183,39 @@ describe('HudSystem', () => {
       part.setRole({ level: 'BODY', accent: 'LOCAL_TURN' });
 
       expect(layerOf<FakeText>(part).color).toBe('#f1c40f');
+    });
+  });
+
+  describe('createEliminatedLabel', () => {
+    // VIEW-11
+    it('writes the text it is given with the color of the elimination accent', () => {
+      const label = layerOf<FakeText>(HudSystem.createEliminatedLabel(scene, 'Eliminado'));
+
+      expect([label.text, label.color]).toEqual(['Eliminado', HudSystem.accentColor('ELIMINATED')]);
+    });
+
+    // VIEW-11
+    it('outlines the label in black as thick as 14% of its height', () => {
+      const label = layerOf<FakeText>(HudSystem.createEliminatedLabel(scene, 'Eliminado'));
+      const thickness = Constants.ELIMINATED_LABEL_SIZE * Constants.ELIMINATED_LABEL_OUTLINE_FRACTION;
+
+      expect(label.stroke).toEqual([paletteText('TEXT_OUTLINE'), thickness]);
+    });
+
+    // VIEW-11
+    it('is as tall as the body text, which is the height of the label', () => {
+      const label = layerOf<FakeText>(HudSystem.createEliminatedLabel(scene, 'Eliminado'));
+
+      expect(label.fontSize).toBe(`${Constants.ELIMINATED_LABEL_SIZE}px`);
+    });
+
+    // VIEW-23
+    it('is hidden with the rest of the HUD', () => {
+      const label = layerOf<FakeText>(HudSystem.createEliminatedLabel(scene, 'Eliminado'));
+
+      HudSystem.hide();
+
+      expect(label.visible).toBe(false);
     });
   });
 

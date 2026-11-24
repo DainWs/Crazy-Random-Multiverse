@@ -17,7 +17,7 @@ type MarkKind =
   | 'FORBIDDEN_ICON'
   | 'ELIMINATED';
 
-type AccentRole = 'LOCAL_TURN' | 'NEXT_PLAYER' | 'SPECTATING' | 'POSITIVE' | 'NEGATIVE' | 'DISABLED' | 'FOCUS';
+type AccentRole = 'LOCAL_TURN' | 'NEXT_PLAYER' | 'SPECTATING' | 'POSITIVE' | 'NEGATIVE' | 'DISABLED' | 'FOCUS' | 'ELIMINATED';
 
 type PanelLook = {
   fill: PaletteColor;
@@ -89,7 +89,8 @@ const DEFAULT_HUD_SKIN: HudSkin = {
     ['POSITIVE', { color: 'RESULT_VICTORY', alpha: 1 }],
     ['NEGATIVE', { color: 'RESULT_DEFEAT', alpha: 1 }],
     ['DISABLED', { color: 'HUD_TEXT', alpha: Constants.HUD_DISABLED_ALPHA }],
-    ['FOCUS', { color: 'HUD_FOCUS', alpha: 1 }]
+    ['FOCUS', { color: 'HUD_FOCUS', alpha: 1 }],
+    ['ELIMINATED', { color: 'ELIMINATED_LABEL', alpha: 1 }]
   ]),
   marks: new Map<MarkKind, MarkLook>([
     ['OWN_ZONE', { color: 'SLOT_OWN_BORDER', fill: 'SLOT_OWN_TINT' }],

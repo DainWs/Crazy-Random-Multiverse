@@ -233,9 +233,6 @@ export const ELIMINATED_VEIL_BORDER_WIDTH = 3;
 /** Height in pixels of the label "Eliminado" over the zone of an eliminated player, with the window at 1920 by 1080 and zoom 1 (VIEW-11). */
 export const ELIMINATED_LABEL_SIZE = 24;
 
-/** Font size of the label "Eliminado" over the zone of an eliminated player (VIEW-11). */
-export const ELIMINATED_LABEL_FONT_SIZE = `${ELIMINATED_LABEL_SIZE}px`;
-
 /** Thickness of the black outline of the label "Eliminado", as a fraction of the height of the text (VIEW-11). */
 export const ELIMINATED_LABEL_OUTLINE_FRACTION = 0.14;
 
