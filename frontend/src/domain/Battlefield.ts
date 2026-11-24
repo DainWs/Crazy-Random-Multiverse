@@ -1,10 +1,12 @@
-import BattlefieldSkin from "@/domain/BattlefieldSkin";
 import GameConfiguration from "@/domain/GameConfiguration";
 import { Corners2D } from "@/domain/Geometry";
 import Zone from "@/domain/Zone";
 
 const BASE_BOARD_SIDE = 3200;
 const PLAYER_SPACING = 900;
+
+/** How the board is drawn: the skin gives the values, the mode picks the way (FX-10). */
+type BattlefieldType = 'table' | '2v2';
 
 enum BattlefieldSide {
   BOTTOM = 'bottom',
@@ -18,16 +20,15 @@ class Battlefield {
   private maxPlayersPerSide: number;
   public readonly playerSpacing: number;
 
-  public readonly skin: BattlefieldSkin;
+  public readonly battlefieldType: BattlefieldType = 'table';
   public readonly gameConfiguration: GameConfiguration;
 
   public readonly myZone: Zone;
   public readonly friendlyZones: Zone[];
   public readonly enemyZones: Zone[];
 
-  constructor(skin: BattlefieldSkin, gameConfiguration: GameConfiguration, myZone: Zone) {
+  constructor(gameConfiguration: GameConfiguration, myZone: Zone) {
     this.playerSpacing = PLAYER_SPACING;
-    this.skin = skin;
     this.gameConfiguration = gameConfiguration;
     this.myZone = myZone;
     this.friendlyZones = [];
@@ -82,5 +83,6 @@ class Battlefield {
   }
 }
 
+export type { BattlefieldType };
 export {BattlefieldSide}
 export default Battlefield;

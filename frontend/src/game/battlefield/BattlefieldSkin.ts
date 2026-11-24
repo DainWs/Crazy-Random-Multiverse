@@ -1,10 +1,10 @@
 import type { PaletteColor } from '@/game/utils/Palette';
-
-type BattlefieldType = 'table' | '2v2';
+import { SURROUNDINGS_GOLD_TEXTURE_KEY } from '@/core/Constants';
 
 interface BattlefieldSkin {
   name: string;
-  battlefieldType: BattlefieldType;
+  /** Key of the texture of what is seen around the table, fixed on the screen (VIEW-68, FX-10). */
+  surroundingsTexture: string;
   backgroundColor: PaletteColor;
   backgroundAlpha: number;
   borderColor: PaletteColor;
@@ -18,7 +18,7 @@ interface BattlefieldSkin {
 const BATTLEFIELD_SKINS: Record<string, BattlefieldSkin> = {
   classic: {
     name: 'Classic',
-    battlefieldType: 'table',
+    surroundingsTexture: SURROUNDINGS_GOLD_TEXTURE_KEY,
     backgroundColor: 'TABLE_CLASSIC_BACKGROUND',
     backgroundAlpha: 0.85,
     borderColor: 'TABLE_CLASSIC_BORDER',
@@ -30,7 +30,7 @@ const BATTLEFIELD_SKINS: Record<string, BattlefieldSkin> = {
   },
   emerald: {
     name: 'Emerald City',
-    battlefieldType: 'table',
+    surroundingsTexture: SURROUNDINGS_GOLD_TEXTURE_KEY,
     backgroundColor: 'TABLE_EMERALD_BACKGROUND',
     backgroundAlpha: 1,
     borderColor: 'TABLE_EMERALD_BORDER',
@@ -42,7 +42,7 @@ const BATTLEFIELD_SKINS: Record<string, BattlefieldSkin> = {
   },
   lava: {
     name: 'Volcanic',
-    battlefieldType: 'table',
+    surroundingsTexture: SURROUNDINGS_GOLD_TEXTURE_KEY,
     backgroundColor: 'TABLE_LAVA_BACKGROUND',
     backgroundAlpha: 1,
     borderColor: 'TABLE_LAVA_BORDER',

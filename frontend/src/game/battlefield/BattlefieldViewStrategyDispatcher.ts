@@ -5,7 +5,7 @@ import TableViewStrategy from "@/game/battlefield/TableViewStrategy";
 const tableStrategy = new TableViewStrategy();
 
 function dispatchBattlefieldViewStrategy(battlefield: Battlefield): BattlefieldViewStrategy {
-  if (battlefield.skin.battlefieldType === "table") return tableStrategy;
+  if (battlefield.battlefieldType === "table") return tableStrategy;
   return tableStrategy;
 }
 

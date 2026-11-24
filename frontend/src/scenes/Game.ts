@@ -20,14 +20,13 @@ import * as Constants from '@/core/Constants';
 import { getText } from '@/core/Texts';
 import type { TextPart } from '@/core/HudSystem';
 import HudSystem from '@/core/HudSystem';
-import { paletteRgba } from '@/game/utils/Palette';
-import EffectSettings from '@/core/EffectSettings';
 import CameraSystem from '@/core/CameraSystem';
 import type { BoardCamera } from '@/core/SettingsSystem';
 import { watch } from 'vue';
 import SettingsSystem from '@/core/SettingsSystem';
 import { useBoardCamera } from '@/core/cameras/BoardCameraStrategyDispatcher';
-import BattlefieldView from '@/game/battlefield/BattlefieldView';
+import ScenerySystem from '@/core/ScenerySystem';
+import type { BattlefieldParts } from '@/core/ScenerySystem';
 import GameResultView from '@/game/result/GameResultView';
 import CardClickHandler from '@/core/interactions/CardClickHandler';
 import { playCombat } from '@/core/visual_effects/CombatAnimations';
@@ -51,6 +50,7 @@ class GameScene extends Scene {
     private cardTooltipView: GlobalCardTooltipView;
     private hudView: GameHudView;
     private rejectionText?: TextPart;
+    private scenery?: BattlefieldParts;
     private resultView?: GameResultView;
     private isLeaderIntroPending = false;
     /** The round and the turn of the last board queued, which is what the next one is compared with to announce a change (VIEW-15). */
@@ -86,9 +86,6 @@ class GameScene extends Scene {
 
         this.cameraSystem.initialize(this);
         useBoardCamera(SettingsSystem.boardCamera.value);
-        if (EffectSettings.accessibleModeIsOn()) {
-            this.cameras.main.setBackgroundColor(paletteRgba('SCREEN_VEIL', Constants.GAME_BACKGROUND_DIM_ALPHA));
-        }
         this.setupBattlefieldCamera();
 
         this.handController.init();
@@ -237,8 +234,10 @@ class GameScene extends Scene {
         this.shownPlayerWithTurn = playerWithTurn;
         this.battlefieldContainer.removeAll(true);
 
-        const battlefieldView = new BattlefieldView(this, battlefield);
-        this.battlefieldContainer.add(battlefieldView);
+        this.scenery?.surroundings.destroy();
+        this.scenery?.darkening?.destroy();
+        this.scenery = ScenerySystem.createBattlefield(this, { battlefield });
+        this.battlefieldContainer.add(this.scenery.table.container);
 
         const zoneViews = ZoneViewFactory.createAllZoneViews(this, battlefield, playerWithTurn);
         ResourceSystem.trackBoard(zoneViews.flatMap((zoneView) => this.combatantsOf(zoneView)).map((combatant) => combatant.getImage()));

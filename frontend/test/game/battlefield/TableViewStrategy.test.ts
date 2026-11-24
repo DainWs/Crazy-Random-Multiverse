@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type Battlefield from '@/domain/Battlefield';
-import { DEFAULT_SKIN } from '@/domain/BattlefieldSkin';
+import { DEFAULT_SKIN } from '@/game/battlefield/BattlefieldSkin';
 import { paletteFill } from '@/game/utils/Palette';
 import ProjectionSystem from '@/core/ProjectionSystem';
 import TableViewStrategy, { GRID_LINE_WIDTH } from '@/game/battlefield/TableViewStrategy';
@@ -37,7 +37,6 @@ describe('TableViewStrategy', () => {
 
   beforeEach(() => {
     battlefield = {
-      skin: DEFAULT_SKIN,
       getCorners: () => ProjectionSystem.createCorners2D(TABLE_WIDTH, TABLE_HEIGHT)
     } as unknown as Battlefield;
     strategy = new TableViewStrategy();
@@ -48,7 +47,7 @@ describe('TableViewStrategy', () => {
     it('draws the grid with a thin translucent line', () => {
       const { graphics, calls } = createRecordingGraphics();
 
-      strategy.render(graphics, battlefield);
+      strategy.render(graphics, battlefield, DEFAULT_SKIN);
 
       expect(callsOfGrid(calls)[0].args).toEqual([GRID_LINE_WIDTH, paletteFill(DEFAULT_SKIN.gridColor), DEFAULT_SKIN.gridAlpha]);
     });
@@ -57,7 +56,7 @@ describe('TableViewStrategy', () => {
     it('starts a new path before the lines of the grid', () => {
       const { graphics, calls } = createRecordingGraphics();
 
-      strategy.render(graphics, battlefield);
+      strategy.render(graphics, battlefield, DEFAULT_SKIN);
 
       expect(callsOfGrid(calls)[1].method).toBe('beginPath');
     });
@@ -66,7 +65,7 @@ describe('TableViewStrategy', () => {
     it('does not stroke the grid again with the table outline', () => {
       const { graphics, calls } = createRecordingGraphics();
 
-      strategy.render(graphics, battlefield);
+      strategy.render(graphics, battlefield, DEFAULT_SKIN);
 
       const gridCalls = callsOfGrid(calls);
       const lastGridCall = gridCalls[gridCalls.length - 1];
@@ -77,7 +76,7 @@ describe('TableViewStrategy', () => {
     it('draws a line at each step of the table in both directions', () => {
       const { graphics, calls } = createRecordingGraphics();
 
-      strategy.render(graphics, battlefield);
+      strategy.render(graphics, battlefield, DEFAULT_SKIN);
 
       const verticalLines = 3;
       const horizontalLines = 2;

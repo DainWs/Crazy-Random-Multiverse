@@ -8,7 +8,6 @@ import { toCardCode } from "@/api/dtos/CardDto";
 import { PlayerDto } from "@/api/dtos/PlayerDto";
 import { ZoneDto, ZoneSlotDto, toZone } from "@/api/dtos/ZoneDto";
 import Battlefield from "@/domain/Battlefield";
-import { DEFAULT_SKIN } from "@/domain/BattlefieldSkin";
 import GameConfiguration, { GameCode } from "@/domain/GameConfiguration";
 
 /** The game mode is not in the GameDto: Classic is the only one (SCOPE-3). */
@@ -54,7 +53,7 @@ const toGameSnapshot = (dto: GameDto, localPlayerCode: PlayerCode): GameSnapshot
   }
 
   const gameConfiguration = new GameConfiguration(dto.code, CLASSIC_GAME_MODE, zones.length);
-  const battlefield = new Battlefield(DEFAULT_SKIN, gameConfiguration, playerZone);
+  const battlefield = new Battlefield(gameConfiguration, playerZone);
   battlefield.addZones(zones);
 
   return {

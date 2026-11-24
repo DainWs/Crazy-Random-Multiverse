@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import Battlefield from '@/domain/Battlefield';
-import { DEFAULT_SKIN } from '@/domain/BattlefieldSkin';
+import { DEFAULT_SKIN } from '@/game/battlefield/BattlefieldSkin';
 import {
     HUD_CORNER_PIECES_REACH,
     RENDER_SCALE,

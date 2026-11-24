@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import ZoneLayout from '@/game/zone/ZoneLayout';
 import Battlefield, { BattlefieldSide } from '@/domain/Battlefield';
-import { DEFAULT_SKIN } from '@/domain/BattlefieldSkin';
 import type { Point2D } from '@/domain/Geometry';
 
 describe('ZoneLayout', () => {
@@ -9,7 +8,6 @@ describe('ZoneLayout', () => {
     return {
       playerSpacing: 900,
       getSideSize: () => 3200,
-      skin: DEFAULT_SKIN,
       friendlyZones: new Array(friendlyCount).fill({}),
       enemyZones: new Array(enemyCount).fill({})
     } as unknown as Battlefield;

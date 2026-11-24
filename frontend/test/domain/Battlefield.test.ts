@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import Battlefield from '@/domain/Battlefield';
-import { DEFAULT_SKIN } from '@/domain/BattlefieldSkin';
 import GameConfiguration from '@/domain/GameConfiguration';
 import Player from '@/domain/Player';
 import Zone from '@/domain/Zone';
@@ -11,7 +10,7 @@ const createZones = (...codes: string[]): Zone[] => {
 
 const createBattlefield = (zones: Zone[], myCode: string): Battlefield => {
   const myZone = zones.find((zone) => zone.owner.code === myCode)!;
-  const battlefield = new Battlefield(DEFAULT_SKIN, new GameConfiguration('game-1', 'CLASSIC', zones.length), myZone);
+  const battlefield = new Battlefield(new GameConfiguration('game-1', 'CLASSIC', zones.length), myZone);
   battlefield.addZones(zones);
 
   return battlefield;

@@ -33,7 +33,7 @@ class CameraSystem {
             boardBounds: this.boardBounds,
             boardCenter: { x: centerX, y: centerY },
             maxPlayersPerSide: battlefield.getMaxPlayersPerSide(),
-            zoneEdgeMargin: calculateZoneEdgeMargin(battlefield)
+            zoneEdgeMargin: calculateZoneEdgeMargin()
         };
 
         this.fitToScreen();

@@ -1,5 +1,5 @@
 import Battlefield from "@/domain/Battlefield";
-import BattlefieldSkin from "@/domain/BattlefieldSkin";
+import BattlefieldSkin from "@/game/battlefield/BattlefieldSkin";
 import BattlefieldViewStrategy from "@/game/battlefield/BattlefieldViewStrategy";
 import ProjectionSystem from "@/core/ProjectionSystem";
 import { dispatchBoardCameraStrategy } from "@/core/cameras/BoardCameraStrategyDispatcher";
@@ -13,7 +13,7 @@ const TABLE_LEG_HEIGHT = 300;
 const GRID_LINE_WIDTH = 1;
 
 class TableViewStrategy implements BattlefieldViewStrategy {
-  public render(graphics: Graphics, battlefield: Battlefield): void {
+  public render(graphics: Graphics, battlefield: Battlefield, skin: BattlefieldSkin): void {
     graphics.clear();
 
     const corners = ProjectionSystem.toCorners3D(battlefield.getCorners());
@@ -21,16 +21,16 @@ class TableViewStrategy implements BattlefieldViewStrategy {
 
     graphics.setAlpha(1);
     if (showsDepth) {
-      this.renderBackDepth(graphics, corners, battlefield.skin);
+      this.renderBackDepth(graphics, corners, skin);
     }
 
-    this.renderTableSurface(graphics, corners, battlefield.skin);
-    this.renderGridLines(graphics, battlefield);
-    this.renderTableOutline(graphics, corners, battlefield.skin);
+    this.renderTableSurface(graphics, corners, skin);
+    this.renderGridLines(graphics, battlefield, skin);
+    this.renderTableOutline(graphics, corners, skin);
 
     if (showsDepth) {
-      this.renderTableLeg(graphics, 'BL', corners.bl, battlefield.skin);
-      this.renderTableLeg(graphics, 'BR', corners.br, battlefield.skin);
+      this.renderTableLeg(graphics, 'BL', corners.bl, skin);
+      this.renderTableLeg(graphics, 'BR', corners.br, skin);
     }
   }
 
@@ -58,12 +58,12 @@ class TableViewStrategy implements BattlefieldViewStrategy {
     graphics.fillPath();
   }
 
-  private renderGridLines(graphics: Graphics, battlefield: Battlefield) {
-    const step = battlefield.skin.gridStep;
+  private renderGridLines(graphics: Graphics, battlefield: Battlefield, skin: BattlefieldSkin) {
+    const step = skin.gridStep;
     const corners = battlefield.getCorners();
 
     // Without a path of its own the stroke would draw the table surface and the earlier lines again, piling up their alpha
-    graphics.lineStyle(GRID_LINE_WIDTH, paletteFill(battlefield.skin.gridColor), battlefield.skin.gridAlpha);
+    graphics.lineStyle(GRID_LINE_WIDTH, paletteFill(skin.gridColor), skin.gridAlpha);
     graphics.beginPath();
     for (let x = corners.tl.x; x <= corners.tr.x; x += step) {
       this.addGridLine(graphics, { x, y: corners.bl.y }, { x, y: corners.tl.y });

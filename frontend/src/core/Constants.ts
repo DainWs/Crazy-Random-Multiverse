@@ -142,6 +142,21 @@ export const HUD_BUTTON_PADDING = { x: 12, y: 6 };
 /** Distance in pixels between the menu button and the help button, which is at its left until the game menu exists (VIEW-60). */
 export const HUD_CORNER_BUTTONS_GAP = 12;
 
+/** Key of the texture of the gold background, what is seen around the table of the default look (VIEW-68, FX-10). */
+export const SURROUNDINGS_GOLD_TEXTURE_KEY = 'surroundings-gold';
+
+/** Path of the image of the gold background, loaded when the application starts. */
+export const SURROUNDINGS_GOLD_TEXTURE_URL = 'assets/background_gold.png';
+
+/** Depth of what is seen around the table, under everything the board draws (VIEW-68). */
+export const SURROUNDINGS_DEPTH = -30000;
+
+/** Depth of the darkening of the accessible mode, over the surroundings and under the table (VIEW-45, VIEW-68). */
+export const DARKENING_DEPTH = -20000;
+
+/** Depth of the table inside the container of the board, under its zones (VIEW-68). */
+export const TABLE_DEPTH = -10000;
+
 /** Key of the texture of the gear drawn on the menu button (VIEW-60). */
 export const GEAR_TEXTURE_KEY = 'hud-gear';
 

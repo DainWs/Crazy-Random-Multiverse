@@ -1,4 +1,5 @@
 import Battlefield, { BattlefieldSide } from "@/domain/Battlefield";
+import ScenerySystem from "@/core/ScenerySystem";
 import { Point2D } from "@/domain/Geometry";
 
 /** The sides of the rivals in the direction the turn goes around the table, seen from the local player (VIEW-13). */
@@ -21,8 +22,8 @@ const ZONE_SCALE_STEP = 0.05;
 const EDGE_MARGIN_GRID_STEPS = 2;
 
 /** Space between the edge of the table and the outer edge of the zones, in board units. */
-function calculateZoneEdgeMargin(battlefield: Battlefield): number {
-  return battlefield.skin.gridStep * EDGE_MARGIN_GRID_STEPS;
+function calculateZoneEdgeMargin(): number {
+  return ScenerySystem.getSkin().gridStep * EDGE_MARGIN_GRID_STEPS;
 }
 
 class ZoneLayout {
@@ -53,7 +54,7 @@ class ZoneLayout {
   }
 
   private calculateEdgeMargin(): number {
-    return calculateZoneEdgeMargin(this.battlefield);
+    return calculateZoneEdgeMargin();
   }
 
   private calculateZoneScale(): number {

@@ -1,5 +1,13 @@
 import { Scene } from 'phaser';
-import { GEAR_TEXTURE_KEY, GEAR_TEXTURE_SIZE, GEAR_TEXTURE_URL, PRELOADED_EVENT } from '@/core/Constants';
+import Phaser from 'phaser';
+import {
+    GEAR_TEXTURE_KEY,
+    GEAR_TEXTURE_SIZE,
+    GEAR_TEXTURE_URL,
+    PRELOADED_EVENT,
+    SURROUNDINGS_GOLD_TEXTURE_KEY,
+    SURROUNDINGS_GOLD_TEXTURE_URL
+} from '@/core/Constants';
 import { loadUiFonts } from '@/core/UiFonts';
 import { paletteFill } from '@/game/utils/Palette';
 
@@ -11,6 +19,7 @@ class Preloader extends Scene {
     preload ()
     {
         this.load.svg(GEAR_TEXTURE_KEY, GEAR_TEXTURE_URL, { width: GEAR_TEXTURE_SIZE, height: GEAR_TEXTURE_SIZE });
+        this.load.image(SURROUNDINGS_GOLD_TEXTURE_KEY, SURROUNDINGS_GOLD_TEXTURE_URL);
     }
 
     init ()
@@ -33,6 +42,9 @@ class Preloader extends Scene {
     async create ()
     {
         await loadUiFonts();
+
+        // Drawn at twice its size and shrunk back by the browser, it only comes out as the page draws it if no pixel is blended
+        this.textures.get(SURROUNDINGS_GOLD_TEXTURE_KEY).setFilter(Phaser.Textures.FilterMode.NEAREST);
 
         //  When all the assets have loaded, it's often worth creating global objects here that the rest of the game can use.
         //  For example, you can define global animations here, so we can use them in other scenes.
