@@ -1,15 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type Battlefield from '@/domain/Battlefield';
 import type { GameScene } from '@/scenes/Game';
 import { GAME_BACKGROUND_DIM_ALPHA, RENDER_SCALE, SURROUNDINGS_GOLD_TEXTURE_KEY } from '@/core/Constants';
+import ProjectionSystem from '@/core/ProjectionSystem';
 import ScenerySystem from '@/core/ScenerySystem';
 import { DEFAULT_SKIN } from '@/game/battlefield/BattlefieldSkin';
-
-const render = vi.hoisted(() => vi.fn());
-
-vi.mock('@/game/battlefield/BattlefieldViewStrategyDispatcher', () => ({
-  dispatchBattlefieldViewStrategy: () => ({ render })
-}));
+import { paletteFill } from '@/game/utils/Palette';
 
 type Listener = () => void;
 
@@ -36,9 +32,31 @@ class FakeVeil {
   public setFillStyle(color: number, alpha: number) { this.fill = [color, alpha]; return this; }
 }
 
-class FakeGraphics {
-  public setVisible() { return this; }
-  public setScrollFactor() { return this; }
+/** What a table keeps of its drawing: the fills it was given since it was cleared, and how many times it was cleared. */
+type TableDrawing = { fills: number[]; drawings: number };
+
+function createFakeTable(): { graphics: object; drawing: TableDrawing } {
+  const drawing: TableDrawing = { fills: [], drawings: 0 };
+  const graphics: object = new Proxy({}, {
+    get: (_target, method: string) => {
+      if (method === 'clear') {
+        return () => {
+          drawing.fills = [];
+          drawing.drawings += 1;
+        };
+      }
+
+      if (method === 'fillStyle') {
+        return (color: number) => {
+          drawing.fills.push(color);
+        };
+      }
+
+      return () => graphics;
+    }
+  });
+
+  return { graphics, drawing };
 }
 
 class FakeContainer {
@@ -61,22 +79,27 @@ describe('ScenerySystem', () => {
   let tiles: FakeTiles[];
   let veils: FakeVeil[];
   let containers: FakeContainer[];
+  let tables: TableDrawing[];
   let placed: Array<[string, FakeContainer]>;
   let sceneListeners: Map<string, Listener[]>;
   let screen: { width: number; height: number };
   let zoom: number;
-  const battlefield = {} as Battlefield;
+  const battlefield = {
+    battlefieldType: 'table',
+    getCorners: () => ProjectionSystem.createCorners2D(DEFAULT_SKIN.gridStep * 2, DEFAULT_SKIN.gridStep)
+  } as unknown as Battlefield;
+  const nightSkin = { ...DEFAULT_SKIN, name: 'Night', backgroundColor: 'HUD_TEXT' } as const;
   const drawFrame = () => sceneListeners.get('prerender')!.forEach((listener) => listener());
 
   beforeEach(() => {
     tiles = [];
     veils = [];
     containers = [];
+    tables = [];
     placed = [];
     sceneListeners = new Map();
     screen = { width: 1920 * RENDER_SCALE, height: 1080 * RENDER_SCALE };
     zoom = 1;
-    render.mockClear();
     scene = {
       scale: screen,
       cameraSystem: { getCamera: () => ({ zoom }) },
@@ -99,7 +122,12 @@ describe('ScenerySystem', () => {
 
           return fake;
         },
-        graphics: () => new FakeGraphics(),
+        graphics: () => {
+          const { graphics, drawing } = createFakeTable();
+          tables.push(drawing);
+
+          return graphics;
+        },
         container: () => {
           const fake = new FakeContainer();
           containers.push(fake);
@@ -201,10 +229,10 @@ describe('ScenerySystem', () => {
     });
 
     // VIEW-68
-    it('draws the table of the battlefield with the skin', () => {
+    it('draws the table of the battlefield with the colors of the skin', () => {
       ScenerySystem.createBattlefield(scene, { battlefield });
 
-      expect(render).toHaveBeenCalledWith(expect.anything(), battlefield, DEFAULT_SKIN);
+      expect(tables[0].fills).toContain(paletteFill(DEFAULT_SKIN.backgroundColor));
     });
 
     // VIEW-45
@@ -244,26 +272,26 @@ describe('ScenerySystem', () => {
     });
 
     // FX-12
-    it('draws the table again with the new skin', () => {
+    it('draws the table again with the colors of the new skin', () => {
       ScenerySystem.createBattlefield(scene, { battlefield });
-      const skin = { ...DEFAULT_SKIN, name: 'Night' };
 
-      ScenerySystem.setSkin(skin);
+      ScenerySystem.setSkin(nightSkin);
 
-      expect(render).toHaveBeenLastCalledWith(expect.anything(), battlefield, skin);
+      expect(tables[0].fills).toContain(paletteFill(nightSkin.backgroundColor));
+      expect(tables[0].fills).not.toContain(paletteFill(DEFAULT_SKIN.backgroundColor));
     });
 
     // FX-12
-    it('keeps as many parts as one drawing creates when the board is drawn again', () => {
+    it('does not draw again the table of a board that was drawn again', () => {
       const first = ScenerySystem.createBattlefield(scene, { battlefield });
       first.surroundings.destroy();
       first.table.destroy();
       ScenerySystem.createBattlefield(scene, { battlefield });
-      render.mockClear();
+      const drawingsBefore = tables.map((table) => table.drawings);
 
-      ScenerySystem.setSkin({ ...DEFAULT_SKIN, name: 'Night' });
+      ScenerySystem.setSkin(nightSkin);
 
-      expect(render).toHaveBeenCalledTimes(1);
+      expect(tables.map((table) => table.drawings)).toEqual([drawingsBefore[0], drawingsBefore[1] + 1]);
     });
   });
 });
