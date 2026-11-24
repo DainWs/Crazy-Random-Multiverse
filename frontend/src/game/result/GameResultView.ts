@@ -59,7 +59,7 @@ class GameResultView {
 
         this.container = scene.add.container(0, 0, [this.veilShape, ...this.panelGroup]);
         this.container.setScrollFactor(0);
-        this.container.setDepth(Constants.GAME_RESULT_DEPTH);
+        scene.getLayer('RESULT').add(this.container);
 
         this.screenWidth = scene.scale.width;
         this.screenHeight = scene.scale.height;

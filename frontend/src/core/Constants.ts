@@ -31,17 +31,11 @@ export const REJECTION_MESSAGE_DURATION_MS = 3000;
 /** Distance in pixels from the top of the screen to the message about a rejected action. */
 export const REJECTION_MESSAGE_TOP_OFFSET = 60;
 
-/** Depth of the message about a rejected action: above the cards. */
-export const REJECTION_MESSAGE_DEPTH = 20000;
-
 /** Time in milliseconds a notice of a new round or turn stays fully visible (VIEW-15). */
 export const TURN_NOTICE_HOLD_MS = 1000;
 
 /** Padding in pixels between the text of the notice of a new round or turn and its panel (VIEW-15). */
 export const TURN_NOTICE_PADDING = { x: 28, y: 12 };
-
-/** Depth of the notice of a new round or turn: above the cards. */
-export const TURN_NOTICE_DEPTH = 20000;
 
 /** Size of the selected attacker while it is lifted, relative to its rest size (VIEW-4). */
 export const ATTACKER_LIFT_SCALE = 1.12;
@@ -148,15 +142,6 @@ export const SURROUNDINGS_GOLD_TEXTURE_KEY = 'surroundings-gold';
 /** Path of the image of the gold background, loaded when the application starts. */
 export const SURROUNDINGS_GOLD_TEXTURE_URL = 'assets/background_gold.png';
 
-/** Depth of what is seen around the table, under everything the board draws (VIEW-68). */
-export const SURROUNDINGS_DEPTH = -30000;
-
-/** Depth of the darkening of the accessible mode, over the surroundings and under the table (VIEW-45, VIEW-68). */
-export const DARKENING_DEPTH = -20000;
-
-/** Depth of the table inside the container of the board, under its zones (VIEW-68). */
-export const TABLE_DEPTH = -10000;
-
 /** Key of the texture of the gear drawn on the menu button (VIEW-60). */
 export const GEAR_TEXTURE_KEY = 'hud-gear';
 
@@ -168,12 +153,6 @@ export const GEAR_TEXTURE_SIZE = 96;
 
 /** The gear is this share of the side of the menu button (VIEW-60). */
 export const GEAR_SIDE_SHARE = 0.6;
-
-/** Depth of the game HUD: above the cards and below the messages about rejected actions. */
-export const HUD_DEPTH = 15000;
-
-/** Depth of the result of the game: above the HUD and its dialogs. */
-export const GAME_RESULT_DEPTH = HUD_DEPTH + 10;
 
 /** Width and height in pixels of the dialog that asks for confirmation (UI-15). */
 export const CONFIRM_DIALOG_SIZE = { width: 520, height: 200 };
@@ -212,9 +191,6 @@ export const DAMAGE_TEXT_ICON_GAP_FRACTION = 0.25;
 /** Milliseconds between the start of the arrival of a dealt card and the start of the next one (VIEW-8). */
 export const HAND_ARRIVAL_STAGGER_MS = 150;
 
-/** Depth added to a card that arrives in the hand, so it is drawn above every other card of the hand (VIEW-8). */
-export const HAND_ARRIVAL_DEPTH_BOOST = 1000;
-
 /** Space between two stacked floating texts, as a fraction of the height of the text (VIEW-36). */
 export const FLOATING_TEXT_STACK_GAP_FRACTION = 0.1;
 
@@ -223,9 +199,6 @@ export const EQUIPMENT_SHOWN_MS = 400;
 
 /** How much a card that enters a slot from an event starts at, relative to its size, and settles from (VIEW-35). */
 export const SETTLE_START_SCALE = 1.06;
-
-/** Depth of the floating text with the damage: above the cards and below the messages about rejected actions. */
-export const DAMAGE_TEXT_DEPTH = 14000;
 
 /** Milliseconds every animation of the hit of a dead leader stops at the impact (VIEW-7). */
 export const LEADER_FREEZE_MS = 150;
@@ -278,12 +251,6 @@ export const ELIMINATION_NOTICE_FADE_MS = 1000;
 /** Milliseconds the notice of the elimination stays fully visible (VIEW-11). */
 export const ELIMINATION_NOTICE_HOLD_MS = 1000;
 
-/** Depth of the button to leave the game: above the result, so a spectator can still leave while it is shown (UI-8). */
-export const LEAVE_BUTTON_DEPTH = GAME_RESULT_DEPTH + 1;
-
-/** Depth of the dialog that asks for confirmation: above every other element of the game (UI-15). */
-export const CONFIRM_DIALOG_DEPTH = GAME_RESULT_DEPTH + 2;
-
 /** Fraction of the width and the height of a card that the Displacement filter can move a pixel, in each direction (VIEW-1). Smaller means a finer map, because it has 256 steps. */
 export const WARP_DISPLACEMENT_AMOUNT = 0.5;
 
@@ -310,9 +277,6 @@ export const LOAD_PANEL_OFFSET_Y = 40;
 
 /** Milliseconds the side panel waits after the pointer leaves a card before it closes (VIEW-64). */
 export const TOOLTIP_CLOSE_WAIT_MS = 150;
-
-/** The side panel is over the HUD (VIEW-14), and under the result, the button to leave and the confirmation dialog. */
-export const TOOLTIP_DEPTH = HUD_DEPTH + 1;
 
 /** Pixels the side panel slides while it opens or closes, with the window at 1920 by 1080 (VIEW-64). */
 export const TOOLTIP_SLIDE_DISTANCE = 40;

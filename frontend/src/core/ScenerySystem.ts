@@ -66,7 +66,7 @@ class ScenerySystem {
       scene, tiles, () => this.skin, 'SURROUNDINGS', this.styleSurroundings.bind(this)
     );
     part.setScrollFactor(0);
-    part.container.setDepth(Constants.SURROUNDINGS_DEPTH);
+    scene.getLayer('SURROUNDINGS').add(part.container);
 
     return part;
   }
@@ -80,7 +80,7 @@ class ScenerySystem {
       scene, veil, () => this.skin, 'DARKENING', this.styleDarkening.bind(this)
     );
     part.setScrollFactor(0);
-    part.container.setDepth(Constants.DARKENING_DEPTH);
+    scene.getLayer('DARKENING').add(part.container);
 
     return part;
   }
@@ -90,7 +90,6 @@ class ScenerySystem {
     const part = new SkinnedPart<BattlefieldSkin, Phaser.GameObjects.Graphics, TableRole>(
       scene, graphics, () => this.skin, { battlefield }, this.styleTable.bind(this)
     );
-    part.container.setDepth(Constants.TABLE_DEPTH);
 
     return part;
   }

@@ -38,8 +38,10 @@ function unregisterGameObject(scene: Phaser.Scene, gameObject: InteractiveGameOb
 function getTopGameObjectAtCursor(scene: Phaser.Scene, ...onlyOfType: InteractiveGameObjectType[]) {
   const objects = getGameObjectsAtCursor(scene, ...onlyOfType);
 
-  return objects.find(object => 
-    objects.every(other => object.depth >= other.depth));
+  const drawnOrder = (object: GameObject) => scene.cameras.main.renderList.indexOf(object);
+
+  return objects.find(object =>
+    objects.every(other => drawnOrder(object) >= drawnOrder(other)));
 }
 
 function getGameObjectsAtCursor(scene: Phaser.Scene, ...onlyOfTypes: InteractiveGameObjectType[]) {

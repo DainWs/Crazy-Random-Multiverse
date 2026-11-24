@@ -51,7 +51,7 @@ function playNotice(scene: GameScene, text: string, timing: NoticeTiming = TURN_
   container.setPosition(x + (screen.width / 2) * scale, y + (screen.height / 2) * scale);
   container.setScale(scale);
   notice.setScrollFactor(0);
-  container.setDepth(Constants.TURN_NOTICE_DEPTH);
+  scene.getLayer('NOTICES').add(container);
   container.setAlpha(0);
 
   return fadeInAndOut(scene, container, timing).then(() => notice.destroy());

@@ -117,10 +117,10 @@ class GameHudView {
             this.turnPanel, this.turnText, this.passTurnButton, this.surrenderButton, this.spectatorLabel, this.menuButton, this.helpButton
         ]) {
             element.setScrollFactor(0);
-            element.container.setDepth(Constants.HUD_DEPTH);
+            scene.getLayer('HUD').add(element.container);
         }
         this.leaveButton.setScrollFactor(0);
-        this.leaveButton.container.setDepth(Constants.LEAVE_BUTTON_DEPTH);
+        scene.getLayer('LEAVE_BUTTON').add(this.leaveButton.container);
         this.applyZoom();
         this.listenToPreRender();
         this.scene.input.keyboard?.on('keydown', this.onKeyDown, this);
@@ -398,7 +398,7 @@ class GameHudView {
             veilShape, panelPart.container, question.container, yes.container, no.container, this.focusFrame.container
         ]);
         this.confirmDialog.setScrollFactor(0);
-        this.confirmDialog.setDepth(Constants.CONFIRM_DIALOG_DEPTH);
+        this.scene.getLayer('DIALOGS').add(this.confirmDialog);
         this.focusDialogButton('NO');
         this.applyDialogZoom();
     }

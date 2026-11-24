@@ -49,12 +49,11 @@ class HandView extends Phaser.GameObjects.Container {
     this.cardListenersEnabled = true;
     this.hiddenRatio = HAND_RESTING_HIDDEN_RATIO;
     this.scale = 1
-    this.depth = 499;
     this.cardsDepth = this.depth + 1;
 
     this.updateBounds();
     this.setInteractive(this.layoutHelper.getInteractiveBounds(), Phaser.Geom.Rectangle.Contains);
-    scene.add.existing(this);
+    scene.getLayer('HAND').add(this);
     InteractiveObjectManager.registerGameObject(this.scene, this);
     this.listenToPreRender();
   }

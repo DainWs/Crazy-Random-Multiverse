@@ -35,7 +35,7 @@ class CardDragAndDropManager {
     if (this.sourceGameObject) {
       this.sourceGameObjectIndex = this.sourceGameObject.getIndex(card);
       this.sourceGameObject.remove(card);
-      scene.add.existing(card);
+      scene.getLayer('DRAGGED_CARD').add(card);
     }
 
     if (this.sourceGameObject instanceof HandView) {

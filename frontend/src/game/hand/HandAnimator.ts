@@ -3,7 +3,7 @@ import type HandView from "@/game/hand/HandView";
 import CardAnimator from "@/core/visual_effects/CardAnimator";
 import type { MotionSpeed } from "@/core/visual_effects/Motion";
 import { durationOf, playMotion } from "@/core/visual_effects/Motion";
-import { HAND_ARRIVAL_STAGGER_MS, HAND_ARRIVAL_DEPTH_BOOST } from "@/core/Constants";
+import { HAND_ARRIVAL_STAGGER_MS } from "@/core/Constants";
 
 type OnCompleteCallback = () => void;
 const NoneCallback = () => { };
@@ -36,9 +36,7 @@ class HandAnimator {
     incomingCards.forEach((cardView, index) => {
       const originalPosition = cardView.getOriginalPosition();
       cardView.setPosition(fromX, originalPosition.y);
-      cardView.setDepth(cardView.getOriginalDepth() + HAND_ARRIVAL_DEPTH_BOOST);
-      void CardAnimator.playTween(cardView, 'move_to_hand', originalPosition.x, originalPosition.y, HAND_ARRIVAL_STAGGER_MS * index)
-        .then(() => cardView.resetDepth());
+      void CardAnimator.playTween(cardView, 'move_to_hand', originalPosition.x, originalPosition.y, HAND_ARRIVAL_STAGGER_MS * index);
     });
 
     const lastArrivalEnds = durationOf('MEDIUM') + HAND_ARRIVAL_STAGGER_MS * Math.max(incomingCards.length - 1, 0);

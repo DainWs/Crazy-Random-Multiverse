@@ -62,6 +62,7 @@ describe('playNotice', () => {
       scale: { width: 1920, height: 1080 },
       cameraSystem: { getCamera: () => ({ zoom: 1 }) },
       add: { text: vi.fn(() => text), container: vi.fn(() => label) },
+      getLayer: () => ({ add: vi.fn() }),
       events: { once: vi.fn(), off: vi.fn() },
       tweens: { add: vi.fn((config: { onComplete: () => void }) => config.onComplete()) }
     };

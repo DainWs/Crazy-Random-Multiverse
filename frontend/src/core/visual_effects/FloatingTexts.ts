@@ -30,7 +30,7 @@ async function showFloatingTexts(scene: GameScene, slot: ZoneSlotView, texts: Fl
     const label = createLabel(scene, content, size);
     label.setScale(unitsPerPixel);
     label.setPosition(box.center.x, box.center.y - box.height / 2 - index * stackStep);
-    label.setDepth(Constants.DAMAGE_TEXT_DEPTH);
+    scene.getLayer('COMBAT_TEXTS').add(label);
 
     return rise(scene, label, unitsPerPixel);
   }));

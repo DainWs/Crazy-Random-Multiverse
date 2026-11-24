@@ -26,6 +26,8 @@ import { watch } from 'vue';
 import SettingsSystem from '@/core/SettingsSystem';
 import { useBoardCamera } from '@/core/cameras/BoardCameraStrategyDispatcher';
 import ScenerySystem from '@/core/ScenerySystem';
+import type { LayerName } from '@/core/GameLayers';
+import { createGameLayers } from '@/core/GameLayers';
 import type { BattlefieldParts } from '@/core/ScenerySystem';
 import GameResultView from '@/game/result/GameResultView';
 import CardClickHandler from '@/core/interactions/CardClickHandler';
@@ -51,6 +53,7 @@ class GameScene extends Scene {
     private hudView: GameHudView;
     private rejectionText?: TextPart;
     private scenery?: BattlefieldParts;
+    private layers = new Map<LayerName, Phaser.GameObjects.Layer>();
     private resultView?: GameResultView;
     private isLeaderIntroPending = false;
     /** The round and the turn of the last board queued, which is what the next one is compared with to announce a change (VIEW-15). */
@@ -81,7 +84,9 @@ class GameScene extends Scene {
 
     public init() {
         const { width, height } = REFERENCE_SCREEN;
+        this.layers = createGameLayers(this);
         this.battlefieldContainer = this.add.container(width / 2, height * BOARD_ORIGIN_HEIGHT_RATIO);
+        this.getLayer('BOARD').add(this.battlefieldContainer);
         this.cardTooltipView = new GlobalCardTooltipView(this);
 
         this.cameraSystem.initialize(this);
@@ -366,10 +371,15 @@ class GameScene extends Scene {
         layer.setOrigin(0.5, 0.5);
         container.setScale(scale);
         rejectionText.setScrollFactor(0);
-        container.setDepth(Constants.REJECTION_MESSAGE_DEPTH);
+        this.getLayer('NOTICES').add(container);
 
         this.rejectionText = rejectionText;
         this.time.delayedCall(Constants.REJECTION_MESSAGE_DURATION_MS, () => rejectionText.destroy());
+    }
+
+    /** The layer of the canvas where what is drawn at that level goes (VIEW-68). */
+    public getLayer(name: LayerName): Phaser.GameObjects.Layer {
+        return this.layers.get(name)!;
     }
 
     public getCardTooltipView(): GlobalCardTooltipView {

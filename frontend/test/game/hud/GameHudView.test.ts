@@ -194,6 +194,7 @@ describe('GameHudView', () => {
           config.onComplete();
         }
       },
+      getLayer: () => ({ add: () => undefined }),
       add: {
         text: (x: number, y: number, text: string) => {
           const fake = new FakeText(x, y, text);

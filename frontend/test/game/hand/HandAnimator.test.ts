@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HAND_ARRIVAL_DEPTH_BOOST } from '@/core/Constants';
 import type HandView from '@/game/hand/HandView';
 import HandAnimator from '@/game/hand/HandAnimator';
 
@@ -43,14 +42,6 @@ describe('HandAnimator', () => {
       animator.animateIncomingCards(-300, [], [first, second] as never[]);
 
       expect([first.setPosition, second.setPosition].map((setPosition) => setPosition.mock.calls[0])).toEqual([[-300, 40], [-300, 60]]);
-    });
-
-    it('draws each card above the cards of the hand', () => {
-      const card = createCard(40);
-
-      animator.animateIncomingCards(-300, [], [card] as never[]);
-
-      expect(card.setDepth).toHaveBeenCalledWith(5 + HAND_ARRIVAL_DEPTH_BOOST);
     });
 
     it('is over 400 ms after the first card starts when two cards are dealt', () => {

@@ -60,6 +60,7 @@ describe('ScenerySystem', () => {
   let tiles: FakeTiles[];
   let veils: FakeVeil[];
   let containers: FakeContainer[];
+  let placed: Array<[string, FakeContainer]>;
   let sceneListeners: Map<string, Listener[]>;
   let screen: { width: number; height: number };
   const battlefield = {} as Battlefield;
@@ -68,6 +69,7 @@ describe('ScenerySystem', () => {
     tiles = [];
     veils = [];
     containers = [];
+    placed = [];
     sceneListeners = new Map();
     screen = { width: 1920 * RENDER_SCALE, height: 1080 * RENDER_SCALE };
     render.mockClear();
@@ -75,6 +77,7 @@ describe('ScenerySystem', () => {
       scale: screen,
       cameraSystem: { getCamera: () => ({ zoom: 1 }) },
       textures: { get: () => ({ getSourceImage: () => ({ width: 1920, height: 1080 }) }) },
+      getLayer: (name: string) => ({ add: (container: FakeContainer) => placed.push([name, container]) }),
       events: {
         on: (event: string, listener: Listener) => sceneListeners.set(event, [...(sceneListeners.get(event) ?? []), listener]),
         off: (event: string, listener: Listener) => sceneListeners.set(event, (sceneListeners.get(event) ?? []).filter((kept) => kept !== listener))
@@ -184,13 +187,12 @@ describe('ScenerySystem', () => {
     });
 
     // VIEW-68
-    it('draws the surroundings under the darkening and the darkening under the table', () => {
+    it('puts the surroundings and the darkening in their own layers', () => {
       window.history.replaceState(null, '', '/?accessible=1');
 
       ScenerySystem.createBattlefield(scene, { battlefield });
 
-      const [surroundings, darkening, table] = containers.map((container) => container.depth);
-      expect(surroundings < darkening && darkening < table).toBe(true);
+      expect(placed.map(([layer]) => layer)).toEqual(['SURROUNDINGS', 'DARKENING']);
     });
   });
 

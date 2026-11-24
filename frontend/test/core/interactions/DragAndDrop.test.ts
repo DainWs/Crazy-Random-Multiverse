@@ -1,3 +1,4 @@
+import type CardView from '@/game/cards/CardView';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import dragAndDrop from '@/core/interactions/DragAndDrop';
 import CardAnimator from '@/core/visual_effects/CardAnimator';
@@ -28,11 +29,13 @@ describe('CardDragAndDropManager', () => {
   let mockScene: GameScene;
   let canvasStyle: { cursor: string };
   let activePointer: { worldX: number; worldY: number };
+  let layerOfCard: Map<CardView, string>;
 
   beforeEach(() => {
     vi.clearAllMocks();
 
     canvasStyle = { cursor: 'default' };
+    layerOfCard = new Map();
     activePointer = { worldX: 200, worldY: 300 };
 
     mockScene = {
@@ -45,9 +48,7 @@ describe('CardDragAndDropManager', () => {
           canvas: { style: canvasStyle }
         }
       },
-      add: {
-        existing: vi.fn()
-      }
+      getLayer: (name: string) => ({ add: (card: CardView) => layerOfCard.set(card, name) })
     } as unknown as GameScene;
   });
 
@@ -110,7 +111,7 @@ describe('CardDragAndDropManager', () => {
       expect(hand.remove).toHaveBeenCalledWith(card);
       expect(hand.hideCards).toHaveBeenCalled();
       expect(hand.disableCardListeners).toHaveBeenCalled();
-      expect(mockScene.add.existing).toHaveBeenCalledWith(card);
+      expect(layerOfCard.get(card)).toBe('DRAGGED_CARD');
     });
 
     it('highlights zone slot as source when grabbed from ZoneSlotView', () => {

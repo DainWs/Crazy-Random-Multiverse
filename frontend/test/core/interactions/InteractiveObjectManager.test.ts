@@ -39,10 +39,11 @@ describe('InteractiveObjectManager', () => {
     return slot as ZoneSlotView & { depth: number };
   };
 
-  const createMockSceneWithHitTest = (hitTestResults: InteractiveGameObject[]) => {
-    const camera = { id: 'main-cam' };
+  const createMockSceneWithHitTest = (hitTestResults: InteractiveGameObject[], renderList: InteractiveGameObject[] = []) => {
+    const camera = { id: 'main-cam', renderList };
     return {
       cameras: {
+        main: camera,
         cameras: [camera]
       },
       input: {
@@ -120,15 +121,16 @@ describe('InteractiveObjectManager', () => {
       InteractiveObjectManager.unregisterGameObject(dummyScene, hand);
     });
 
-    it('returns the object with highest depth using getTopGameObjectAtCursor', () => {
+    // VIEW-68
+    it('returns the object drawn last using getTopGameObjectAtCursor', () => {
       const dummyScene = {} as Phaser.Scene;
-      const lowSlot = createMockZoneSlotView(1);
-      const highSlot = createMockZoneSlotView(99);
+      const lowSlot = createMockZoneSlotView(99);
+      const highSlot = createMockZoneSlotView(1);
 
       InteractiveObjectManager.registerGameObject(dummyScene, lowSlot);
       InteractiveObjectManager.registerGameObject(dummyScene, highSlot);
 
-      const scene = createMockSceneWithHitTest([lowSlot, highSlot]);
+      const scene = createMockSceneWithHitTest([lowSlot, highSlot], [lowSlot, highSlot]);
 
       const topObject = getTopGameObjectAtCursor(scene, 'ZoneSlotView');
       expect(topObject).toBe(highSlot);

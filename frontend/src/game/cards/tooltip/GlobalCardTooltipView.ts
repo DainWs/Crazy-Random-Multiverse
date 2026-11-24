@@ -9,7 +9,7 @@ import { CARD_WIDTH, CARD_HEIGHT } from "@/game/cards/CardDimensions";
 import { createCardArtwork } from "@/game/cards/CardArtwork";
 import { getText } from "@/core/Texts";
 import HudSystem from "@/core/HudSystem";
-import { RENDER_SCALE, TOOLTIP_CLOSE_WAIT_MS, TOOLTIP_DEPTH, TOOLTIP_SLIDE_DISTANCE } from "@/core/Constants";
+import { RENDER_SCALE, TOOLTIP_CLOSE_WAIT_MS, TOOLTIP_SLIDE_DISTANCE } from "@/core/Constants";
 import { calculateScreenFit, toLogicalScreen } from "@/core/cameras/CameraCalculations";
 import TooltipLayout from "@/game/cards/tooltip/TooltipLayout";
 import type { TooltipSide } from "@/game/cards/tooltip/TooltipLayout";
@@ -74,7 +74,6 @@ class GlobalCardTooltipView extends Phaser.GameObjects.Container implements Card
 
   public constructor(gameScene: GameScene) {
     super(gameScene);
-    this.setDepth(TOOLTIP_DEPTH);
     this.initialize();
   }
 
@@ -86,7 +85,7 @@ class GlobalCardTooltipView extends Phaser.GameObjects.Container implements Card
     this.add([this.background, this.cardContainer, this.descriptionContainer]);
 
     this.setVisible(false);
-    this.scene.add.existing(this);
+    (this.scene as GameScene).getLayer('SIDE_PANEL').add(this);
 
     this.initSyncEvent();
   }
