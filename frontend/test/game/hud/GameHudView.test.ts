@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import GameHudView from '@/game/hud/GameHudView';
 import type { GameScene } from '@/scenes/Game';
 import { HUD_MARGIN, RENDER_SCALE } from '@/core/Constants';
@@ -44,6 +44,9 @@ class FakeText {
 
   public setText(text: string | string[]) { this.text = Array.isArray(text) ? text.join('\n') : text; return this; }
   public setColor(color: string) { this.color = color; return this; }
+  public setFontFamily() { return this; }
+  public setFontSize() { return this; }
+  public setFontStyle() { return this; }
   public setAlpha(alpha: number) { this.alpha = alpha; return this; }
   public setVisible(visible: boolean) { this.visible = visible; return this; }
   public setBackgroundColor(background: string) { this.background = background; return this; }
@@ -68,6 +71,7 @@ class FakeShape {
   public width = 0;
   public height = 0;
   public setStrokeStyle() { return this; }
+  public setFillStyle() { return this; }
   public setPosition(x: number, y: number) { this.x = x; this.y = y; return this; }
   public setSize(width: number, height: number) { this.width = width; this.height = height; return this; }
   public scale = 1;
@@ -79,17 +83,40 @@ class FakeShape {
   public destroy() { /* nothing to release */ }
 }
 
+type Placeable = {
+  setPosition(x: number, y: number): unknown;
+  setScale(scale: number): unknown;
+  setAlpha?(alpha: number): unknown;
+  setVisible?(visible: boolean): unknown;
+};
+
+/** The container of a part and its layer show the same place, size, alpha and visibility, so the tests read the layer. */
 class FakeContainer {
   public destroyed = false;
-  public constructor(public children: unknown[]) {}
-  public setScrollFactor() { return this; }
-  public setDepth() { return this; }
   public scale = 1;
   public x = 0;
   public y = 0;
-  public setScale(scale: number) { this.scale = scale; return this; }
-  public setPosition(x: number, y: number) { this.x = x; this.y = y; return this; }
-  public destroy() { this.destroyed = true; }
+  private readonly listeners: Array<() => void> = [];
+
+  public constructor(public children: unknown[]) {}
+
+  public setScrollFactor() { return this; }
+  public setDepth() { return this; }
+  public once(_event: string, listener: () => void) { this.listeners.push(listener); return this; }
+  public setScale(scale: number) { this.scale = scale; this.layer()?.setScale(scale); return this; }
+  public setPosition(x: number, y: number) { this.x = x; this.y = y; this.layer()?.setPosition(x, y); return this; }
+  public setAlpha(alpha: number) { this.layer()?.setAlpha?.(alpha); return this; }
+  public setVisible(visible: boolean) { this.layer()?.setVisible?.(visible); return this; }
+
+  public destroy() {
+    this.destroyed = true;
+    this.children.forEach((child) => (child as { destroy?: () => void }).destroy?.());
+    this.listeners.forEach((listener) => listener());
+  }
+
+  private layer(): Placeable | undefined {
+    return this.children.length === 1 ? (this.children[0] as Placeable) : undefined;
+  }
 }
 
 describe('GameHudView', () => {
@@ -173,12 +200,19 @@ describe('GameHudView', () => {
         },
         container: (_x: number, _y: number, children: unknown[]) => {
           const fake = new FakeContainer(children);
-          containers.push(fake);
+          if (children.length > 1) {
+            containers.push(fake);
+          }
+
           return fake;
         }
       }
     } as unknown as GameScene;
     hud = new GameHudView(scene, { onPassTurn, onSurrender, onLeave });
+  });
+
+  afterEach(() => {
+    hud.destroy();
   });
 
   // UI-3
@@ -592,11 +626,12 @@ describe('GameHudView', () => {
     });
 
     it('leaves the text as it is', () => {
+      const restingColor = passTurnButton().color;
       clock = 400;
 
       hud.refresh(true, true);
 
-      expect(passTurnButton().color).toBe('');
+      expect(passTurnButton().color).toBe(restingColor);
     });
 
     it('stops and restores its color when something is left to do again', () => {

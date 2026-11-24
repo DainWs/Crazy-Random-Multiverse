@@ -5,7 +5,7 @@ import * as Constants from '@/core/Constants';
 import { getText } from '@/core/Texts';
 import type { MotionSpeed } from '@/core/visual_effects/Motion';
 import { playMotion } from '@/core/visual_effects/Motion';
-import { createText, panelBackground } from '@/game/hud/HudPieces';
+import HudSystem from '@/core/HudSystem';
 import { calculateScreenFixedTransform, toLogicalScreen } from '@/core/cameras/CameraCalculations';
 
 /** The round and the turn of a board, which is what a notice announces when it changes (VIEW-15). */
@@ -43,21 +43,22 @@ function playNotice(scene: GameScene, text: string, timing: NoticeTiming = TURN_
   const screen = toLogicalScreen(scene.scale, Constants.RENDER_SCALE);
   const { x, y, scale } = calculateScreenFixedTransform(screen.width, screen.height, scene.cameraSystem.getCamera().zoom, Constants.RENDER_SCALE);
 
-  const label = createText(scene, 'TITLE', { color: 'NOTICE_TEXT' }, text);
-  label.setOrigin(0.5, 0.5);
-  label.setPadding(Constants.TURN_NOTICE_PADDING);
-  label.setBackgroundColor(panelBackground('NOTICE'));
-  label.setPosition(x + (screen.width / 2) * scale, y + (screen.height / 2) * scale);
-  label.setScale(scale);
-  label.setScrollFactor(0);
-  label.setDepth(Constants.TURN_NOTICE_DEPTH);
-  label.setAlpha(0);
+  const notice = HudSystem.createText(scene, { level: 'TITLE', color: 'NOTICE_TEXT', text });
+  const { container, layer } = notice;
+  layer.setOrigin(0.5, 0.5);
+  layer.setPadding(Constants.TURN_NOTICE_PADDING);
+  layer.setBackgroundColor(HudSystem.panelBackground('NOTICE'));
+  container.setPosition(x + (screen.width / 2) * scale, y + (screen.height / 2) * scale);
+  container.setScale(scale);
+  notice.setScrollFactor(0);
+  container.setDepth(Constants.TURN_NOTICE_DEPTH);
+  container.setAlpha(0);
 
-  return fadeInAndOut(scene, label, timing).then(() => label.destroy());
+  return fadeInAndOut(scene, container, timing).then(() => notice.destroy());
 }
 
 /** It fades in slowing down at the end, stays, and fades out speeding up, without moving (VIEW-15, VIEW-30, VIEW-31). */
-async function fadeInAndOut(scene: GameScene, label: Phaser.GameObjects.Text, timing: NoticeTiming): Promise<void> {
+async function fadeInAndOut(scene: GameScene, label: Phaser.GameObjects.Container, timing: NoticeTiming): Promise<void> {
   await playMotion(scene, {
     targets: label,
     to: { alpha: 1 },

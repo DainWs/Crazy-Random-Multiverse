@@ -11,7 +11,6 @@ import CalmTargetingOverlay from '@/game/perspectives/overlays/CalmTargetingOver
 import GameLoadLayout from '@/scenes/GameLoadLayout';
 import { calculateLogicalScroll, toLogicalScreen } from '@/core/cameras/CameraCalculations';
 import * as Constants from '@/core/Constants';
-import { createText } from '@/game/hud/HudPieces';
 import { paletteFill, paletteText } from '@/game/utils/Palette';
 
 const BAR_FILL_MIN_WIDTH = 4;
@@ -57,10 +56,10 @@ class GameLoadScene extends Scene {
         this.progressBar = this.add.rectangle(0, 0, BAR_FILL_MIN_WIDTH, 0, paletteFill('LOAD_BAR_FILL'));
         this.progressBar.setOrigin(0, 0.5);
 
-        this.statusText = createText(this, 'LABEL', { color: 'LOAD_TEXT' });
+        this.statusText = this.createLoadText(Constants.TEXT_SIZE_LABEL, '');
         this.statusText.setOrigin(0.5, 0.5);
 
-        this.retryButton = createText(this, 'BODY', { color: 'LOAD_TEXT' }, getText('ui.game_load.retry'));
+        this.retryButton = this.createLoadText(Constants.TEXT_SIZE_BODY, getText('ui.game_load.retry'));
         this.retryButton.setBackgroundColor(paletteText('HUD_BUTTON'));
         this.retryButton.setPadding(Constants.HUD_BUTTON_PADDING);
         this.retryButton.setOrigin(0.5, 0.5);
@@ -72,6 +71,16 @@ class GameLoadScene extends Scene {
 
         this.placeLoadingView();
         this.updateProgressBar(0);
+    }
+
+    /** The loading screen is not part of the HUD (VIEW-62), so its texts have a style of their own and no skin. */
+    private createLoadText(fontSize: string, text: string): Phaser.GameObjects.Text {
+        return this.add.text(0, 0, text, {
+            fontFamily: Constants.UI_FONT_FAMILY,
+            fontSize,
+            resolution: Constants.RENDER_SCALE,
+            color: paletteText('LOAD_TEXT')
+        });
     }
 
     /** The loading screen is written in the pixels of the window, and the canvas has `RENDER_SCALE` of its own for each one. */

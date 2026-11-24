@@ -1,13 +1,12 @@
 import type { PlayerCode } from '@/domain/Player';
 import type { Size2D } from '@/domain/Geometry';
 import type { LabelSide, Strip, ZoneBounds } from '@/game/zone/ZoneLabelLayout';
-import type { PaletteColor } from '@/game/utils/Palette';
 import type ZoneView from '@/game/zone/ZoneView';
 import Phaser from 'phaser';
 import StoreSystem from '@/core/StoreSystem';
 import * as Constants from '@/core/Constants';
 import { getText } from '@/core/Texts';
-import { createPanel, createText } from '@/game/hud/HudPieces';
+import HudSystem from '@/core/HudSystem';
 import { paletteFill } from '@/game/utils/Palette';
 import ZoneLabelLayout from '@/game/zone/ZoneLabelLayout';
 
@@ -88,9 +87,9 @@ class ZoneLabelsView extends Phaser.GameObjects.Container {
   private createName(zoneView: ZoneView, isNext: boolean) {
     const owner = zoneView.zone.owner;
     const isLocal = owner.code === StoreSystem.getPlayer().code;
-    const color: PaletteColor = isNext ? 'ZONE_NEXT_LABEL' : 'HUD_TEXT';
     const mark = isNext ? Constants.ZONE_NEXT_MARK : '';
-    const text = createText(this.scene, 'LABEL', { color });
+    const textPart = HudSystem.createText(this.scene, { level: 'LABEL', accent: isNext ? 'NEXT_PLAYER' : undefined });
+    const text = textPart.layer;
     const padding = Constants.ZONE_LABEL_PADDING;
 
     const measure = (candidate: string) => {
@@ -102,10 +101,10 @@ class ZoneLabelsView extends Phaser.GameObjects.Container {
     text.setOrigin(0.5, 0.5);
 
     const size = { width: text.width + 2 * padding, height: text.height + 2 * padding };
-    const panel = createPanel(this.scene, 'HUD');
-    panel.setSize(size.width, size.height);
+    const panelPart = HudSystem.createPanel(this.scene, 'HUD');
+    panelPart.layer.setSize(size.width, size.height);
 
-    return { label: this.scene.add.container(0, 0, [panel, text]), size };
+    return { label: this.scene.add.container(0, 0, [panelPart.container, textPart.container]), size };
   }
 
   private createBar(ratio: number): ZoneBar {

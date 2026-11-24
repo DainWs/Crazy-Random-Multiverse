@@ -7,10 +7,11 @@ import SettingsSystem from '@/core/SettingsSystem';
 import StoreSystem from '@/core/StoreSystem';
 import { getText } from '@/core/Texts';
 import type { ButtonRole } from '@/game/hud/HudSkin';
-import { accentAlpha, accentColor, buttonFill, createButton, createFocusFrame, createPanel, createText, underPointerShare } from '@/game/hud/HudPieces';
+import type { ButtonPart, FocusFramePart, PanelPart, TextPart } from '@/core/HudSystem';
+import HudSystem from '@/core/HudSystem';
 import * as Constants from '@/core/Constants';
 import { toLogicalScreen } from '@/core/cameras/CameraCalculations';
-import { paletteFill, paletteText } from '@/game/utils/Palette';
+import { paletteFill } from '@/game/utils/Palette';
 import EffectSettings from '@/core/EffectSettings';
 import { pulseWave } from '@/core/visual_effects/ReadyMarkPulse';
 
@@ -33,16 +34,16 @@ class GameHudView {
     private readonly scene: GameScene;
     private layout: GameHudLayout;
     private readonly callbacks: HudCallbacks;
-    private readonly turnPanel: Phaser.GameObjects.Rectangle;
-    private readonly turnText: Phaser.GameObjects.Text;
-    private readonly passTurnButton: Phaser.GameObjects.Text;
-    private readonly surrenderButton: Phaser.GameObjects.Text;
-    private readonly leaveButton: Phaser.GameObjects.Text;
-    private readonly spectatorLabel: Phaser.GameObjects.Text;
+    private readonly turnPanel: PanelPart;
+    private readonly turnText: TextPart;
+    private readonly passTurnButton: ButtonPart;
+    private readonly surrenderButton: ButtonPart;
+    private readonly leaveButton: ButtonPart;
+    private readonly spectatorLabel: TextPart;
     private confirmDialog: Phaser.GameObjects.Container | null = null;
-    private dialogButtons = new Map<DialogButton, Phaser.GameObjects.Text>();
+    private dialogButtons = new Map<DialogButton, ButtonPart>();
     private dialogActions = new Map<DialogButton, () => void>();
-    private focusFrame: Phaser.GameObjects.Rectangle | null = null;
+    private focusFrame: FocusFramePart | null = null;
     private focusedButton: DialogButton = 'NO';
     private readonly handledKeys = new WeakSet<KeyboardEvent>();
     private stopListening: () => void = () => undefined;
@@ -60,10 +61,10 @@ class GameHudView {
         this.layout = this.createLayout(this.zoom);
         this.callbacks = callbacks;
 
-        this.turnPanel = createPanel(scene, 'HUD');
-        this.turnPanel.setOrigin(0, 0);
+        this.turnPanel = HudSystem.getTurnPanel(scene);
+        this.turnPanel.layer.setOrigin(0, 0);
         this.turnText = this.createLabel(this.layout.turnTextPosition(), '');
-        this.turnText.setPadding(Constants.HUD_BUTTON_PADDING);
+        this.turnText.layer.setPadding(Constants.HUD_BUTTON_PADDING);
 
         this.passTurnButton = this.createHudButton(
             'PRIMARY',
@@ -78,10 +79,10 @@ class GameHudView {
             getText('ui.game.surrender'),
             () => this.whenEnabled(this.askToSurrender.bind(this))
         );
-        this.surrenderButton.setOrigin(0, 1);
+        this.surrenderButton.layer.setOrigin(0, 1);
 
-        this.passTurnButton.on('pointerover', () => { this.endTurnHovered = true; });
-        this.passTurnButton.on('pointerout', () => { this.endTurnHovered = false; });
+        this.passTurnButton.layer.on('pointerover', () => { this.endTurnHovered = true; });
+        this.passTurnButton.layer.on('pointerout', () => { this.endTurnHovered = false; });
 
         this.leaveButton = this.createHudButton(
             'NEUTRAL',
@@ -89,20 +90,21 @@ class GameHudView {
             getText('ui.game.leave'),
             this.askToLeave.bind(this)
         );
-        this.leaveButton.setVisible(false);
+        this.leaveButton.container.setVisible(false);
 
-        const spectatorAnchor = this.layout.spectatorLabelAnchor(this.leaveButton.height);
-        this.spectatorLabel = createText(this.scene, 'LABEL', {}, getText('ui.game.spectating'));
-        this.spectatorLabel.setPosition(spectatorAnchor.x, spectatorAnchor.y);
-        this.spectatorLabel.setOrigin(1, 1);
-        this.spectatorLabel.setVisible(false);
+        const spectatorAnchor = this.layout.spectatorLabelAnchor(this.leaveButton.layer.height);
+        this.spectatorLabel = HudSystem.getSpectatorLabel(scene);
+        this.spectatorLabel.layer.setText(getText('ui.game.spectating'));
+        this.spectatorLabel.container.setPosition(spectatorAnchor.x, spectatorAnchor.y);
+        this.spectatorLabel.layer.setOrigin(1, 1);
+        this.spectatorLabel.container.setVisible(false);
 
         for (const element of [this.turnPanel, this.turnText, this.passTurnButton, this.surrenderButton, this.spectatorLabel]) {
             element.setScrollFactor(0);
-            element.setDepth(Constants.HUD_DEPTH);
+            element.container.setDepth(Constants.HUD_DEPTH);
         }
         this.leaveButton.setScrollFactor(0);
-        this.leaveButton.setDepth(Constants.LEAVE_BUTTON_DEPTH);
+        this.leaveButton.container.setDepth(Constants.LEAVE_BUTTON_DEPTH);
         this.applyZoom();
         this.listenToPreRender();
         this.scene.input.keyboard?.on('keydown', this.onKeyDown, this);
@@ -153,14 +155,14 @@ class GameHudView {
         const turnPosition = this.layout.turnTextPosition();
         const passTurnPosition = this.layout.passTurnButtonAnchor();
         const surrenderPosition = this.layout.surrenderButtonAnchor();
-        const spectatorLabelPosition = this.layout.spectatorLabelAnchor(this.leaveButton.height);
+        const spectatorLabelPosition = this.layout.spectatorLabelAnchor(this.leaveButton.layer.height);
 
-        this.turnPanel.setScale(scale).setPosition(turnPosition.x, turnPosition.y);
-        this.turnText.setScale(scale).setPosition(turnPosition.x, turnPosition.y);
-        this.passTurnButton.setScale(scale).setPosition(passTurnPosition.x, passTurnPosition.y);
-        this.surrenderButton.setScale(scale).setPosition(surrenderPosition.x, surrenderPosition.y);
-        this.leaveButton.setScale(scale).setPosition(passTurnPosition.x, passTurnPosition.y);
-        this.spectatorLabel.setScale(scale).setPosition(spectatorLabelPosition.x, spectatorLabelPosition.y);
+        this.turnPanel.container.setScale(scale).setPosition(turnPosition.x, turnPosition.y);
+        this.turnText.container.setScale(scale).setPosition(turnPosition.x, turnPosition.y);
+        this.passTurnButton.container.setScale(scale).setPosition(passTurnPosition.x, passTurnPosition.y);
+        this.surrenderButton.container.setScale(scale).setPosition(surrenderPosition.x, surrenderPosition.y);
+        this.leaveButton.container.setScale(scale).setPosition(passTurnPosition.x, passTurnPosition.y);
+        this.spectatorLabel.container.setScale(scale).setPosition(spectatorLabelPosition.x, spectatorLabelPosition.y);
         this.applyDialogZoom();
     }
 
@@ -182,7 +184,7 @@ class GameHudView {
 
         this.enabled = canAct;
         for (const button of [this.passTurnButton, this.surrenderButton]) {
-            button.setAlpha(canAct ? 1 : accentAlpha('DISABLED'));
+            button.container.setAlpha(canAct ? 1 : HudSystem.accentAlpha('DISABLED'));
         }
         if (!canAct && !this.spectator) {
             this.closeConfirmDialog();
@@ -208,12 +210,12 @@ class GameHudView {
         }
 
         this.endTurnPulsing = pulses;
-        if (this.endTurnHovered || underPointerShare(this.passTurnButton) > 0) {
+        if (this.endTurnHovered || HudSystem.underPointerShare(this.passTurnButton) > 0) {
             return;
         }
 
         const whiteShare = pulses ? Constants.END_TURN_PULSE_WHITE_SHARE * pulseWave(this.scene.time.now, Constants.END_TURN_PULSE_PERIOD_MS) : 0;
-        this.passTurnButton.setBackgroundColor(buttonFill('PRIMARY', whiteShare));
+        this.passTurnButton.layer.setBackgroundColor(HudSystem.buttonFill('PRIMARY', whiteShare));
     }
 
     private refreshRole() {
@@ -224,10 +226,10 @@ class GameHudView {
 
         this.spectator = spectator;
         this.closeConfirmDialog();
-        this.passTurnButton.setVisible(!spectator);
-        this.surrenderButton.setVisible(!spectator);
-        this.leaveButton.setVisible(spectator);
-        this.spectatorLabel.setVisible(spectator);
+        this.passTurnButton.container.setVisible(!spectator);
+        this.surrenderButton.container.setVisible(!spectator);
+        this.leaveButton.container.setVisible(spectator);
+        this.spectatorLabel.container.setVisible(spectator);
     }
 
     private refreshTurnText() {
@@ -238,9 +240,9 @@ class GameHudView {
         const isOwnTurn = playerWithTurn?.code === StoreSystem.getPlayer().code;
         const turnLabel = this.turnLabel(playerWithTurn, isOwnTurn);
 
-        this.turnText.setText([roundLabel, turnLabel].filter(Boolean).join(Constants.HUD_TURN_SEPARATOR));
-        this.turnPanel.setSize(this.turnText.width, this.turnText.height);
-        this.turnText.setColor(isOwnTurn ? accentColor('LOCAL_TURN') : paletteText('HUD_TEXT'));
+        this.turnText.layer.setText([roundLabel, turnLabel].filter(Boolean).join(Constants.HUD_TURN_SEPARATOR));
+        this.turnPanel.layer.setSize(this.turnText.layer.width, this.turnText.layer.height);
+        this.turnText.setRole({ level: 'BODY', accent: isOwnTurn ? 'LOCAL_TURN' : undefined });
     }
 
     private turnLabel(playerWithTurn: Player | undefined, isOwnTurn: boolean): string {
@@ -294,8 +296,8 @@ class GameHudView {
         const margin = 2 * Constants.FOCUS_FRAME_MARGIN;
 
         this.focusedButton = button;
-        this.focusFrame?.setPosition(target.x, target.y);
-        this.focusFrame?.setSize(target.width + margin, target.height + margin);
+        this.focusFrame?.container.setPosition(target.container.x, target.container.y);
+        this.focusFrame?.layer.setSize(target.layer.width + margin, target.layer.height + margin);
     }
 
     private whenEnabled(onClick: () => void) {
@@ -304,18 +306,18 @@ class GameHudView {
         }
     }
 
-    private createLabel(position: Point2D, text: string): Phaser.GameObjects.Text {
-        const label = createText(this.scene, 'BODY', {}, text);
-        label.setPosition(position.x, position.y);
+    private createLabel(position: Point2D, text: string): TextPart {
+        const label = HudSystem.createText(this.scene, { level: 'BODY', text });
+        label.container.setPosition(position.x, position.y);
 
         return label;
     }
 
-    private createHudButton(role: ButtonRole, anchor: Point2D, label: string, onClick: () => void): Phaser.GameObjects.Text {
-        const button = createButton(this.scene, role, label);
-        button.setPosition(anchor.x, anchor.y);
-        button.setOrigin(1, 1);
-        button.on('pointerup', onClick);
+    private createHudButton(role: ButtonRole, anchor: Point2D, label: string, onClick: () => void): ButtonPart {
+        const button = HudSystem.createButton(this.scene, { role, text: label });
+        button.container.setPosition(anchor.x, anchor.y);
+        button.layer.setOrigin(1, 1);
+        button.layer.on('pointerup', onClick);
 
         return button;
     }
@@ -342,12 +344,12 @@ class GameHudView {
         veilShape.setOrigin(0, 0);
         veilShape.setInteractive();
 
-        const panelShape = createPanel(this.scene, 'HUD');
-        panelShape.setPosition(panel.x, panel.y);
-        panelShape.setSize(panel.width, panel.height);
+        const panelPart = HudSystem.createPanel(this.scene, 'HUD');
+        panelPart.container.setPosition(panel.x, panel.y);
+        panelPart.layer.setSize(panel.width, panel.height);
 
         const question = this.createLabel(dialog.question, getText(textKey));
-        question.setOrigin(0.5);
+        question.layer.setOrigin(0.5);
 
         this.dialogActions = new Map<DialogButton, () => void>([
             ['YES', () => this.confirm(onYes)],
@@ -358,11 +360,13 @@ class GameHudView {
 
         const no = this.createDialogButton(dialog.no, getText('ui.game.confirm_no'), this.dialogActions.get('NO')!);
 
-        this.dialogButtons = new Map<DialogButton, Phaser.GameObjects.Text>([['YES', yes], ['NO', no]]);
+        this.dialogButtons = new Map<DialogButton, ButtonPart>([['YES', yes], ['NO', no]]);
 
-        this.focusFrame = createFocusFrame(this.scene);
+        this.focusFrame = HudSystem.createFocusFrame(this.scene);
 
-        this.confirmDialog = this.scene.add.container(0, 0, [veilShape, panelShape, question, yes, no, this.focusFrame]);
+        this.confirmDialog = this.scene.add.container(0, 0, [
+            veilShape, panelPart.container, question.container, yes.container, no.container, this.focusFrame.container
+        ]);
         this.confirmDialog.setScrollFactor(0);
         this.confirmDialog.setDepth(Constants.CONFIRM_DIALOG_DEPTH);
         this.focusDialogButton('NO');
@@ -374,9 +378,9 @@ class GameHudView {
         onYes();
     }
 
-    private createDialogButton(position: Point2D, label: string, onClick: () => void): Phaser.GameObjects.Text {
+    private createDialogButton(position: Point2D, label: string, onClick: () => void): ButtonPart {
         const button = this.createHudButton('NEUTRAL', position, label, onClick);
-        button.setOrigin(0.5);
+        button.layer.setOrigin(0.5);
         button.setScrollFactor(0);
         return button;
     }

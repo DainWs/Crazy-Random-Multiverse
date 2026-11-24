@@ -4,10 +4,10 @@ import type { GameScene } from '@/scenes/Game';
 import type { GameResultSummary } from '@/game/result/GameResultSummary';
 import GameResultLayout from '@/game/result/GameResultLayout';
 import { summarizeResult } from '@/game/result/GameResultSummary';
+import type { TextPart } from '@/core/HudSystem';
 import StoreSystem from '@/core/StoreSystem';
 import { getText } from '@/core/Texts';
-import type { TextLevel } from '@/game/hud/HudSkin';
-import { accentColor, createPanel, createText } from '@/game/hud/HudPieces';
+import HudSystem from '@/core/HudSystem';
 import * as Constants from '@/core/Constants';
 import { calculateScreenFixedTransform, toLogicalScreen } from '@/core/cameras/CameraCalculations';
 import { paletteFill } from '@/game/utils/Palette';
@@ -23,8 +23,9 @@ class GameResultView {
     private readonly title: Phaser.GameObjects.Text;
     private readonly winner: Phaser.GameObjects.Text;
     private readonly countdown: Phaser.GameObjects.Text;
+    private titlePart: TextPart;
     private tick?: Phaser.Time.TimerEvent;
-    private readonly panelGroup: Array<Phaser.GameObjects.Rectangle | Phaser.GameObjects.Text>;
+    private readonly panelGroup: Phaser.GameObjects.Container[];
     private screenWidth: number;
     private screenHeight: number;
     private remainingSeconds = Constants.GAME_RESULT_COUNTDOWN_SECONDS;
@@ -42,16 +43,18 @@ class GameResultView {
         this.veilShape.setInteractive();
 
         const { panel } = positions;
-        this.panelShape = createPanel(scene, 'NOTICE');
+        const parts = HudSystem.createResult(scene);
+        this.panelShape = parts.panel.layer;
         this.panelShape.setPosition(panel.x, panel.y);
         this.panelShape.setSize(panel.width, panel.height);
 
-        this.title = this.createLine(positions.title, 'TITLE');
-        this.winner = this.createLine(positions.winner, 'BODY');
-        this.countdown = this.createLine(positions.countdown, 'BODY');
+        this.titlePart = parts.title;
+        this.title = this.placeLine(parts.title.layer, positions.title);
+        this.winner = this.placeLine(parts.winner.layer, positions.winner);
+        this.countdown = this.placeLine(parts.countdown.layer, positions.countdown);
 
         this.veilShape.setAlpha(0);
-        this.panelGroup = [this.panelShape, this.title, this.winner, this.countdown];
+        this.panelGroup = [parts.panel.container, parts.title.container, parts.winner.container, parts.countdown.container];
         this.panelGroup.forEach((piece) => piece.setAlpha(0));
 
         this.container = scene.add.container(0, 0, [this.veilShape, ...this.panelGroup]);
@@ -84,7 +87,7 @@ class GameResultView {
         const summary = summarizeResult(result, StoreSystem.getPlayer().code);
 
         this.title.setText(this.titleOf(summary));
-        this.title.setColor(accentColor(summary.isVictory ? 'POSITIVE' : 'NEGATIVE'));
+        this.titlePart.setRole({ level: 'TITLE', accent: summary.isVictory ? 'POSITIVE' : 'NEGATIVE' });
         this.winner.setText(summary.winnerName ? `${getText('ui.game.winner')} ${summary.winnerName}` : '');
         this.refreshCountdown();
     }
@@ -140,8 +143,7 @@ class GameResultView {
         this.countdown.setText(`${getText('ui.game.returning')} ${this.remainingSeconds}`);
     }
 
-    private createLine(position: Point2D, level: TextLevel): Phaser.GameObjects.Text {
-        const text = createText(this.scene, level);
+    private placeLine(text: Phaser.GameObjects.Text, position: Point2D): Phaser.GameObjects.Text {
         text.setPosition(position.x, position.y);
         text.setOrigin(0.5);
         return text;

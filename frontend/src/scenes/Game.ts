@@ -18,7 +18,8 @@ import ZoneLabelsView from '@/game/zone/ZoneLabelsView';
 import Phaser, { Scene } from 'phaser';
 import * as Constants from '@/core/Constants';
 import { getText } from '@/core/Texts';
-import { createText } from '@/game/hud/HudPieces';
+import type { TextPart } from '@/core/HudSystem';
+import HudSystem from '@/core/HudSystem';
 import { paletteRgba } from '@/game/utils/Palette';
 import EffectSettings from '@/core/EffectSettings';
 import CameraSystem from '@/core/CameraSystem';
@@ -49,7 +50,7 @@ class GameScene extends Scene {
 
     private cardTooltipView: GlobalCardTooltipView;
     private hudView: GameHudView;
-    private rejectionText?: Phaser.GameObjects.Text;
+    private rejectionText?: TextPart;
     private resultView?: GameResultView;
     private isLeaderIntroPending = false;
     /** The round and the turn of the last board queued, which is what the next one is compared with to announce a change (VIEW-15). */
@@ -360,12 +361,13 @@ class GameScene extends Scene {
         const { x, y, scale } = calculateScreenFixedTransform(screen.width, screen.height, this.cameraSystem.getCamera().zoom, Constants.RENDER_SCALE);
         const centerX = x + (screen.width / 2) * scale;
         const message = getText(key);
-        const rejectionText = createText(this, 'BODY', { color: 'REJECTION_TEXT' }, message);
-        rejectionText.setPosition(centerX, y + Constants.REJECTION_MESSAGE_TOP_OFFSET * scale);
-        rejectionText.setOrigin(0.5, 0.5);
-        rejectionText.setScale(scale);
+        const rejectionText = HudSystem.createText(this, { level: 'BODY', color: 'REJECTION_TEXT', text: message });
+        const { container, layer } = rejectionText;
+        container.setPosition(centerX, y + Constants.REJECTION_MESSAGE_TOP_OFFSET * scale);
+        layer.setOrigin(0.5, 0.5);
+        container.setScale(scale);
         rejectionText.setScrollFactor(0);
-        rejectionText.setDepth(Constants.REJECTION_MESSAGE_DEPTH);
+        container.setDepth(Constants.REJECTION_MESSAGE_DEPTH);
 
         this.rejectionText = rejectionText;
         this.time.delayedCall(Constants.REJECTION_MESSAGE_DURATION_MS, () => rejectionText.destroy());

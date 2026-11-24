@@ -4,7 +4,7 @@ import * as Constants from '@/core/Constants';
 type PanelRole = 'HUD' | 'NOTICE';
 type ButtonRole = 'PRIMARY' | 'DESTRUCTIVE' | 'NEUTRAL';
 type TextLevel = 'TITLE' | 'BODY' | 'LABEL' | 'NUMBERS';
-type AccentRole = 'LOCAL_TURN' | 'POSITIVE' | 'NEGATIVE' | 'DISABLED' | 'FOCUS';
+type AccentRole = 'LOCAL_TURN' | 'NEXT_PLAYER' | 'SPECTATING' | 'POSITIVE' | 'NEGATIVE' | 'DISABLED' | 'FOCUS';
 
 type PanelLook = {
   fill: PaletteColor;
@@ -59,11 +59,13 @@ const DEFAULT_HUD_SKIN: HudSkin = {
   texts: new Map<TextLevel, TextLook>([
     ['TITLE', { fontFamily: DEFAULT_FONT_FAMILY, fontSize: Constants.TEXT_SIZE_TITLE, fontStyle: 'bold', color: 'HUD_TEXT' }],
     ['BODY', { fontFamily: DEFAULT_FONT_FAMILY, fontSize: Constants.TEXT_SIZE_BODY, color: 'HUD_TEXT' }],
-    ['LABEL', { fontFamily: DEFAULT_FONT_FAMILY, fontSize: Constants.TEXT_SIZE_LABEL, color: 'HUD_SPECTATOR_TEXT' }],
+    ['LABEL', { fontFamily: DEFAULT_FONT_FAMILY, fontSize: Constants.TEXT_SIZE_LABEL, color: 'HUD_TEXT' }],
     ['NUMBERS', { fontFamily: DEFAULT_FONT_FAMILY, fontSize: Constants.TEXT_SIZE_NUMBERS, fontStyle: 'bold', color: 'HUD_TEXT' }]
   ]),
   accents: new Map<AccentRole, AccentLook>([
     ['LOCAL_TURN', { color: 'HUD_TEXT_LOCAL_TURN', alpha: 1 }],
+    ['NEXT_PLAYER', { color: 'ZONE_NEXT_LABEL', alpha: 1 }],
+    ['SPECTATING', { color: 'HUD_SPECTATOR_TEXT', alpha: 1 }],
     ['POSITIVE', { color: 'RESULT_VICTORY', alpha: 1 }],
     ['NEGATIVE', { color: 'RESULT_DEFEAT', alpha: 1 }],
     ['DISABLED', { color: 'HUD_TEXT', alpha: Constants.HUD_DISABLED_ALPHA }],

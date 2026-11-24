@@ -1,0 +1,258 @@
+import Phaser from 'phaser';
+import type { AccentRole, ButtonLook, ButtonRole, HudSkin, PanelRole, TextLevel } from '@/game/hud/HudSkin';
+import type { PaletteColor } from '@/game/utils/Palette';
+import * as Constants from '@/core/Constants';
+import SkinnedPart from '@/core/SkinnedPart';
+import { DEFAULT_HUD_SKIN } from '@/game/hud/HudSkin';
+import { paletteFill, paletteMixed, paletteMixedWithWhite, paletteText } from '@/game/utils/Palette';
+import { playMotion } from '@/core/visual_effects/Motion';
+
+/** What a text is: its level, and the accent that colors it when it has one. */
+type TextRole = { level: TextLevel; accent?: AccentRole };
+
+/** What a view asks for a text. `fontSize` and `color` are for the few texts that do not follow their level yet. */
+type TextOptions = { level: TextLevel; accent?: AccentRole; text?: string; fontSize?: string; color?: PaletteColor };
+
+type ButtonOptions = { role: ButtonRole; text: string };
+
+type TextPart = SkinnedPart<HudSkin, Phaser.GameObjects.Text, TextRole>;
+type ButtonPart = SkinnedPart<HudSkin, Phaser.GameObjects.Text, ButtonRole>;
+type PanelPart = SkinnedPart<HudSkin, Phaser.GameObjects.Rectangle, PanelRole>;
+type FocusFramePart = SkinnedPart<HudSkin, Phaser.GameObjects.Rectangle, 'FOCUS'>;
+
+/** What every part shows of itself to the system, whatever its layer and role. */
+type KeptPart = { restyle: (skin: HudSkin) => void; hide: () => void; show: () => void };
+
+/** The pieces of the result: its panel and its three lines. */
+type ResultParts = { panel: PanelPart; title: TextPart; winner: TextPart; countdown: TextPart };
+
+/** The share of the way from the fill to the fill under the pointer that each button has gone: 0 at rest, 1 under the pointer. */
+type UnderPointer = { value: number };
+
+/** Creates every part of the HUD with the active skin, keeps them, and restyles them when the skin changes (FX-10, FX-12). */
+class HudSystem {
+  private static skin: HudSkin = DEFAULT_HUD_SKIN;
+  private static readonly hudParts = new Set<KeptPart>();
+  private static readonly resultParts = new Set<KeptPart>();
+  private static readonly underPointerShares = new WeakMap<ButtonPart, UnderPointer>();
+  private static hidden = false;
+  private static turnPanel?: PanelPart;
+  private static spectatorLabel?: TextPart;
+
+  public static getSkin(): HudSkin {
+    return this.skin;
+  }
+
+  /** Every part kept takes the style of the new skin, so no view takes part (FX-12). */
+  public static setSkin(skin: HudSkin) {
+    this.skin = skin;
+
+    for (const part of [...this.hudParts, ...this.resultParts]) {
+      part.restyle(skin);
+    }
+  }
+
+  public static createText(scene: Phaser.Scene, options: TextOptions): TextPart {
+    return this.keep(this.newText(scene, options), this.hudParts);
+  }
+
+  /** A panel of the skin, not placed nor sized: its place is in the layout of the view that uses it. */
+  public static createPanel(scene: Phaser.Scene, role: PanelRole): PanelPart {
+    return this.keep(this.newPanel(scene, role), this.hudParts);
+  }
+
+  /** A text button of the skin with its look under the pointer, not placed: the view places it and sets its click. */
+  public static createButton(scene: Phaser.Scene, options: ButtonOptions): ButtonPart {
+    const { role, text } = options;
+    const button = scene.add.text(0, 0, text, { resolution: Constants.RENDER_SCALE });
+    button.setPadding(Constants.HUD_BUTTON_PADDING);
+    button.setInteractive({ useHandCursor: true });
+
+    const part = new SkinnedPart(scene, button, () => this.skin, role, this.styleButton.bind(this));
+    this.followPointer(scene, part);
+
+    return this.keep(part, this.hudParts);
+  }
+
+  /** The frame that shows which button has the keyboard focus, not placed nor sized (VIEW-42). */
+  public static createFocusFrame(scene: Phaser.Scene): FocusFramePart {
+    const frame = scene.add.rectangle(0, 0, 0, 0);
+
+    return this.keep(new SkinnedPart(scene, frame, () => this.skin, 'FOCUS', this.styleFocusFrame.bind(this)), this.hudParts);
+  }
+
+  /** The panel of the round and the turn (VIEW-44), the same part on every call until it is destroyed. */
+  public static getTurnPanel(scene: Phaser.Scene): PanelPart {
+    this.turnPanel ??= this.forgetWhenDestroyed(this.createPanel(scene, 'HUD'), () => { this.turnPanel = undefined; });
+
+    return this.turnPanel;
+  }
+
+  /** The label of a spectator (VIEW-28), the same part on every call until it is destroyed. */
+  public static getSpectatorLabel(scene: Phaser.Scene): TextPart {
+    this.spectatorLabel ??= this.forgetWhenDestroyed(
+      this.createText(scene, { level: 'LABEL', accent: 'SPECTATING' }),
+      () => { this.spectatorLabel = undefined; }
+    );
+
+    return this.spectatorLabel;
+  }
+
+  /** The panel of the result and its lines, drawn with the same pieces but apart from the HUD: `hide` does not touch them (VIEW-23). */
+  public static createResult(scene: Phaser.Scene): ResultParts {
+    return {
+      panel: this.keep(this.newPanel(scene, 'NOTICE'), this.resultParts),
+      title: this.keep(this.newText(scene, { level: 'TITLE' }), this.resultParts),
+      winner: this.keep(this.newText(scene, { level: 'BODY' }), this.resultParts),
+      countdown: this.keep(this.newText(scene, { level: 'BODY' }), this.resultParts)
+    };
+  }
+
+  /** The color of an accent as `#rrggbb`, read at every call so a view never keeps one. */
+  public static accentColor(role: AccentRole): string {
+    return paletteText(this.skin.accents.get(role)!.color);
+  }
+
+  /** The alpha of an accent: below 1 for what cannot be used. */
+  public static accentAlpha(role: AccentRole): number {
+    return this.skin.accents.get(role)!.alpha;
+  }
+
+  /** The fill of a button as `#rrggbb`, mixed with white by `whiteShare` (0 to 1), for what pulses over it. */
+  public static buttonFill(role: ButtonRole, whiteShare: number): string {
+    return paletteMixedWithWhite(this.skin.buttons.get(role)!.fill, whiteShare);
+  }
+
+  /** The fill of a panel as `#rrggbb`, for the texts that draw it as their own background. */
+  public static panelBackground(role: PanelRole): string {
+    return paletteText(this.skin.panels.get(role)!.fill);
+  }
+
+  /** How much of the way to the fill under the pointer a button has gone, for the pulse that waits while it is under it. */
+  public static underPointerShare(button: ButtonPart): number {
+    return this.underPointerShares.get(button)?.value ?? 0;
+  }
+
+  /** Hides every part of the HUD, not those of the result, and the ones created from now on until `show` (VIEW-23). */
+  public static hide() {
+    this.hidden = true;
+
+    for (const part of this.hudParts) {
+      part.hide();
+    }
+  }
+
+  public static show() {
+    this.hidden = false;
+
+    for (const part of this.hudParts) {
+      part.show();
+    }
+  }
+
+  private static newText(scene: Phaser.Scene, options: TextOptions): TextPart {
+    const { level, accent, text = '', fontSize, color } = options;
+    const layer = scene.add.text(0, 0, text, { resolution: Constants.RENDER_SCALE });
+    const styleText = (target: Phaser.GameObjects.Text, skin: HudSkin, role: TextRole) => {
+      this.styleText(target, skin, role, { fontSize, color });
+    };
+
+    const role: TextRole = { level, accent };
+
+    return new SkinnedPart<HudSkin, Phaser.GameObjects.Text, TextRole>(scene, layer, () => this.skin, role, styleText);
+  }
+
+  private static newPanel(scene: Phaser.Scene, role: PanelRole): PanelPart {
+    const panel = scene.add.rectangle(0, 0, 0, 0);
+
+    return new SkinnedPart(scene, panel, () => this.skin, role, this.stylePanel.bind(this));
+  }
+
+  private static styleText(
+    text: Phaser.GameObjects.Text,
+    skin: HudSkin,
+    role: TextRole,
+    overrides: { fontSize?: string; color?: PaletteColor }
+  ) {
+    const look = skin.texts.get(role.level)!;
+    const color = role.accent ? skin.accents.get(role.accent)!.color : (overrides.color ?? look.color);
+
+    text.setFontFamily(look.fontFamily);
+    text.setFontSize(overrides.fontSize ?? look.fontSize);
+    text.setFontStyle(look.fontStyle ?? '');
+    text.setColor(paletteText(color));
+  }
+
+  private static stylePanel(panel: Phaser.GameObjects.Rectangle, skin: HudSkin, role: PanelRole) {
+    const look = skin.panels.get(role)!;
+    panel.setFillStyle(paletteFill(look.fill), look.fillAlpha);
+
+    if (look.border) {
+      panel.setStrokeStyle(look.borderWidth, paletteFill(look.border));
+    } else {
+      panel.setStrokeStyle();
+    }
+  }
+
+  private static styleButton(button: Phaser.GameObjects.Text, skin: HudSkin, role: ButtonRole) {
+    const look = skin.buttons.get(role)!;
+    const textLook = skin.texts.get('BODY')!;
+
+    button.setFontFamily(textLook.fontFamily);
+    button.setFontSize(textLook.fontSize);
+    button.setColor(paletteText(look.text));
+    button.setBackgroundColor(paletteText(look.fill));
+  }
+
+  private static styleFocusFrame(frame: Phaser.GameObjects.Rectangle, skin: HudSkin) {
+    const look = skin.accents.get('FOCUS')!;
+    frame.setStrokeStyle(Constants.FOCUS_FRAME_WIDTH, paletteFill(look.color), look.alpha);
+  }
+
+  private static followPointer(scene: Phaser.Scene, part: ButtonPart) {
+    const share: UnderPointer = { value: 0 };
+    this.underPointerShares.set(part, share);
+
+    part.layer.on('pointerover', () => this.changeUnderPointer(scene, part, share, 1));
+    part.layer.on('pointerout', () => this.changeUnderPointer(scene, part, share, 0));
+  }
+
+  /** The background goes to the one under the pointer, or back, from the one it has reached, with the look the skin has at every step (VIEW-28). */
+  private static changeUnderPointer(scene: Phaser.Scene, part: ButtonPart, share: UnderPointer, target: number) {
+    scene.tweens.killTweensOf(share);
+
+    void playMotion(scene, {
+      targets: share,
+      to: { value: target },
+      duration: 'FAST',
+      curve: 'ENTER',
+      kind: 'NON_ESSENTIAL',
+      onUpdate: () => {
+        const look: ButtonLook = this.skin.buttons.get(part.getRole())!;
+        part.layer.setBackgroundColor(paletteMixed(look.fill, look.fillUnderPointer, share.value));
+      }
+    });
+  }
+
+  /** The system keeps the part until its container is destroyed: the board is drawn again on every change, and what is not
+   * forgotten would pile up. A part created while the HUD is hidden is created hidden. */
+  private static keep<Part extends KeptPart & { whenDestroyed: (onDestroy: () => void) => void }>(part: Part, kept: Set<KeptPart>): Part {
+    kept.add(part);
+    part.whenDestroyed(() => kept.delete(part));
+
+    if (this.hidden && kept === this.hudParts) {
+      part.hide();
+    }
+
+    return part;
+  }
+
+  private static forgetWhenDestroyed<Part extends { whenDestroyed: (onDestroy: () => void) => void }>(part: Part, forget: () => void): Part {
+    part.whenDestroyed(forget);
+
+    return part;
+  }
+}
+
+export type { ButtonPart, FocusFramePart, PanelPart, ResultParts, TextOptions, TextPart, TextRole };
+export default HudSystem;

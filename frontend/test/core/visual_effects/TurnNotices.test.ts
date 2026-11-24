@@ -39,21 +39,29 @@ describe('describeNotices', () => {
 
 describe('playNotice', () => {
   const createScene = () => {
-    const label = {
+    const text = {
       setOrigin: vi.fn(),
       setPadding: vi.fn(),
       setBackgroundColor: vi.fn(),
+      setFontFamily: vi.fn(),
+      setScrollFactor: vi.fn(),
+      setFontSize: vi.fn(),
+      setFontStyle: vi.fn(),
+      setColor: vi.fn()
+    };
+    const label = {
       setPosition: vi.fn(),
       setScale: vi.fn(),
       setScrollFactor: vi.fn(),
       setDepth: vi.fn(),
       setAlpha: vi.fn(),
+      once: vi.fn(),
       destroy: vi.fn()
     };
     const scene = {
       scale: { width: 1920, height: 1080 },
       cameraSystem: { getCamera: () => ({ zoom: 1 }) },
-      add: { text: vi.fn(() => label) },
+      add: { text: vi.fn(() => text), container: vi.fn(() => label) },
       events: { once: vi.fn(), off: vi.fn() },
       tweens: { add: vi.fn((config: { onComplete: () => void }) => config.onComplete()) }
     };
