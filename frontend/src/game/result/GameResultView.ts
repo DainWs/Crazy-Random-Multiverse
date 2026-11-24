@@ -5,6 +5,7 @@ import type { GameResultSummary } from '@/game/result/GameResultSummary';
 import GameResultLayout from '@/game/result/GameResultLayout';
 import { summarizeResult } from '@/game/result/GameResultSummary';
 import type { TextPart } from '@/core/HudSystem';
+import SettingsSystem from '@/core/SettingsSystem';
 import StoreSystem from '@/core/StoreSystem';
 import { getText } from '@/core/Texts';
 import HudSystem from '@/core/HudSystem';
@@ -33,6 +34,7 @@ class GameResultView {
 
     public constructor(scene: GameScene, result: GameResult) {
         this.scene = scene;
+        this.hideWhatTheVeilCovers();
         this.layout = new GameResultLayout(toLogicalScreen(scene.scale, Constants.RENDER_SCALE));
 
         const positions = this.layout.positions();
@@ -70,6 +72,13 @@ class GameResultView {
         this.stopListening = () => sceneEvents.off('prerender', this.applyZoom, this);
 
         void this.fadeIn();
+    }
+
+    /** The HUD is not drawn from the start of the veil, and the panels of Vue close, so nothing under it can be used (VIEW-23, VIEW-62). */
+    private hideWhatTheVeilCovers() {
+        HudSystem.hide();
+        SettingsSystem.closePanel();
+        SettingsSystem.closeHelp();
     }
 
     /** The veil fades in over the board, then the panel with its texts, and the countdown starts when the panel is in (VIEW-23). */

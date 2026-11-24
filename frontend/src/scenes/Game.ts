@@ -102,6 +102,7 @@ class GameScene extends Scene {
         this.input.dragTimeThreshold = Constants.DRAG_TIME_THRESHOLD;
         this.input.setPollAlways();
 
+        HudSystem.show();
         this.hudView = new GameHudView(this, {
             onPassTurn: () => this.cardController.passTurn(),
             onSurrender: () => this.cardController.surrender(),
@@ -345,6 +346,7 @@ class GameScene extends Scene {
         if (this.resultView) {
             this.resultView.showResult(result);
         } else {
+            this.hudView.closeConfirmDialog();
             this.resultView = new GameResultView(this, result);
         }
     }
