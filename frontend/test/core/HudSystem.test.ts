@@ -186,32 +186,41 @@ describe('HudSystem', () => {
     });
   });
 
-  describe('createEliminatedLabel', () => {
+  describe('a text over the board', () => {
+    const createOverlay = () => layerOf<FakeText>(HudSystem.createText(scene, { level: 'OVERLAY', accent: 'ELIMINATED', text: 'Eliminado' }));
+
     // VIEW-11
-    it('writes the text it is given with the color of the elimination accent', () => {
-      const label = layerOf<FakeText>(HudSystem.createEliminatedLabel(scene, 'Eliminado'));
+    it('has the color of its accent', () => {
+      const label = createOverlay();
 
       expect([label.text, label.color]).toEqual(['Eliminado', HudSystem.accentColor('ELIMINATED')]);
     });
 
     // VIEW-11
-    it('outlines the label in black as thick as 14% of its height', () => {
-      const label = layerOf<FakeText>(HudSystem.createEliminatedLabel(scene, 'Eliminado'));
-      const thickness = Constants.ELIMINATED_LABEL_SIZE * Constants.ELIMINATED_LABEL_OUTLINE_FRACTION;
+    it('is outlined in black as thick as 14% of its height', () => {
+      const label = createOverlay();
 
-      expect(label.stroke).toEqual([paletteText('TEXT_OUTLINE'), thickness]);
+      expect([label.stroke[0], label.stroke[1]]).toEqual([paletteText('TEXT_OUTLINE'), Constants.OVERLAY_TEXT_OUTLINE_THICKNESS]);
+      expect(Constants.OVERLAY_TEXT_OUTLINE_THICKNESS).toBeCloseTo(parseFloat(Constants.TEXT_SIZE_BODY) * 0.14);
     });
 
     // VIEW-11
-    it('is as tall as the body text, which is the height of the label', () => {
-      const label = layerOf<FakeText>(HudSystem.createEliminatedLabel(scene, 'Eliminado'));
+    it('is as tall as a body text', () => {
+      const label = createOverlay();
 
-      expect(label.fontSize).toBe(`${Constants.ELIMINATED_LABEL_SIZE}px`);
+      expect(label.fontSize).toBe(Constants.TEXT_SIZE_BODY);
+    });
+
+    // VIEW-11
+    it('is not outlined when its level has no outline', () => {
+      const text = layerOf<FakeText>(HudSystem.createText(scene, { level: 'BODY' }));
+
+      expect(text.stroke).toEqual([]);
     });
 
     // VIEW-23
     it('is hidden with the rest of the HUD', () => {
-      const label = layerOf<FakeText>(HudSystem.createEliminatedLabel(scene, 'Eliminado'));
+      const label = createOverlay();
 
       HudSystem.hide();
 

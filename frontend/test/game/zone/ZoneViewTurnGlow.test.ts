@@ -2,9 +2,9 @@ import 'phaser';
 import { describe, expect, it, vi } from 'vitest';
 import ZoneView from '@/game/zone/ZoneView';
 
-const createEliminatedLabel = vi.hoisted(() => vi.fn());
+const createText = vi.hoisted(() => vi.fn());
 
-vi.mock('@/core/HudSystem', () => ({ default: { createEliminatedLabel } }));
+vi.mock('@/core/HudSystem', () => ({ default: { createText } }));
 
 /** Runs the private glow of a zone with the pieces it reads, without building a Phaser container. */
 function showTurnGlow(leaderCombatant: object | null) {
@@ -45,7 +45,7 @@ describe('ZoneView eliminated mark', () => {
 
   /** A zone with the pieces `showEliminated` reads, without building a Phaser container. */
   function createZoneView(slotViews: object[], label: ReturnType<typeof fakeLabel>) {
-    createEliminatedLabel.mockImplementation((_scene: unknown, text: string) => Object.assign(label, { text }));
+    createText.mockImplementation((_scene: unknown, options: { text: string }) => Object.assign(label, { text: options.text }));
 
     return {
       slots: [slotViews],

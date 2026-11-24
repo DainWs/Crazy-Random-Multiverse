@@ -107,7 +107,7 @@ class ZoneView extends Phaser.GameObjects.Container {
       this.eliminatedMarks.push(slotView.showEliminatedVeil());
     }
 
-    const label = HudSystem.createEliminatedLabel(this.scene, getText('ui.game.eliminated'));
+    const label = HudSystem.createText(this.scene, { level: 'OVERLAY', accent: 'ELIMINATED', text: getText('ui.game.eliminated') });
     const center = this.drawnCenter();
     label.layer.setOrigin(0.5, 0.5);
     label.container.setPosition(center.x, center.y);

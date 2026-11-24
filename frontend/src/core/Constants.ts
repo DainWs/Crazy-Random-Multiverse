@@ -230,11 +230,9 @@ export const ELIMINATED_VEIL_ALPHA = 0.8;
 /** Width in board-space units of the border around each veiled slot of the zone of an eliminated player (VIEW-11). */
 export const ELIMINATED_VEIL_BORDER_WIDTH = 3;
 
-/** Height in pixels of the label "Eliminado" over the zone of an eliminated player, with the window at 1920 by 1080 and zoom 1 (VIEW-11). */
-export const ELIMINATED_LABEL_SIZE = 24;
-
-/** Thickness of the black outline of the label "Eliminado", as a fraction of the height of the text (VIEW-11). */
-export const ELIMINATED_LABEL_OUTLINE_FRACTION = 0.14;
+/** Thickness in pixels of the black outline of the texts drawn over the board, such as the label "Eliminado": 14% of the
+ * height of a body text, with the window at 1920 by 1080 and zoom 1 (VIEW-11). */
+export const OVERLAY_TEXT_OUTLINE_THICKNESS = 3.36;
 
 /** Milliseconds the dark red and the label of an eliminated zone take to fade in; an exception to the scale of `VIEW-30` (VIEW-11). */
 export const ELIMINATION_VEIL_MS = 800;

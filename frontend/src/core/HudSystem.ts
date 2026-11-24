@@ -14,15 +14,7 @@ import { drawMark } from '@/game/zone/SlotMarkDrawing';
 type TextRole = { level: TextLevel; accent?: AccentRole };
 
 /** What a view asks for a text. `fontSize` and `color` are for the few texts that do not follow their level yet. */
-type TextOptions = {
-  level: TextLevel;
-  accent?: AccentRole;
-  text?: string;
-  fontSize?: string;
-  fontStyle?: string;
-  color?: PaletteColor;
-  hasOutline?: boolean;
-};
+type TextOptions = { level: TextLevel; accent?: AccentRole; text?: string; fontSize?: string; fontStyle?: string; color?: PaletteColor };
 
 type ButtonOptions = { role: ButtonRole; text: string };
 
@@ -161,11 +153,6 @@ class HudSystem {
     return this.spectatorLabel;
   }
 
-  /** The label of an eliminated zone (VIEW-11): the text of its accent with a black outline, over the veils of the slots. */
-  public static createEliminatedLabel(scene: Phaser.Scene, text: string): TextPart {
-    return this.createText(scene, { level: 'BODY', accent: 'ELIMINATED', text, hasOutline: true });
-  }
-
   /** The panel of the result and its lines, drawn with the same pieces but apart from the HUD: `hide` does not touch them (VIEW-23). */
   public static createResult(scene: Phaser.Scene): ResultParts {
     return {
@@ -219,10 +206,10 @@ class HudSystem {
   }
 
   private static newText(scene: Phaser.Scene, options: TextOptions): TextPart {
-    const { level, accent, text = '', fontSize, fontStyle, color, hasOutline } = options;
+    const { level, accent, text = '', fontSize, fontStyle, color } = options;
     const layer = scene.add.text(0, 0, text, { resolution: Constants.RENDER_SCALE });
     const styleText = (target: Phaser.GameObjects.Text, skin: HudSkin, role: TextRole) => {
-      this.styleText(target, skin, role, { fontSize, fontStyle, color, hasOutline });
+      this.styleText(target, skin, role, { fontSize, fontStyle, color });
     };
 
     const role: TextRole = { level, accent };
@@ -256,7 +243,7 @@ class HudSystem {
     text: Phaser.GameObjects.Text,
     skin: HudSkin,
     role: TextRole,
-    overrides: { fontSize?: string; fontStyle?: string; color?: PaletteColor; hasOutline?: boolean }
+    overrides: { fontSize?: string; fontStyle?: string; color?: PaletteColor }
   ) {
     const look = skin.texts.get(role.level)!;
     const color = role.accent ? skin.accents.get(role.accent)!.color : (overrides.color ?? look.color);
@@ -266,8 +253,8 @@ class HudSystem {
     text.setFontStyle(overrides.fontStyle ?? look.fontStyle ?? '');
     text.setColor(paletteText(color));
 
-    if (overrides.hasOutline) {
-      text.setStroke(paletteText('TEXT_OUTLINE'), Constants.ELIMINATED_LABEL_SIZE * Constants.ELIMINATED_LABEL_OUTLINE_FRACTION);
+    if (look.outline) {
+      text.setStroke(paletteText(look.outline.color), look.outline.thickness);
     }
   }
 

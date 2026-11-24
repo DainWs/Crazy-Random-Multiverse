@@ -3,7 +3,7 @@ import * as Constants from '@/core/Constants';
 
 type PanelRole = 'HUD' | 'NOTICE';
 type ButtonRole = 'PRIMARY' | 'DESTRUCTIVE' | 'NEUTRAL';
-type TextLevel = 'TITLE' | 'BODY' | 'LABEL' | 'NUMBERS';
+type TextLevel = 'TITLE' | 'BODY' | 'LABEL' | 'NUMBERS' | 'OVERLAY';
 /** The marks of the board the HUD draws over the slots (VIEW-58), each one a kind of drawing. */
 type MarkKind =
   | 'OWN_ZONE'
@@ -33,11 +33,18 @@ type ButtonLook = {
   text: PaletteColor;
 };
 
+/** The line around the letters of a text that is drawn over the board, where no panel is behind it. */
+type OutlineLook = {
+  color: PaletteColor;
+  thickness: number;
+};
+
 type TextLook = {
   fontFamily: string;
   fontSize: string;
   fontStyle?: string;
   color: PaletteColor;
+  outline?: OutlineLook;
 };
 
 /** The colors of a mark: its line or frame, and the fill or disc it has, when it has one. */
@@ -80,7 +87,16 @@ const DEFAULT_HUD_SKIN: HudSkin = {
     ['TITLE', { fontFamily: DEFAULT_FONT_FAMILY, fontSize: Constants.TEXT_SIZE_TITLE, fontStyle: 'bold', color: 'HUD_TEXT' }],
     ['BODY', { fontFamily: DEFAULT_FONT_FAMILY, fontSize: Constants.TEXT_SIZE_BODY, color: 'HUD_TEXT' }],
     ['LABEL', { fontFamily: DEFAULT_FONT_FAMILY, fontSize: Constants.TEXT_SIZE_LABEL, color: 'HUD_TEXT' }],
-    ['NUMBERS', { fontFamily: DEFAULT_FONT_FAMILY, fontSize: Constants.TEXT_SIZE_NUMBERS, fontStyle: 'bold', color: 'HUD_TEXT' }]
+    ['NUMBERS', { fontFamily: DEFAULT_FONT_FAMILY, fontSize: Constants.TEXT_SIZE_NUMBERS, fontStyle: 'bold', color: 'HUD_TEXT' }],
+    [
+      'OVERLAY',
+      {
+        fontFamily: DEFAULT_FONT_FAMILY,
+        fontSize: Constants.TEXT_SIZE_BODY,
+        color: 'HUD_TEXT',
+        outline: { color: 'TEXT_OUTLINE', thickness: Constants.OVERLAY_TEXT_OUTLINE_THICKNESS }
+      }
+    ]
   ]),
   accents: new Map<AccentRole, AccentLook>([
     ['LOCAL_TURN', { color: 'HUD_TEXT_LOCAL_TURN', alpha: 1 }],
@@ -106,5 +122,18 @@ const DEFAULT_HUD_SKIN: HudSkin = {
   ])
 };
 
-export type { AccentLook, AccentRole, ButtonLook, ButtonRole, HudSkin, MarkKind, MarkLook, PanelLook, PanelRole, TextLevel, TextLook };
+export type {
+  AccentLook,
+  AccentRole,
+  ButtonLook,
+  ButtonRole,
+  HudSkin,
+  MarkKind,
+  MarkLook,
+  OutlineLook,
+  PanelLook,
+  PanelRole,
+  TextLevel,
+  TextLook
+};
 export { DEFAULT_HUD_SKIN };
