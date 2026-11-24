@@ -231,18 +231,26 @@ describe('HudSystem', () => {
     // VIEW-28
     it('goes back from the fill it has reached when the pointer leaves before the change ends', () => {
       const button = layerOf<FakeText>(HudSystem.createButton(scene, { role: 'NEUTRAL', text: 'No' }));
+      const atRest = button.background;
+      let startedFrom = -1;
       scene.tweens.add = vi.fn((config: TweenConfig) => {
-        tweens.push(config);
-        (config.targets as { value: number }).value = 0.5;
-        config.onUpdate?.();
+        const share = config.targets as { value: number };
+
+        if (tweens.length === 0) {
+          tweens.push(config);
+          share.value = 0.5;
+          config.onUpdate?.();
+        } else {
+          startedFrom = share.value;
+          endAtOnce(config);
+        }
       }) as never;
 
       button.listeners.get('pointerover')!();
       const halfWay = button.background;
       button.listeners.get('pointerout')!();
 
-      expect(halfWay).toBe('#3d566f');
-      expect(scene.tweens.killTweensOf).toHaveBeenCalledTimes(2);
+      expect([halfWay, startedFrom, button.background]).toEqual(['#3d566f', 0.5, atRest]);
     });
 
     // VIEW-28
