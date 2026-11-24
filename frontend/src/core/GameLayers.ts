@@ -1,4 +1,4 @@
-/** The layers of the canvas of the game, from the bottom up as they are drawn today. What is drawn over what is `VIEW-68`
+/** The layers of the canvas of the game, from the bottom up. What is drawn over what is `VIEW-68`
  * (`docs/specs/ui/draw-order.md`); the inside of the board, from its table to its labels, is the order of its container. */
 const LAYER_NAMES = [
   'SURROUNDINGS',
@@ -9,10 +9,9 @@ const LAYER_NAMES = [
   'COMBAT_TEXTS',
   'HUD',
   'SIDE_PANEL',
-  'RESULT',
-  'LEAVE_BUTTON',
+  'NOTICES',
   'DIALOGS',
-  'NOTICES'
+  'RESULT'
 ] as const;
 
 type LayerName = (typeof LAYER_NAMES)[number];

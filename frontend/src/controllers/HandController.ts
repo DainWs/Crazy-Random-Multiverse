@@ -17,7 +17,6 @@ class HandController {
   public init() {
     this.handView = new HandView(this.scene);
 
-    this.scene.children.add(this.handView);
     this.scene.input.on('gameout', this.onGameOut.bind(this));
     this.scene.input.on('gameover', () => this.handView.enableCardListeners());
   }

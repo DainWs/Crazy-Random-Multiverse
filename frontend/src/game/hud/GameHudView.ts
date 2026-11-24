@@ -120,7 +120,7 @@ class GameHudView {
             scene.getLayer('HUD').add(element.container);
         }
         this.leaveButton.setScrollFactor(0);
-        scene.getLayer('LEAVE_BUTTON').add(this.leaveButton.container);
+        scene.getLayer('HUD').add(this.leaveButton.container);
         this.applyZoom();
         this.listenToPreRender();
         this.scene.input.keyboard?.on('keydown', this.onKeyDown, this);
@@ -415,7 +415,8 @@ class GameHudView {
         return button;
     }
 
-    private closeConfirmDialog() {
+    /** The result closes the dialog without an answer when its veil starts, since a dialog that is not seen would still take the keys (VIEW-23). */
+    public closeConfirmDialog() {
         this.confirmDialog?.destroy();
         this.confirmDialog = null;
         this.focusFrame = null;

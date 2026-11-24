@@ -226,6 +226,19 @@ describe('GameHudView', () => {
     SettingsSystem.closeHelp();
   });
 
+  // VIEW-23
+  describe('closeConfirmDialog', () => {
+    it('closes the dialog without answering it', () => {
+      store.playerWithTurn = { code: 'p1', name: 'One' };
+      hud.refresh(true);
+      surrenderButton().click();
+
+      hud.closeConfirmDialog();
+
+      expect([containers[0].destroyed, onSurrender.mock.calls.length]).toEqual([true, 0]);
+    });
+  });
+
   // VIEW-60
   describe('corner buttons', () => {
     const menuButton = () => shapes[1];
