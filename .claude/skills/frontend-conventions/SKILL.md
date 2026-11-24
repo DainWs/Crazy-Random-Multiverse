@@ -299,11 +299,11 @@ The darkening of the accessible mode (`VIEW-45`) is drawn by `ScenerySystem` wit
 
 ### Layers
 
-What is drawn over what is `VIEW-68` (`docs/specs/ui/draw-order.md`). Each of its layers has a name, instead of the depths spread over `core/Constants.ts`: making it is Phase 11.9 of `docs/roadmap/roadmap.md`, which checks first what the `Layer` of Phaser 4 allows with containers, with the input of the pointer across layers, with the scroll factor and with `HandView` following the camera (`docs/guides/phaser4-troubleshooting.md`). Decided by the product owner on 2026-11-22 and 2026-11-23.
+What is drawn over what is `VIEW-68` (`docs/specs/ui/draw-order.md`). Each of its layers has a name, created by `createGameLayers` (`core/GameLayers.ts`) in the order of the draw order, bottom to top, and a view puts its objects in one with `scene.getLayer(name)`, instead of the depths that were spread over `core/Constants.ts`. Decided by the product owner on 2026-11-22 and 2026-11-23.
 
-- **Today.** The button to leave and the confirmation dialog are drawn over the result (`LEAVE_BUTTON_DEPTH`, `CONFIRM_DIALOG_DEPTH`); the notices and the message of a rejected action (`TURN_NOTICE_DEPTH`, `REJECTION_MESSAGE_DEPTH`) are over the confirmation dialog; and each card of the hand takes its depth in `HandView`, under the HUD by depth (`499` against `HUD_DEPTH`), while whether the pointer reaches a button of the HUD over a card of the hand is checked in Phase 11.9. `VIEW-68` changes the three.
+- **What a `Layer` allows.** Phaser 4 gives a `Layer` no transform, no scroll factor and no input of its own, it can hold containers, and it cannot be inside a container. So the parts that must stay put when the camera pans are containers with their own scroll factor, and `HandView` keeps following the camera inside its layer (`docs/guides/phaser4-troubleshooting.md`).
 - **What stays.** The texts of combat are over the hand, and a dragged card is over the board and the hand and under the texts of combat (`VIEW-68`). Decided by the product owner on 2026-11-23.
-- **The pointer follows the layers.** What is seen on top is what is clicked. `InteractiveObjectManager.getTopGameObjectAtCursor` compares the `depth` of the objects today, which does not tell which is on top across layers, so it follows the order of the layers instead. Decided by the product owner on 2026-11-23.
+- **The pointer follows the layers.** What is seen on top is what is clicked. `InteractiveObjectManager.getTopGameObjectAtCursor` follows the draw order of the camera (`camera.renderList`), which tells which object is on top across layers, and not the `depth` of the objects. Decided by the product owner on 2026-11-23.
 - **`hide()` stays.** The order of the layers puts the result over the HUD, but `VIEW-23` asks that the HUD is not drawn at all, not that it is under the veil.
 
 ### The two systems
@@ -362,7 +362,7 @@ Decided by the product owner on 2026-11-22.
 - **Its parts.** The parts of the battlefield of `FX-10`: the surface under the zones, its edge, its grid, its sides and its legs (`VIEW-57`), and what is seen around it. The zones, the slots and the cards are not its parts, since the battlefield does not change them (`FX-10`).
 - **The surroundings.** Today what is seen around the table is the background image of the page (the `background-image` of `html` and `body` in `App.vue`), which the menus share. `createBattlefield` draws it in Phaser, so a skin of the battlefield changes it and the menus keep the background of the page. The skin says whether its surroundings are fixed on the screen or move with the camera (`VIEW-68`, `FX-10`): the default ones, the gold background of today, are fixed on the screen, as today, and their image is loaded when the game starts (`scenes/Preloader.ts`). Decided by the product owner on 2026-11-23.
 - **The darkening of the accessible mode** (`VIEW-45`). `createBattlefield` draws it, with no skin, over the whole window and under the table, and over the effect layer behind the table once it exists (`VIEW-68`). Today it is the background color of the camera (`GameScene.init`), under the whole canvas, which the surroundings would cover once Phaser draws them.
-- **Mode and skin.** The mode of the board picks how the battlefield is drawn, with `BattlefieldViewStrategy` and its dispatcher (section 3), and the skin only gives its values. The mode is `battlefieldType`, which today is in `domain/BattlefieldSkin` (`battlefield.skin.battlefieldType`) and moves to `domain/Battlefield` with the value it has today, while the skin leaves the domain: it is a preference of the player, not game state (`FX-12`).
+- **Mode and skin.** The mode of the board picks how the battlefield is drawn, with `BattlefieldViewStrategy` and its dispatcher (section 3), and the skin only gives its values. The mode is `battlefieldType`, which is in `domain/Battlefield`, while the skin is not in the domain: it is a preference of the player, not game state (`FX-12`).
 - **No `hide()` nor `show()`**: no rule hides the battlefield, and the result leaves it under its veil (`VIEW-23`).
 
 Decided by the product owner on 2026-11-22.
@@ -390,4 +390,4 @@ Event confirmed by the server (CON-17)
 
 ### Migration
 
-The steps from the code of today to these systems are Phase 11.9 of `docs/roadmap/roadmap.md`, in order. Decided by the product owner on 2026-11-22.
+The steps from the code that had the depths and the HTML elements to these systems were Phase 11.9 of `docs/roadmap/roadmap.md`. Decided by the product owner on 2026-11-22.
