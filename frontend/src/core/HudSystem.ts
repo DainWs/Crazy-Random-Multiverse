@@ -11,7 +11,7 @@ import { playMotion } from '@/core/visual_effects/Motion';
 type TextRole = { level: TextLevel; accent?: AccentRole };
 
 /** What a view asks for a text. `fontSize` and `color` are for the few texts that do not follow their level yet. */
-type TextOptions = { level: TextLevel; accent?: AccentRole; text?: string; fontSize?: string; color?: PaletteColor };
+type TextOptions = { level: TextLevel; accent?: AccentRole; text?: string; fontSize?: string; fontStyle?: string; color?: PaletteColor };
 
 type ButtonOptions = { role: ButtonRole; text: string };
 
@@ -23,6 +23,9 @@ type FocusFramePart = SkinnedPart<HudSkin, Phaser.GameObjects.Rectangle, 'FOCUS'
 
 /** What every part shows of itself to the system, whatever its layer and role. */
 type KeptPart = { restyle: (skin: HudSkin) => void; hide: () => void; show: () => void };
+
+/** The texts of the side panel of a card that exist once: its name, the line that says it can attack, and its description. */
+type CardSidePanelParts = { name: TextPart; canAttack: TextPart; description: TextPart };
 
 /** The pieces of the result: its panel and its three lines. */
 type ResultParts = { panel: PanelPart; title: TextPart; winner: TextPart; countdown: TextPart };
@@ -46,6 +49,7 @@ class HudSystem {
   private static turnPanel?: PanelPart;
   private static spectatorLabel?: TextPart;
   private static menuButton?: MenuButtonPart;
+  private static cardSidePanel?: CardSidePanelParts;
 
   public static getSkin(): HudSkin {
     return this.skin;
@@ -104,6 +108,21 @@ class HudSystem {
     );
 
     return this.menuButton;
+  }
+
+  /** The texts of the side panel of a card (VIEW-14, VIEW-59), the same ones on every call until they are destroyed. The panel
+   * keeps the colors of `Palette` for its background and its shadow, which have no piece yet (section 11 of the conventions). */
+  public static getCardSidePanel(scene: Phaser.Scene): CardSidePanelParts {
+    if (!this.cardSidePanel) {
+      const name = this.createText(scene, { level: 'BODY', fontStyle: 'bold', color: 'TOOLTIP_NAME' });
+      const canAttack = this.createText(scene, { level: 'LABEL', color: 'TOOLTIP_CAN_ATTACK' });
+      const description = this.createText(scene, { level: 'LABEL', color: 'TOOLTIP_DESCRIPTION' });
+
+      this.cardSidePanel = { name, canAttack, description };
+      name.whenDestroyed(() => { this.cardSidePanel = undefined; });
+    }
+
+    return this.cardSidePanel;
   }
 
   /** The label of a spectator (VIEW-28), the same part on every call until it is destroyed. */
@@ -169,10 +188,10 @@ class HudSystem {
   }
 
   private static newText(scene: Phaser.Scene, options: TextOptions): TextPart {
-    const { level, accent, text = '', fontSize, color } = options;
+    const { level, accent, text = '', fontSize, fontStyle, color } = options;
     const layer = scene.add.text(0, 0, text, { resolution: Constants.RENDER_SCALE });
     const styleText = (target: Phaser.GameObjects.Text, skin: HudSkin, role: TextRole) => {
-      this.styleText(target, skin, role, { fontSize, color });
+      this.styleText(target, skin, role, { fontSize, fontStyle, color });
     };
 
     const role: TextRole = { level, accent };
@@ -206,14 +225,14 @@ class HudSystem {
     text: Phaser.GameObjects.Text,
     skin: HudSkin,
     role: TextRole,
-    overrides: { fontSize?: string; color?: PaletteColor }
+    overrides: { fontSize?: string; fontStyle?: string; color?: PaletteColor }
   ) {
     const look = skin.texts.get(role.level)!;
     const color = role.accent ? skin.accents.get(role.accent)!.color : (overrides.color ?? look.color);
 
     text.setFontFamily(look.fontFamily);
     text.setFontSize(overrides.fontSize ?? look.fontSize);
-    text.setFontStyle(look.fontStyle ?? '');
+    text.setFontStyle(overrides.fontStyle ?? look.fontStyle ?? '');
     text.setColor(paletteText(color));
   }
 
@@ -292,5 +311,5 @@ class HudSystem {
   }
 }
 
-export type { ButtonPart, FocusFramePart, MenuButtonPart, PanelPart, ResultParts, TextOptions, TextPart, TextRole };
+export type { ButtonPart, CardSidePanelParts, FocusFramePart, MenuButtonPart, PanelPart, ResultParts, TextOptions, TextPart, TextRole };
 export default HudSystem;

@@ -1,4 +1,5 @@
 import type { GameScene } from "@/scenes/Game";
+import type { CardSidePanelParts, TextOptions, TextPart } from "@/core/HudSystem";
 import type Card from "@/domain/Card";
 import type CardView from "@/game/cards/CardView";
 import type { CardTooltip } from "@/game/cards/tooltip";
@@ -7,13 +8,13 @@ import Phaser from "phaser";
 import { CARD_WIDTH, CARD_HEIGHT } from "@/game/cards/CardDimensions";
 import { createCardArtwork } from "@/game/cards/CardArtwork";
 import { getText } from "@/core/Texts";
+import HudSystem from "@/core/HudSystem";
 import { RENDER_SCALE, TOOLTIP_CLOSE_WAIT_MS, TOOLTIP_DEPTH, TOOLTIP_SLIDE_DISTANCE } from "@/core/Constants";
 import { calculateScreenFit, toLogicalScreen } from "@/core/cameras/CameraCalculations";
 import TooltipLayout from "@/game/cards/tooltip/TooltipLayout";
 import type { TooltipSide } from "@/game/cards/tooltip/TooltipLayout";
 import { playMotion } from "@/core/visual_effects/Motion";
 import { paletteFill, paletteText } from "@/game/utils/Palette";
-import { TEXT_SIZE_BODY, TEXT_SIZE_LABEL, TEXT_SIZE_NUMBERS, UI_FONT_FAMILY } from "@/core/Constants";
 import { equipmentValueLines } from "@/game/cards/EquipmentValueLines";
 import ZoneSlotView from "@/game/zone/ZoneSlotView";
 
@@ -31,13 +32,9 @@ const ATTACK_LINE_GAP = PADDING / 2;
 const DESCRIPTION_GAP = PADDING * 1.5;
 
 
-const NAME_SHADOW: Phaser.Types.GameObjects.Text.TextShadow = { 
-  offsetX: 2, offsetY: 2, 
-  color: paletteText('TEXT_OUTLINE'), 
-  blur: 2, 
-  stroke: true, 
-  fill: true 
-};
+/** Offset and blur in px of the shadow of the name of a card. */
+const NAME_SHADOW_OFFSET = 2;
+const NAME_SHADOW_BLUR = 2;
 
 /** An own card of the board that can attack on the turn of the board shown, the same condition as its cyan frame (VIEW-59). */
 function canAttackThisTurn(cardView: CardView): boolean {
@@ -57,7 +54,8 @@ class GlobalCardTooltipView extends Phaser.GameObjects.Container implements Card
   private nameText: Phaser.GameObjects.Text;
   private canAttackText: Phaser.GameObjects.Text;
   private descriptionText: Phaser.GameObjects.Text;
-  private equipmentTexts: Phaser.GameObjects.Text[] = [];
+  private sidePanel: CardSidePanelParts;
+  private equipmentParts: TextPart[] = [];
 
   private readonly layout = new TooltipLayout();
   private side: TooltipSide = 'RIGHT';
@@ -105,27 +103,23 @@ class GlobalCardTooltipView extends Phaser.GameObjects.Container implements Card
   private initDescriptionContainer() {
     this.descriptionContainer = this.scene.add.container(0, 0);
 
-    this.nameText = this.createText(TEXT_SIZE_BODY, paletteText('TOOLTIP_NAME'), 'bold', NAME_SHADOW);
+    this.sidePanel = HudSystem.getCardSidePanel(this.scene);
+    this.nameText = this.centered(this.sidePanel.name.layer);
+    this.nameText.setShadow(NAME_SHADOW_OFFSET, NAME_SHADOW_OFFSET, paletteText('TEXT_OUTLINE'), NAME_SHADOW_BLUR, true, true);
     this.nameText.setStroke(paletteText('TEXT_OUTLINE'), 5);
 
-    this.canAttackText = this.createText(TEXT_SIZE_LABEL, paletteText('TOOLTIP_CAN_ATTACK'), 'normal');
+    this.canAttackText = this.centered(this.sidePanel.canAttack.layer);
     this.canAttackText.setText(getText('ui.card.can_attack'));
 
-    this.descriptionText = this.createText(TEXT_SIZE_LABEL, paletteText('TOOLTIP_DESCRIPTION'), 'normal');
+    this.descriptionText = this.centered(this.sidePanel.description.layer);
     this.descriptionText.setLineSpacing(6);
 
-    this.descriptionContainer.add([this.nameText, this.canAttackText, this.descriptionText]);
+    const { name, canAttack, description } = this.sidePanel;
+    this.descriptionContainer.add([name.container, canAttack.container, description.container]);
   }
 
-  private createText(fontSize: string, color: string, fontStyle: string, shadow?: Phaser.Types.GameObjects.Text.TextShadow) {
-    const text = this.scene.add.text(0, 0, "", {
-      fontFamily: UI_FONT_FAMILY,
-      fontSize,
-      color,
-      fontStyle,
-      align: 'center',
-      shadow
-    });
+  private centered(text: Phaser.GameObjects.Text): Phaser.GameObjects.Text {
+    text.setAlign('center');
     text.setOrigin(0.5, 0);
     return text;
   }
@@ -298,7 +292,7 @@ class GlobalCardTooltipView extends Phaser.GameObjects.Container implements Card
     const { card } = cardView;
 
     this.nameText.setText(getText(card.name));
-    this.canAttackText.setVisible(canAttackThisTurn(cardView));
+    this.sidePanel.canAttack.container.setVisible(canAttackThisTurn(cardView));
     this.descriptionText.setText(getText(card.description));
     this.descriptionText.setWordWrapWidth((this.currentWidth - PADDING * 4) / this.contentScale);
 
@@ -308,7 +302,7 @@ class GlobalCardTooltipView extends Phaser.GameObjects.Container implements Card
   private alignDescriptionText(card: Card) {
     this.nameText.setPosition(0, 0);
     this.canAttackText.setPosition(0, this.nameText.y + this.nameText.height + ATTACK_LINE_GAP);
-    const textAbove = this.canAttackText.visible ? this.canAttackText : this.nameText;
+    const textAbove = this.sidePanel.canAttack.container.visible ? this.canAttackText : this.nameText;
     this.descriptionText.setPosition(0, textAbove.y + textAbove.height + DESCRIPTION_GAP);
 
     this.clearEquipmentTexts();
@@ -320,8 +314,8 @@ class GlobalCardTooltipView extends Phaser.GameObjects.Container implements Card
   }
 
   private clearEquipmentTexts() {
-    this.equipmentTexts.forEach(textElement => textElement.destroy());
-    this.equipmentTexts = [];
+    this.equipmentParts.forEach(part => part.destroy());
+    this.equipmentParts = [];
   }
 
   private renderEquipment(equipmentCard: Card, startYPosition: number): number {
@@ -335,27 +329,28 @@ class GlobalCardTooltipView extends Phaser.GameObjects.Container implements Card
   }
 
   private renderEquipmentName(equipmentName: string, startYPosition: number): number {
-    const equipmentNameText = this.createText(TEXT_SIZE_LABEL, paletteText('TOOLTIP_EQUIPMENT_NAME'), 'normal');
+    const equipmentNameText = this.createEquipmentText({ level: 'LABEL', color: 'TOOLTIP_EQUIPMENT_NAME' });
     equipmentNameText.setText(`${getText('ui.card.equipment')} ${equipmentName}`);
     equipmentNameText.setStroke(paletteText('TEXT_OUTLINE'), 2);
     equipmentNameText.setPosition(0, startYPosition);
-    this.addEquipmentText(equipmentNameText);
     return startYPosition + equipmentNameText.height + 6;
   }
 
   private renderEquipmentStat(line: EquipmentValueLine, startYPosition: number): number {
-    const statColor = line.value >= 0 ? paletteText('TOOLTIP_POSITIVE') : paletteText('TOOLTIP_NEGATIVE');
-    const statTextElement = this.createText(TEXT_SIZE_NUMBERS, statColor, 'bold');
+    const statColor = line.value >= 0 ? 'TOOLTIP_POSITIVE' : 'TOOLTIP_NEGATIVE';
+    const statTextElement = this.createEquipmentText({ level: 'NUMBERS', color: statColor });
     statTextElement.setText(line.text);
     statTextElement.setStroke(paletteText('TEXT_OUTLINE'), 3);
     statTextElement.setPosition(0, startYPosition);
-    this.addEquipmentText(statTextElement);
     return startYPosition + statTextElement.height + 2;
   }
 
-  private addEquipmentText(textElement: Phaser.GameObjects.Text) {
-    this.descriptionContainer.add(textElement);
-    this.equipmentTexts.push(textElement);
+  private createEquipmentText(options: TextOptions): Phaser.GameObjects.Text {
+    const part = HudSystem.createText(this.scene, options);
+    this.descriptionContainer.add(part.container);
+    this.equipmentParts.push(part);
+
+    return this.centered(part.layer);
   }
 }
 

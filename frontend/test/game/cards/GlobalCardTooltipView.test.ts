@@ -157,7 +157,7 @@ function createSlot(ready: boolean): ZoneSlotView {
 
 // VIEW-59
 describe('GlobalCardTooltipView attack line', () => {
-  let tooltip: Record<string, unknown> & { canAttackText: FakeText };
+  let tooltip: Record<string, unknown> & { sidePanel: { canAttack: { container: FakeText } } };
 
   const describeCard = (parentContainer: unknown) => {
     const card = { name: 'card.warrior.0.name', description: 'card.warrior.0.description', equipment: [] };
@@ -170,10 +170,11 @@ describe('GlobalCardTooltipView attack line', () => {
       nameText: createFakeText(),
       canAttackText: createFakeText(),
       descriptionText: createFakeText(),
-      equipmentTexts: [],
+      sidePanel: { canAttack: { container: createFakeText() } },
+      equipmentParts: [],
       currentWidth: 480,
       contentScale: 1
-    } as unknown as Record<string, unknown> & { canAttackText: FakeText };
+    } as unknown as Record<string, unknown> & { sidePanel: { canAttack: { container: FakeText } } };
     for (const name of ['alignDescriptionText', 'clearEquipmentTexts']) {
       tooltip[name] = (...args: unknown[]) => panel[name].call(tooltip, ...args);
     }
@@ -182,19 +183,19 @@ describe('GlobalCardTooltipView attack line', () => {
   it('shows the line for a card whose slot has the cyan frame', () => {
     describeCard(createSlot(true));
 
-    expect(tooltip.canAttackText.visible).toBe(true);
+    expect(tooltip.sidePanel.canAttack.container.visible).toBe(true);
   });
 
   it('hides the line for a card of the board that cannot attack', () => {
     describeCard(createSlot(false));
 
-    expect(tooltip.canAttackText.visible).toBe(false);
+    expect(tooltip.sidePanel.canAttack.container.visible).toBe(false);
   });
 
   it('hides the line for a card of the hand', () => {
     describeCard(undefined);
 
-    expect(tooltip.canAttackText.visible).toBe(false);
+    expect(tooltip.sidePanel.canAttack.container.visible).toBe(false);
   });
 
   it('puts the description right below the name without the line', () => {

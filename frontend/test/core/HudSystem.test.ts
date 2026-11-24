@@ -361,6 +361,37 @@ describe('HudSystem', () => {
     });
   });
 
+  describe('getCardSidePanel', () => {
+    // VIEW-14
+    it('gives the same texts on every call', () => {
+      const first = HudSystem.getCardSidePanel(scene);
+
+      expect(HudSystem.getCardSidePanel(scene)).toBe(first);
+    });
+
+    // VIEW-14
+    it('creates the texts again after they are destroyed', () => {
+      const first = HudSystem.getCardSidePanel(scene);
+      first.name.destroy();
+
+      expect(HudSystem.getCardSidePanel(scene)).not.toBe(first);
+    });
+
+    // VIEW-14
+    it('draws the name bold at the body level', () => {
+      const name = layerOf<FakeText>(HudSystem.getCardSidePanel(scene).name);
+
+      expect([name.fontSize, name.fontStyle]).toEqual(['24px', 'bold']);
+    });
+
+    // VIEW-59
+    it('draws the line that says the card can attack at the label level', () => {
+      const canAttack = layerOf<FakeText>(HudSystem.getCardSidePanel(scene).canAttack);
+
+      expect(canAttack.fontSize).toBe('18px');
+    });
+  });
+
   describe('hide', () => {
     // VIEW-23
     it('hides the parts of the HUD', () => {
