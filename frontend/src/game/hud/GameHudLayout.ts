@@ -58,6 +58,24 @@ class GameHudLayout {
         });
     }
 
+    /** Anchor of the top right corner of the menu button, at the corner of the screen (VIEW-60). */
+    public menuButtonAnchor(): Point2D {
+        return this.place({ x: this.screen.width - Constants.HUD_MARGIN, y: Constants.HUD_MARGIN });
+    }
+
+    /** Anchor of the top right corner of the help button, a square of `side`, at the left of the menu button (VIEW-60). */
+    public helpButtonAnchor(side: number): Point2D {
+        return this.place({
+            x: this.screen.width - Constants.HUD_MARGIN - side - Constants.HUD_CORNER_BUTTONS_GAP,
+            y: Constants.HUD_MARGIN
+        });
+    }
+
+    /** The padding at each side of a text that makes its button a square of `side` (VIEW-61). */
+    public squareButtonPadding(side: number, textWidth: number): number {
+        return (side - textWidth) / 2;
+    }
+
     private passTurnScreenAnchor(): Point2D {
         return { x: this.screen.width - Constants.HUD_MARGIN, y: this.screen.height - Constants.HUD_MARGIN };
     }

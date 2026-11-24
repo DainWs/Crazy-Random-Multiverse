@@ -139,6 +139,21 @@ export const HUD_BUTTON_GAP = 16;
 /** Padding in pixels around the text of a HUD button. */
 export const HUD_BUTTON_PADDING = { x: 12, y: 6 };
 
+/** Distance in pixels between the menu button and the help button, which is at its left until the game menu exists (VIEW-60). */
+export const HUD_CORNER_BUTTONS_GAP = 12;
+
+/** Key of the texture of the gear drawn on the menu button (VIEW-60). */
+export const GEAR_TEXTURE_KEY = 'hud-gear';
+
+/** Path of the image of the gear, loaded when the application starts. */
+export const GEAR_TEXTURE_URL = 'assets/gear.svg';
+
+/** Side in pixels of the texture the gear is drawn at, a multiple of what it is shown at so it stays sharp (VIEW-60). */
+export const GEAR_TEXTURE_SIZE = 96;
+
+/** The gear is this share of the side of the menu button (VIEW-60). */
+export const GEAR_SIDE_SHARE = 0.6;
+
 /** Depth of the game HUD: above the cards and below the messages about rejected actions. */
 export const HUD_DEPTH = 15000;
 

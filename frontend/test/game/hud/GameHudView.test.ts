@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import GameHudView from '@/game/hud/GameHudView';
 import type { GameScene } from '@/scenes/Game';
+import SettingsSystem from '@/core/SettingsSystem';
 import { HUD_MARGIN, RENDER_SCALE } from '@/core/Constants';
 
 const store = vi.hoisted(() => ({
@@ -72,6 +73,11 @@ class FakeShape {
   public height = 0;
   public setStrokeStyle() { return this; }
   public setFillStyle() { return this; }
+  private readonly listeners = new Map<string, () => void>();
+  public on(event: string, listener: () => void) { this.listeners.set(event, listener); return this; }
+  public click() { this.listeners.get('pointerup')?.(); }
+  public setDisplaySize() { return this; }
+  public setVisible() { return this; }
   public setPosition(x: number, y: number) { this.x = x; this.y = y; return this; }
   public setSize(width: number, height: number) { this.width = width; this.height = height; return this; }
   public scale = 1;
@@ -103,6 +109,7 @@ class FakeContainer {
   public setScrollFactor() { return this; }
   public setDepth() { return this; }
   public once(_event: string, listener: () => void) { this.listeners.push(listener); return this; }
+  public add() { return this; }
   public setScale(scale: number) { this.scale = scale; this.layer()?.setScale(scale); return this; }
   public setPosition(x: number, y: number) { this.x = x; this.y = y; this.layer()?.setPosition(x, y); return this; }
   public setAlpha(alpha: number) { this.layer()?.setAlpha?.(alpha); return this; }
@@ -198,6 +205,7 @@ describe('GameHudView', () => {
           shapes.push(fake);
           return fake;
         },
+        image: () => new FakeShape(),
         container: (_x: number, _y: number, children: unknown[]) => {
           const fake = new FakeContainer(children);
           if (children.length > 1) {
@@ -213,6 +221,30 @@ describe('GameHudView', () => {
 
   afterEach(() => {
     hud.destroy();
+    SettingsSystem.closePanel();
+    SettingsSystem.closeHelp();
+  });
+
+  // VIEW-60
+  describe('corner buttons', () => {
+    const menuButton = () => shapes[1];
+    const helpButton = () => texts[5];
+
+    it('opens the settings screen with the gear', () => {
+      menuButton().click();
+
+      expect(SettingsSystem.panelOpen.value).toBe(true);
+    });
+
+    it('opens the help panel with the help button', () => {
+      helpButton().click();
+
+      expect(SettingsSystem.helpOpen.value).toBe(true);
+    });
+
+    it('shows the question mark on the help button', () => {
+      expect(helpButton().text).toBe('?');
+    });
   });
 
   // UI-3

@@ -36,13 +36,27 @@ class FakeText {
   public on(event: string, listener: Listener) { this.listeners.set(event, listener); return this; }
 }
 
+class FakeImage {
+  public visible = true;
+  public displaySize: number[] = [];
+
+  public setDisplaySize(width: number, height: number) { this.displaySize = [width, height]; return this; }
+  public setVisible(visible: boolean) { this.visible = visible; return this; }
+}
+
 class FakeRectangle {
+  public width = 0;
+  public height = 0;
+  public readonly listeners = new Map<string, Listener>();
   public fill = 0;
   public alpha = 1;
   public stroke: unknown[] | undefined;
   public visible = true;
 
-  public setFillStyle(fill: number, alpha: number) { this.fill = fill; this.alpha = alpha; return this; }
+  public setFillStyle(fill: number, alpha: number = 1) { this.fill = fill; this.alpha = alpha; return this; }
+  public setOrigin() { return this; }
+  public setInteractive() { return this; }
+  public on(event: string, listener: Listener) { this.listeners.set(event, listener); return this; }
   public setStrokeStyle(...stroke: unknown[]) { this.stroke = stroke.length > 0 ? stroke : undefined; return this; }
   public setVisible(visible: boolean) { this.visible = visible; return this; }
 }
@@ -53,6 +67,7 @@ class FakeContainer {
   public constructor(public children: unknown[]) {}
 
   public once(_event: string, listener: Listener) { this.listeners.push(listener); return this; }
+  public add() { return this; }
   public destroy() { this.listeners.forEach((listener) => listener()); }
 }
 
@@ -61,6 +76,7 @@ describe('HudSystem', () => {
   let scene: Phaser.Scene;
   let tweens: TweenConfig[];
   let containers: FakeContainer[];
+  let images: FakeImage[];
 
   /** A tween that ends at once at its final value, so what it leaves is what the button shows when the change is over. */
   const endAtOnce = (config: TweenConfig) => {
@@ -75,10 +91,17 @@ describe('HudSystem', () => {
   beforeEach(() => {
     tweens = [];
     containers = [];
+    images = [];
     scene = {
       add: {
         text: (x: number, y: number, text: string, style: Record<string, unknown>) => new FakeText(x, y, text, style),
-        rectangle: () => new FakeRectangle(),
+        rectangle: (_x: number, _y: number, width: number, height: number) => Object.assign(new FakeRectangle(), { width, height }),
+        image: () => {
+          const image = new FakeImage();
+          images.push(image);
+
+          return image;
+        },
         container: (_x: number, _y: number, children: unknown[]) => {
           const container = new FakeContainer(children);
           containers.push(container);
@@ -286,6 +309,55 @@ describe('HudSystem', () => {
       const label = layerOf<FakeText>(HudSystem.getSpectatorLabel(scene));
 
       expect(label.color).toBe(HudSystem.accentColor('SPECTATING'));
+    });
+  });
+
+  describe('getMenuButton', () => {
+    // VIEW-60
+    it('gives the same menu button on every call', () => {
+      const first = HudSystem.getMenuButton(scene, 38);
+
+      expect(HudSystem.getMenuButton(scene, 38)).toBe(first);
+    });
+
+    // VIEW-60
+    it('creates the menu button again after it is destroyed', () => {
+      const first = HudSystem.getMenuButton(scene, 38);
+      first.destroy();
+
+      expect(HudSystem.getMenuButton(scene, 38)).not.toBe(first);
+    });
+
+    // VIEW-60
+    it('draws a square of the side asked for', () => {
+      const square = layerOf<FakeRectangle>(HudSystem.getMenuButton(scene, 38));
+
+      expect([square.width, square.height]).toEqual([38, 38]);
+    });
+
+    // VIEW-60
+    it('draws the gear at 60% of the side', () => {
+      HudSystem.getMenuButton(scene, 50);
+
+      expect(images[0].displaySize).toEqual([30, 30]);
+    });
+
+    // VIEW-23
+    it('hides the gear with the HUD', () => {
+      HudSystem.getMenuButton(scene, 38);
+
+      HudSystem.hide();
+
+      expect(images[0].visible).toBe(false);
+    });
+
+    // VIEW-28
+    it('turns the fill to the one under the pointer', () => {
+      const square = layerOf<FakeRectangle>(HudSystem.getMenuButton(scene, 38));
+
+      square.listeners.get('pointerover')!();
+
+      expect(square.fill).toBe(0x46627f);
     });
   });
 

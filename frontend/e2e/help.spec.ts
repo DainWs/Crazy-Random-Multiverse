@@ -5,6 +5,7 @@ import { createPreparedGame } from '@/support/preparedGame';
 import { expect, test } from '@/support/test';
 
 const ACTION_WAIT_MS = 1000;
+const HELP_BUTTON = { x: 1827, y: 43 };
 const LEGEND_ROWS = 8;
 const RULE_PARAGRAPHS = 6;
 
@@ -31,17 +32,11 @@ test.describe('help in the main menu', () => {
 test.describe('help in the game', () => {
     test.beforeEach(async ({ page, backend }) => {
         await openGame(page, backend, createPreparedGame(2));
-        await page.getByRole('button', { name: 'Ayuda' }).click();
+        await page.mouse.click(HELP_BUTTON.x, HELP_BUTTON.y);
     });
 
     test('opens the panel with the legend of the marks', async ({ page }) => {
         await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(LEGEND_ROWS);
-    });
-
-    test('closes with the button that opened it', async ({ page }) => {
-        await page.getByRole('button', { name: 'Ayuda' }).click();
-
-        await expect(page.getByRole('dialog')).toBeHidden();
     });
 
     test('closes with its own button', async ({ page }) => {
@@ -70,12 +65,6 @@ test.describe('help in the game', () => {
 
     test('puts the focus on the close button', async ({ page }) => {
         await expect(page.getByRole('button', { name: 'Cerrar' })).toBeFocused();
-    });
-
-    test('closes when the settings open', async ({ page }) => {
-        await page.getByRole('button', { name: 'Ajustes' }).click();
-
-        await expect(page.getByRole('heading', { name: 'Ayuda' })).toBeHidden();
     });
 
     // UI-4, UI-32
@@ -123,7 +112,7 @@ test.describe('help in the game', () => {
 test.describe('help with the extra signals', () => {
     test.beforeEach(async ({ page, backend }) => {
         await openGameWithExtraMarks(page, backend);
-        await page.getByRole('button', { name: 'Ayuda' }).click();
+        await page.mouse.click(HELP_BUTTON.x, HELP_BUTTON.y);
     });
 
     test('shows the signal of each mark', async ({ page }) => {

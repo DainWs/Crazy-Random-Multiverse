@@ -4,7 +4,7 @@ import type { PaletteColor } from '@/game/utils/Palette';
 import * as Constants from '@/core/Constants';
 import SkinnedPart from '@/core/SkinnedPart';
 import { DEFAULT_HUD_SKIN } from '@/game/hud/HudSkin';
-import { paletteFill, paletteMixed, paletteMixedWithWhite, paletteText } from '@/game/utils/Palette';
+import { paletteFill, paletteMixed, paletteMixedFill, paletteMixedWithWhite, paletteText } from '@/game/utils/Palette';
 import { playMotion } from '@/core/visual_effects/Motion';
 
 /** What a text is: its level, and the accent that colors it when it has one. */
@@ -17,6 +17,7 @@ type ButtonOptions = { role: ButtonRole; text: string };
 
 type TextPart = SkinnedPart<HudSkin, Phaser.GameObjects.Text, TextRole>;
 type ButtonPart = SkinnedPart<HudSkin, Phaser.GameObjects.Text, ButtonRole>;
+type MenuButtonPart = SkinnedPart<HudSkin, Phaser.GameObjects.Rectangle, ButtonRole>;
 type PanelPart = SkinnedPart<HudSkin, Phaser.GameObjects.Rectangle, PanelRole>;
 type FocusFramePart = SkinnedPart<HudSkin, Phaser.GameObjects.Rectangle, 'FOCUS'>;
 
@@ -26,6 +27,12 @@ type KeptPart = { restyle: (skin: HudSkin) => void; hide: () => void; show: () =
 /** The pieces of the result: its panel and its three lines. */
 type ResultParts = { panel: PanelPart; title: TextPart; winner: TextPart; countdown: TextPart };
 
+/** Paints the fill of a button the share of the way to the one under the pointer. */
+type PaintUnderPointer = (look: ButtonLook, share: number) => void;
+
+/** What a button needs to change its fill under the pointer: the layer that hears the pointer and the role that tells its look. */
+type UnderPointerPart = { layer: Phaser.GameObjects.GameObject; getRole: () => ButtonRole };
+
 /** The share of the way from the fill to the fill under the pointer that each button has gone: 0 at rest, 1 under the pointer. */
 type UnderPointer = { value: number };
 
@@ -34,10 +41,11 @@ class HudSystem {
   private static skin: HudSkin = DEFAULT_HUD_SKIN;
   private static readonly hudParts = new Set<KeptPart>();
   private static readonly resultParts = new Set<KeptPart>();
-  private static readonly underPointerShares = new WeakMap<ButtonPart, UnderPointer>();
+  private static readonly underPointerShares = new WeakMap<object, UnderPointer>();
   private static hidden = false;
   private static turnPanel?: PanelPart;
   private static spectatorLabel?: TextPart;
+  private static menuButton?: MenuButtonPart;
 
   public static getSkin(): HudSkin {
     return this.skin;
@@ -69,7 +77,7 @@ class HudSystem {
     button.setInteractive({ useHandCursor: true });
 
     const part = new SkinnedPart(scene, button, () => this.skin, role, this.styleButton.bind(this));
-    this.followPointer(scene, part);
+    this.followPointer(scene, part, (look, share) => button.setBackgroundColor(paletteMixed(look.fill, look.fillUnderPointer, share)));
 
     return this.keep(part, this.hudParts);
   }
@@ -86,6 +94,16 @@ class HudSystem {
     this.turnPanel ??= this.forgetWhenDestroyed(this.createPanel(scene, 'HUD'), () => { this.turnPanel = undefined; });
 
     return this.turnPanel;
+  }
+
+  /** The menu button, a square of `side` pixels with the gear on it (VIEW-60), the same part on every call until it is destroyed. */
+  public static getMenuButton(scene: Phaser.Scene, side: number): MenuButtonPart {
+    this.menuButton ??= this.forgetWhenDestroyed(
+      this.keep(this.newMenuButton(scene, side), this.hudParts),
+      () => { this.menuButton = undefined; }
+    );
+
+    return this.menuButton;
   }
 
   /** The label of a spectator (VIEW-28), the same part on every call until it is destroyed. */
@@ -129,7 +147,7 @@ class HudSystem {
   }
 
   /** How much of the way to the fill under the pointer a button has gone, for the pulse that waits while it is under it. */
-  public static underPointerShare(button: ButtonPart): number {
+  public static underPointerShare(button: ButtonPart | MenuButtonPart): number {
     return this.underPointerShares.get(button)?.value ?? 0;
   }
 
@@ -160,6 +178,22 @@ class HudSystem {
     const role: TextRole = { level, accent };
 
     return new SkinnedPart<HudSkin, Phaser.GameObjects.Text, TextRole>(scene, layer, () => this.skin, role, styleText);
+  }
+
+  private static newMenuButton(scene: Phaser.Scene, side: number): MenuButtonPart {
+    const square = scene.add.rectangle(0, 0, side, side);
+    square.setOrigin(1, 0);
+    square.setInteractive({ useHandCursor: true });
+
+    const part = new SkinnedPart<HudSkin, Phaser.GameObjects.Rectangle, ButtonRole>(
+      scene, square, () => this.skin, 'NEUTRAL', this.styleMenuButton.bind(this)
+    );
+    const gear = scene.add.image(-side / 2, side / 2, Constants.GEAR_TEXTURE_KEY);
+    gear.setDisplaySize(side * Constants.GEAR_SIDE_SHARE, side * Constants.GEAR_SIDE_SHARE);
+    part.addDecoration(gear);
+    this.followPointer(scene, part, (look, share) => square.setFillStyle(paletteMixedFill(look.fill, look.fillUnderPointer, share)));
+
+    return part;
   }
 
   private static newPanel(scene: Phaser.Scene, role: PanelRole): PanelPart {
@@ -204,21 +238,25 @@ class HudSystem {
     button.setBackgroundColor(paletteText(look.fill));
   }
 
+  private static styleMenuButton(square: Phaser.GameObjects.Rectangle, skin: HudSkin, role: ButtonRole) {
+    square.setFillStyle(paletteFill(skin.buttons.get(role)!.fill));
+  }
+
   private static styleFocusFrame(frame: Phaser.GameObjects.Rectangle, skin: HudSkin) {
     const look = skin.accents.get('FOCUS')!;
     frame.setStrokeStyle(Constants.FOCUS_FRAME_WIDTH, paletteFill(look.color), look.alpha);
   }
 
-  private static followPointer(scene: Phaser.Scene, part: ButtonPart) {
+  private static followPointer(scene: Phaser.Scene, part: UnderPointerPart, paint: PaintUnderPointer) {
     const share: UnderPointer = { value: 0 };
     this.underPointerShares.set(part, share);
 
-    part.layer.on('pointerover', () => this.changeUnderPointer(scene, part, share, 1));
-    part.layer.on('pointerout', () => this.changeUnderPointer(scene, part, share, 0));
+    part.layer.on('pointerover', () => this.changeUnderPointer(scene, part, share, 1, paint));
+    part.layer.on('pointerout', () => this.changeUnderPointer(scene, part, share, 0, paint));
   }
 
   /** The background goes to the one under the pointer, or back, from the one it has reached, with the look the skin has at every step (VIEW-28). */
-  private static changeUnderPointer(scene: Phaser.Scene, part: ButtonPart, share: UnderPointer, target: number) {
+  private static changeUnderPointer(scene: Phaser.Scene, part: UnderPointerPart, share: UnderPointer, target: number, paint: PaintUnderPointer) {
     scene.tweens.killTweensOf(share);
 
     void playMotion(scene, {
@@ -229,7 +267,7 @@ class HudSystem {
       kind: 'NON_ESSENTIAL',
       onUpdate: () => {
         const look: ButtonLook = this.skin.buttons.get(part.getRole())!;
-        part.layer.setBackgroundColor(paletteMixed(look.fill, look.fillUnderPointer, share.value));
+        paint(look, share.value);
       }
     });
   }
@@ -254,5 +292,5 @@ class HudSystem {
   }
 }
 
-export type { ButtonPart, FocusFramePart, PanelPart, ResultParts, TextOptions, TextPart, TextRole };
+export type { ButtonPart, FocusFramePart, MenuButtonPart, PanelPart, ResultParts, TextOptions, TextPart, TextRole };
 export default HudSystem;

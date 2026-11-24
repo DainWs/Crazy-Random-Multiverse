@@ -3,6 +3,7 @@ import { createPreparedGame } from '@/support/preparedGame';
 import { expect, test } from '@/support/test';
 
 const ACTION_WAIT_MS = 1000;
+const GEAR_BUTTON = { x: 1877, y: 43 };
 
 // UI-33
 test.describe('settings in the main menu', () => {
@@ -62,7 +63,7 @@ test.describe('settings in the main menu', () => {
 test.describe('settings in the game', () => {
     test.beforeEach(async ({ page, backend }) => {
         await openGame(page, backend, createPreparedGame(2));
-        await page.getByRole('button', { name: 'Ajustes' }).click();
+        await page.mouse.click(GEAR_BUTTON.x, GEAR_BUTTON.y);
     });
 
     test('does not end the turn with Space while it is open', async ({ page, backend }) => {

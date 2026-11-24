@@ -185,6 +185,11 @@ function paletteMixed(from: PaletteColor, to: PaletteColor, share: number): stri
   return `#${[16, 8, 0].map((shift) => mixChannel(shift).toString(16).padStart(2, '0')).join('')}`;
 }
 
+/** Like `paletteMixed`, as a number for the fills of Phaser. */
+function paletteMixedFill(from: PaletteColor, to: PaletteColor, share: number): number {
+  return Number.parseInt(paletteMixed(from, to, share).slice(1), 16);
+}
+
 /** The color as `#rrggbb` mixed with white: `whiteShare` is 0 for the color itself and 1 for white. */
 function paletteMixedWithWhite(color: PaletteColor, whiteShare: number): string {
   const value = paletteFill(color);
@@ -194,4 +199,4 @@ function paletteMixedWithWhite(color: PaletteColor, whiteShare: number): string 
 }
 
 export type { PaletteColor };
-export { paletteFill, paletteMixed, paletteMixedWithWhite, paletteRgba, paletteText, ACCESSIBLE_PALETTE, PALETTE };
+export { paletteFill, paletteMixed, paletteMixedFill, paletteMixedWithWhite, paletteRgba, paletteText, ACCESSIBLE_PALETTE, PALETTE };

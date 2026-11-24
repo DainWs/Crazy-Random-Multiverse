@@ -14,6 +14,7 @@ const TEXTS: Record<string, string> = {
   'ui.settings.camera.top_down': 'Cenital',
   'ui.settings.camera.tilted': 'Inclinada',
   'ui.help.open': 'Ayuda',
+  'ui.help.button': '?',
   'ui.help.title': 'Ayuda',
   'ui.help.close': 'Cerrar',
   'ui.help.marks': 'Marcas del tablero',

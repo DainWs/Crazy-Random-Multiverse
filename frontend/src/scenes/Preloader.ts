@@ -1,11 +1,16 @@
 import { Scene } from 'phaser';
-import { PRELOADED_EVENT } from '@/core/Constants';
+import { GEAR_TEXTURE_KEY, GEAR_TEXTURE_SIZE, GEAR_TEXTURE_URL, PRELOADED_EVENT } from '@/core/Constants';
 import { loadUiFonts } from '@/core/UiFonts';
 import { paletteFill } from '@/game/utils/Palette';
 
 class Preloader extends Scene {
     constructor () {
         super('Preloader');
+    }
+
+    preload ()
+    {
+        this.load.svg(GEAR_TEXTURE_KEY, GEAR_TEXTURE_URL, { width: GEAR_TEXTURE_SIZE, height: GEAR_TEXTURE_SIZE });
     }
 
     init ()

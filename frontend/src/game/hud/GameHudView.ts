@@ -7,7 +7,7 @@ import SettingsSystem from '@/core/SettingsSystem';
 import StoreSystem from '@/core/StoreSystem';
 import { getText } from '@/core/Texts';
 import type { ButtonRole } from '@/game/hud/HudSkin';
-import type { ButtonPart, FocusFramePart, PanelPart, TextPart } from '@/core/HudSystem';
+import type { ButtonPart, FocusFramePart, MenuButtonPart, PanelPart, TextPart } from '@/core/HudSystem';
 import HudSystem from '@/core/HudSystem';
 import * as Constants from '@/core/Constants';
 import { toLogicalScreen } from '@/core/cameras/CameraCalculations';
@@ -40,6 +40,8 @@ class GameHudView {
     private readonly surrenderButton: ButtonPart;
     private readonly leaveButton: ButtonPart;
     private readonly spectatorLabel: TextPart;
+    private readonly menuButton: MenuButtonPart;
+    private readonly helpButton: ButtonPart;
     private confirmDialog: Phaser.GameObjects.Container | null = null;
     private dialogButtons = new Map<DialogButton, ButtonPart>();
     private dialogActions = new Map<DialogButton, () => void>();
@@ -99,7 +101,21 @@ class GameHudView {
         this.spectatorLabel.layer.setOrigin(1, 1);
         this.spectatorLabel.container.setVisible(false);
 
-        for (const element of [this.turnPanel, this.turnText, this.passTurnButton, this.surrenderButton, this.spectatorLabel]) {
+        const buttonSide = this.passTurnButton.layer.height;
+        this.menuButton = HudSystem.getMenuButton(scene, buttonSide);
+        this.menuButton.layer.on('pointerup', () => SettingsSystem.togglePanel());
+        this.helpButton = this.createHudButton(
+            'NEUTRAL',
+            this.layout.helpButtonAnchor(buttonSide),
+            getText('ui.help.button'),
+            () => SettingsSystem.toggleHelp()
+        );
+        this.helpButton.layer.setOrigin(1, 0);
+        this.makeSquare(this.helpButton, buttonSide);
+
+        for (const element of [
+            this.turnPanel, this.turnText, this.passTurnButton, this.surrenderButton, this.spectatorLabel, this.menuButton, this.helpButton
+        ]) {
             element.setScrollFactor(0);
             element.container.setDepth(Constants.HUD_DEPTH);
         }
@@ -156,12 +172,16 @@ class GameHudView {
         const passTurnPosition = this.layout.passTurnButtonAnchor();
         const surrenderPosition = this.layout.surrenderButtonAnchor();
         const spectatorLabelPosition = this.layout.spectatorLabelAnchor(this.leaveButton.layer.height);
+        const menuButtonPosition = this.layout.menuButtonAnchor();
+        const helpButtonPosition = this.layout.helpButtonAnchor(this.passTurnButton.layer.height);
 
         this.turnPanel.container.setScale(scale).setPosition(turnPosition.x, turnPosition.y);
         this.turnText.container.setScale(scale).setPosition(turnPosition.x, turnPosition.y);
         this.passTurnButton.container.setScale(scale).setPosition(passTurnPosition.x, passTurnPosition.y);
         this.surrenderButton.container.setScale(scale).setPosition(surrenderPosition.x, surrenderPosition.y);
         this.leaveButton.container.setScale(scale).setPosition(passTurnPosition.x, passTurnPosition.y);
+        this.menuButton.container.setScale(scale).setPosition(menuButtonPosition.x, menuButtonPosition.y);
+        this.helpButton.container.setScale(scale).setPosition(helpButtonPosition.x, helpButtonPosition.y);
         this.spectatorLabel.container.setScale(scale).setPosition(spectatorLabelPosition.x, spectatorLabelPosition.y);
         this.applyDialogZoom();
     }
@@ -201,6 +221,8 @@ class GameHudView {
         this.surrenderButton.destroy();
         this.leaveButton.destroy();
         this.spectatorLabel.destroy();
+        this.menuButton.destroy();
+        this.helpButton.destroy();
     }
 
     /** The pulse depends only on the clock of the scene, so it goes on in phase after the pointer leaves the button (VIEW-38). */
@@ -304,6 +326,14 @@ class GameHudView {
         if (this.enabled) {
             onClick();
         }
+    }
+
+    /** A button of one character is as wide as it is tall: the padding at its sides takes what the text leaves (VIEW-61). */
+    private makeSquare(button: ButtonPart, side: number) {
+        const textWidth = button.layer.width - 2 * Constants.HUD_BUTTON_PADDING.x;
+        const padding = this.layout.squareButtonPadding(side, textWidth);
+
+        button.layer.setPadding({ left: padding, right: padding, top: Constants.HUD_BUTTON_PADDING.y, bottom: Constants.HUD_BUTTON_PADDING.y });
     }
 
     private createLabel(position: Point2D, text: string): TextPart {

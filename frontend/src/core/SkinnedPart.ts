@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
 
+/** What a part draws over or under its layer: it is shown, hidden and fixed on the screen with it. */
+type Decoration = Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Visible & Phaser.GameObjects.Components.ScrollFactor;
+
 /** Gives a layer the style of a skin for the role of its part: a level of text, an accent or a kind of button. */
 type StyleLayer<Skin, Layer, Role> = (layer: Layer, skin: Skin, role: Role) => void;
 
@@ -7,13 +10,14 @@ type StyleLayer<Skin, Layer, Role> = (layer: Layer, skin: Skin, role: Role) => v
  * the layer inside is only touched by the part, so showing the HUD again does not show what the view had hidden. */
 class SkinnedPart<
   Skin,
-  Layer extends Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Visible & Phaser.GameObjects.Components.ScrollFactor,
+  Layer extends Decoration,
   Role
 > {
   public readonly container: Phaser.GameObjects.Container;
   public readonly layer: Layer;
   private readonly styleLayer: StyleLayer<Skin, Layer, Role>;
   private readonly getSkin: () => Skin;
+  private readonly decorations: Decoration[] = [];
   private role: Role;
 
   public constructor(scene: Phaser.Scene, layer: Layer, getSkin: () => Skin, role: Role, styleLayer: StyleLayer<Skin, Layer, Role>) {
@@ -40,19 +44,37 @@ class SkinnedPart<
     this.styleLayer(this.layer, skin, this.role);
   }
 
+  /** An object drawn over the layer, such as the icon of a button, which follows the layer when it is hidden or fixed on the screen. */
+  public addDecoration(decoration: Decoration) {
+    this.decorations.push(decoration);
+    this.container.add(decoration);
+  }
+
   /** Fixes the part on the screen. The scroll factor of the container does not reach its layer by itself: `updateChildren` of Phaser 4
    * only sets it on children that already have an own value, so without this the input of a button looks for it where the camera is. */
   public setScrollFactor(factor: number) {
     this.container.setScrollFactor(factor);
     this.layer.setScrollFactor(factor);
+
+    for (const decoration of this.decorations) {
+      decoration.setScrollFactor(factor);
+    }
   }
 
   public hide() {
     this.layer.setVisible(false);
+
+    for (const decoration of this.decorations) {
+      decoration.setVisible(false);
+    }
   }
 
   public show() {
     this.layer.setVisible(true);
+
+    for (const decoration of this.decorations) {
+      decoration.setVisible(true);
+    }
   }
 
   /** Calls `onDestroy` when the container is destroyed, so the system that created the part forgets it. */
