@@ -12,6 +12,8 @@ Started at: `7e4e2c40`
 
 Review 1: changes requested at `83d2c4ce`
 
+Review 2: changes requested at `7e70c078`
+
 The systems that create the parts of the interface, `HudSystem` and `ScenerySystem`, and the named layers of the draw order (`.claude/skills/frontend-conventions/SKILL.md`, section 11; `VIEW-68`). Steps 1 to 6 are refactors: nothing changes on the screen. The other three bullets change it: the gear and help buttons drawn by Phaser (`VIEW-60`), the draw order of `VIEW-68`, and the HUD not drawn during the result (`VIEW-23`). The two effect layers of the battlefield (`FX-23`) are not created in this phase: they are Post-MVP, and are created with the first effect of the battlefield (decided by the product owner on 2026-11-22). The points found reviewing the phase before starting it were decided by the product owner on 2026-11-23.
 
 - [x] HUD and scenery systems (`.claude/skills/frontend-conventions/SKILL.md`, section 11), step 1: separate the tint of the own zone (`VIEW-27`) from the background of the slot, into a mark of its own drawn as one more child of `ZoneSlotView`, so it can become a mark of `HudSystem`. Today `ZoneSlotView.setBackgroundColor` paints it into `backgroundGraphics`, with the board. A refactor: nothing changes on the screen
@@ -98,6 +100,7 @@ Not tied to a phase.
 - [x] State in `USER-4` that spaces are trimmed before validating the length, and in `USER-2` that the default name follows `USER-4`
 - [ ] Hide the health bar of a leader (`VIEW-50`) and the background and the shadow of the side panel of a card (`VIEW-14`) during the result (`VIEW-23`): after Phase 11.9 they are still drawn by `game/zone/ZoneLabelsView.ts` and `game/cards/tooltip/GlobalCardTooltipView.ts`, outside `HudSystem`, so `HudSystem.hide()` does not reach them and they are seen under the veil. Do it when the piece of `FX-17` that draws them is decided (the `[OPEN]` of "Creating" in `.claude/skills/frontend-conventions/SKILL.md`, section 11). Decided by the product owner on 2026-11-23
 - [ ] Review the performance of the game: frame rate and frame time of the board with 10 players, with the animations of Phase 11.4 running, and the cost of the full-screen effects. Measure first and record what is found; the browser tests take screenshots of the whole page on every poll, which is also slow
+- [ ] Take off the listener of `prerender` that `frontend/src/game/cards/tooltip/GlobalCardTooltipView.ts` adds with an anonymous function, which is never removed when the scene shuts down (`docs/constitution.md`, section 7). Found by the review of Phase 11.9, in code that the phase did not write
 
 ## Post-MVP
 
