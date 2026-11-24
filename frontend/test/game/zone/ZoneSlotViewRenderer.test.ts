@@ -61,7 +61,7 @@ describe('ZoneSlotViewRenderer', () => {
     it('draws the red ring and bar of the crossed circle', () => {
       const graphics = { ...fakeGraphics(), fillStyle: () => undefined, fillCircle: () => undefined, strokeCircle: () => undefined };
 
-      ZoneSlotViewRenderer.renderForbiddenIcon(graphics as never, 16);
+      ZoneSlotViewRenderer.renderForbiddenIcon(graphics as never, 16, { color: 'MARK_INVALID', fill: 'FORBIDDEN_ICON_DISC' });
 
       expect(graphics.lines.map(([, color]) => color)).toEqual([0xe74c3c]);
     });

@@ -1,11 +1,14 @@
 import Phaser from 'phaser';
-import type { AccentRole, ButtonLook, ButtonRole, HudSkin, PanelRole, TextLevel } from '@/game/hud/HudSkin';
+import type { AccentRole, ButtonLook, ButtonRole, HudSkin, MarkKind, PanelRole, TextLevel } from '@/game/hud/HudSkin';
+import type { Corners3D } from '@/domain/Geometry';
+import type { MarkRole } from '@/game/zone/SlotMarkDrawing';
 import type { PaletteColor } from '@/game/utils/Palette';
 import * as Constants from '@/core/Constants';
 import SkinnedPart from '@/core/SkinnedPart';
 import { DEFAULT_HUD_SKIN } from '@/game/hud/HudSkin';
 import { paletteFill, paletteMixed, paletteMixedFill, paletteMixedWithWhite, paletteText } from '@/game/utils/Palette';
 import { playMotion } from '@/core/visual_effects/Motion';
+import { drawMark } from '@/game/zone/SlotMarkDrawing';
 
 /** What a text is: its level, and the accent that colors it when it has one. */
 type TextRole = { level: TextLevel; accent?: AccentRole };
@@ -15,9 +18,13 @@ type TextOptions = { level: TextLevel; accent?: AccentRole; text?: string; fontS
 
 type ButtonOptions = { role: ButtonRole; text: string };
 
+/** Which mark of the board, over which corners of its slot: the slot gives them and can change them at any time (VIEW-58). */
+type MarkOptions = { mark: MarkKind; corners: Corners3D };
+
 type TextPart = SkinnedPart<HudSkin, Phaser.GameObjects.Text, TextRole>;
 type ButtonPart = SkinnedPart<HudSkin, Phaser.GameObjects.Text, ButtonRole>;
 type MenuButtonPart = SkinnedPart<HudSkin, Phaser.GameObjects.Rectangle, ButtonRole>;
+type MarkPart = SkinnedPart<HudSkin, Phaser.GameObjects.Graphics, MarkRole>;
 type PanelPart = SkinnedPart<HudSkin, Phaser.GameObjects.Rectangle, PanelRole>;
 type FocusFramePart = SkinnedPart<HudSkin, Phaser.GameObjects.Rectangle, 'FOCUS'>;
 
@@ -82,6 +89,17 @@ class HudSystem {
 
     const part = new SkinnedPart(scene, button, () => this.skin, role, this.styleButton.bind(this));
     this.followPointer(scene, part, (look, share) => button.setBackgroundColor(paletteMixed(look.fill, look.fillUnderPointer, share)));
+
+    return this.keep(part, this.hudParts);
+  }
+
+  /** A mark of the board over a slot (VIEW-58), drawn with the second signal that the player asked for (VIEW-39). */
+  public static createMark(scene: Phaser.Scene, options: MarkOptions): MarkPart {
+    const graphics = scene.add.graphics();
+    const role: MarkRole = { mark: options.mark, corners: options.corners };
+    const part = new SkinnedPart<HudSkin, Phaser.GameObjects.Graphics, MarkRole>(
+      scene, graphics, () => this.skin, role, this.styleMark.bind(this)
+    );
 
     return this.keep(part, this.hudParts);
   }
@@ -261,6 +279,10 @@ class HudSystem {
     square.setFillStyle(paletteFill(skin.buttons.get(role)!.fill));
   }
 
+  private static styleMark(graphics: Phaser.GameObjects.Graphics, skin: HudSkin, role: MarkRole) {
+    drawMark(graphics, skin.marks.get(role.mark)!, role);
+  }
+
   private static styleFocusFrame(frame: Phaser.GameObjects.Rectangle, skin: HudSkin) {
     const look = skin.accents.get('FOCUS')!;
     frame.setStrokeStyle(Constants.FOCUS_FRAME_WIDTH, paletteFill(look.color), look.alpha);
@@ -311,5 +333,5 @@ class HudSystem {
   }
 }
 
-export type { ButtonPart, CardSidePanelParts, FocusFramePart, MenuButtonPart, PanelPart, ResultParts, TextOptions, TextPart, TextRole };
+export type { ButtonPart, CardSidePanelParts, FocusFramePart, MarkOptions, MarkPart, MenuButtonPart, PanelPart, ResultParts, TextOptions, TextPart, TextRole };
 export default HudSystem;

@@ -37,9 +37,9 @@ class CardLift {
   /** Frames the lifted card, green if it can be attacked and red, with the crossed circle, if not (VIEW-4). */
   public frame(isValid: boolean): void {
     if (isValid) {
-      this.slot.showMarker(paletteFill('MARK_VALID'));
+      this.slot.showMarker('VALID');
     } else {
-      this.slot.showMarker(paletteFill('MARK_INVALID'));
+      this.slot.showMarker('INVALID');
       this.slot.showForbiddenIcon();
     }
   }

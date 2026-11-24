@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Constants from '@/core/Constants';
+import type { Corners3D } from '@/domain/Geometry';
 import type { HudSkin } from '@/game/hud/HudSkin';
 import HudSystem from '@/core/HudSystem';
 import { DEFAULT_HUD_SKIN } from '@/game/hud/HudSkin';
@@ -34,6 +35,23 @@ class FakeText {
   public setPadding(padding: unknown) { this.padding = padding; return this; }
   public setInteractive(config: unknown) { this.interactive = config; return this; }
   public on(event: string, listener: Listener) { this.listeners.set(event, listener); return this; }
+}
+
+/** A graphics that only counts how many times it was drawn again. */
+class FakeGraphics {
+  public drawings = 0;
+  public visible = true;
+
+  public clear() { this.drawings += 1; return this; }
+  public setVisible(visible: boolean) { this.visible = visible; return this; }
+  public lineStyle() { return this; }
+  public fillStyle() { return this; }
+  public beginPath() { return this; }
+  public moveTo() { return this; }
+  public lineTo() { return this; }
+  public closePath() { return this; }
+  public fillPath() { return this; }
+  public strokePath() { return this; }
 }
 
 class FakeImage {
@@ -77,6 +95,7 @@ describe('HudSystem', () => {
   let tweens: TweenConfig[];
   let containers: FakeContainer[];
   let images: FakeImage[];
+  let graphics: FakeGraphics[];
 
   /** A tween that ends at once at its final value, so what it leaves is what the button shows when the change is over. */
   const endAtOnce = (config: TweenConfig) => {
@@ -92,10 +111,17 @@ describe('HudSystem', () => {
     tweens = [];
     containers = [];
     images = [];
+    graphics = [];
     scene = {
       add: {
         text: (x: number, y: number, text: string, style: Record<string, unknown>) => new FakeText(x, y, text, style),
         rectangle: (_x: number, _y: number, width: number, height: number) => Object.assign(new FakeRectangle(), { width, height }),
+        graphics: () => {
+          const drawn = new FakeGraphics();
+          graphics.push(drawn);
+
+          return drawn;
+        },
         image: () => {
           const image = new FakeImage();
           images.push(image);
@@ -389,6 +415,58 @@ describe('HudSystem', () => {
       const canAttack = layerOf<FakeText>(HudSystem.getCardSidePanel(scene).canAttack);
 
       expect(canAttack.fontSize).toBe('18px');
+    });
+  });
+
+  describe('createMark', () => {
+    const corners = { tl: { x: 0, y: 0 }, tr: { x: 10, y: 0 }, br: { x: 10, y: 10 }, bl: { x: 0, y: 10 } } as Corners3D;
+
+    // VIEW-58
+    it('draws the mark when it is created', () => {
+      HudSystem.createMark(scene, { mark: 'VALID', corners });
+
+      expect(graphics[0].drawings).toBe(1);
+    });
+
+    // VIEW-58
+    it('draws the mark again with the new skin', () => {
+      HudSystem.createMark(scene, { mark: 'VALID', corners });
+
+      HudSystem.setSkin(skinWithLocalTurn());
+
+      expect(graphics[0].drawings).toBe(2);
+    });
+
+    // VIEW-58
+    it('draws the mark again when the slot changes its kind', () => {
+      const part = HudSystem.createMark(scene, { mark: 'SOURCE', corners });
+
+      part.setRole({ mark: 'VALID', corners });
+
+      expect(graphics[0].drawings).toBe(2);
+    });
+
+    // VIEW-23
+    it('hides the marks with the HUD', () => {
+      HudSystem.createMark(scene, { mark: 'TURN', corners });
+
+      HudSystem.hide();
+
+      expect(graphics[0].visible).toBe(false);
+    });
+
+    // VIEW-58
+    it('keeps as many marks as the board has when it is drawn again', () => {
+      const firstBoard = [HudSystem.createMark(scene, { mark: 'VALID', corners }), HudSystem.createMark(scene, { mark: 'READY', corners })];
+      firstBoard.forEach((part) => part.destroy());
+      HudSystem.createMark(scene, { mark: 'VALID', corners });
+      HudSystem.createMark(scene, { mark: 'READY', corners });
+      const drawingsBefore = graphics.map((drawn) => drawn.drawings);
+
+      HudSystem.setSkin(skinWithLocalTurn());
+
+      const redrawn = graphics.map((drawn, index) => drawn.drawings - drawingsBefore[index]);
+      expect(redrawn).toEqual([0, 0, 1, 1]);
     });
   });
 

@@ -1,4 +1,5 @@
 import { Corners3D } from "@/domain/Geometry";
+import type { MarkLook } from "@/game/hud/HudSkin";
 import ZoneSlotView from "@/game/zone/ZoneSlotView";
 import {
   CROWN_RING_FRACTION,
@@ -45,10 +46,10 @@ class ZoneSlotViewRenderer {
   }
 
   /** Tints the slot of an eliminated player's zone a dark red, with a dark border that tells the slots apart (VIEW-11). */
-  public static renderVeil(graphics: Graphics, corners: Corners3D) {
+  public static renderVeil(graphics: Graphics, corners: Corners3D, look: MarkLook) {
     graphics.clear();
-    graphics.fillStyle(paletteFill('ELIMINATED_VEIL'), ELIMINATED_VEIL_ALPHA);
-    graphics.lineStyle(ELIMINATED_VEIL_BORDER_WIDTH, paletteFill('ELIMINATED_VEIL_BORDER'), 1);
+    graphics.fillStyle(paletteFill(look.fill!), ELIMINATED_VEIL_ALPHA);
+    graphics.lineStyle(ELIMINATED_VEIL_BORDER_WIDTH, paletteFill(look.color), 1);
     graphics.beginPath();
     graphics.moveTo(corners.tl.x, corners.tl.y);
     graphics.lineTo(corners.tr.x, corners.tr.y);
@@ -105,11 +106,11 @@ class ZoneSlotViewRenderer {
   }
 
   /** Draws the crown of the leader with the turn: gold on a dark disc with a gold ring, centered on the origin (VIEW-39). */
-  public static renderCrown(graphics: Graphics, radius: number) {
-    const gold = paletteFill('MARK_TURN_GLOW');
+  public static renderCrown(graphics: Graphics, radius: number, look: MarkLook) {
+    const gold = paletteFill(look.color);
 
     graphics.clear();
-    graphics.fillStyle(paletteFill('TURN_CROWN_DISC'), 1);
+    graphics.fillStyle(paletteFill(look.fill!), 1);
     graphics.fillCircle(0, 0, radius);
     graphics.lineStyle(radius * CROWN_RING_FRACTION, gold, 1);
     graphics.strokeCircle(0, 0, radius);
@@ -128,13 +129,13 @@ class ZoneSlotViewRenderer {
   }
 
   /** Draws the crossed circle of a card that cannot be attacked: a red ring and bar on a dark disc, centered on the origin (VIEW-4). */
-  public static renderForbiddenIcon(graphics: Graphics, radius: number) {
-    const red = paletteFill('MARK_INVALID');
+  public static renderForbiddenIcon(graphics: Graphics, radius: number, look: MarkLook) {
+    const red = paletteFill(look.color);
     const ringWidth = radius * FORBIDDEN_ICON_RING_FRACTION;
     const barReach = radius * Math.SQRT1_2;
 
     graphics.clear();
-    graphics.fillStyle(paletteFill('FORBIDDEN_ICON_DISC'), 1);
+    graphics.fillStyle(paletteFill(look.fill!), 1);
     graphics.fillCircle(0, 0, radius);
     graphics.lineStyle(ringWidth, red, 1);
     graphics.strokeCircle(0, 0, radius - ringWidth / 2);

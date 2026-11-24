@@ -28,7 +28,7 @@ describe('ZoneSlotAnimation', () => {
   it('frames the slot in orange for highlight_as_source', () => {
     const slot = createMockZoneSlot();
     applyAnimation(slot, 'highlight_as_source');
-    expect(slot.showMarker).toHaveBeenCalledWith(paletteFill('MARK_SOURCE'), false);
+    expect(slot.showMarker).toHaveBeenCalledWith('SOURCE');
   });
 
   it('sets light green background color for highlight_as_target', () => {
@@ -41,7 +41,7 @@ describe('ZoneSlotAnimation', () => {
   it('frames the slot in green for highlight_as_target', () => {
     const slot = createMockZoneSlot();
     applyAnimation(slot, 'highlight_as_target');
-    expect(slot.showMarker).toHaveBeenCalledWith(paletteFill('MARK_VALID'));
+    expect(slot.showMarker).toHaveBeenCalledWith('VALID');
   });
 
   it('restores the background of the slot for unhighlight', () => {
@@ -63,16 +63,6 @@ describe('ZoneSlotAnimation', () => {
   });
 
   describe('with the extra marks on', () => {
-    // VIEW-39
-    it('dashes the frame of the source slot', () => {
-      vi.spyOn(EffectSettings, 'extraMarksAreOn').mockReturnValue(true);
-      const slot = createMockZoneSlot();
-
-      applyAnimation(slot, 'highlight_as_source');
-
-      expect(slot.showMarker).toHaveBeenCalledWith(paletteFill('MARK_SOURCE'), true);
-    });
-
     // VIEW-39
     it('fills the valid slot with the green of the mark at full opacity', () => {
       vi.spyOn(EffectSettings, 'extraMarksAreOn').mockReturnValue(true);

@@ -2,6 +2,9 @@ import Phaser from "phaser";
 import applyAnimation from "@/core/visual_effects/ZoneSlotAnimation";
 import { pulseWave, readyMarkAlpha } from "@/core/visual_effects/ReadyMarkPulse";
 import EffectSettings from "@/core/EffectSettings";
+import type { MarkPart } from "@/core/HudSystem";
+import type { MarkKind } from "@/game/hud/HudSkin";
+import HudSystem from "@/core/HudSystem";
 import InteractiveObjectManager from "@/core/interactions/InteractiveObjectManager";
 import { ZoneSlotAnimations } from "@/core/visual_effects/ZoneSlotAnimation";
 import type Card from "@/domain/Card";
@@ -12,28 +15,20 @@ import StoreSystem from "@/core/StoreSystem";
 import ZoneSlotViewRenderer from "@/game/zone/ZoneSlotViewRenderer";
 import zoneSlotCardHelper, { calculateCardCenter } from "@/game/zone/ZoneSlotCardHelper";
 import CombatantView from "@/game/cards/CombatantView";
-import {
-  EXTRA_MARK_FRAME_WIDTH,
-  FORBIDDEN_ICON_DIAMETER,
-  OWN_ZONE_LINE_WIDTH,
-  TURN_CROWN_DIAMETER,
-  TURN_GLOW_MIN_ALPHA,
-  TURN_GLOW_PULSE_PERIOD_MS
-} from "@/core/Constants";
+import { TURN_GLOW_MIN_ALPHA, TURN_GLOW_PULSE_PERIOD_MS } from "@/core/Constants";
 import { playMotion, waitFor } from "@/core/visual_effects/Motion";
 import { paletteFill } from "@/game/utils/Palette";
-import { ownZoneLines, readyCorners, sourceDashes } from "@/game/zone/SlotMarkLayout";
 
 class ZoneSlotView extends Phaser.GameObjects.Container implements CombatantViewHolder {
   private backgroundGraphics: Phaser.GameObjects.Graphics;
-  private ownTintGraphics: Phaser.GameObjects.Graphics;
+  private ownZoneTint: MarkPart;
   private mark: Phaser.GameObjects.Image;
-  private crownGraphics?: Phaser.GameObjects.Graphics;
-  private ownZoneLinesGraphics?: Phaser.GameObjects.Graphics;
-  private markerGraphics?: Phaser.GameObjects.Graphics;
-  private readyGraphics?: Phaser.GameObjects.Graphics;
-  private glowGraphics?: Phaser.GameObjects.Graphics;
-  private forbiddenGraphics?: Phaser.GameObjects.Graphics;
+  private crown?: MarkPart;
+  private ownZoneLines?: MarkPart;
+  private marker?: MarkPart;
+  private ready?: MarkPart;
+  private glow?: MarkPart;
+  private forbiddenIcon?: MarkPart;
   private turnFramePulses = false;
   private readyMarkIsHeld = false;
   private cardView: CombatantView | null;
@@ -79,13 +74,18 @@ class ZoneSlotView extends Phaser.GameObjects.Container implements CombatantView
 
   private initializeView() {
     this.backgroundGraphics = this.scene.add.graphics();
-    this.ownTintGraphics = this.scene.add.graphics();
+    this.ownZoneTint = this.createMark('OWN_ZONE');
     this.mark = this.scene.add.image(0, 0, this.zoneSlot.getMaskTexture());
 
     ZoneSlotViewRenderer.render(this.backgroundGraphics, this.mark, this);
-    this.ownTintGraphics.setVisible(false);
+    this.ownZoneTint.container.setVisible(false);
 
-    this.add([ this.backgroundGraphics, this.ownTintGraphics, this.mark ]);
+    this.add([ this.backgroundGraphics, this.ownZoneTint.container, this.mark ]);
+  }
+
+  /** The marks of the board are parts of the HUD that the slot gives its corners to (VIEW-58). */
+  private createMark(mark: MarkKind): MarkPart {
+    return HudSystem.createMark(this.scene, { mark, corners: this.corners });
   }
 
   public setZone(zone: Zone) {
@@ -97,32 +97,21 @@ class ZoneSlotView extends Phaser.GameObjects.Container implements CombatantView
   public restoreBackground() {
     if (this.zone.isPlayerOwner(StoreSystem.getPlayer())) {
       this.backgroundGraphics.clear();
-      this.showOwnTint();
+      this.ownZoneTint.container.setVisible(true);
       this.showOwnZoneLines();
     } else {
       this.setBackgroundColor(paletteFill('SLOT_FILL'));
     }
   }
 
-  /** Drawn in place of the background, not over it, so the transparency of both does not pile up (VIEW-27). */
-  private showOwnTint() {
-    ZoneSlotViewRenderer.renderBackground(
-      this.ownTintGraphics, this.corners, paletteFill('SLOT_OWN_TINT'), paletteFill('SLOT_OWN_BORDER')
-    );
-    this.ownTintGraphics.setVisible(true);
-  }
-
   /** With the extra marks on, the diagonal lines tell the own zone apart without color, under the cards (VIEW-39). */
   private showOwnZoneLines() {
-    if (!EffectSettings.extraMarksAreOn() || this.ownZoneLinesGraphics) {
+    if (!EffectSettings.extraMarksAreOn() || this.ownZoneLines) {
       return;
     }
 
-    this.ownZoneLinesGraphics = this.scene.add.graphics();
-    ZoneSlotViewRenderer.renderPaths(
-      this.ownZoneLinesGraphics, ownZoneLines(this.corners), paletteFill('OWN_ZONE_LINES'), OWN_ZONE_LINE_WIDTH
-    );
-    this.addAt(this.ownZoneLinesGraphics, 2);
+    this.ownZoneLines = this.createMark('OWN_ZONE_LINES');
+    this.addAt(this.ownZoneLines.container, 2);
   }
 
   public canReceive(card: Card): boolean {
@@ -226,9 +215,8 @@ class ZoneSlotView extends Phaser.GameObjects.Container implements CombatantView
 
   /** Frames this slot, for the player with the turn, over its own border and under its card, with a pulse that follows the clock of the scene (VIEW-20). */
   public showTurnGlow() {
-    this.glowGraphics = this.scene.add.graphics();
-    ZoneSlotViewRenderer.renderMarker(this.glowGraphics, this.corners, paletteFill('MARK_TURN_GLOW'));
-    this.add(this.glowGraphics);
+    this.glow = this.createMark('TURN');
+    this.add(this.glow.container);
     this.showTurnCrown();
 
     this.turnFramePulses = !EffectSettings.pulsesAreStill();
@@ -243,62 +231,47 @@ class ZoneSlotView extends Phaser.GameObjects.Container implements CombatantView
     }
 
     const world = this.getWorldTransformMatrix();
-    this.crownGraphics = this.scene.add.graphics();
-    ZoneSlotViewRenderer.renderCrown(this.crownGraphics, TURN_CROWN_DIAMETER / 2);
-    this.crownGraphics.setPosition((this.corners.tl.x + this.corners.tr.x) / 2, (this.corners.tl.y + this.corners.tr.y) / 2);
-    this.crownGraphics.setRotation(-world.rotation);
-    this.crownGraphics.setScale(1 / world.scaleX);
-    this.add(this.crownGraphics);
+    this.crown = this.createMark('TURN_CROWN');
+    this.crown.container.setPosition((this.corners.tl.x + this.corners.tr.x) / 2, (this.corners.tl.y + this.corners.tr.y) / 2);
+    this.crown.container.setRotation(-world.rotation);
+    this.crown.container.setScale(1 / world.scaleX);
+    this.add(this.crown.container);
   }
 
   private keepCrownOnTop() {
-    if (this.crownGraphics) {
-      this.bringToTop(this.crownGraphics);
+    if (this.crown) {
+      this.bringToTop(this.crown.container);
     }
   }
 
   private pulseTurnGlow = () => {
     const wave = this.turnFramePulses ? pulseWave(this.scene.time.now, TURN_GLOW_PULSE_PERIOD_MS) : 1;
-    this.glowGraphics?.setAlpha(TURN_GLOW_MIN_ALPHA + (1 - TURN_GLOW_MIN_ALPHA) * wave);
+    this.glow?.container.setAlpha(TURN_GLOW_MIN_ALPHA + (1 - TURN_GLOW_MIN_ALPHA) * wave);
   };
 
   /** Covers the slot with a dark veil, for the zone of an eliminated player (VIEW-11). */
-  public showEliminatedVeil(): Phaser.GameObjects.Graphics {
-    const veilGraphics = this.scene.add.graphics();
-    ZoneSlotViewRenderer.renderVeil(veilGraphics, this.corners);
-    this.add(veilGraphics);
+  public showEliminatedVeil(): Phaser.GameObjects.Container {
+    const veil = this.createMark('ELIMINATED');
+    this.add(veil.container);
 
-    return veilGraphics;
+    return veil.container;
   }
 
-  /** Frames the slot over its card, with dashes instead of a solid line when `dashed` (UI-5, VIEW-4, VIEW-39). */
-  public showMarker(color: number, dashed = false) {
-    this.markerGraphics ??= this.scene.add.graphics();
+  /** Frames the slot over its card, with dashes instead of a solid line for the source when the extra marks are on (UI-5, VIEW-4, VIEW-39). */
+  public showMarker(mark: 'SOURCE' | 'VALID' | 'INVALID') {
+    this.marker ??= this.createMark(mark);
+    this.marker.setRole({ mark, corners: this.corners });
 
-    if (dashed) {
-      ZoneSlotViewRenderer.renderPaths(this.markerGraphics, sourceDashes(this.corners), color, EXTRA_MARK_FRAME_WIDTH, true);
-    } else {
-      ZoneSlotViewRenderer.renderMarker(this.markerGraphics, this.corners, color);
-    }
-
-    this.add(this.markerGraphics);
-    this.bringToTop(this.markerGraphics);
+    this.add(this.marker.container);
+    this.bringToTop(this.marker.container);
   }
 
   /** Frames an own card that can attack now with a pulse, under the frames of `showMarker` (VIEW-17). */
   public showReadyMark() {
-    this.readyGraphics ??= this.scene.add.graphics();
+    this.ready ??= this.createMark('READY');
 
-    if (EffectSettings.extraMarksAreOn()) {
-      ZoneSlotViewRenderer.renderPaths(
-        this.readyGraphics, readyCorners(this.corners), paletteFill('MARK_READY'), EXTRA_MARK_FRAME_WIDTH, true
-      );
-    } else {
-      ZoneSlotViewRenderer.renderMarker(this.readyGraphics, this.corners, paletteFill('MARK_READY'));
-    }
-
-    this.add(this.readyGraphics);
-    this.bringToTop(this.readyGraphics);
+    this.add(this.ready.container);
+    this.bringToTop(this.ready.container);
 
     if (EffectSettings.pulsesAreStill()) {
       return;
@@ -311,17 +284,17 @@ class ZoneSlotView extends Phaser.GameObjects.Container implements CombatantView
 
   private pulseReadyMark = () => {
     const steady = this.readyMarkIsHeld || EffectSettings.pulsesAreStill();
-    this.readyGraphics?.setAlpha(steady ? 1 : readyMarkAlpha(this.scene.time.now));
+    this.ready?.container.setAlpha(steady ? 1 : readyMarkAlpha(this.scene.time.now));
   };
 
   /** Whether the frame of a card that can attack is drawn (VIEW-17). */
   public hasReadyMark(): boolean {
-    return this.readyGraphics?.visible === true;
+    return this.ready?.container.visible === true;
   }
 
   /** Whether the card here can attack on the turn of the board shown, also while its frame is hidden (VIEW-17, VIEW-59). */
   public holdsCardThatCanAttack(): boolean {
-    return this.readyGraphics !== undefined;
+    return this.ready !== undefined;
   }
 
   /** While the pointer is over the card, its frame stops pulsing and is fully opaque; when it leaves, the pulse goes on from the clock (VIEW-37). */
@@ -332,7 +305,7 @@ class ZoneSlotView extends Phaser.GameObjects.Container implements CombatantView
 
   /** Shows or hides the frame of a card that can attack, while the card is lifted as the attacker (VIEW-4). */
   public setReadyMarkVisible(visible: boolean) {
-    this.readyGraphics?.setVisible(visible);
+    this.ready?.container.setVisible(visible);
   }
 
   /** The crossed circle in the middle of the card, over its frame, flat and horizontal on the screen like the crown (VIEW-4). */
@@ -340,25 +313,24 @@ class ZoneSlotView extends Phaser.GameObjects.Container implements CombatantView
     const world = this.getWorldTransformMatrix();
     const center = calculateCardCenter(this.corners);
 
-    this.forbiddenGraphics ??= this.scene.add.graphics();
-    ZoneSlotViewRenderer.renderForbiddenIcon(this.forbiddenGraphics, FORBIDDEN_ICON_DIAMETER / 2);
-    this.forbiddenGraphics.setPosition(center.x, center.y);
-    this.forbiddenGraphics.setRotation(-world.rotation);
-    this.forbiddenGraphics.setScale(1 / world.scaleX);
-    this.add(this.forbiddenGraphics);
-    this.bringToTop(this.forbiddenGraphics);
+    this.forbiddenIcon ??= this.createMark('FORBIDDEN_ICON');
+    this.forbiddenIcon.container.setPosition(center.x, center.y);
+    this.forbiddenIcon.container.setRotation(-world.rotation);
+    this.forbiddenIcon.container.setScale(1 / world.scaleX);
+    this.add(this.forbiddenIcon.container);
+    this.bringToTop(this.forbiddenIcon.container);
   }
 
   public hideMarker() {
-    this.markerGraphics?.destroy();
-    this.markerGraphics = undefined;
-    this.forbiddenGraphics?.destroy();
-    this.forbiddenGraphics = undefined;
+    this.marker?.destroy();
+    this.marker = undefined;
+    this.forbiddenIcon?.destroy();
+    this.forbiddenIcon = undefined;
   }
 
   /** A color given to the background replaces the tint of the own zone until `restoreBackground` (VIEW-27). */
   public setBackgroundColor(color: number, borderColor?: number, alpha?: number): void {
-    this.ownTintGraphics.setVisible(false);
+    this.ownZoneTint.container.setVisible(false);
     ZoneSlotViewRenderer.renderBackground(this.backgroundGraphics, this.corners, color, borderColor, alpha);
   }
 

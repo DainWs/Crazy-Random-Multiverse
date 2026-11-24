@@ -12,15 +12,12 @@ vi.mock('@/core/StoreSystem', () => ({ default: { getPlayer } }));
 type PrivateSlot = {
   restoreBackground(): void;
   setBackgroundColor(color: number): void;
-  showOwnTint(): void;
 };
 
 const corners = { tl: { x: 0, y: 0 }, tr: { x: 1, y: 0 }, br: { x: 1, y: 1 }, bl: { x: 0, y: 1 } };
 
 function createGraphics() {
   return {
-    visible: false,
-    setVisible(visible: boolean) { this.visible = visible; },
     clear: vi.fn(),
     fillStyle: vi.fn(),
     lineStyle: vi.fn(),
@@ -33,18 +30,27 @@ function createGraphics() {
   };
 }
 
+/** The tint of the own zone is a mark, which the slot only shows and hides. */
+function createTint() {
+  return {
+    container: {
+      visible: false,
+      setVisible(visible: boolean) { this.visible = visible; }
+    }
+  };
+}
+
 /** Runs the private background of a slot with the pieces it reads, without building a Phaser container. */
 function restoreBackgroundOf(owner: Player) {
   const backgroundGraphics = createGraphics();
-  const ownTintGraphics = createGraphics();
+  const ownZoneTint = createTint();
   const zone = { isPlayerOwner: (player: Player) => player.code === owner.code };
   const slotView = {
     zone,
     corners,
     backgroundGraphics,
-    ownTintGraphics,
+    ownZoneTint,
     showOwnZoneLines: vi.fn(),
-    showOwnTint: (ZoneSlotView.prototype as unknown as PrivateSlot).showOwnTint,
     setBackgroundColor: ZoneSlotView.prototype.setBackgroundColor
   };
 
@@ -60,14 +66,7 @@ describe('ZoneSlotView background', () => {
 
   // VIEW-27
   it('shows the tint in the zone of the local player', () => {
-    expect(restoreBackgroundOf(localPlayer).ownTintGraphics.visible).toBe(true);
-  });
-
-  // VIEW-27
-  it('draws the tint with its own fill and border', () => {
-    const slotView = restoreBackgroundOf(localPlayer);
-
-    expect(slotView.ownTintGraphics.lineStyle.mock.calls[0][1]).toBe(paletteFill('SLOT_OWN_BORDER'));
+    expect(restoreBackgroundOf(localPlayer).ownZoneTint.container.visible).toBe(true);
   });
 
   // VIEW-27
@@ -77,7 +76,7 @@ describe('ZoneSlotView background', () => {
 
   // VIEW-27
   it('hides the tint in the zone of a rival', () => {
-    expect(restoreBackgroundOf(new Player('p-2', 'Two')).ownTintGraphics.visible).toBe(false);
+    expect(restoreBackgroundOf(new Player('p-2', 'Two')).ownZoneTint.container.visible).toBe(false);
   });
 
   // VIEW-27
@@ -89,13 +88,13 @@ describe('ZoneSlotView background', () => {
 
   // VIEW-27
   it('hides the tint under a color given to the background', () => {
-    const ownTintGraphics = createGraphics();
-    ownTintGraphics.setVisible(true);
-    const slotView = { corners, backgroundGraphics: createGraphics(), ownTintGraphics };
+    const ownZoneTint = createTint();
+    ownZoneTint.container.setVisible(true);
+    const slotView = { corners, backgroundGraphics: createGraphics(), ownZoneTint };
 
     ZoneSlotView.prototype.setBackgroundColor.call(slotView as unknown as ZoneSlotView, paletteFill('SLOT_SOURCE_FILL'));
 
-    expect(ownTintGraphics.visible).toBe(false);
+    expect(ownZoneTint.container.visible).toBe(false);
   });
 
   // VIEW-39

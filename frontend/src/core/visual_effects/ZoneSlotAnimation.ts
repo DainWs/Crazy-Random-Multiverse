@@ -10,7 +10,7 @@ function noneAnimation() {};
 
 function highlightAsSource(zoneSlot: ZoneSlotView): void {
   zoneSlot.setBackgroundColor(paletteFill('SLOT_SOURCE_FILL'));
-  zoneSlot.showMarker(paletteFill('MARK_SOURCE'), EffectSettings.extraMarksAreOn());
+  zoneSlot.showMarker('SOURCE');
 }
 
 function highlightAsTarget(zoneSlot: ZoneSlotView): void {
@@ -20,7 +20,7 @@ function highlightAsTarget(zoneSlot: ZoneSlotView): void {
     zoneSlot.setBackgroundColor(paletteFill('SLOT_VALID_FILL'));
   }
 
-  zoneSlot.showMarker(paletteFill('MARK_VALID'));
+  zoneSlot.showMarker('VALID');
 }
 
 function unhighlight(zoneSlot: ZoneSlotView): void {
