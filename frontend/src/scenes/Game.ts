@@ -108,6 +108,7 @@ class GameScene extends Scene {
             onSurrender: () => this.cardController.surrender(),
             onLeave: () => this.leaveGame()
         });
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroyHudAndResult());
         this.renderAll();
         this.queuedTurn = { round: StoreSystem.getRound(), playerWithTurn: StoreSystem.getPlayerWithTurn()?.code };
         this.isLeaderIntroPending = false;
@@ -337,6 +338,12 @@ class GameScene extends Scene {
         for (const zoneView of this.zones) {
             zoneView.applyScale(unitsPerPixel);
         }
+    }
+
+    /** Their listeners of the scene and of the keyboard are taken off when the game ends, so the next one starts with none left. */
+    private destroyHudAndResult() {
+        this.resultView?.destroy();
+        this.hudView.destroy();
     }
 
     /** Shows the result over the board, or updates it when the winner arrives (WIN-4). */
