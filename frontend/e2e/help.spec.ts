@@ -67,6 +67,17 @@ test.describe('help in the game', () => {
         await expect(page.getByRole('button', { name: 'Cerrar' })).toBeFocused();
     });
 
+    // UI-34
+    test('scrolls the sections with the keyboard', async ({ page }) => {
+        const sections = page.getByRole('region', { name: 'Ayuda' });
+
+        await page.keyboard.press('Tab');
+        await expect(sections).toBeFocused();
+        await page.keyboard.press('End');
+
+        await expect.poll(() => sections.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    });
+
     // UI-4, UI-32
     test('does not end the turn with Space while it is open', async ({ page, backend }) => {
         await page.getByRole('heading', { name: 'Ayuda' }).click();

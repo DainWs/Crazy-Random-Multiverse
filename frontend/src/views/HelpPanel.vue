@@ -30,6 +30,7 @@ const RULE_TEXT_KEYS: readonly string[] = [
 
 const helpOpen = SettingsSystem.helpOpen;
 const panel = ref<HTMLElement | null>(null);
+const closeButton = ref<HTMLElement | null>(null);
 const frame = sampleFrame();
 const signalsShown = EffectSettings.extraMarksAreOn();
 const rows = LEGEND_MARKS.map((mark) => ({ mark, textKey: LEGEND_TEXT_KEYS.get(mark)!, shapes: sampleShapes(mark) }));
@@ -39,6 +40,7 @@ watch(
     (isOpen) => {
         if (isOpen && panel.value) {
             KeyboardSystem.focusInto('HELP', panel.value);
+            closeButton.value?.focus();
         }
     },
     { flush: 'post', immediate: true }
@@ -51,7 +53,7 @@ onUnmounted(() => SettingsSystem.closeHelp());
     <div v-if="helpOpen" class="help-veil" @click.self="SettingsSystem.closeHelp()">
         <section ref="panel" class="help-panel" role="dialog" aria-modal="true" aria-labelledby="help-title">
             <h2 id="help-title">{{ getText('ui.help.title') }}</h2>
-            <div class="help-panel__sections">
+            <div class="help-panel__sections" tabindex="0" role="region" aria-labelledby="help-title">
                 <section aria-labelledby="help-marks">
                     <h3 id="help-marks">{{ getText('ui.help.marks') }}</h3>
                     <ul class="help-legend">
@@ -104,7 +106,7 @@ onUnmounted(() => SettingsSystem.closeHelp());
                     </p>
                 </section>
             </div>
-            <button type="button" class="help-panel__close" @click="SettingsSystem.closeHelp()">
+            <button ref="closeButton" type="button" class="help-panel__close" @click="SettingsSystem.closeHelp()">
                 {{ getText('ui.help.close') }}
             </button>
         </section>
