@@ -2,7 +2,11 @@ package com.dainws.games.crm.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -13,6 +17,8 @@ import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.UserPlayer;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.core.Game;
+import com.dainws.games.crm.domain.core.GameCode;
+import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
@@ -20,6 +26,8 @@ import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.services.exception.PartyException;
 
 class PartyServiceTest {
+
+	RecordingUserClient userClient;
 
 	@Test
 	void testGivenUserWithoutParty_whenLeaveDeletedUser_thenDoesNotFail() {
@@ -105,6 +113,80 @@ class PartyServiceTest {
 		locked.service().leaveParty(locked.party().getCode(), locked.leaver());
 
 		assertThat(locked.userClient().getRecipients()).containsExactly(locked.party().getOwner());
+	}
+
+	// PARTY-6
+	@Test
+	void testGivenUserWhoIsNotMember_whenLeaveParty_thenCodeIsUserNotInParty() {
+		PartyService partyService = this.createService();
+		Party party = this.createPartyOwnedBy("owner");
+		partyService.createParty(party);
+		User stranger = new User("stranger", "Name", UserPlatform.WEB);
+
+		PartyException exception = assertThrows(PartyException.class, () -> partyService.leaveParty(party.getCode(), stranger));
+
+		assertEquals(PartyExceptionCode.USER_NOT_IN_PARTY, exception.getCode());
+	}
+
+	// PARTY-6
+	@Test
+	void testGivenUserWhoIsNotMember_whenLeaveParty_thenTheMembersReceiveNothing() {
+		PartyService partyService = this.createService();
+		Party party = this.createPartyOwnedBy("owner");
+		partyService.createParty(party);
+		User stranger = new User("stranger", "Name", UserPlatform.WEB);
+
+		assertThrows(PartyException.class, () -> partyService.leaveParty(party.getCode(), stranger));
+
+		assertTrue(this.userClient.getRecipients().isEmpty());
+	}
+
+	// PARTY-7
+	@Test
+	void testGivenOwnerAndTwoMembers_whenOwnerLeaves_thenTheOneWhoJoinedFirstIsOwner() {
+		PartyService partyService = this.createService();
+		Party party = this.createPartyOwnedBy("owner");
+		partyService.createParty(party);
+		User first = new User("first", "Name", UserPlatform.WEB);
+		User second = new User("second", "Name", UserPlatform.WEB);
+		partyService.joinParty(party.getCode(), first);
+		partyService.joinParty(party.getCode(), second);
+
+		partyService.leaveParty(party.getCode(), party.getOwner());
+
+		assertTrue(party.isOwner(first));
+	}
+
+	// PARTY-4
+	@Test
+	void testGivenLockedAndUnlockedParties_whenGetParties_thenOnlyTheUnlockedOneIsListed() {
+		PartyService partyService = this.createService();
+		Party unlocked = this.createPartyOwnedBy("owner-1");
+		Party locked = this.createPartyOwnedBy("owner-2");
+		locked.setCurrentGame(new GameCode());
+		partyService.createParty(unlocked);
+		partyService.createParty(locked);
+
+		assertEquals(List.of(unlocked), partyService.getParties());
+	}
+
+	// PARTY-4
+	@Test
+	void testGivenFullParty_whenGetParties_thenItIsListed() throws NotAllowedException {
+		PartyService partyService = this.createService();
+		Party full = this.createPartyOwnedBy("owner");
+		full.setMaxUsers(2);
+		full.add(new User("member", "Name", UserPlatform.WEB));
+		partyService.createParty(full);
+
+		assertEquals(List.of(full), partyService.getParties());
+	}
+
+	private PartyService createService() {
+		PartyService partyService = new PartyService(new MemoryPartyRepository());
+		this.userClient = new RecordingUserClient();
+		partyService.setUserClient(this.userClient);
+		return partyService;
 	}
 
 	private LockedGame lockPartyOfTwo() {

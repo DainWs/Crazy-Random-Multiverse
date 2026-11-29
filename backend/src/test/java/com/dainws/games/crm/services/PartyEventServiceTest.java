@@ -62,6 +62,14 @@ class PartyEventServiceTest {
 		assertThat(this.scheduler.getScheduledTime()).isEqualTo(NOW.plus(RESULT_DURATION));
 	}
 
+	// LOAD-1
+	@Test
+	void testGivenGameEnd_whenResultTimeHasNotEnded_thenThePartyStaysLocked() {
+		this.service.releasePartiesWhenGameFinishes(new Event(EventCode.GAME_END, this.game));
+
+		assertThat(this.partyRepository.find(this.party.getCode()).isLocked()).isTrue();
+	}
+
 	@Test
 	void testGivenEventThatIsNotGameEnd_whenScheduleReleaseWhenGameEnds_thenNothingIsScheduled() {
 		this.service.releasePartiesWhenGameFinishes(new Event(EventCode.TURN_CHANGE, this.game));

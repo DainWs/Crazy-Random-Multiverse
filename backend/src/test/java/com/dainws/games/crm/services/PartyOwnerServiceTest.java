@@ -2,7 +2,9 @@ package com.dainws.games.crm.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
@@ -14,6 +16,7 @@ import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.RecordingUserClient;
 import com.dainws.games.crm.domain.UserPlatform;
+import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
@@ -44,10 +47,112 @@ class PartyOwnerServiceTest {
 	}
 
 	@Test
-	void testGivenOwner_whenUpdateParty_thenMaxPlayersIsChanged() {
+	void testGivenOwner_whenUpdateParty_thenMaxPlayersIsChanged() throws NotAllowedException {
 		this.service.updateParty(this.owner, this.party.getCode(), this.updateRequest());
 
 		assertThat(this.repository.find(this.party.getCode()).getMaxUsers()).isEqualTo(NEW_MAX_PLAYERS);
+	}
+
+	// PARTY-2
+	@Test
+	void testGivenCapacityBelowTheMembers_whenUpdateParty_thenCodeIsMaxUsersOutOfRange() throws NotAllowedException {
+		this.addMember();
+		this.addMember("user-4");
+		UpdatePartyRequest request = this.updateRequest();
+		request.setMaxUsers(2);
+
+		NotAllowedException exception = assertThrows(NotAllowedException.class,
+				() -> this.service.updateParty(this.owner, this.party.getCode(), request));
+
+		assertEquals(PartyExceptionCode.MAX_USERS_OUT_OF_RANGE, exception.getCode());
+	}
+
+	// PARTY-2
+	@Test
+	void testGivenCapacityBelowTheMembers_whenUpdateParty_thenCapacityIsKept() throws NotAllowedException {
+		this.addMember();
+		this.addMember("user-4");
+		UpdatePartyRequest request = this.updateRequest();
+		request.setMaxUsers(2);
+
+		assertThrows(NotAllowedException.class, () -> this.service.updateParty(this.owner, this.party.getCode(), request));
+
+		assertEquals(Party.DEFAULT_MAX_USERS, this.party.getMaxUsers());
+	}
+
+	// PARTY-3
+	@Test
+	void testGivenLockedParty_whenUpdateParty_thenCodeIsPartyLocked() {
+		this.party.setCurrentGame(new GameCode());
+
+		NotAllowedException exception = assertThrows(NotAllowedException.class,
+				() -> this.service.updateParty(this.owner, this.party.getCode(), this.updateRequest()));
+
+		assertEquals(PartyExceptionCode.LOCKED, exception.getCode());
+	}
+
+	// PARTY-3
+	@Test
+	void testGivenLockedParty_whenUpdateParty_thenMembersReceiveNothing() {
+		RecordingUserClient userClient = this.useRecordingUserClient();
+		this.party.setCurrentGame(new GameCode());
+
+		assertThrows(NotAllowedException.class, () -> this.service.updateParty(this.owner, this.party.getCode(), this.updateRequest()));
+
+		assertTrue(userClient.getRecipients().isEmpty());
+	}
+
+	// PARTY-9
+	@Test
+	void testGivenPartyWithOnlyItsOwner_whenStartPartyGame_thenCodeIsNotEnoughPlayers() {
+		PartyException exception = assertThrows(PartyException.class,
+				() -> this.service.startPartyGame(this.owner, this.party.getCode()));
+
+		assertEquals(PartyExceptionCode.NOT_ENOUGH_PLAYERS, exception.getCode());
+	}
+
+	// PARTY-9
+	@Test
+	void testGivenLockedParty_whenStartPartyGame_thenCodeIsPartyLocked() throws NotAllowedException {
+		this.addMember();
+		this.party.setCurrentGame(new GameCode());
+
+		PartyException exception = assertThrows(PartyException.class,
+				() -> this.service.startPartyGame(this.owner, this.party.getCode()));
+
+		assertEquals(PartyExceptionCode.LOCKED, exception.getCode());
+	}
+
+	// PARTY-6
+	@Test
+	void testGivenOwner_whenKickThemselves_thenCodeIsCannotKickOwner() {
+		PartyException exception = assertThrows(PartyException.class,
+				() -> this.service.kickUserFromParty(this.owner, this.party.getCode(), this.owner.getCode()));
+
+		assertEquals(PartyExceptionCode.CANNOT_KICK_OWNER, exception.getCode());
+	}
+
+	// PARTY-6
+	@Test
+	void testGivenUserWhoIsNotMember_whenKickUser_thenCodeIsUserNotInParty() {
+		User stranger = new User("user-5", "Stranger", UserPlatform.WEB);
+
+		PartyException exception = assertThrows(PartyException.class,
+				() -> this.service.kickUserFromParty(this.owner, this.party.getCode(), stranger.getCode()));
+
+		assertEquals(PartyExceptionCode.USER_NOT_IN_PARTY, exception.getCode());
+	}
+
+	// PARTY-6
+	@Test
+	void testGivenLockedParty_whenKickMember_thenCodeIsPartyLocked() throws NotAllowedException {
+		User member = this.addMember();
+		this.party.setCurrentGame(new GameCode());
+
+		PartyException exception = assertThrows(PartyException.class,
+				() -> this.service.kickUserFromParty(this.owner, this.party.getCode(), member.getCode()));
+
+		assertEquals(PartyExceptionCode.LOCKED, exception.getCode());
 	}
 
 	@Test
@@ -88,7 +193,8 @@ class PartyOwnerServiceTest {
 	}
 
 	@Test
-	void testGivenDeckWithoutLeader_whenStartPartyGame_thenItIsRejectedBecauseOfTheDeck() {
+	void testGivenDeckWithoutLeader_whenStartPartyGame_thenItIsRejectedBecauseOfTheDeck() throws NotAllowedException {
+		this.addMember();
 		PartyOwnerService serviceWithEmptyDeck = this.createServiceWithEmptyDeck();
 
 		assertThatThrownBy(() -> serviceWithEmptyDeck.startPartyGame(this.owner, this.party.getCode())) //
@@ -97,7 +203,8 @@ class PartyOwnerServiceTest {
 	}
 
 	@Test
-	void testGivenDeckWithoutLeader_whenStartPartyGame_thenThePartyStaysUnlocked() {
+	void testGivenDeckWithoutLeader_whenStartPartyGame_thenThePartyStaysUnlocked() throws NotAllowedException {
+		this.addMember();
 		PartyOwnerService serviceWithEmptyDeck = this.createServiceWithEmptyDeck();
 
 		assertThrows(PartyException.class, () -> serviceWithEmptyDeck.startPartyGame(this.owner, this.party.getCode()));
@@ -112,7 +219,11 @@ class PartyOwnerServiceTest {
 	}
 
 	private User addMember() throws NotAllowedException {
-		User member = new User("user-3", "Member", UserPlatform.WEB);
+		return this.addMember("user-3");
+	}
+
+	private User addMember(String code) throws NotAllowedException {
+		User member = new User(code, "Member", UserPlatform.WEB);
 		this.party.add(member);
 		this.repository.save(this.party);
 		return member;

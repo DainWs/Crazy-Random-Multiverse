@@ -1,6 +1,7 @@
 package com.dainws.games.crm.usecase.dto;
 
 import com.dainws.games.crm.controller.dto.response.GameModeDto;
+import com.dainws.games.crm.domain.Party;
 
 public class CreatePartyRequest {
 	private GameModeDto gameMode; 
@@ -8,7 +9,7 @@ public class CreatePartyRequest {
 	
 	public CreatePartyRequest() {
 		this.gameMode = GameModeDto.CLASSIC;
-		this.maxUsers = 4;
+		this.maxUsers = Party.DEFAULT_MAX_USERS;
 	}
 
 	public GameModeDto getGameMode() {

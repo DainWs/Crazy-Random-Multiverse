@@ -10,4 +10,6 @@ public interface UserClient {
 	};
 
 	void sendPartyInfo(User to, Party party);
+
+	void disconnect(User user);
 }

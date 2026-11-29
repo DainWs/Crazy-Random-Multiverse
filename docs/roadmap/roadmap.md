@@ -6,15 +6,6 @@ Phased work plan. One phase per session. Mark bullets `- [x]` in the same commit
 
 **MVP scope:** Phases 1 to 13 (including 2.5, 2.6, 5.5, 11.1 to 11.9 and 12.1 to 12.3). Phases 14 and 15 and the Post-MVP section are out of it.
 
-## Phase 12.1 — Lobby: backend
-
-The backend of users and parties, which the screens of Phase 12.3 need. Split from Phase 12 by the product owner on 2026-11-29.
-
-- [ ] Users: check the backend against `USER-*` and implement the differences: the default name (`USER-2`), the name rules with the name stored trimmed (`USER-4`), deleting the user when the session expires (`USER-7`), and `party:info` sent to the members when a member changes their name (`PARTY-10`). Fix `WebUserController.setAccount`, which saves a clone of the session user over the stored one, so the user loses their sockets and stops receiving events, and ignore the `id` of the body (`CON-35`). Split from one bullet by the product owner on 2026-11-29
-- [ ] Parties and loading: check the backend against `PARTY-*` and `LOAD-*` and implement the differences: the default capacity of 4 (`Party` uses 5) and its range, the capacity below the members rejected with `max_users_out_of_range` (`PARTY-2`), the minimum to start (`PARTY-9`), rejecting a start or a configuration change on a locked party (`PARTY-3`, `PARTY-9`), the result time counted as locked (`LOAD-1`), the owner succession (`PARTY-7`) and `exception.party.user_not_in_party` (`PARTY-6`). Send `gameMode` in `PartyDto`: `ModelMapper.toPartyDto` never sets it (`PARTY-3`). Keep the members in the order they joined (`CON-38`): today `Party` keeps them in a `HashMap`, so the owner can be last. The name of the party is in its own bullet below. Split from one bullet by the product owner on 2026-11-29
-- [ ] Requests without a required field: a `PUT /party/{partyCode}` without `gameMode` or `maxUsers` rejected with `exception.request.malformed` instead of the 500 it gets today (`CON-35`, `CON-37`), and a `PUT /user` without `username` rejected with `exception.request.malformed` (`CON-37`). Split from one bullet by the product owner on 2026-11-29
-- [ ] Name the party after its owner (`PARTY-11`): today `ModelMapper` sends `Party of <name>`, and it must send only the current name of the owner. The client shows it with a text of its own in Phase 12.3. Decided by the product owner on 2026-11-24
-
 ## Phase 12.2 — Keyboard and game menu
 
 The keyboard of the whole frontend and the **game menu**, the one that Escape opens during a game (`UI-36`). Split from Phase 12 by the product owner on 2026-11-29.
@@ -110,7 +101,7 @@ Not tied to a phase.
 - [x] Mark `VIEW-9` as **[Post-MVP]** and add sounds and cursor animations to `SCOPE-4`
 - [x] State in `PARTY-5` that the party screen shows its code to be copied, and that its format is up to the server
 - [x] State in `docs/specs/interface.md` that the party list is loaded when its screen opens and with a refresh button (`PARTY-4`)
-- [x] State in `UI-13` that the interface does not offer renaming inside a party, although the server accepts it (`USER-3`)
+- [x] State in `UI-13` that the interface does not offer renaming inside a party, although the server accepts it (`USER-3`). Since 2026-11-29 the server rejects it too, with `exception.user.in_party` (Phase 12.1)
 - [x] State in `SPEC-3` and `UI-8` that a spectator has a leave button, as an exception to the disabled interaction, and stops receiving the events of the game after leaving
 - [x] State in `docs/specs/interface.md` that surrendering asks for confirmation (`ELIM-2`)
 - [x] State in `USER-4` that spaces are trimmed before validating the length, and in `USER-2` that the default name follows `USER-4`

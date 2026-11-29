@@ -1,18 +1,27 @@
 package com.dainws.games.crm.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.Set;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
+import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
 import com.dainws.games.crm.services.PartyService;
@@ -21,8 +30,12 @@ import com.dainws.games.crm.services.UserService;
 class WebUserControllerTest {
 
 	private static final String USER_CODE = "user-1";
+	private static final String USER_URL = "/user";
+	private static final String ACCOUNT_BODY = "{\"username\":\"Gamer\"}";
+	private static final String ACCOUNT_BODY_WITH_ANOTHER_ID = "{\"id\":\"user-2\",\"username\":\"Gamer\"}";
 
 	private MemoryUserRepository userRepository;
+	private MemoryPartyRepository partyRepository;
 	private User sessionUser;
 	private MockMvc mockMvc;
 
@@ -31,8 +44,10 @@ class WebUserControllerTest {
 		this.userRepository = new MemoryUserRepository();
 		this.sessionUser = new User(USER_CODE, "Name", UserPlatform.WEB);
 
-		PartyService partyService = new PartyService(new MemoryPartyRepository());
-		WebUserController controller = new WebUserController(new UserService(this.userRepository, partyService));
+		this.partyRepository = new MemoryPartyRepository();
+		PartyService partyService = new PartyService(this.partyRepository);
+		UserService userService = new UserService(this.userRepository, partyService);
+		WebUserController controller = new WebUserController(userService);
 		controller.setUserSession(this.sessionUser);
 		this.mockMvc = MockMvcBuilders.standaloneSetup(controller) //
 				.setControllerAdvice(new RestExceptionAdvice()) //
@@ -75,9 +90,105 @@ class WebUserControllerTest {
 				.andExpect(jsonPath("$.key").value("exception.user.not_found"));
 	}
 
+	// USER-4
+	@Test
+	void testGivenRegisteredUser_whenSetAccount_thenStoredUserIsRenamed() throws Exception {
+		User stored = this.registerStoredUser();
+
+		this.mockMvc.perform(put(USER_URL).contentType(MediaType.APPLICATION_JSON).content(ACCOUNT_BODY));
+
+		assertEquals("Gamer", stored.getName());
+	}
+
+	// USER-3
+	@Test
+	void testGivenUserInParty_whenSetAccount_thenBodyCarriesTheInPartyKey() throws Exception {
+		User stored = this.registerStoredUser();
+		this.partyRepository.save(new Party(stored, GameModes.CLASSIC));
+
+		this.mockMvc.perform(put(USER_URL).contentType(MediaType.APPLICATION_JSON).content(ACCOUNT_BODY)) //
+				.andExpect(status().isBadRequest()) //
+				.andExpect(jsonPath("$.key").value("exception.user.in_party"));
+	}
+
+	// CON-35
+	@Test
+	void testGivenRegisteredUserWithSocket_whenSetAccount_thenStoredUserKeepsTheSocket() throws Exception {
+		User stored = this.registerStoredUser();
+		stored.bindSocket("socket-1");
+
+		this.mockMvc.perform(put(USER_URL).contentType(MediaType.APPLICATION_JSON).content(ACCOUNT_BODY));
+
+		assertEquals(Set.of("socket-1"), this.userRepository.find(this.sessionUser.getCode()).getSocketIds());
+	}
+
+	// CON-35
+	@Test
+	void testGivenBodyWithAnotherId_whenSetAccount_thenSessionUserIsRenamed() throws Exception {
+		User stored = this.registerStoredUser();
+
+		this.mockMvc.perform(put(USER_URL).contentType(MediaType.APPLICATION_JSON).content(ACCOUNT_BODY_WITH_ANOTHER_ID));
+
+		assertEquals("Gamer", stored.getName());
+	}
+
+	// CON-35
+	@Test
+	void testGivenBodyWithAnotherId_whenSetAccount_thenNoUserIsCreatedForThatId() throws Exception {
+		this.registerStoredUser();
+
+		this.mockMvc.perform(put(USER_URL).contentType(MediaType.APPLICATION_JSON).content(ACCOUNT_BODY_WITH_ANOTHER_ID));
+
+		assertEquals(1, this.userRepository.findAll().size());
+	}
+
+	// USER-4
+	@Test
+	void testGivenTooShortName_whenSetAccount_thenBodyCarriesTheInvalidUsernameKey() throws Exception {
+		this.registerStoredUser();
+
+		this.mockMvc.perform(put(USER_URL).contentType(MediaType.APPLICATION_JSON).content("{\"username\":\"ab\"}")) //
+				.andExpect(status().isBadRequest()) //
+				.andExpect(jsonPath("$.key").value("exception.user.invalid_username"));
+	}
+
+	// CON-37
+	@ParameterizedTest
+	@ValueSource(strings = { "{}", "{\"id\":\"user-1\"}", "{\"username\":null}" })
+	void testGivenBodyWithoutUsername_whenSetAccount_thenBodyCarriesTheMalformedKey(String body) throws Exception {
+		this.registerStoredUser();
+
+		this.mockMvc.perform(put(USER_URL).contentType(MediaType.APPLICATION_JSON).content(body)) //
+				.andExpect(status().isBadRequest()) //
+				.andExpect(jsonPath("$.key").value("exception.request.malformed"));
+	}
+
+	// CON-37
+	@Test
+	void testGivenBodyWithoutUsername_whenSetAccount_thenNameIsKept() throws Exception {
+		User stored = this.registerStoredUser();
+
+		this.mockMvc.perform(put(USER_URL).contentType(MediaType.APPLICATION_JSON).content("{}"));
+
+		assertEquals("Name", stored.getName());
+	}
+
+	@Test
+	void testGivenSessionWhoseUserWasDeleted_whenSetAccount_thenBodyCarriesTheUserNotFoundKey() throws Exception {
+		this.mockMvc.perform(put(USER_URL).contentType(MediaType.APPLICATION_JSON).content(ACCOUNT_BODY)) //
+				.andExpect(status().isBadRequest()) //
+				.andExpect(jsonPath("$.key").value("exception.user.not_found"));
+	}
+
 	@Test
 	void testGivenLoginRequest_whenPerform_thenEndpointDoesNotExist() throws Exception {
 		this.mockMvc.perform(post("/login").content("Gamer")) //
 				.andExpect(status().isNotFound());
+	}
+
+	private User registerStoredUser() {
+		User stored = new User(USER_CODE, "Name", UserPlatform.WEB);
+		this.userRepository.save(stored);
+		return stored;
 	}
 }

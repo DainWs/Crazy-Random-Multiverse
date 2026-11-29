@@ -1,7 +1,7 @@
 package com.dainws.games.crm.domain;
 
-import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -12,6 +12,10 @@ import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 
 public class Party {
+	public static final int DEFAULT_MAX_USERS = 4;
+	public static final int MIN_USERS = 2;
+	public static final int MAX_USERS = 10;
+
 	private PartyCode partyCode;
 	private UserCode ownerCode;
 	private GameCode currentGame;
@@ -29,13 +33,13 @@ public class Party {
 		this.ownerCode = partyOwner.getCode();
 		this.currentGame = GameCode.NONE;
 		this.gameMode = gameMode;
-		this.users = new HashMap<>();
+		this.users = new LinkedHashMap<>();
 		this.pendingRemoval = new HashSet<>();
 		this.users.put(partyOwner.getCode(), partyOwner);
-		this.maxUsers = 5;
+		this.maxUsers = DEFAULT_MAX_USERS;
 	}
 
-	public boolean isCurrentGame(GameCode code) {
+	public synchronized boolean isCurrentGame(GameCode code) {
 		if (this.currentGame == null) {
 			return false;
 		}
@@ -43,22 +47,37 @@ public class Party {
 		return this.currentGame.equals(code);
 	}
 
-	public boolean isOwner(User user) {
+	public synchronized boolean isOwner(User user) {
 		return this.isOwner(user.getCode());
 	}
 	
-	public boolean isOwner(UserCode userCode) {
+	public synchronized boolean isOwner(UserCode userCode) {
 		return this.ownerCode.equals(userCode);
 	}
 
-	public void changeMode(GameMode gameMode) {
+	public synchronized void changeMode(GameMode gameMode) throws NotAllowedException {
+		this.ensureUnlocked();
+
 		this.gameMode = gameMode;
 	}
 
-	public void add(User user) throws NotAllowedException {
+	/** PARTY-9 */
+	public synchronized void ensureCanStart() throws NotAllowedException {
+		this.ensureUnlocked();
+
+		if (this.users.size() < MIN_USERS) {
+			throw new NotAllowedException(PartyExceptionCode.NOT_ENOUGH_PLAYERS);
+		}
+	}
+
+	private void ensureUnlocked() throws NotAllowedException {
 		if (this.isLocked()) {
 			throw new NotAllowedException(PartyExceptionCode.LOCKED);
 		}
+	}
+
+	public synchronized void add(User user) throws NotAllowedException {
+		this.ensureUnlocked();
 
 		if (this.users.size() >= this.maxUsers) {
 			throw new NotAllowedException(PartyExceptionCode.IS_FULL);
@@ -67,28 +86,33 @@ public class Party {
 		this.users.put(user.getCode(), user);
 	}
 
-	public void remove(User user) throws NotAllowedException {
+	public synchronized void remove(User user) throws NotAllowedException {
 		this.remove(user.getCode());
 	}
 
-	public void remove(UserCode userCode) throws NotAllowedException {
-		if (this.isLocked()) {
-			throw new NotAllowedException(PartyExceptionCode.LOCKED);
-		}
+	public synchronized void remove(UserCode userCode) throws NotAllowedException {
+		this.ensureMember(userCode);
+		this.ensureUnlocked();
 
 		this.removeMember(userCode);
 	}
 
 	/** A spectator can leave while the party is locked. */
-	public void removeSpectator(UserCode userCode) {
+	public synchronized void removeSpectator(UserCode userCode) {
 		this.removeMember(userCode);
 	}
 
-	public void removeWhenUnlocked(UserCode userCode) {
+	public synchronized void removeWhenUnlocked(UserCode userCode) {
 		if (this.isLocked()) {
 			this.pendingRemoval.add(userCode);
 		} else {
 			this.removeMember(userCode);
+		}
+	}
+
+	private void ensureMember(UserCode userCode) throws NotAllowedException {
+		if (!this.has(userCode)) {
+			throw new NotAllowedException(PartyExceptionCode.USER_NOT_IN_PARTY);
 		}
 	}
 
@@ -100,51 +124,51 @@ public class Party {
 		}
 	}
 
-	public boolean has(User user) {
+	public synchronized boolean has(User user) {
 		return this.has(user.getCode());
 	}
 	
-	public boolean has(UserCode userCode) {
+	public synchronized boolean has(UserCode userCode) {
 		return this.users.containsKey(userCode);
 	}
 
-	public User getOwner() {
+	public synchronized User getOwner() {
 		return this.users.get(this.ownerCode);
 	}
 
-	public GameMode getGameMode() {
+	public synchronized GameMode getGameMode() {
 		return gameMode;
 	}
 
-	public boolean isEmpty() {
+	public synchronized boolean isEmpty() {
 		return this.users.isEmpty();
 	}
 
-	public boolean isLocked() {		
+	public synchronized boolean isLocked() {		
 		return !this.currentGame.isNone();
 	}
 
-	public boolean isCode(PartyCode partyCode) {
+	public synchronized boolean isCode(PartyCode partyCode) {
 		return this.partyCode.equals(partyCode);
 	}
 
-	public PartyCode getCode() {
+	public synchronized PartyCode getCode() {
 		return partyCode;
 	}
 
-	public String getCodeValue() {
+	public synchronized String getCodeValue() {
 		return partyCode.text();
 	}
 
-	public User getUser(UserCode userCode) {
+	public synchronized User getUser(UserCode userCode) {
 		return this.users.get(userCode);
 	}
 
-	public List<User> getUsers() {
+	public synchronized List<User> getUsers() {
 		return List.copyOf(this.users.values());
 	}
 
-	public void setCurrentGame(GameCode gameCode) {
+	public synchronized void setCurrentGame(GameCode gameCode) {
 		this.currentGame = gameCode;
 
 		if (!this.isLocked()) {
@@ -153,15 +177,22 @@ public class Party {
 		}
 	}
 
-	public GameCode getCurrentGame() {
+	public synchronized GameCode getCurrentGame() {
 		return currentGame;
 	}
 
-	public int getMaxUsers() {
+	public synchronized int getMaxUsers() {
 		return maxUsers;
 	}
 
-	public void setMaxUsers(int maxUsers) {
+	/** PARTY-2, PARTY-3 */
+	public synchronized void setMaxUsers(int maxUsers) throws NotAllowedException {
+		this.ensureUnlocked();
+
+		if (maxUsers < MIN_USERS || maxUsers > MAX_USERS || maxUsers < this.users.size()) {
+			throw new NotAllowedException(PartyExceptionCode.MAX_USERS_OUT_OF_RANGE);
+		}
+
 		this.maxUsers = maxUsers;
 	}
 

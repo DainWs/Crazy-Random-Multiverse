@@ -261,7 +261,7 @@ A request to an endpoint of the owner from any other user is rejected with `exce
 | `exception.party.not_enough_players` | `PARTY-9` |
 | `exception.party.deck_without_leader` | `DECK-4` |
 | `exception.user.invalid_username` | `USER-4` |
-| `exception.user.in_game` | `USER-3` |
+| `exception.user.in_party` | `USER-3`: the user is in a party, with or without a game |
 | `exception.player-action.allowed_only_on_turn` | It is not the player's turn |
 | `exception.player-action.game_not_in_progress` | The game is not in progress: it is loading or it has ended (`TURN-7`) |
 | `exception.player-action.selected_card_not_found` | The card is not in the hand |

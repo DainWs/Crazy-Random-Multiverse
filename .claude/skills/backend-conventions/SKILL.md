@@ -363,7 +363,7 @@ The rules are in `docs/constitution.md`, section 7. How they apply in the backen
 - Codes that travel in the URL are encoded in Base64 URL-safe (`GameCode.fromBase64UrlSafe`). That is the contract with the frontend (`toBase64UrlSafe`).
 - The implementation converts identifiers to the domain on entry and delegates. It decides nothing.
 - Routes in lowercase separated by hyphens, grouped by resource (`/game/{gameCode}/action`, `/party/{partyCode}/leave`).
-- Identity comes from the session (`userSession`, `docs/constitution.md`, section 3). A `clone()` of the user is always passed to the use case (`WebPlayerController`). The clone is only saved to create the user (`register`): the stored user is the one the sockets are bound to, so a change to an existing user is made on the stored one, never by saving the clone over it (`WebUserController.setAccount` breaks this, `docs/roadmap/roadmap.md`, Phase 12).
+- Identity comes from the session (`userSession`, `docs/constitution.md`, section 3). A `clone()` of the user is always passed to the use case (`WebPlayerController`). The clone is only saved to create the user (`register`): the stored user is the one the sockets are bound to, so a change to an existing user is made on the stored one, never by saving the clone over it.
 
 ### Events
 

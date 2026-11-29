@@ -3,6 +3,7 @@ package com.dainws.games.crm.configuration;
 import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.random.RandomGenerator;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -21,7 +22,8 @@ import jakarta.servlet.http.HttpSession;
 public class SessionConfiguration {
 	public static final String USER_CODE_ATTRIBUTE = "userCode";
 
-	private static final int DEFAULT_NAME_SUFFIX_LENGTH = 5;
+	private static final String DEFAULT_NAME_FORMAT = "Jugador %04d";
+	private static final int DEFAULT_NAME_NUMBERS = 10_000;
 
 	@Value("${spring.session.timeout}")
 	Duration timeout;
@@ -35,9 +37,9 @@ public class SessionConfiguration {
 
 	@Bean
 	@SessionScope
-	User webUser(HttpSession session) {
+	User webUser(HttpSession session, RandomGenerator random) {
 		String userCode = UUID.randomUUID().toString();
-		String username = "User-" + userCode.substring(0, DEFAULT_NAME_SUFFIX_LENGTH).toUpperCase();
+		String username = String.format(DEFAULT_NAME_FORMAT, random.nextInt(DEFAULT_NAME_NUMBERS));
 		session.setAttribute(USER_CODE_ATTRIBUTE, userCode);
 		return new User(userCode, username, UserPlatform.WEB);
 	}

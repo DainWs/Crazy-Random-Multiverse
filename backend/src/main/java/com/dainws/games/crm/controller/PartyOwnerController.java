@@ -5,15 +5,18 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.usecase.dto.UpdatePartyRequest;
+
+import jakarta.validation.Valid;
 
 public interface PartyOwnerController {
 
 	@PutMapping("/party/{partyCode}")
 	void updateParty(
 		@PathVariable("partyCode") String partyCodeBase64UrlSafe,
-		@RequestBody UpdatePartyRequest request
-	);
+		@Valid @RequestBody UpdatePartyRequest request
+	) throws NotAllowedException;
 
 	@PostMapping("/party/{partyCode}/kick/{userCode}")
 	void kickoutUser(

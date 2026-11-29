@@ -128,8 +128,11 @@ public class PartyService {
 		return Optional.of(this.repository.findPartyWhereUserIsMember(user.getCode()));
 	}
 
+	/** PARTY-4: the public list holds only the parties that are not locked. */
 	public List<Party> getParties() {
-		return this.repository.findAll();
+		return this.repository.findAll().stream() //
+				.filter(party -> !party.isLocked()) //
+				.toList();
 	}
 
 	@Autowired

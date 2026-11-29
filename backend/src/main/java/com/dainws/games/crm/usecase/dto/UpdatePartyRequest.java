@@ -2,8 +2,13 @@ package com.dainws.games.crm.usecase.dto;
 
 import com.dainws.games.crm.controller.dto.response.GameModeDto;
 
+import jakarta.validation.constraints.NotNull;
+
 public class UpdatePartyRequest {
+	@NotNull
 	private Integer maxUsers;
+
+	@NotNull
 	private GameModeDto gameMode;
 	
 	public UpdatePartyRequest() {

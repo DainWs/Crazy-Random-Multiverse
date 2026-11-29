@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.dainws.games.crm.controller.dto.response.CardDto;
 import com.dainws.games.crm.controller.dto.response.GameDto;
+import com.dainws.games.crm.controller.dto.response.GameModeDto;
 import com.dainws.games.crm.controller.dto.response.PartyDto;
 import com.dainws.games.crm.controller.dto.response.PartyListDto;
 import com.dainws.games.crm.controller.dto.response.UserDto;
@@ -75,11 +76,10 @@ public class ModelMapper {
 	}
 	
 	public static PartyDto toPartyDto(Party party) {
-		String ownerName = party.getOwner().getName();
-		
 		PartyDto partyDto = new PartyDto();
 		partyDto.setCode(party.getCode().text());
-		partyDto.setName("Party of " + ownerName);
+		partyDto.setName(party.getOwner().getName());
+		partyDto.setGameMode(GameModeDto.from(party.getGameMode()));
 		partyDto.setUserCount(party.getUsers().size());
 		partyDto.setMaxUsers(party.getMaxUsers());
 		partyDto.setLocked(party.isLocked());

@@ -1,6 +1,7 @@
 package com.dainws.games.crm.services.exception;
 
 import com.dainws.games.crm.domain.core.exception.ExceptionCode;
+import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 
 public class PartyException extends UsecaseException {
 
@@ -24,6 +25,10 @@ public class PartyException extends UsecaseException {
 	
 	public static PartyException userIsNotPartyOwner() {
 		return new PartyException("user_is_not_party_owner");
+	}
+
+	public static PartyException cannotKickOwner() {
+		return new PartyException(PartyExceptionCode.CANNOT_KICK_OWNER);
 	}
 
 	public static PartyException userAlreadyInParty() {

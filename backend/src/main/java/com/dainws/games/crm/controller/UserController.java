@@ -12,6 +12,8 @@ import com.dainws.games.crm.controller.dto.response.UserDto;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.usecase.dto.CreatePartyRequest;
 
+import jakarta.validation.Valid;
+
 public interface UserController {
 
 	@PostMapping("/register")
@@ -21,7 +23,7 @@ public interface UserController {
 	UserDto getAccount();
 
 	@PutMapping("/user")
-	void setAccount(@RequestBody UserDto userDto);
+	void setAccount(@Valid @RequestBody UserDto userDto) throws NotAllowedException;
 
 	@PostMapping("/party")
 	PartyDto createParty(@RequestBody CreatePartyRequest request) throws NotAllowedException;

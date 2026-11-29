@@ -26,11 +26,11 @@ public class PartyOwnerService {
 	}
 
 	public void updateParty(User supposedOwner, PartyCode partyCode, UpdatePartyRequest request)
-			throws PartyException {
+			throws PartyException, NotAllowedException {
 
 		Party party = this.getPartyOwnedBy(partyCode, supposedOwner);
-		party.changeMode(request.getGameMode().getDomainGameMode());
 		party.setMaxUsers(request.getMaxUsers());
+		party.changeMode(request.getGameMode().getDomainGameMode());
 
 		this.repository.save(party);
 		this.userClient.sendPartyInfo(party);
@@ -39,14 +39,16 @@ public class PartyOwnerService {
 	public void kickUserFromParty(User supposedOwner, PartyCode partyCode, UserCode userToKick) throws PartyException {
 		try {
 			Party party = this.getPartyOwnedBy(partyCode, supposedOwner);
+			if (party.isOwner(userToKick)) {
+				throw PartyException.cannotKickOwner();
+			}
+
 			User kickedUser = party.getUser(userToKick);
 			party.remove(userToKick);
-			
+
 			this.repository.save(party);
 			this.userClient.sendPartyInfo(party);
-			if (kickedUser != null) {
-				this.userClient.sendPartyInfo(kickedUser, party);
-			}
+			this.userClient.sendPartyInfo(kickedUser, party);
 		} catch (NotAllowedException e) {
 			throw new PartyException(e.getCode(), e);
 		}
@@ -56,6 +58,7 @@ public class PartyOwnerService {
 		Party party = this.getPartyOwnedBy(partyCode, supposedOwner);
 
 		try {
+			party.ensureCanStart();
 			this.gameService.loadPartyGame(party);
 		} catch (NotAllowedException e) {
 			throw new PartyException(e.getCode(), e);

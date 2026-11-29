@@ -10,6 +10,8 @@ import java.util.Base64;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -73,12 +75,41 @@ class WebPartyOwnerControllerTest {
 				.build();
 	}
 
+	// CON-37
+	@ParameterizedTest
+	@ValueSource(strings = { "{\"maxUsers\":3}", "{\"gameMode\":\"CLASSIC\"}", "{}" })
+	void testGivenBodyWithoutARequiredField_whenUpdateParty_thenBodyCarriesTheMalformedKey(String body) throws Exception {
+		this.mockMvc.perform(this.updateRequestWith(body)) //
+				.andExpect(status().isBadRequest()) //
+				.andExpect(jsonPath("$.key").value("exception.request.malformed"));
+	}
+
+	// CON-37
+	@Test
+	void testGivenBodyWithoutARequiredField_whenUpdateParty_thenThePartyIsNotChanged() throws Exception {
+		this.mockMvc.perform(this.updateRequestWith("{\"gameMode\":\"CLASSIC\"}"));
+
+		assertThat(this.repository.find(this.party.getCode()).getMaxUsers()).isEqualTo(Party.DEFAULT_MAX_USERS);
+	}
+
+	// PARTY-2
+	@Test
+	void testGivenCapacityOutOfRange_whenUpdateParty_thenBodyCarriesTheOutOfRangeKey() throws Exception {
+		this.mockMvc.perform(this.updateRequestWith("{\"gameMode\":\"CLASSIC\",\"maxUsers\":11}")) //
+				.andExpect(status().isBadRequest()) //
+				.andExpect(jsonPath("$.key").value("exception.party.max_users_out_of_range"));
+	}
+
 	private MockHttpServletRequestBuilder updateRequest() {
+		return this.updateRequestWith(BODY);
+	}
+
+	private MockHttpServletRequestBuilder updateRequestWith(String body) {
 		byte[] bytes = this.party.getCode().text().getBytes(StandardCharsets.UTF_8);
 		String partyCode = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
 
 		return put("/party/{partyCode}", partyCode) //
 				.contentType(MediaType.APPLICATION_JSON) //
-				.content(BODY);
+				.content(body);
 	}
 }

@@ -12,7 +12,6 @@ import com.dainws.games.crm.controller.dto.response.UserDto;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.PartyCode;
 import com.dainws.games.crm.domain.User;
-import com.dainws.games.crm.domain.UserCode;
 import com.dainws.games.crm.domain.core.GameMode;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.services.UserService;
@@ -37,12 +36,8 @@ public class WebUserController implements UserController {
 	}
 
 	@Override
-	public void setAccount(UserDto userDto) {
-		UserCode specifiedCode = UserCode.from(userDto.getId()); 
-		if (this.userSession.isCode(specifiedCode)) {
-			this.userSession.setName(userDto.getUsername());
-			this.userService.update(this.userSession.clone());
-		}
+	public void setAccount(UserDto userDto) throws NotAllowedException {
+		this.userService.rename(this.userSession.getCode(), userDto.getUsername());
 	}
 
 	@Override

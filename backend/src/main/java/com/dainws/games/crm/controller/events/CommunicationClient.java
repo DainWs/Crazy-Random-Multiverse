@@ -119,4 +119,13 @@ public class CommunicationClient implements UserClient {
 			this.sendPartyInfo(client, party);
 		}
 	}
+
+	@Override
+	public void disconnect(User user) {
+		this.logger.debug("Closing the connections of user {}", user.getName());
+
+		for (SocketIOClient client : this.findClientsOf(user.getCode())) {
+			client.disconnect();
+		}
+	}
 }
