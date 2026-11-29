@@ -23,6 +23,7 @@ The only index of the documentation: where each thing is, when to read it and wh
 | Something in the Phaser view looks or behaves wrong | `docs/guides/phaser4-troubleshooting.md` |
 | How is the domain modeled? | `docs/diagrams/` (PlantUML) |
 | What were the skins proposed? | `docs/skins/` — reference material, not rules |
+| What should the menus, the settings and the party screen look like? | `docs/mockups/` — visual references, not rules |
 | What was the game first asked to be? | `docs/requirements.md` — background, replaced by `docs/specs/` |
 
 ## Folders
@@ -41,6 +42,7 @@ The only index of the documentation: where each thing is, when to read it and wh
 | `.claude/hooks/` | The hooks that `.claude/settings.json` runs: no network or remote access, no credentials, the conventions loaded, the checks before a commit | When a restriction of `CLAUDE.md` changes |
 | `docs/diagrams/` | Domain model, class diagrams and use cases | Only when the user allows it |
 | `docs/skins/` | Skin proposals with their captures and prototype code | By hand |
+| `docs/mockups/` | Images of the main menu, the settings screen (tabs Perfil and Gráficos), the party list (short and with scroll) and the party screen, approved by the product owner on 2026-11-29 as the visual reference of the frontend. Not rules: where an image and `docs/specs/` disagree, the specification wins until its rules are written from the images (Phase 12.3 of `docs/roadmap/roadmap.md`). The "Ejemplo" note in a corner is not part of the screen | With the product owner |
 
 ## Order of truth
 
