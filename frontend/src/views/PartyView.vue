@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import partyController from '@/controllers/PartyController';
-import SessionNotice from '@/views/SessionNotice.vue';
 import SessionSystem from '@/core/SessionSystem';
 import StoreSystem from '@/core/StoreSystem';
 import { getText } from '@/core/Texts';
@@ -52,7 +51,6 @@ const start = async () => {
         <button v-if="partyController.isOwner(party, user)" type="button" :disabled="!canStart" @click="start">
             {{ getText('ui.party.start') }}
         </button>
-        <SessionNotice />
         <p v-if="errorKey" class="error" role="alert">{{ getText(errorKey) }}</p>
     </main>
 </template>

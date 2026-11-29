@@ -12,6 +12,7 @@ import SessionSystem from '@/core/SessionSystem';
 import MainMenuView from '@/views/MainMenuView.vue';
 import PartyView from '@/views/PartyView.vue';
 import ConnectionNotice from '@/views/ConnectionNotice.vue';
+import SessionNotice from '@/views/SessionNotice.vue';
 import SettingsButton from '@/views/SettingsButton.vue';
 import SettingsPanel from '@/views/SettingsPanel.vue';
 import HelpPanel from '@/views/HelpPanel.vue';
@@ -63,6 +64,7 @@ defineExpose({ scene, game });
 
 <template>
     <ConnectionNotice />
+    <SessionNotice />
     <MainMenuView v-if="screen === 'MAIN_MENU'" />
     <PartyView v-else-if="screen === 'PARTY'" />
     <div id="game-container" :class="{ 'is-hidden': screen !== 'GAME' }"></div>

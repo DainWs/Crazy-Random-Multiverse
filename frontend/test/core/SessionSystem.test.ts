@@ -43,8 +43,16 @@ describe('SessionSystem', () => {
   const activeGame: ActiveGame = { gameCode: 'game-1', leaders: [] };
   const createSnapshot = () => ({ gameConfiguration: { gameCode: 'game-1' }, player: { code: 'usr-1' } }) as GameSnapshot;
 
+  /** The notices are module state, and a test may leave some waiting. */
+  const dismissAllNotices = () => {
+    while (SessionSystem.notice.value) {
+      SessionSystem.dismissNotice();
+    }
+  };
+
   beforeEach(() => {
     vi.clearAllMocks();
+    dismissAllNotices();
     gameListeners = new Map();
     vi.mocked(userApi.findAccount).mockResolvedValue(registeredUser);
     vi.mocked(socketService.onStatusChange).mockImplementation((listener) => {
@@ -138,10 +146,12 @@ describe('SessionSystem', () => {
       expect(socketService.connect).toHaveBeenCalledTimes(1);
     });
 
-    it('says the server is unreachable when it cannot register the new user', async () => {
+    // UI-32
+    it('says the server is unreachable after the expiry when it cannot register the new user', async () => {
       vi.mocked(userApi.register).mockRejectedValueOnce(new ServerUnreachableError());
 
       await sessionExpiredListener();
+      SessionSystem.dismissNotice();
 
       expect(SessionSystem.notice.value).toEqual({ key: 'exception.server_unreachable' });
     });
@@ -197,6 +207,33 @@ describe('SessionSystem', () => {
       SessionSystem.abandonGame('exception.game.not_found');
 
       expect(SessionSystem.userState.value).toBe('IN_PARTY');
+      expect(SessionSystem.notice.value).toBeUndefined();
+    });
+  });
+
+  // UI-32
+  describe('notices', () => {
+    it('opens the oldest one first', () => {
+      SessionSystem.showNotice('ui.notice.kicked');
+      SessionSystem.showNotice('ui.notice.game_cancelled');
+
+      expect(SessionSystem.notice.value).toEqual({ key: 'ui.notice.kicked' });
+    });
+
+    it('opens the next one when the open one is dismissed', () => {
+      SessionSystem.showNotice('ui.notice.kicked');
+      SessionSystem.showNotice('ui.notice.game_cancelled');
+
+      SessionSystem.dismissNotice();
+
+      expect(SessionSystem.notice.value).toEqual({ key: 'ui.notice.game_cancelled' });
+    });
+
+    it('has none open after the last one is dismissed', () => {
+      SessionSystem.showNotice('ui.notice.kicked');
+
+      SessionSystem.dismissNotice();
+
       expect(SessionSystem.notice.value).toBeUndefined();
     });
   });
@@ -695,6 +732,25 @@ describe('SessionSystem', () => {
       partyListener(createParty([new User('usr-9', 'Nine')]));
 
       expect(SessionSystem.userState.value).toBe('IDLE');
+    });
+
+    // PARTY-12, UI-32
+    it('says the user was kicked when party:info no longer lists them', () => {
+      SessionSystem.enterParty(createParty());
+
+      partyListener(createParty([new User('usr-9', 'Nine')]));
+
+      expect(SessionSystem.notice.value).toEqual({ key: 'ui.notice.kicked' });
+    });
+
+    // PARTY-12
+    it('does not say it after the user left by themselves', () => {
+      SessionSystem.enterParty(createParty());
+      SessionSystem.leaveParty();
+
+      partyListener(createParty([new User('usr-9', 'Nine')]));
+
+      expect(SessionSystem.notice.value).toBeUndefined();
     });
 
     it('ignores GAME_START outside loading', () => {

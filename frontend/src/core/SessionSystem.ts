@@ -11,24 +11,27 @@ import StoreSystem from '@/core/StoreSystem';
 const currentParty = shallowRef<Party | undefined>();
 const currentUserState = shallowRef<UserState>('IDLE');
 const currentActiveGame = shallowRef<ActiveGame | undefined>();
-const currentNotice = shallowRef<Notice | undefined>();
+const currentNotices = shallowRef<readonly Notice[]>([]);
 
 /** Read-only views for Vue components; computed does not wrap the value in a proxy. */
 const party = computed(() => currentParty.value);
 const userState = computed(() => currentUserState.value);
 const activeGame = computed(() => currentActiveGame.value);
-const notice = computed(() => currentNotice.value);
+/** The notice that is open: the oldest one that was not dismissed (UI-32). */
+const notice = computed(() => currentNotices.value[0]);
 
 /** A message for the user about something that happened outside their screen, such as a cancelled loading (UI-10, LOAD-4).
  * It is not game state and no reconnection clears it. */
 type Notice = { key: string };
 
+/** Only one notice is open at a time: one that comes while another is open waits, and opens when the open one is dismissed, in the
+ * order they came (UI-32). */
 const showNotice = (key: string) => {
-  currentNotice.value = { key };
+  currentNotices.value = [...currentNotices.value, { key }];
 }
 
 const dismissNotice = () => {
-  currentNotice.value = undefined;
+  currentNotices.value = currentNotices.value.slice(1);
 }
 
 const GAME_USER_STATES: readonly UserState[] = ['GAME_LOADING', 'GAME_IN_PROGRESS'];
@@ -198,9 +201,9 @@ const leaveGame = () => {
 }
 
 /** The user is no longer in a party: they left it, or the server says they were kicked (PARTY-12). */
-const leaveParty = () => {
+const leaveParty = (): boolean => {
   currentParty.value = undefined;
-  followLiveState('IDLE', ['IN_PARTY']);
+  return followLiveState('IDLE', ['IN_PARTY']);
 }
 
 let listenersBound = false;
@@ -236,7 +239,9 @@ const bindListeners = () => {
 
   userEventApi.onPartyInfo((receivedParty) => {
     if (syncingState === null && !isMember(receivedParty)) {
-      leaveParty();
+      if (leaveParty()) {
+        showNotice('ui.notice.kicked');
+      }
       return;
     }
 

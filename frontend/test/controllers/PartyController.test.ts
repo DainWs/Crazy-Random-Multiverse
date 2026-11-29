@@ -24,7 +24,7 @@ describe('PartyController', () => {
     vi.clearAllMocks();
     party = createParty();
     vi.spyOn(SessionSystem, 'enterParty').mockImplementation(() => undefined);
-    vi.spyOn(SessionSystem, 'leaveParty').mockImplementation(() => undefined);
+    vi.spyOn(SessionSystem, 'leaveParty').mockImplementation(() => true);
   });
 
   describe('createParty', () => {
