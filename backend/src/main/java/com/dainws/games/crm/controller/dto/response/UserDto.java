@@ -2,11 +2,14 @@ package com.dainws.games.crm.controller.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import jakarta.validation.constraints.NotNull;
+
 public class UserDto {
 	
 	@JsonProperty(value = "id", required = false)
 	private String id;
 
+	@NotNull
 	@JsonProperty(value = "username", required = true)
 	private String username;
 

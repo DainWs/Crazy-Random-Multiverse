@@ -13,6 +13,8 @@ import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -141,6 +143,27 @@ class WebUserControllerTest {
 		this.mockMvc.perform(put(USER_URL).contentType(MediaType.APPLICATION_JSON).content("{\"username\":\"ab\"}")) //
 				.andExpect(status().isBadRequest()) //
 				.andExpect(jsonPath("$.key").value("exception.user.invalid_username"));
+	}
+
+	// CON-37
+	@ParameterizedTest
+	@ValueSource(strings = { "{}", "{\"id\":\"user-1\"}", "{\"username\":null}" })
+	void testGivenBodyWithoutUsername_whenSetAccount_thenBodyCarriesTheMalformedKey(String body) throws Exception {
+		this.registerStoredUser();
+
+		this.mockMvc.perform(put(USER_URL).contentType(MediaType.APPLICATION_JSON).content(body)) //
+				.andExpect(status().isBadRequest()) //
+				.andExpect(jsonPath("$.key").value("exception.request.malformed"));
+	}
+
+	// CON-37
+	@Test
+	void testGivenBodyWithoutUsername_whenSetAccount_thenNameIsKept() throws Exception {
+		User stored = this.registerStoredUser();
+
+		this.mockMvc.perform(put(USER_URL).contentType(MediaType.APPLICATION_JSON).content("{}"));
+
+		assertEquals("Name", stored.getName());
 	}
 
 	@Test
