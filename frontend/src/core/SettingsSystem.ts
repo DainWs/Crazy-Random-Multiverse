@@ -73,10 +73,6 @@ function closePanel() {
   closeCornerPanel('SETTINGS');
 }
 
-function togglePanel() {
-  toggleCornerPanel('SETTINGS');
-}
-
 function closeHelp() {
   closeCornerPanel('HELP');
 }
@@ -131,14 +127,6 @@ function onMenuKey(event: KeyboardEvent): KeyAnswer {
   return closes ? 'USED_AND_STOPPED' : gameMenu.onKey(event);
 }
 
-function toggleCornerPanel(panel: CornerPanel) {
-  if (currentOpenPanel.value === panel) {
-    closeCornerPanel(panel);
-  } else {
-    showCornerPanel(panel);
-  }
-}
-
 /** Outside the game screen Escape does nothing, on any screen (UI-33). */
 function escapeClosesPanel(event: KeyboardEvent, panel: CornerPanel): KeyAnswer {
   const closes = KeyboardSystem.matches(event, 'ESCAPE') && SessionSystem.screen.value === 'GAME';
@@ -162,7 +150,6 @@ const SettingsSystem = {
   setBoardCamera,
   openPanel,
   closePanel,
-  togglePanel,
   closeHelp,
   openMenu,
   closeMenu,

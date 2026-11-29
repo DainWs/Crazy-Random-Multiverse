@@ -151,7 +151,7 @@ test.describe('spectator who was eliminated', () => {
         await waitForStillFrame(page);
         await page.mouse.click(CONFIRM_YES.x, CONFIRM_YES.y);
 
-        await expect(page.getByRole('button', { name: 'Crear party' })).toBeVisible();
+        await expect(page.getByRole('menuitem', { name: 'Crear partida' })).toBeVisible();
         expect(backend.leaveCalls).toBe(1);
     });
 });

@@ -8,9 +8,9 @@ import SessionSystem from '@/core/SessionSystem';
 
 vi.mock('@/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api')>()),
-  userApi: { createParty: vi.fn(), joinParty: vi.fn() },
+  userApi: { createParty: vi.fn(), joinParty: vi.fn(), getPartyList: vi.fn() },
   partyMemberApi: { leaveParty: vi.fn() },
-  partyOwnerApi: { startPartyGame: vi.fn() }
+  partyOwnerApi: { startPartyGame: vi.fn(), kickoutUser: vi.fn(), updateParty: vi.fn() }
 }));
 
 describe('PartyController', () => {
@@ -71,6 +71,86 @@ describe('PartyController', () => {
       vi.mocked(userApi.joinParty).mockRejectedValueOnce(new ApiException('exception.party.is_full'));
 
       expect(await partyController.joinParty('party-1')).toBe('exception.party.is_full');
+    });
+  });
+
+  describe('loadParties', () => {
+    // UI-14
+    it('returns the parties of the server', async () => {
+      vi.mocked(userApi.getPartyList).mockResolvedValueOnce([party]);
+
+      expect(await partyController.loadParties()).toEqual({ parties: [party] });
+    });
+
+    // UI-24
+    it('returns the key of a failure and no parties', async () => {
+      vi.mocked(userApi.getPartyList).mockRejectedValueOnce(new ApiException('exception.server_unreachable'));
+
+      expect(await partyController.loadParties()).toEqual({ errorKey: 'exception.server_unreachable' });
+    });
+  });
+
+  describe('getTitle', () => {
+    // UI-14, UI-19
+    it('writes "Partida de" before the name of the party', () => {
+      expect(partyController.getTitle(createParty({ name: 'One' }))).toBe('Partida de One');
+    });
+  });
+
+  describe('isFull', () => {
+    // PARTY-5
+    it.each([
+      { userCount: 3, maxUsers: 4, expected: false },
+      { userCount: 4, maxUsers: 4, expected: true }
+    ])('is $expected with $userCount members out of $maxUsers', ({ userCount, maxUsers, expected }) => {
+      expect(partyController.isFull(createParty({ userCount, maxUsers }))).toBe(expected);
+    });
+  });
+
+  describe('getMembers', () => {
+    const third = new User('usr-3', 'Three');
+
+    // UI-19, CON-38
+    it('puts the owner first and keeps the order the others joined', () => {
+      const joined = createParty({ owner: member, users: [owner, member, third] });
+
+      expect(partyController.getMembers(joined)).toEqual([member, owner, third]);
+    });
+  });
+
+  describe('kickMember', () => {
+    // PARTY-6
+    it('asks the server to kick the member', async () => {
+      vi.mocked(partyOwnerApi.kickoutUser).mockResolvedValueOnce(undefined);
+
+      await partyController.kickMember(party, member);
+
+      expect(partyOwnerApi.kickoutUser).toHaveBeenCalledWith('party-1', 'usr-2');
+    });
+
+    // UI-23
+    it('returns the key of a rejection', async () => {
+      vi.mocked(partyOwnerApi.kickoutUser).mockRejectedValueOnce(new ApiException('exception.party.locked'));
+
+      expect(await partyController.kickMember(party, member)).toBe('exception.party.locked');
+    });
+  });
+
+  describe('setCapacity', () => {
+    // PARTY-2
+    it('sends the new capacity with the mode of the party', async () => {
+      vi.mocked(partyOwnerApi.updateParty).mockResolvedValueOnce(undefined);
+
+      await partyController.setCapacity(createParty({ gameMode: 'CLASSIC' }), 6);
+
+      expect(partyOwnerApi.updateParty).toHaveBeenCalledWith(expect.objectContaining({ code: 'party-1', maxUsers: 6, gameMode: 'CLASSIC' }));
+    });
+
+    // UI-23
+    it('returns the key of a rejection', async () => {
+      vi.mocked(partyOwnerApi.updateParty).mockRejectedValueOnce(new ApiException('exception.party.max_users_out_of_range'));
+
+      expect(await partyController.setCapacity(party, 1)).toBe('exception.party.max_users_out_of_range');
     });
   });
 

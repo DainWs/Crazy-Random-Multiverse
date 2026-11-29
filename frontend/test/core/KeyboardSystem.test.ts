@@ -43,6 +43,16 @@ describe('KeyboardSystem', () => {
             expect(received).toEqual(['drag', 'game']);
         });
 
+        // UI-37
+        it('keeps the layer of the main menu under the ones opened before it', () => {
+            KeyboardSystem.pushLayer('SESSION_NOTICE', layerAnswering('notice', 'USED_AND_PASSED'));
+            KeyboardSystem.pushLayer('MAIN_MENU', layerAnswering('menu', 'USED_AND_PASSED'));
+
+            press('Enter');
+
+            expect(received).toEqual(['notice', 'menu']);
+        });
+
         it('does not give the key to the layers under one that uses it and stops it', () => {
             KeyboardSystem.pushLayer('GAME', layerAnswering('game', 'USED_AND_PASSED'));
             KeyboardSystem.pushLayer('ATTACK', layerAnswering('attack', 'USED_AND_STOPPED'));

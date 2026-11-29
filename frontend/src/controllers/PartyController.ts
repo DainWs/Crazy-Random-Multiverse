@@ -1,9 +1,10 @@
-import type Party from '@/domain/Party';
+import Party from '@/domain/Party';
 import type User from '@/domain/User';
 import { partyMemberApi, partyOwnerApi, userApi } from '@/api';
 import { ApiException } from '@/api/models/ApiException';
 import { MIN_PARTY_USERS_TO_START } from '@/core/Constants';
 import SessionSystem from '@/core/SessionSystem';
+import { getText } from '@/core/Texts';
 
 const UNEXPECTED_ERROR_KEY = 'exception.unexpected';
 
@@ -26,6 +27,17 @@ const createParty = (): Promise<string | undefined> =>
 const joinParty = (partyCode: string): Promise<string | undefined> =>
   attempt(async () => SessionSystem.enterParty(await userApi.joinParty(partyCode.trim())));
 
+/** The list of parties, or the exception key if it could not be loaded (UI-14). */
+type PartyListResult = { parties?: Party[]; errorKey?: string };
+
+const loadParties = async (): Promise<PartyListResult> => {
+  try {
+    return { parties: await userApi.getPartyList() };
+  } catch (error) {
+    return { errorKey: toErrorKey(error) };
+  }
+}
+
 const leaveParty = (party: Party): Promise<string | undefined> =>
   attempt(async () => {
     await partyMemberApi.leaveParty(party.code);
@@ -43,7 +55,32 @@ const leaveGame = (): Promise<string | undefined> =>
     SessionSystem.leaveGame();
   });
 
+const kickMember = (party: Party, member: User): Promise<string | undefined> =>
+  attempt(() => partyOwnerApi.kickoutUser(party.code, member.code));
+
+/** The server also sends the updated party to every member (PARTY-10). */
+const setCapacity = (party: Party, maxUsers: number): Promise<string | undefined> => {
+  const requested = new Party(party.code);
+  requested.maxUsers = maxUsers;
+  requested.gameMode = party.gameMode;
+
+  return attempt(() => partyOwnerApi.updateParty(requested));
+}
+
 const startGame = (party: Party): Promise<string | undefined> => attempt(() => partyOwnerApi.startPartyGame(party.code));
+
+/** The name of a party as the interface shows it, "Partida de <name>" (UI-14, UI-19). */
+const getTitle = (party: Party): string => `${getText('ui.party.name_of')} ${party.name}`;
+
+/** The owner first, marked, and the others in the order they joined (UI-19, CON-38). */
+const getMembers = (party: Party): User[] => {
+  const owners = party.users.filter((member) => isOwner(party, member));
+  const others = party.users.filter((member) => !isOwner(party, member));
+
+  return [...owners, ...others];
+}
+
+const isFull = (party: Party): boolean => party.userCount >= party.maxUsers;
 
 const isOwner = (party: Party, user: User): boolean => party.owner?.code === user.code;
 
@@ -51,6 +88,20 @@ const isOwner = (party: Party, user: User): boolean => party.owner?.code === use
 const canStartGame = (party: Party, user: User): boolean =>
   isOwner(party, user) && !party.isLocked && party.userCount >= MIN_PARTY_USERS_TO_START;
 
-const partyController = { createParty, joinParty, leaveParty, leaveGame, startGame, isOwner, canStartGame };
+const partyController = {
+  createParty,
+  joinParty,
+  loadParties,
+  leaveParty,
+  leaveGame,
+  kickMember,
+  setCapacity,
+  startGame,
+  getTitle,
+  getMembers,
+  isFull,
+  isOwner,
+  canStartGame
+};
 
 export default partyController;

@@ -9,6 +9,7 @@ import type { GameEventCode } from '@/api/models/GameEventCode';
 import type { PreparedGame } from '@/support/preparedGame';
 import { expect } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
+import { toBase64UrlSafe } from '@/api/models/Codification';
 import { cardImageKey } from '@/domain/ResourceKeys';
 import { LOCAL_USER } from '@/support/preparedGame';
 
@@ -16,6 +17,12 @@ const SOCKET_URL = /\/socket\.io\//;
 const ACTION_URL = /\/game\/[^/]+\/action$/;
 const MANIFEST_URL = /\/game\/[^/]+\/resources$/;
 const LEAVE_URL = /\/party\/[^/]+\/leave$/;
+const PARTY_LIST_URL = /\/party\/list$/;
+const CREATE_PARTY_URL = /\/party$/;
+const JOIN_URL = /\/party\/([^/]+)\/join$/;
+const UPDATE_PARTY_URL = /\/party\/(?!list$)[^/]+$/;
+const KICK_URL = /\/party\/[^/]+\/kick\/[^/]+$/;
+const START_URL = /\/party\/[^/]+\/start$/;
 const READY_URL = /\/game\/[^/]+\/ready$/;
 const TEXTURE_URL = '**/resources/e2e/*';
 const BACKEND_PATH = /^\/(game|party|register|user|resources|socket\.io)(\/|$)/;
@@ -30,6 +37,9 @@ const USER_SYNCED_CHANNEL = 'user:synced';
 const GAME_SYNC_SEQUENCE = 10;
 const BOARD_DRAWN_TIMEOUT_MS = 15000;
 const LEADER_CARD_TYPE = 'LEADER';
+
+/** The requests of the lobby that the double can answer with a rejection (UI-14, UI-18, UI-20, UI-23). */
+type LobbyRequest = 'LIST' | 'CREATE' | 'JOIN' | 'UPDATE_PARTY' | 'KICK' | 'START' | 'LEAVE' | 'RENAME';
 
 const NO_SESSION = { status: 400, json: { key: 'exception.user.not_found' } };
 const TEXTURES_URL_PREFIX = '/resources/e2e/';
@@ -61,6 +71,8 @@ class BackendDouble {
     public readonly actions: ActionDto[] = [];
     public readonly unexpectedRequests: string[] = [];
     public readonly textureRequests: string[] = [];
+    /** The requests of the lobby that reached the double, as "METHOD path" (CON-29). */
+    public readonly lobbyRequests: string[] = [];
     public readyCalls = 0;
     public leaveCalls = 0;
 
@@ -70,6 +82,8 @@ class BackendDouble {
     private readonly heldRoutes: Route[] = [];
     private readonly heldActionRoutes: Route[] = [];
     private holdingActions = false;
+    private parties: PartyDto[] = [];
+    private readonly rejections = new Map<LobbyRequest, string>();
     private unreachable = false;
     private readonly page: Page;
     private socket?: WebSocketRoute;
@@ -85,6 +99,12 @@ class BackendDouble {
     public async install(): Promise<void> {
         await this.page.route('**/*', (route) => this.handleUnknownRequest(route));
         await this.page.route('**/user', (route) => this.handleFindUser(route));
+        await this.page.route(PARTY_LIST_URL, (route) => this.answerLobby(route, 'LIST', { parties: this.parties }));
+        await this.page.route(CREATE_PARTY_URL, (route) => this.answerLobby(route, 'CREATE', this.createOwnParty()));
+        await this.page.route(JOIN_URL, (route) => this.answerLobby(route, 'JOIN', this.joinParty(route)));
+        await this.page.route(UPDATE_PARTY_URL, (route) => this.answerLobby(route, 'UPDATE_PARTY'));
+        await this.page.route(KICK_URL, (route) => this.answerLobby(route, 'KICK'));
+        await this.page.route(START_URL, (route) => this.answerLobby(route, 'START'));
         await this.page.route('**/register', (route) => route.fulfill({ json: LOCAL_USER }));
         await this.page.route(MANIFEST_URL, (route) => route.fulfill({ json: this.createManifest() }));
         await this.page.route(READY_URL, (route) => this.handleReady(route));
@@ -103,6 +123,21 @@ class BackendDouble {
     public prepareLoading(prepared: PreparedGame): void {
         this.prepared = prepared;
         this.connectionEventCode = 'GAME_LOADING';
+    }
+
+    /** The parties of the public list (PARTY-4). */
+    public setParties(parties: PartyDto[]): void {
+        this.parties = parties;
+    }
+
+    /** The next request of this kind is rejected with the key, and the ones after it are accepted. */
+    public rejectNext(request: LobbyRequest, key: string): void {
+        this.rejections.set(request, key);
+    }
+
+    /** The server sends the updated party to the client (PARTY-10, PARTY-12). */
+    public emitUpdatedParty(party: PartyDto): void {
+        this.socket!.send(`${SOCKET_EVENT}${JSON.stringify([PARTY_INFO_CHANNEL, party])}`);
     }
 
     /** The download of this texture stays unanswered until `releaseTextures`. */
@@ -176,6 +211,10 @@ class BackendDouble {
             return route.abort();
         }
 
+        if (route.request().method() === 'PUT') {
+            return this.answerLobby(route, 'RENAME');
+        }
+
         return this.prepared ? route.fulfill({ json: this.prepared.user }) : route.fulfill(NO_SESSION);
     }
 
@@ -191,7 +230,28 @@ class BackendDouble {
 
     private handleLeave(route: Route) {
         this.leaveCalls += 1;
-        return route.fulfill({ status: 200 });
+        return this.answerLobby(route, 'LEAVE');
+    }
+
+    private answerLobby(route: Route, request: LobbyRequest, body?: object) {
+        const { pathname } = new URL(route.request().url());
+        this.lobbyRequests.push(`${route.request().method()} ${pathname}`);
+
+        const key = this.rejections.get(request);
+        this.rejections.delete(request);
+
+        return key ? route.fulfill({ status: 400, json: { key } }) : route.fulfill(body ? { json: body } : { status: 200 });
+    }
+
+    private createOwnParty(): PartyDto {
+        return { ...OWN_PARTY, users: [LOCAL_USER], owner: LOCAL_USER };
+    }
+
+    private joinParty(route: Route): PartyDto {
+        const [, code] = JOIN_URL.exec(new URL(route.request().url()).pathname)!;
+        const listed = this.parties.find((party) => toBase64UrlSafe(party.code) === code) ?? this.parties[0] ?? OWN_PARTY;
+
+        return { ...listed, users: [listed.owner, LOCAL_USER], userCount: listed.userCount + 1 };
     }
 
     private handleReady(route: Route) {
@@ -283,6 +343,17 @@ class BackendDouble {
     }
 }
 
+const OWN_PARTY: PartyDto = {
+    code: 'party-own',
+    name: LOCAL_USER.username,
+    gameMode: 'CLASSIC',
+    userCount: 1,
+    maxUsers: 4,
+    owner: LOCAL_USER,
+    users: [LOCAL_USER],
+    locked: false
+};
+
 function textureKeyOf(route: Route): string {
     return new URL(route.request().url()).pathname.replace(TEXTURES_URL_PREFIX, '');
 }
@@ -295,4 +366,5 @@ function createResource(key: string): ResourceDto {
     return { key, type: 'IMAGE', url: `${TEXTURES_URL_PREFIX}${key}` };
 }
 
+export type { LobbyRequest };
 export default BackendDouble;

@@ -105,7 +105,7 @@ test.describe('server unreachable at startup', () => {
 
         await page.goto('/');
 
-        await expect(page.getByRole('button', { name: 'Crear party' })).toBeVisible();
+        await expect(page.getByRole('menuitem', { name: 'Crear partida' })).toBeVisible();
         await expect(page.getByRole('alert')).toContainText('Recarga la página');
     });
 
@@ -114,7 +114,7 @@ test.describe('server unreachable at startup', () => {
         backend.makeUnreachable();
 
         await page.goto('/');
-        const dismiss = page.getByRole('button', { name: 'Entendido' });
+        const dismiss = page.getByRole('button', { name: 'Aceptar' });
         await expect(dismiss).toBeFocused();
         await page.keyboard.press('Tab');
 

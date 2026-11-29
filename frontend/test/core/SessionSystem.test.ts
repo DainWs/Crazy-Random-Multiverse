@@ -211,6 +211,45 @@ describe('SessionSystem', () => {
     });
   });
 
+  // UI-17
+  describe('party list', () => {
+    beforeEach(() => {
+      SessionSystem.closePartyList();
+    });
+
+    it('opens from the main menu', () => {
+      SessionSystem.openPartyList();
+
+      expect(SessionSystem.partyListOpen.value).toBe(true);
+    });
+
+    it('closes with its button', () => {
+      SessionSystem.openPartyList();
+
+      SessionSystem.closePartyList();
+
+      expect(SessionSystem.partyListOpen.value).toBe(false);
+    });
+
+    it('closes when the user enters a party', () => {
+      SessionSystem.leaveParty();
+      SessionSystem.openPartyList();
+
+      SessionSystem.enterParty(createParty());
+
+      expect(SessionSystem.partyListOpen.value).toBe(false);
+    });
+
+    it('stays open while the user has no party', () => {
+      SessionSystem.leaveParty();
+      SessionSystem.openPartyList();
+
+      SessionSystem.leaveParty();
+
+      expect(SessionSystem.partyListOpen.value).toBe(true);
+    });
+  });
+
   // UI-32
   describe('notices', () => {
     it('opens the oldest one first', () => {

@@ -10,11 +10,11 @@ import { RENDER_SCALE } from '@/core/Constants';
 import KeyboardSystem from '@/core/KeyboardSystem';
 import SessionSystem from '@/core/SessionSystem';
 import MainMenuView from '@/views/MainMenuView.vue';
+import PartyListView from '@/views/PartyListView.vue';
 import PartyView from '@/views/PartyView.vue';
 import ConnectionNotice from '@/views/ConnectionNotice.vue';
 import SessionNotice from '@/views/SessionNotice.vue';
-import SettingsButton from '@/views/SettingsButton.vue';
-import SettingsPanel from '@/views/SettingsPanel.vue';
+import SettingsScreen from '@/views/SettingsScreen.vue';
 import HelpPanel from '@/views/HelpPanel.vue';
 import GameMenu from '@/views/GameMenu.vue';
 
@@ -58,6 +58,7 @@ onUnmounted(() => {
 
 const game = controller.getReactiveGame();
 const screen = SessionSystem.screen;
+const partyListOpen = SessionSystem.partyListOpen;
 const scene = controller.getReactiveScene();
 defineExpose({ scene, game });
 </script>
@@ -65,13 +66,13 @@ defineExpose({ scene, game });
 <template>
     <ConnectionNotice />
     <SessionNotice />
-    <MainMenuView v-if="screen === 'MAIN_MENU'" />
+    <PartyListView v-if="screen === 'MAIN_MENU' && partyListOpen" />
+    <MainMenuView v-else-if="screen === 'MAIN_MENU'" />
     <PartyView v-else-if="screen === 'PARTY'" />
     <div id="game-container" :class="{ 'is-hidden': screen !== 'GAME' }"></div>
     <template v-if="screen === 'MAIN_MENU' || screen === 'GAME'">
-        <SettingsPanel />
+        <SettingsScreen />
     </template>
-    <SettingsButton v-if="screen === 'MAIN_MENU'" />
     <GameMenu v-if="screen === 'GAME'" />
     <HelpPanel v-if="screen === 'GAME'" />
 </template>
@@ -82,6 +83,12 @@ defineExpose({ scene, game });
     --panel-border: #34495e;
     --text-color: #ffffff;
     --alert-color: #e74c3c;
+    --alert-text-color: #ff6b6b;
+    --secondary-text-color: #bdc3c7;
+    --night: #0e151c;
+    --settings-ground: #111a22;
+    --primary-button-background: #1a5fa8;
+    --primary-button-hover-background: #2674c4;
     --veil-background: rgba(0, 0, 0, 0.7);
     --button-background: #34495e;
     --button-hover-background: #46627f;

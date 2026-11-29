@@ -1,56 +1,393 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import type User from '@/domain/User';
+import { computed, onUnmounted, ref } from 'vue';
 import partyController from '@/controllers/PartyController';
+import { CODE_COPIED_FEEDBACK_MS, MAX_PARTY_USERS, MIN_PARTY_USERS } from '@/core/Constants';
 import SessionSystem from '@/core/SessionSystem';
 import StoreSystem from '@/core/StoreSystem';
 import { getText } from '@/core/Texts';
+import ConfirmDialog from '@/views/ConfirmDialog.vue';
+
+/** What the confirmation dialog is asking, and what happens if the user says yes (UI-15). */
+type Confirmation = { question: string; onYes: () => Promise<void> };
 
 const party = SessionSystem.party;
 const user = StoreSystem.getUser();
-const errorKey = ref<string | undefined>();
-const isCodeCopied = ref(false);
-
+const isOwner = computed(() => !!party.value && partyController.isOwner(party.value, user));
+const isLocked = computed(() => !!party.value?.isLocked);
 const canStart = computed(() => !!party.value && partyController.canStartGame(party.value, user));
-const isOwner = (code: string) => party.value?.owner?.code === code;
+const members = computed(() => (party.value ? partyController.getMembers(party.value) : []));
+const canLowerCapacity = computed(() => !isLocked.value && (party.value?.maxUsers ?? 0) > MIN_PARTY_USERS);
+const canRaiseCapacity = computed(() => !isLocked.value && (party.value?.maxUsers ?? 0) < MAX_PARTY_USERS);
 
-const copyCode = async () => {
-    if (!party.value) return;
-    await navigator.clipboard.writeText(party.value.code);
+const confirmation = ref<Confirmation | undefined>();
+const leaveErrorKey = ref<string | undefined>();
+const startErrorKey = ref<string | undefined>();
+const configErrorKey = ref<string | undefined>();
+const isCodeCopied = ref(false);
+let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+
+async function copyCode() {
+    await navigator.clipboard.writeText(party.value!.code);
     isCodeCopied.value = true;
-};
+    clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => (isCodeCopied.value = false), CODE_COPIED_FEEDBACK_MS);
+}
 
-const leave = async () => {
-    SessionSystem.dismissNotice();
-    if (party.value) errorKey.value = await partyController.leaveParty(party.value);
-};
+function askToLeave() {
+    confirmation.value = { question: getText('ui.party.leave_confirm'), onYes: leave };
+}
 
-const start = async () => {
-    SessionSystem.dismissNotice();
-    if (party.value) errorKey.value = await partyController.startGame(party.value);
-};
+function askToKick(member: User) {
+    confirmation.value = { question: `${getText('ui.party.kick_confirm')} ${member.name}?`, onYes: () => kick(member) };
+}
+
+async function answerYes() {
+    const answered = confirmation.value;
+    confirmation.value = undefined;
+    await answered?.onYes();
+}
+
+async function leave() {
+    leaveErrorKey.value = await partyController.leaveParty(party.value!);
+}
+
+async function kick(member: User) {
+    configErrorKey.value = await partyController.kickMember(party.value!, member);
+}
+
+async function changeCapacity(step: number) {
+    configErrorKey.value = await partyController.setCapacity(party.value!, party.value!.maxUsers + step);
+}
+
+async function start() {
+    startErrorKey.value = await partyController.startGame(party.value!);
+}
+
+onUnmounted(() => clearTimeout(copiedTimer));
 </script>
 
 <template>
-    <main v-if="party" class="screen">
-        <h1>{{ party.name }}</h1>
-        <p>{{ party.userCount }}/{{ party.maxUsers }}</p>
-        <section>
-            <h2>{{ getText('ui.party.members') }}</h2>
-            <ul>
-                <li v-for="member in party.users" :key="member.code">
-                    {{ member.name }}
-                    <strong v-if="isOwner(member.code)">({{ getText('ui.party.owner') }})</strong>
-                </li>
-            </ul>
-        </section>
-        <p>
-            {{ getText('ui.party.code') }}: <code>{{ party.code }}</code>
-            <button type="button" @click="copyCode">{{ getText(isCodeCopied ? 'ui.party.code_copied' : 'ui.party.copy_code') }}</button>
-        </p>
-        <button type="button" @click="leave">{{ getText('ui.party.leave') }}</button>
-        <button v-if="partyController.isOwner(party, user)" type="button" :disabled="!canStart" @click="start">
-            {{ getText('ui.party.start') }}
-        </button>
-        <p v-if="errorKey" class="error" role="alert">{{ getText(errorKey) }}</p>
+    <main v-if="party" class="party">
+        <div class="party__panels">
+            <section class="party__panel party__main">
+                <header class="party__header">
+                    <div>
+                        <h1>{{ partyController.getTitle(party) }}</h1>
+                        <p class="party__count">{{ party.userCount }} / {{ party.maxUsers }} {{ getText('ui.party.players') }}</p>
+                    </div>
+                    <div class="party__code">
+                        <span class="party__code-text" :aria-label="getText('ui.party.code')">{{ party.code }}</span>
+                        <button type="button" class="party__square" :aria-label="getText('ui.party.copy_code')" @click="copyCode">
+                            <svg v-if="!isCodeCopied" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h8" />
+                            </svg>
+                            <svg v-else viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M5 13l4 4 10-10" />
+                            </svg>
+                        </button>
+                    </div>
+                </header>
+
+                <ul class="party__members">
+                    <li v-for="member in members" :key="member.code" class="party__member">
+                        <span>{{ member.name }}</span>
+                        <span v-if="partyController.isOwner(party, member)" class="party__owner">★ {{ getText('ui.party.owner') }}</span>
+                        <button
+                            v-else-if="isOwner"
+                            type="button"
+                            class="party__button party__kick"
+                            :disabled="isLocked"
+                            @click="askToKick(member)"
+                        >
+                            {{ getText('ui.party.kick') }}
+                        </button>
+                    </li>
+                </ul>
+            </section>
+
+            <section v-if="isOwner" class="party__panel party__config">
+                <h2>{{ getText('ui.party.config') }}</h2>
+
+                <div class="party__control">
+                    <span id="party-capacity" class="party__label">{{ getText('ui.party.capacity') }}</span>
+                    <div class="party__stepper" role="group" aria-labelledby="party-capacity">
+                        <button
+                            type="button"
+                            class="party__button"
+                            :aria-label="getText('ui.party.capacity_less')"
+                            :disabled="!canLowerCapacity"
+                            @click="changeCapacity(-1)"
+                        >
+                            −
+                        </button>
+                        <output class="party__number">{{ party.maxUsers }}</output>
+                        <button
+                            type="button"
+                            class="party__button"
+                            :aria-label="getText('ui.party.capacity_more')"
+                            :disabled="!canRaiseCapacity"
+                            @click="changeCapacity(1)"
+                        >
+                            +
+                        </button>
+                    </div>
+                </div>
+
+                <div class="party__control">
+                    <label for="party-mode" class="party__label">{{ getText('ui.party.mode') }}</label>
+                    <select id="party-mode" class="party__select" :disabled="isLocked">
+                        <option value="CLASSIC">{{ getText('ui.party.mode.classic') }}</option>
+                    </select>
+                </div>
+
+                <p v-if="configErrorKey" class="party__error" role="alert">{{ getText(configErrorKey) }}</p>
+            </section>
+        </div>
+
+        <div class="party__bar">
+            <div class="party__action">
+                <button type="button" class="party__button" @click="askToLeave">{{ getText('ui.party.leave') }}</button>
+                <p v-if="leaveErrorKey" class="party__error" role="alert">{{ getText(leaveErrorKey) }}</p>
+            </div>
+            <div v-if="isOwner" class="party__action party__action--end">
+                <button type="button" class="party__button party__primary" :disabled="!canStart" @click="start">
+                    {{ getText('ui.party.start') }}
+                </button>
+                <p v-if="startErrorKey" class="party__error" role="alert">{{ getText(startErrorKey) }}</p>
+            </div>
+        </div>
+
+        <ConfirmDialog v-if="confirmation" :question="confirmation.question" @yes="answerYes" @no="confirmation = undefined" />
     </main>
 </template>
+
+<style scoped>
+.party {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--night);
+    color: var(--text-color);
+    font-size: 24px;
+}
+
+.party__panels {
+    position: absolute;
+    inset: 24px 24px 94px;
+    display: flex;
+    gap: 24px;
+}
+
+.party__panel {
+    box-sizing: border-box;
+    padding: 40px;
+    border: 2px solid var(--panel-border);
+    border-radius: 8px;
+    background: var(--panel-background);
+    overflow-y: auto;
+}
+
+.party__main {
+    flex: 1;
+    min-width: 0;
+}
+
+.party__config {
+    display: flex;
+    flex: 0 0 480px;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.party__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 40px;
+}
+
+.party__header h1,
+.party__config h2 {
+    margin: 0;
+    line-height: 1.2;
+}
+
+.party__header h1 {
+    font-size: 40px;
+}
+
+.party__config h2 {
+    font-size: 24px;
+}
+
+.party__count {
+    margin: 4px 0 0;
+    color: var(--secondary-text-color);
+    font-size: 18px;
+}
+
+.party__code {
+    display: flex;
+    flex-shrink: 0;
+}
+
+.party__code-text {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: 46px;
+    padding: 0 16px;
+    border: 2px solid var(--panel-border);
+    background: var(--night);
+    font-weight: bold;
+    letter-spacing: 0.2em;
+}
+
+.party__square {
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: none;
+    background: var(--button-background);
+    color: var(--text-color);
+    cursor: pointer;
+}
+
+.party__square:hover {
+    background: var(--button-hover-background);
+}
+
+.party__square svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+
+.party__members {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.party__member {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 67px;
+    border-bottom: 1px solid var(--panel-border);
+}
+
+.party__owner {
+    margin-right: auto;
+    margin-left: 12px;
+    color: var(--menu-chosen-color);
+    font-size: 18px;
+}
+
+.party__button {
+    padding: 5px 12px;
+    border: none;
+    background: var(--button-background);
+    color: var(--text-color);
+    font-family: var(--ui-font);
+    font-size: 24px;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.party__button:hover:not(:disabled) {
+    background: var(--button-hover-background);
+}
+
+.party__button:disabled,
+.party__select:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.party__primary {
+    background: var(--primary-button-background);
+}
+
+.party__primary:hover:not(:disabled) {
+    background: var(--primary-button-hover-background);
+}
+
+.party__control {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.party__label {
+    color: var(--secondary-text-color);
+    font-size: 18px;
+}
+
+.party__stepper {
+    display: flex;
+    width: fit-content;
+}
+
+.party__stepper .party__button {
+    min-width: 38px;
+    height: 46px;
+    padding: 0;
+}
+
+.party__number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 72px;
+    height: 46px;
+    background: var(--night);
+}
+
+.party__select {
+    box-sizing: border-box;
+    height: 46px;
+    padding: 0 12px;
+    border: 2px solid var(--panel-border);
+    background: var(--night);
+    color: var(--text-color);
+    font-family: var(--ui-font);
+    font-size: 24px;
+}
+
+.party__error {
+    margin: 0;
+    color: var(--alert-text-color);
+    font-size: 18px;
+}
+
+.party__bar {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    left: 24px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.party__action {
+    position: relative;
+}
+
+.party__action .party__error {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    white-space: nowrap;
+}
+
+.party__action--end .party__error {
+    right: 0;
+    left: auto;
+}
+</style>

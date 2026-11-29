@@ -11,12 +11,20 @@ import StoreSystem from '@/core/StoreSystem';
 const currentParty = shallowRef<Party | undefined>();
 const currentUserState = shallowRef<UserState>('IDLE');
 const currentActiveGame = shallowRef<ActiveGame | undefined>();
+const currentUser = shallowRef<User | undefined>();
+const currentPartyListOpen = shallowRef(false);
 const currentNotices = shallowRef<readonly Notice[]>([]);
 
 /** Read-only views for Vue components; computed does not wrap the value in a proxy. */
 const party = computed(() => currentParty.value);
 const userState = computed(() => currentUserState.value);
 const activeGame = computed(() => currentActiveGame.value);
+/** Whether the party list is shown instead of the main menu (UI-17). */
+const partyListOpen = computed(() => currentPartyListOpen.value);
+
+/** The local user, which Vue components can follow (USER-3). */
+const user = computed(() => currentUser.value);
+
 /** The notice that is open: the oldest one that was not dismissed (UI-32). */
 const notice = computed(() => currentNotices.value[0]);
 
@@ -80,6 +88,7 @@ let syncingState: UserState | null = null;
 /** The game state is kept while the user has a game, and dropped when they no longer do (UI-17). */
 const setUserState = (state: UserState) => {
   currentUserState.value = state;
+  currentPartyListOpen.value = currentPartyListOpen.value && state === 'IDLE';
   if (!GAME_USER_STATES.includes(state)) {
     StoreSystem.clearGame();
     gameStateApi.reset();
@@ -151,6 +160,20 @@ const abandonGame = (reasonKey?: string) => {
   followLiveState(state, ['GAME_LOADING', 'GAME_IN_PROGRESS']);
 };
 
+const openPartyList = () => {
+  currentPartyListOpen.value = true;
+}
+
+const closePartyList = () => {
+  currentPartyListOpen.value = false;
+}
+
+/** The user of this session, kept for the game and for the screens (CON-24). */
+const setLocalUser = (account: User) => {
+  StoreSystem.setUser(account);
+  currentUser.value = account;
+}
+
 /** The server no longer knows the session: the user starts again as a new one and is told (USER-8, UI-10, USER-5). */
 const sessionExpired = async (): Promise<void> => {
   if (recoveringSession) {
@@ -164,7 +187,7 @@ const sessionExpired = async (): Promise<void> => {
   showNotice(EXCEPTION_KEYS.USER_NOT_FOUND);
 
   try {
-    StoreSystem.setUser(await userApi.register());
+    setLocalUser(await userApi.register());
     bindOnce();
     socketService.disconnect();
     socketService.connect();
@@ -288,7 +311,7 @@ const start = async (): Promise<void> => {
     return;
   }
 
-  StoreSystem.setUser(account);
+  setLocalUser(account);
 
   bindListeners();
   gameStateApi.bind();
@@ -297,6 +320,11 @@ const start = async (): Promise<void> => {
 
 const SessionSystem = {
   party,
+  user,
+  setLocalUser,
+  partyListOpen,
+  openPartyList,
+  closePartyList,
   userState,
   activeGame,
   isSynced: isUserSynced,

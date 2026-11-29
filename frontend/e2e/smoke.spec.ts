@@ -106,7 +106,7 @@ test.describe('startup', () => {
         const errors = collectConsoleErrors(page);
 
         await page.goto('/');
-        await expect(page.getByRole('heading', { name: 'Crazy Random Multiverse' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'CRM Game' })).toBeVisible();
 
         expect(errors).toEqual([]);
     });

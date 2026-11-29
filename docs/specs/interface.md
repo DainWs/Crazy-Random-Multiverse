@@ -44,7 +44,6 @@ How the interface behaves. Its appearance is in `docs/specs/ui/readme.md`.
   - **Créditos.** **[OPEN]** A text given by the product owner, which includes the license of Atkinson Hyperlegible (SIL OFL 1.1, `VIEW-54`).
 
   The screen is opened from the option "Ajustes" of the main menu, one of its options aligned to the left, and, on the game screen, from the option "Ajustes" of the menu (`UI-36`). Neither screen has a settings button. On the game screen it covers the board while it is open, and the game does not stop, as with the menu (`UI-36`); it disables gameplay (`UI-4`), the Space key included (`UI-32`). It always closes with an X in its top right corner, and on the game screen also with Escape (`UI-36`). Outside the game screen Escape does nothing, on any screen. No other click closes it. Decided by the product owner on 2026-11-29. Decided by the product owner on 2026-11-20, who moved the settings screen out of Post-MVP for the values of the cards; on 2026-11-21 the values were removed and the camera took their place. On 2026-11-22 the product owner replaced the settings button of the main menu with the option "Ajustes".
-  - **Until Phase 12.3** (`docs/roadmap/roadmap.md`): the main menu keeps its settings button instead of the option "Ajustes". Decided by the product owner on 2026-11-22.
 
 ## Help
 

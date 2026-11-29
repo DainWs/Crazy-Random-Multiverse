@@ -104,15 +104,6 @@ describe('SettingsSystem', () => {
 
       expect([opened, SettingsSystem.panelOpen.value]).toEqual([true, false]);
     });
-
-    it('toggles', () => {
-      SettingsSystem.togglePanel();
-      const afterFirst = SettingsSystem.panelOpen.value;
-
-      SettingsSystem.togglePanel();
-
-      expect([afterFirst, SettingsSystem.panelOpen.value]).toEqual([true, false]);
-    });
   });
 
   // UI-34
@@ -141,7 +132,7 @@ describe('SettingsSystem', () => {
     it('closes when the settings open', () => {
       openHelp();
 
-      SettingsSystem.togglePanel();
+      SettingsSystem.openPanel();
 
       expect([SettingsSystem.panelOpen.value, SettingsSystem.helpOpen.value]).toEqual([true, false]);
     });
@@ -156,7 +147,7 @@ describe('SettingsSystem', () => {
 
     // UI-4
     it.each([
-      { open: 'settings', toggle: () => SettingsSystem.togglePanel() },
+      { open: 'settings', toggle: () => SettingsSystem.openPanel() },
       { open: 'help', toggle: openHelp }
     ])('counts the $open panel as a panel open', ({ toggle }) => {
       toggle();

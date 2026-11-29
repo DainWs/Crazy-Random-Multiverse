@@ -21,6 +21,15 @@ export const RESOURCE_LOAD_TIMEOUT_MS = 30000;
 /** Capacity of a party created from the main menu (PARTY-2). */
 export const DEFAULT_PARTY_MAX_USERS = 4;
 
+/** Fewest places the owner can give a party (PARTY-2). */
+export const MIN_PARTY_USERS = 2;
+
+/** Most places the owner can give a party (PARTY-2). */
+export const MAX_PARTY_USERS = 10;
+
+/** How long the button that copies the code of the party shows that it did (ms, VIEW-71). */
+export const CODE_COPIED_FEEDBACK_MS = 2000;
+
 /** Members a party needs before its owner can start a game (PARTY-9). */
 export const MIN_PARTY_USERS_TO_START = 2;
 

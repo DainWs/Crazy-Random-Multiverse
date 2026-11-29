@@ -3,6 +3,7 @@ type KeyAnswer = 'USED_AND_STOPPED' | 'USED_AND_PASSED' | 'NOT_USED';
 
 /** The pieces that use keys (UI-32, UI-36). Their order in the stack is the order they were opened in. */
 type KeyLayerName =
+    | 'MAIN_MENU'
     | 'GAME'
     | 'DRAG'
     | 'ATTACK'
@@ -13,6 +14,9 @@ type KeyLayerName =
     | 'CONNECTION_NOTICE'
     | 'DIALOG'
     | 'RESULT';
+
+/** The layers that stay under the others, because their screen is already there when a notice or a dialog opens over it. */
+const BASE_LAYERS: readonly KeyLayerName[] = ['MAIN_MENU'];
 
 type KeyLayer = {
     onKey: (event: KeyboardEvent) => KeyAnswer;
@@ -72,7 +76,12 @@ class KeyboardSystem {
     public static pushLayer(name: KeyLayerName, layer: KeyLayer) {
         const index = KeyboardSystem.stack.findIndex((entry) => entry.name === name);
         if (index === -1) {
-            KeyboardSystem.stack.push({ name, layer, returnTo: document.activeElement });
+            const entry = { name, layer, returnTo: document.activeElement };
+            if (BASE_LAYERS.includes(name)) {
+                KeyboardSystem.stack.unshift(entry);
+            } else {
+                KeyboardSystem.stack.push(entry);
+            }
         } else {
             KeyboardSystem.stack[index].layer = layer;
         }
