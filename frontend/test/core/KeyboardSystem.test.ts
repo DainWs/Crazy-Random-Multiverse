@@ -171,6 +171,58 @@ describe('KeyboardSystem', () => {
         });
     });
 
+    // UI-36
+    describe('Escape through the layers', () => {
+        it.each([
+            { layer: 'RESULT', answer: 'NOT_USED', blocking: true, expected: [] },
+            { layer: 'DIALOG', answer: 'USED_AND_STOPPED', blocking: true, expected: [] },
+            { layer: 'SESSION_NOTICE', answer: 'NOT_USED', blocking: true, expected: [] },
+            { layer: 'SETTINGS', answer: 'USED_AND_STOPPED', blocking: true, expected: [] },
+            { layer: 'MENU', answer: 'USED_AND_STOPPED', blocking: true, expected: [] },
+            { layer: 'ATTACK', answer: 'USED_AND_STOPPED', blocking: false, expected: [] },
+            { layer: 'DRAG', answer: 'USED_AND_PASSED', blocking: false, expected: ['game'] }
+        ] as const)('gives the game  when the top layer is ', ({ layer, answer, blocking, expected }) => {
+            KeyboardSystem.pushLayer('GAME', layerAnswering('game', 'USED_AND_STOPPED'));
+            KeyboardSystem.pushLayer(layer, { ...layerAnswering(layer, answer), blocking });
+
+            press('Escape');
+
+            expect(received.filter((name) => name === 'game')).toEqual(expected);
+        });
+    });
+
+    // UI-9, UI-10
+    describe('syncNoticeLayer', () => {
+        it('pushes the layer of a notice that is shown', () => {
+            KeyboardSystem.syncNoticeLayer('SESSION_NOTICE', true, document.createElement('p'));
+
+            expect(KeyboardSystem.hasLayer('SESSION_NOTICE')).toBe(true);
+        });
+
+        it('keeps the stack as it is while the element is not drawn', () => {
+            KeyboardSystem.syncNoticeLayer('CONNECTION_NOTICE', true, null);
+
+            expect(KeyboardSystem.hasLayer('CONNECTION_NOTICE')).toBe(false);
+        });
+
+        it('removes the layer of a notice that goes', () => {
+            KeyboardSystem.syncNoticeLayer('CONNECTION_NOTICE', true, document.createElement('p'));
+
+            KeyboardSystem.syncNoticeLayer('CONNECTION_NOTICE', false, null);
+
+            expect(KeyboardSystem.hasLayer('CONNECTION_NOTICE')).toBe(false);
+        });
+
+        it('takes every key under it', () => {
+            KeyboardSystem.pushLayer('GAME', layerAnswering('game', 'USED_AND_STOPPED'));
+            KeyboardSystem.syncNoticeLayer('SESSION_NOTICE', true, document.createElement('p'));
+
+            press('Escape');
+
+            expect(received).toEqual([]);
+        });
+    });
+
     // UI-32, UI-33
     describe('focus of a layer of Vue', () => {
         let panel: HTMLElement;

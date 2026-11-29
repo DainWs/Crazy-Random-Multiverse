@@ -83,10 +83,6 @@ function closeHelp() {
   closeCornerPanel('HELP');
 }
 
-function toggleHelp() {
-  toggleCornerPanel('HELP');
-}
-
 /** The layer of a panel is pushed when the panel opens and removed when it closes, so what is open and what receives the keys never disagree. */
 function showCornerPanel(panel: CornerPanel) {
   if (currentOpenPanel.value !== undefined) {
@@ -210,7 +206,6 @@ const SettingsSystem = {
   closePanel,
   togglePanel,
   closeHelp,
-  toggleHelp,
   openMenu,
   closeMenu,
   selectMenuOption,

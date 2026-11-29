@@ -102,6 +102,17 @@ class KeyboardSystem {
         }
     }
 
+    /** The layer of a notice of Vue: it is on top while the notice is shown, takes every key and moves the focus into the notice,
+     * and it is removed when the notice goes (UI-9, UI-10). An element that is not drawn yet leaves the stack as it is. */
+    public static syncNoticeLayer(name: Extract<KeyLayerName, 'SESSION_NOTICE' | 'CONNECTION_NOTICE'>, isOpen: boolean, element: HTMLElement | null) {
+        if (isOpen && element) {
+            KeyboardSystem.pushLayer(name, { onKey: () => 'NOT_USED' });
+            KeyboardSystem.focusInto(name, element);
+        } else if (!isOpen) {
+            KeyboardSystem.removeLayer(name);
+        }
+    }
+
     public static matches(event: KeyboardEvent, key: KeyName): boolean {
         const binding = KEY_TABLE.get(key)!;
         const shiftMatches = binding.shift === undefined || binding.shift === event.shiftKey;

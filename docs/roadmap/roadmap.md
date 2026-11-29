@@ -12,6 +12,7 @@ The keyboard of the whole frontend and the **game menu**, the one that Escape op
 
 Started at: cf0d4225
 Review 1: changes requested at `f8178c98`
+Review 2: changes requested at `e96b6cff`
 
 - [x] Add `KeyboardSystem` to `core/`, the only listener of the keyboard of the frontend, before the game menu (`UI-36`) of the bullet below. Decided by the product owner on 2026-11-29, over Phaser handling Escape on the game screen and over an event bus that every piece hears, because with the bus one Escape would close a panel and open the menu.
   - **One listener.** A single `keydown` listener on `window`, and the keyboard of Phaser turned off in the configuration of the game, so the `WeakSet` of repeated keys of `GameHudView` goes away; update its entry "A key is handled twice" of `docs/guides/phaser4-troubleshooting.md`.

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { BoardCamera } from '@/core/SettingsSystem';
-import { ref, watch } from 'vue';
+import { onUnmounted, ref, watch } from 'vue';
 import SettingsSystem, { BOARD_CAMERAS } from '@/core/SettingsSystem';
 import KeyboardSystem from '@/core/KeyboardSystem';
 import { getText } from '@/core/Texts';
@@ -23,6 +23,8 @@ watch(
     },
     { flush: 'post', immediate: true }
 );
+
+onUnmounted(() => SettingsSystem.closePanel());
 </script>
 
 <template>

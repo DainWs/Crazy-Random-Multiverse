@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GameScene } from '@/scenes/Game';
+import { MENU_CHOICE_WAIT_MS } from '@/core/Constants';
 import HudSystem from '@/core/HudSystem';
 import KeyboardSystem from '@/core/KeyboardSystem';
 import SettingsSystem from '@/core/SettingsSystem';
@@ -87,7 +88,10 @@ describe('GameResultView', () => {
   });
 
   it('closes the help panel when the veil starts', () => {
-    SettingsSystem.toggleHelp();
+    vi.useFakeTimers();
+    SettingsSystem.openMenu();
+    SettingsSystem.chooseMenuOption('HELP');
+    vi.advanceTimersByTime(MENU_CHOICE_WAIT_MS);
 
     new GameResultView(scene, {});
 
@@ -113,6 +117,14 @@ describe('GameResultView', () => {
     new GameResultView(scene, {});
 
     expect(SettingsSystem.menuOpen.value).toBe(false);
+  });
+
+  it('removes its layer from the keyboard when it is destroyed', () => {
+    const view = new GameResultView(scene, {});
+
+    view.destroy();
+
+    expect(KeyboardSystem.hasLayer('RESULT')).toBe(false);
   });
 
   it('shows the HUD again for the next game', () => {

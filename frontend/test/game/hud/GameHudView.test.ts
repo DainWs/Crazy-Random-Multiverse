@@ -237,6 +237,16 @@ describe('GameHudView', () => {
 
       expect([containers[0].destroyed, onSurrender.mock.calls.length]).toEqual([true, 0]);
     });
+
+    it('removes the layer of the dialog from the keyboard', () => {
+      store.playerWithTurn = { code: 'p1', name: 'One' };
+      hud.refresh(true);
+      surrenderButton().click();
+
+      hud.closeConfirmDialog();
+
+      expect(KeyboardSystem.hasLayer('DIALOG')).toBe(false);
+    });
   });
 
   // VIEW-60, UI-36

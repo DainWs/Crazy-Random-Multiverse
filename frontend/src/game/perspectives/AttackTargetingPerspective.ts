@@ -32,7 +32,7 @@ class AttackTargetingPerspective implements Perspective {
             this.onCancel();
         }
     };
-    private readonly handleCancelKey = () => this.onCancel();
+    private readonly handleShutdown = () => this.onCancel();
     private readonly handleKey = (event: KeyboardEvent): KeyAnswer => {
         const isCancel = KeyboardSystem.matches(event, 'ESCAPE');
         if (isCancel) {
@@ -54,7 +54,7 @@ class AttackTargetingPerspective implements Perspective {
 
         this.scene.input.on("pointerdown", this.handlePointerDown);
         KeyboardSystem.pushLayer("ATTACK", { onKey: this.handleKey, blocking: false });
-        this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.handleCancelKey);
+        this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.handleShutdown);
     }
 
     public exit(): void {
@@ -129,7 +129,7 @@ class AttackTargetingPerspective implements Perspective {
     private stopListening(): void {
         this.scene.input.off("pointerdown", this.handlePointerDown);
         KeyboardSystem.removeLayer("ATTACK");
-        this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.handleCancelKey);
+        this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.handleShutdown);
     }
 }
 

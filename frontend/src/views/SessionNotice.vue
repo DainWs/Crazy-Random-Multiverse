@@ -8,12 +8,7 @@ const notice = SessionSystem.notice;
 const element = ref<HTMLElement | null>(null);
 
 function syncLayer(isOpen: boolean) {
-    if (isOpen && element.value) {
-        KeyboardSystem.pushLayer('SESSION_NOTICE', { onKey: () => 'NOT_USED' });
-        KeyboardSystem.focusInto('SESSION_NOTICE', element.value);
-    } else if (!isOpen) {
-        KeyboardSystem.removeLayer('SESSION_NOTICE');
-    }
+    KeyboardSystem.syncNoticeLayer('SESSION_NOTICE', isOpen, element.value);
 }
 
 watch(() => Boolean(notice.value), syncLayer, { flush: 'post' });

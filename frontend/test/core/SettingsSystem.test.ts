@@ -22,7 +22,15 @@ async function loadSettings() {
 describe('SettingsSystem', () => {
   const pressEscape = () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', cancelable: true }));
 
+  /** The help panel opens only from the game menu (UI-36). */
+  function openHelp() {
+    SettingsSystem.openMenu();
+    SettingsSystem.chooseMenuOption('HELP');
+    vi.advanceTimersByTime(Constants.MENU_CHOICE_WAIT_MS);
+  }
+
   beforeEach(() => {
+    vi.useFakeTimers();
     SettingsSystem.closePanel();
     SettingsSystem.closeHelp();
     SettingsSystem.closeMenu();
@@ -62,7 +70,7 @@ describe('SettingsSystem', () => {
     });
 
     it('closes the help panel on Escape', () => {
-      SettingsSystem.toggleHelp();
+      openHelp();
 
       pressEscape();
 
@@ -81,7 +89,7 @@ describe('SettingsSystem', () => {
     it('leaves only the layer of the panel that was opened last', () => {
       SettingsSystem.openPanel();
 
-      SettingsSystem.toggleHelp();
+      openHelp();
 
       expect([KeyboardSystem.hasLayer('SETTINGS'), KeyboardSystem.hasLayer('HELP')]).toEqual([false, true]);
     });
@@ -113,11 +121,11 @@ describe('SettingsSystem', () => {
       SettingsSystem.closeHelp();
     });
 
-    it('toggles', () => {
-      SettingsSystem.toggleHelp();
+    it('opens and closes', () => {
+      openHelp();
       const afterFirst = SettingsSystem.helpOpen.value;
 
-      SettingsSystem.toggleHelp();
+      SettingsSystem.closeHelp();
 
       expect([afterFirst, SettingsSystem.helpOpen.value]).toEqual([true, false]);
     });
@@ -125,13 +133,13 @@ describe('SettingsSystem', () => {
     it('closes the settings when it opens', () => {
       SettingsSystem.openPanel();
 
-      SettingsSystem.toggleHelp();
+      openHelp();
 
       expect([SettingsSystem.panelOpen.value, SettingsSystem.helpOpen.value]).toEqual([false, true]);
     });
 
     it('closes when the settings open', () => {
-      SettingsSystem.toggleHelp();
+      openHelp();
 
       SettingsSystem.togglePanel();
 
@@ -149,7 +157,7 @@ describe('SettingsSystem', () => {
     // UI-4
     it.each([
       { open: 'settings', toggle: () => SettingsSystem.togglePanel() },
-      { open: 'help', toggle: () => SettingsSystem.toggleHelp() }
+      { open: 'help', toggle: openHelp }
     ])('counts the $open panel as a panel open', ({ toggle }) => {
       toggle();
 
