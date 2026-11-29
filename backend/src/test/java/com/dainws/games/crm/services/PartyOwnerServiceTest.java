@@ -47,7 +47,7 @@ class PartyOwnerServiceTest {
 	}
 
 	@Test
-	void testGivenOwner_whenUpdateParty_thenMaxPlayersIsChanged() {
+	void testGivenOwner_whenUpdateParty_thenMaxPlayersIsChanged() throws NotAllowedException {
 		this.service.updateParty(this.owner, this.party.getCode(), this.updateRequest());
 
 		assertThat(this.repository.find(this.party.getCode()).getMaxUsers()).isEqualTo(NEW_MAX_PLAYERS);
@@ -61,7 +61,7 @@ class PartyOwnerServiceTest {
 		UpdatePartyRequest request = this.updateRequest();
 		request.setMaxUsers(2);
 
-		PartyException exception = assertThrows(PartyException.class,
+		NotAllowedException exception = assertThrows(NotAllowedException.class,
 				() -> this.service.updateParty(this.owner, this.party.getCode(), request));
 
 		assertEquals(PartyExceptionCode.MAX_USERS_OUT_OF_RANGE, exception.getCode());
@@ -75,7 +75,7 @@ class PartyOwnerServiceTest {
 		UpdatePartyRequest request = this.updateRequest();
 		request.setMaxUsers(2);
 
-		assertThrows(PartyException.class, () -> this.service.updateParty(this.owner, this.party.getCode(), request));
+		assertThrows(NotAllowedException.class, () -> this.service.updateParty(this.owner, this.party.getCode(), request));
 
 		assertEquals(Party.DEFAULT_MAX_USERS, this.party.getMaxUsers());
 	}
@@ -85,7 +85,7 @@ class PartyOwnerServiceTest {
 	void testGivenLockedParty_whenUpdateParty_thenCodeIsPartyLocked() {
 		this.party.setCurrentGame(new GameCode());
 
-		PartyException exception = assertThrows(PartyException.class,
+		NotAllowedException exception = assertThrows(NotAllowedException.class,
 				() -> this.service.updateParty(this.owner, this.party.getCode(), this.updateRequest()));
 
 		assertEquals(PartyExceptionCode.LOCKED, exception.getCode());
@@ -97,7 +97,7 @@ class PartyOwnerServiceTest {
 		RecordingUserClient userClient = this.useRecordingUserClient();
 		this.party.setCurrentGame(new GameCode());
 
-		assertThrows(PartyException.class, () -> this.service.updateParty(this.owner, this.party.getCode(), this.updateRequest()));
+		assertThrows(NotAllowedException.class, () -> this.service.updateParty(this.owner, this.party.getCode(), this.updateRequest()));
 
 		assertTrue(userClient.getRecipients().isEmpty());
 	}

@@ -7,6 +7,7 @@ import com.dainws.games.crm.domain.PartyCode;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserCode;
 import com.dainws.games.crm.services.PartyOwnerService;
+import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.services.exception.PartyException;
 import com.dainws.games.crm.usecase.dto.UpdatePartyRequest;
 
@@ -22,7 +23,8 @@ public class WebPartyOwnerController implements PartyOwnerController {
 	}
 
 	@Override
-	public void updateParty(String partyCodeBase64UrlSafe, UpdatePartyRequest request) throws PartyException {
+	public void updateParty(String partyCodeBase64UrlSafe, UpdatePartyRequest request)
+			throws PartyException, NotAllowedException {
 		PartyCode partyCode = PartyCode.fromBase64UrlSafe(partyCodeBase64UrlSafe);
 		this.partyOwnerService.updateParty(this.userSession.clone(), partyCode, request);
 	}

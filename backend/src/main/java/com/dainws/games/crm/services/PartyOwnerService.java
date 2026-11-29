@@ -26,16 +26,11 @@ public class PartyOwnerService {
 	}
 
 	public void updateParty(User supposedOwner, PartyCode partyCode, UpdatePartyRequest request)
-			throws PartyException {
+			throws PartyException, NotAllowedException {
 
 		Party party = this.getPartyOwnedBy(partyCode, supposedOwner);
-
-		try {
-			party.setMaxUsers(request.getMaxUsers());
-			party.changeMode(request.getGameMode().getDomainGameMode());
-		} catch (NotAllowedException e) {
-			throw new PartyException(e.getCode(), e);
-		}
+		party.setMaxUsers(request.getMaxUsers());
+		party.changeMode(request.getGameMode().getDomainGameMode());
 
 		this.repository.save(party);
 		this.userClient.sendPartyInfo(party);

@@ -36,7 +36,7 @@ public class WebUserController implements UserController {
 	}
 
 	@Override
-	public void setAccount(UserDto userDto) {
+	public void setAccount(UserDto userDto) throws NotAllowedException {
 		this.userService.rename(this.userSession.getCode(), userDto.getUsername());
 	}
 

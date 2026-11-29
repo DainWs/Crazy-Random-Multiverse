@@ -21,7 +21,6 @@ import com.dainws.games.crm.domain.core.GameMode;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.repositories.UserRepository;
-import com.dainws.games.crm.services.exception.PartyException;
 import com.dainws.games.crm.services.exception.UserException;
 import com.dainws.games.crm.usecase.dto.CreatePartyRequest;
 
@@ -53,16 +52,11 @@ public class UserService {
 		return this.partyService.getParties();
 	}
 	
-	public Party createParty(User partyOwner, CreatePartyRequest request) {
+	public Party createParty(User partyOwner, CreatePartyRequest request) throws NotAllowedException {
 		GameMode gameMode = request.getGameMode().getDomainGameMode();
 
 		Party party = new Party(this.userRepository.find(partyOwner.getCode()), gameMode);
-
-		try {
-			party.setMaxUsers(request.getMaxUsers());
-		} catch (NotAllowedException e) {
-			throw new PartyException(e.getCode(), e);
-		}
+		party.setMaxUsers(request.getMaxUsers());
 
 		return this.partyService.createParty(party);
 	}
@@ -94,19 +88,14 @@ public class UserService {
 		this.userRepository.save(user);
 	}
 
-	public void rename(UserCode code, String name) {
+	public void rename(UserCode code, String name) throws NotAllowedException {
 		User user = this.userRepository.find(code);
 
 		if (this.gameService.hasGame(user)) {
 			throw UserException.inGame();
 		}
 
-		try {
-			user.rename(name);
-		} catch (NotAllowedException e) {
-			throw new UserException(e.getCode(), e);
-		}
-
+		user.rename(name);
 		this.userRepository.save(user);
 		this.partyService.sendPartyInfoOf(user);
 	}

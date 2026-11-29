@@ -23,7 +23,7 @@ public interface UserController {
 	UserDto getAccount();
 
 	@PutMapping("/user")
-	void setAccount(@Valid @RequestBody UserDto userDto);
+	void setAccount(@Valid @RequestBody UserDto userDto) throws NotAllowedException;
 
 	@PostMapping("/party")
 	PartyDto createParty(@RequestBody CreatePartyRequest request) throws NotAllowedException;

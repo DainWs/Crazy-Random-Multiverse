@@ -31,6 +31,7 @@ import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.GameStatusSetter;
+import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.domain.core.player.Player;
@@ -38,7 +39,6 @@ import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
-import com.dainws.games.crm.services.exception.PartyException;
 import com.dainws.games.crm.services.exception.UserException;
 import com.dainws.games.crm.usecase.dto.CreatePartyRequest;
 
@@ -250,7 +250,7 @@ class UserServiceTest {
 
 	// USER-4
 	@Test
-	void testGivenNameWithSurroundingSpaces_whenRename_thenNameIsStoredTrimmed() {
+	void testGivenNameWithSurroundingSpaces_whenRename_thenNameIsStoredTrimmed() throws NotAllowedException {
 		User user = this.saveUser();
 
 		this.userService.rename(user.getCode(), "  Gamer  ");
@@ -260,7 +260,7 @@ class UserServiceTest {
 
 	// USER-4
 	@Test
-	void testGivenNameOfThreeCharactersAfterTrim_whenRename_thenNameIsChanged() {
+	void testGivenNameOfThreeCharactersAfterTrim_whenRename_thenNameIsChanged() throws NotAllowedException {
 		User user = this.saveUser();
 
 		this.userService.rename(user.getCode(), "  abc ");
@@ -270,7 +270,7 @@ class UserServiceTest {
 
 	// USER-4
 	@Test
-	void testGivenNameOfTwentyCharacters_whenRename_thenNameIsChanged() {
+	void testGivenNameOfTwentyCharacters_whenRename_thenNameIsChanged() throws NotAllowedException {
 		User user = this.saveUser();
 
 		this.userService.rename(user.getCode(), TWENTY_CHARACTERS);
@@ -284,7 +284,8 @@ class UserServiceTest {
 	void testGivenNameOutOfRange_whenRename_thenInvalidUsername(String name) {
 		User user = this.saveUser();
 
-		UserException exception = assertThrows(UserException.class, () -> this.userService.rename(user.getCode(), name));
+		NotAllowedException exception = assertThrows(NotAllowedException.class,
+				() -> this.userService.rename(user.getCode(), name));
 
 		assertEquals("exception.user.invalid_username", exception.getCodeValue());
 	}
@@ -294,7 +295,7 @@ class UserServiceTest {
 	void testGivenNameOutOfRange_whenRename_thenNameIsKept() {
 		User user = this.saveUser();
 
-		assertThrows(UserException.class, () -> this.userService.rename(user.getCode(), "ab"));
+		assertThrows(NotAllowedException.class, () -> this.userService.rename(user.getCode(), "ab"));
 
 		assertEquals("Name", user.getName());
 	}
@@ -332,7 +333,7 @@ class UserServiceTest {
 
 	// USER-3
 	@Test
-	void testGivenSpectatorWhoLeftTheGame_whenRename_thenNameIsChanged() {
+	void testGivenSpectatorWhoLeftTheGame_whenRename_thenNameIsChanged() throws NotAllowedException {
 		User user = this.saveUser();
 		UserPlayer player = new UserPlayer(user);
 		this.createPartyGame(user, player, Status.IN_PROGRESS);
@@ -346,7 +347,7 @@ class UserServiceTest {
 
 	// USER-3
 	@Test
-	void testGivenPartyWithoutGame_whenRename_thenNameIsChanged() {
+	void testGivenPartyWithoutGame_whenRename_thenNameIsChanged() throws NotAllowedException {
 		User user = this.saveUser();
 		this.partyRepository.save(new Party(user, GameModes.CLASSIC));
 
@@ -372,7 +373,7 @@ class UserServiceTest {
 
 	// PARTY-10
 	@Test
-	void testGivenUserWithoutParty_whenRename_thenNothingIsSent() {
+	void testGivenUserWithoutParty_whenRename_thenNothingIsSent() throws NotAllowedException {
 		User user = this.saveUser();
 
 		this.userService.rename(user.getCode(), "Gamer");
@@ -414,7 +415,7 @@ class UserServiceTest {
 	}
 
 	@Test
-	void testGivenCreatePartyRequest_whenCreateParty_thenPartyHasTheRequestedMaxPlayers() {
+	void testGivenCreatePartyRequest_whenCreateParty_thenPartyHasTheRequestedMaxPlayers() throws NotAllowedException {
 		User owner = this.saveUser();
 		CreatePartyRequest request = new CreatePartyRequest();
 		request.setMaxUsers(MAX_PLAYERS);
@@ -426,7 +427,7 @@ class UserServiceTest {
 
 	// PARTY-11
 	@Test
-	void testGivenOwnerWhoRenamesAfterCreatingTheParty_whenGetPartyOwner_thenPartyShowsTheNewName() {
+	void testGivenOwnerWhoRenamesAfterCreatingTheParty_whenGetPartyOwner_thenPartyShowsTheNewName() throws NotAllowedException {
 		User stored = this.saveUser();
 		Party party = this.userService.createParty(stored.clone(), new CreatePartyRequest());
 
@@ -437,7 +438,7 @@ class UserServiceTest {
 
 	// PARTY-10
 	@Test
-	void testGivenMemberWhoRenamesAfterJoining_whenGetPartyUsers_thenPartyShowsTheNewName() {
+	void testGivenMemberWhoRenamesAfterJoining_whenGetPartyUsers_thenPartyShowsTheNewName() throws NotAllowedException {
 		User owner = this.saveUser();
 		Party party = this.userService.createParty(owner, new CreatePartyRequest());
 		User member = new User("user-2", "Other", UserPlatform.WEB);
@@ -451,7 +452,7 @@ class UserServiceTest {
 
 	// PARTY-2
 	@Test
-	void testGivenCreatePartyRequestWithoutMaxUsers_whenCreateParty_thenPartyHasTheDefaultCapacity() {
+	void testGivenCreatePartyRequestWithoutMaxUsers_whenCreateParty_thenPartyHasTheDefaultCapacity() throws NotAllowedException {
 		User owner = this.saveUser();
 
 		Party party = this.userService.createParty(owner, new CreatePartyRequest());
@@ -467,7 +468,8 @@ class UserServiceTest {
 		CreatePartyRequest request = new CreatePartyRequest();
 		request.setMaxUsers(maxUsers);
 
-		PartyException exception = assertThrows(PartyException.class, () -> this.userService.createParty(owner, request));
+		NotAllowedException exception = assertThrows(NotAllowedException.class,
+				() -> this.userService.createParty(owner, request));
 
 		assertEquals(PartyExceptionCode.MAX_USERS_OUT_OF_RANGE, exception.getCode());
 	}
@@ -479,7 +481,7 @@ class UserServiceTest {
 		CreatePartyRequest request = new CreatePartyRequest();
 		request.setMaxUsers(1);
 
-		assertThrows(PartyException.class, () -> this.userService.createParty(owner, request));
+		assertThrows(NotAllowedException.class, () -> this.userService.createParty(owner, request));
 
 		assertTrue(this.partyRepository.findAll().isEmpty());
 	}
