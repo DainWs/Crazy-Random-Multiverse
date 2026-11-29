@@ -7,7 +7,13 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 
+import com.dainws.games.crm.domain.core.exception.NotAllowedException;
+import com.dainws.games.crm.domain.core.exception.UserExceptionCode;
+
 public class User {
+	public static final int MIN_NAME_LENGTH = 3;
+	public static final int MAX_NAME_LENGTH = 20;
+
 	private String name;
 	private Locale locale;
 	private final Set<String> socketIds;
@@ -88,8 +94,15 @@ public class User {
 		return userCode;
 	}
 
-	public void setName(String name) {
-		this.name = name;
+	/** USER-4: the name is stored without its surrounding spaces. */
+	public void rename(String newName) throws NotAllowedException {
+		String trimmedName = newName.strip();
+
+		if (trimmedName.length() < MIN_NAME_LENGTH || trimmedName.length() > MAX_NAME_LENGTH) {
+			throw new NotAllowedException(UserExceptionCode.INVALID_USERNAME);
+		}
+
+		this.name = trimmedName;
 	}
 
 	public void setLocale(Locale locale) {

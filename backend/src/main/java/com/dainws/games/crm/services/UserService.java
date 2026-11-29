@@ -27,9 +27,6 @@ import com.dainws.games.crm.usecase.dto.CreatePartyRequest;
 
 @Service
 public class UserService {
-	private static final int MIN_NAME_LENGTH = 3;
-	private static final int MAX_NAME_LENGTH = 20;
-
 	private UserRepository userRepository;
 	private PartyService partyService;
 	private GameService gameService;
@@ -99,17 +96,17 @@ public class UserService {
 
 	public void rename(UserCode code, String name) {
 		User user = this.userRepository.find(code);
-		String trimmedName = name.strip();
-
-		if (trimmedName.length() < MIN_NAME_LENGTH || trimmedName.length() > MAX_NAME_LENGTH) {
-			throw UserException.invalidUsername();
-		}
 
 		if (this.gameService.hasGame(user)) {
 			throw UserException.inGame();
 		}
 
-		user.setName(trimmedName);
+		try {
+			user.rename(name);
+		} catch (NotAllowedException e) {
+			throw new UserException(e.getCode(), e);
+		}
+
 		this.userRepository.save(user);
 		this.partyService.sendPartyInfoOf(user);
 	}

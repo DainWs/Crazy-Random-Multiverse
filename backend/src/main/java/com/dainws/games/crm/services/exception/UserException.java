@@ -14,8 +14,8 @@ public class UserException extends UsecaseException {
 		super(code);
 	}
 
-	public static UserException invalidUsername() {
-		return new UserException("invalid_username");
+	public UserException(ExceptionCode code, Throwable throwable) {
+		super(code, throwable);
 	}
 
 	public static UserException inGame() {

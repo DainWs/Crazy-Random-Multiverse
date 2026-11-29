@@ -165,9 +165,9 @@ class ModelMapperTest {
 
 	// PARTY-11
 	@Test
-	void testGivenOwnerWhoRenames_whenMapToDto_thenNameIsTheNewName() {
+	void testGivenOwnerWhoRenames_whenMapToDto_thenNameIsTheNewName() throws NotAllowedException {
 		Party party = this.createParty();
-		party.getOwner().setName("Renamed");
+		party.getOwner().rename("Renamed");
 
 		PartyDto partyDto = ModelMapper.toPartyDto(party);
 

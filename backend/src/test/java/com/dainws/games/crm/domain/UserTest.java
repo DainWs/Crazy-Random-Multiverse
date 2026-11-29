@@ -1,7 +1,9 @@
 package com.dainws.games.crm.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
@@ -9,6 +11,11 @@ import java.time.Instant;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import com.dainws.games.crm.domain.core.exception.NotAllowedException;
+import com.dainws.games.crm.domain.core.exception.UserExceptionCode;
 
 class UserTest {
 
@@ -75,6 +82,40 @@ class UserTest {
 		this.user.unbindSocket("socket-1", NOW.plus(GRACE_PERIOD));
 
 		assertThat(this.user.hasBeenWithoutSocketLongerThan(GRACE_PERIOD, NOW.plus(GRACE_PERIOD).plusSeconds(1))).isFalse();
+	}
+
+	// USER-4
+	@Test
+	void testGivenNameWithSurroundingSpaces_whenRename_thenNameIsStoredTrimmed() throws NotAllowedException {
+		this.user.rename("  Gamer  ");
+
+		assertEquals("Gamer", this.user.getName());
+	}
+
+	// USER-4
+	@ParameterizedTest
+	@ValueSource(strings = { "abc", "  abc ", "abcdefghijklmnopqrst" })
+	void testGivenNameInRangeAfterTrim_whenRename_thenNameIsChanged(String name) throws NotAllowedException {
+		this.user.rename(name);
+
+		assertEquals(name.strip(), this.user.getName());
+	}
+
+	// USER-4
+	@ParameterizedTest
+	@ValueSource(strings = { "", "   ", "ab", "  ab  ", "abcdefghijklmnopqrstu" })
+	void testGivenNameOutOfRangeAfterTrim_whenRename_thenCodeIsInvalidUsername(String name) {
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.user.rename(name));
+
+		assertEquals(UserExceptionCode.INVALID_USERNAME, exception.getCode());
+	}
+
+	// USER-4
+	@Test
+	void testGivenNameOutOfRange_whenRename_thenNameIsKept() {
+		assertThrows(NotAllowedException.class, () -> this.user.rename("ab"));
+
+		assertEquals("Name", this.user.getName());
 	}
 
 	// USER-7
