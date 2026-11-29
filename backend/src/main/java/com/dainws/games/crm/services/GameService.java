@@ -105,6 +105,22 @@ public class GameService {
 		return this.gameRepository.find(gameCode);
 	}
 
+	/** USER-3: from the start of the loading until the game is removed or the user leaves it as a spectator. */
+	public boolean hasGame(User user) {
+		if (!this.partyRepository.hasPartyWhereUserIsMember(user)) {
+			return false;
+		}
+
+		Party party = this.partyRepository.findPartyWhereUserIsMember(user.getCode());
+		if (!this.gameRepository.exists(party.getCurrentGame())) {
+			return false;
+		}
+
+		Game game = this.gameRepository.find(party.getCurrentGame());
+		Player player = game.getPlayer(user.getCode().toPlayerCode());
+		return player != null && !player.hasLeft();
+	}
+
 	public Optional<Game> findActiveGameOf(User user) {
 		if (!this.partyRepository.hasPartyWhereUserIsMember(user)) {
 			return Optional.empty();

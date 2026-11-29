@@ -15,26 +15,37 @@ import org.springframework.stereotype.Service;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.PartyCode;
 import com.dainws.games.crm.domain.User;
+import com.dainws.games.crm.domain.UserClient;
 import com.dainws.games.crm.domain.UserCode;
 import com.dainws.games.crm.domain.core.GameMode;
+import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.repositories.UserRepository;
+import com.dainws.games.crm.services.exception.UserException;
 import com.dainws.games.crm.usecase.dto.CreatePartyRequest;
 
 @Service
 public class UserService {
+	private static final int MIN_NAME_LENGTH = 3;
+	private static final int MAX_NAME_LENGTH = 20;
+
 	private UserRepository userRepository;
 	private PartyService partyService;
 	private GameService gameService;
+	private UserClient userClient;
 	private Clock clock;
 
 	@Value("${crm.user.disconnect-grace-period}")
 	private Duration disconnectGracePeriod;
+
+	@Value("${spring.session.timeout}")
+	private Duration sessionTimeout;
 
 	private final Logger logger;
 
 	public UserService(UserRepository userRepository, PartyService partyService) {
 		this.userRepository = userRepository;
 		this.partyService = partyService;
+		this.userClient = UserClient.NONE;
 		this.clock = Clock.systemUTC();
 		this.logger = LoggerFactory.getLogger(getClass());
 	}
@@ -69,7 +80,9 @@ public class UserService {
 	}
 	
 	public void create(User user) {
-		user.startWaitingForSocket(this.clock.instant());
+		Instant now = this.clock.instant();
+		user.startWaitingForSocket(now);
+		user.registerRequest(now);
 		this.userRepository.save(user);
 	}
 
@@ -77,18 +90,46 @@ public class UserService {
 		this.userRepository.save(user);
 	}
 
+	public void rename(UserCode code, String name) {
+		User user = this.userRepository.find(code);
+		String trimmedName = name.strip();
+
+		if (trimmedName.length() < MIN_NAME_LENGTH || trimmedName.length() > MAX_NAME_LENGTH) {
+			throw UserException.invalidUsername();
+		}
+
+		if (this.gameService.hasGame(user)) {
+			throw UserException.inGame();
+		}
+
+		user.setName(trimmedName);
+		this.userRepository.save(user);
+		this.partyService.sendPartyInfoOf(user);
+	}
+
+	public void registerRequestOf(UserCode code) {
+		try {
+			this.userRepository.find(code).registerRequest(this.clock.instant());
+		} catch (NotFoundException e) {
+			// Ignored on purpose: the user was deleted, so its session has nothing to renew
+			this.logger.debug("User {} was deleted before its request was registered", code);
+		}
+	}
+
 	public void deleteDisconnectedUsers() {
 		Instant now = this.clock.instant();
 
 		for (User user : this.userRepository.findAll()) {
-			if (user.hasBeenWithoutSocketLongerThan(this.disconnectGracePeriod, now)) {
-				this.deleteAfterGracePeriod(user);
+			if (user.hasBeenWithoutSocketLongerThan(this.disconnectGracePeriod, now)
+					|| user.hasBeenWithoutRequestsLongerThan(this.sessionTimeout, now)) {
+				this.deleteInactive(user);
 			}
 		}
 	}
 
-	private void deleteAfterGracePeriod(User user) {
-		this.logger.info("Deleting user {} after the grace period without a socket", user.getCode());
+	private void deleteInactive(User user) {
+		this.logger.info("Deleting user {} after the grace period without a socket or the expiry of its session",
+				user.getCode());
 
 		try {
 			this.delete(user.getCode());
@@ -102,6 +143,7 @@ public class UserService {
 		this.gameService.eliminate(user);
 		this.partyService.leaveDeletedUser(user);
 		this.userRepository.delete(userCode);
+		this.userClient.disconnect(user);
 	}
 
 	@Autowired
@@ -114,7 +156,16 @@ public class UserService {
 		this.clock = clock;
 	}
 
+	@Autowired
+	public void setUserClient(UserClient userClient) {
+		this.userClient = userClient;
+	}
+
 	public void setDisconnectGracePeriod(Duration disconnectGracePeriod) {
 		this.disconnectGracePeriod = disconnectGracePeriod;
+	}
+
+	public void setSessionTimeout(Duration sessionTimeout) {
+		this.sessionTimeout = sessionTimeout;
 	}
 }

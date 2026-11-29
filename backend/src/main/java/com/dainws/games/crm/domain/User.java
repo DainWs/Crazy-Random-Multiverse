@@ -12,6 +12,7 @@ public class User {
 	private Locale locale;
 	private final Set<String> socketIds;
 	private Instant withoutSocketSince;
+	private Instant lastRequestAt;
 	private UserCode userCode;
 	private UserPlatform platform;
 
@@ -53,6 +54,18 @@ public class User {
 		if (this.socketIds.isEmpty() && this.withoutSocketSince == null) {
 			this.withoutSocketSince = now;
 		}
+	}
+
+	public synchronized void registerRequest(Instant now) {
+		this.lastRequestAt = now;
+	}
+
+	public synchronized boolean hasBeenWithoutRequestsLongerThan(Duration timeout, Instant now) {
+		if (this.lastRequestAt == null) {
+			return false;
+		}
+
+		return Duration.between(this.lastRequestAt, now).compareTo(timeout) > 0;
 	}
 
 	public synchronized boolean isConnected() {
@@ -97,6 +110,7 @@ public class User {
 		synchronized (this) {
 			cloned.socketIds.addAll(this.socketIds);
 			cloned.withoutSocketSince = this.withoutSocketSince;
+			cloned.lastRequestAt = this.lastRequestAt;
 		}
 		return cloned;
 	}

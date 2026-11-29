@@ -128,6 +128,13 @@ public class PartyService {
 		return Optional.of(this.repository.findPartyWhereUserIsMember(user.getCode()));
 	}
 
+	public void sendPartyInfoOf(User user) {
+		Optional<Party> party = this.findPartyOf(user);
+		if (party.isPresent()) {
+			this.userClient.sendPartyInfo(party.get());
+		}
+	}
+
 	public List<Party> getParties() {
 		return this.repository.findAll();
 	}
