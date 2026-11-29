@@ -40,10 +40,11 @@ test.describe('settings in the main menu', () => {
         await expect(page.getByRole('dialog')).toBeHidden();
     });
 
-    test('closes with Escape', async ({ page }) => {
+    // UI-33
+    test('stays open with Escape outside the game screen', async ({ page }) => {
         await page.keyboard.press('Escape');
 
-        await expect(page.getByRole('dialog')).toBeHidden();
+        await expect(page.getByRole('dialog')).toBeVisible();
     });
 
     test('closes with a click outside it', async ({ page }) => {

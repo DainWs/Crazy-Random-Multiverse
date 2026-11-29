@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import type { BoardCamera } from '@/core/SettingsSystem';
-import { onMounted, onUnmounted } from 'vue';
+import { ref, watch } from 'vue';
 import SettingsSystem, { BOARD_CAMERAS } from '@/core/SettingsSystem';
-import { createFocusTrapRef } from '@/views/FocusTrap';
+import KeyboardSystem from '@/core/KeyboardSystem';
 import { getText } from '@/core/Texts';
-
-const CLOSE_KEY = 'Escape';
 
 const BOARD_CAMERA_TEXT_KEYS = new Map<BoardCamera, string>([
     ['TOP_DOWN', 'ui.settings.camera.top_down'],
@@ -14,21 +12,22 @@ const BOARD_CAMERA_TEXT_KEYS = new Map<BoardCamera, string>([
 
 const panelOpen = SettingsSystem.panelOpen;
 const boardCamera = SettingsSystem.boardCamera;
-const trapFocus = createFocusTrapRef();
+const panel = ref<HTMLElement | null>(null);
 
-const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === CLOSE_KEY && panelOpen.value) {
-        SettingsSystem.closePanel();
-    }
-};
-
-onMounted(() => document.addEventListener('keydown', onKeyDown));
-onUnmounted(() => document.removeEventListener('keydown', onKeyDown));
+watch(
+    panelOpen,
+    (isOpen) => {
+        if (isOpen && panel.value) {
+            KeyboardSystem.focusInto('SETTINGS', panel.value);
+        }
+    },
+    { flush: 'post', immediate: true }
+);
 </script>
 
 <template>
     <div v-if="panelOpen" class="settings-veil" @click.self="SettingsSystem.closePanel()">
-        <section :ref="trapFocus" class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <section ref="panel" class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
             <h2 id="settings-title">{{ getText('ui.settings.title') }}</h2>
             <fieldset>
                 <legend>{{ getText('ui.settings.camera') }}</legend>

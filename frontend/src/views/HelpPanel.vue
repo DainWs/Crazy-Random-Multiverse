@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import type { LegendMark } from '@/game/hud/HelpLegendLayout';
-import { onMounted, onUnmounted } from 'vue';
+import { onUnmounted, ref, watch } from 'vue';
 import EffectSettings from '@/core/EffectSettings';
 import SettingsSystem from '@/core/SettingsSystem';
 import { getText } from '@/core/Texts';
 import { LEGEND_MARKS, sampleFrame, sampleShapes, svgPoints } from '@/game/hud/HelpLegendLayout';
-import { createFocusTrapRef } from '@/views/FocusTrap';
-
-const CLOSE_KEY = 'Escape';
+import KeyboardSystem from '@/core/KeyboardSystem';
 
 const LEGEND_TEXT_KEYS = new Map<LegendMark, string>([
     ['OWN_ZONE', 'ui.help.mark.own_zone'],
@@ -31,27 +29,27 @@ const RULE_TEXT_KEYS: readonly string[] = [
 ];
 
 const helpOpen = SettingsSystem.helpOpen;
-const trapFocus = createFocusTrapRef();
+const panel = ref<HTMLElement | null>(null);
 const frame = sampleFrame();
 const signalsShown = EffectSettings.extraMarksAreOn();
 const rows = LEGEND_MARKS.map((mark) => ({ mark, textKey: LEGEND_TEXT_KEYS.get(mark)!, shapes: sampleShapes(mark) }));
 
-const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === CLOSE_KEY && helpOpen.value) {
-        SettingsSystem.closeHelp();
-    }
-};
+watch(
+    helpOpen,
+    (isOpen) => {
+        if (isOpen && panel.value) {
+            KeyboardSystem.focusInto('HELP', panel.value);
+        }
+    },
+    { flush: 'post', immediate: true }
+);
 
-onMounted(() => document.addEventListener('keydown', onKeyDown));
-onUnmounted(() => {
-    document.removeEventListener('keydown', onKeyDown);
-    SettingsSystem.closeHelp();
-});
+onUnmounted(() => SettingsSystem.closeHelp());
 </script>
 
 <template>
     <div v-if="helpOpen" class="help-veil" @click.self="SettingsSystem.closeHelp()">
-        <section :ref="trapFocus" class="help-panel" role="dialog" aria-modal="true" aria-labelledby="help-title">
+        <section ref="panel" class="help-panel" role="dialog" aria-modal="true" aria-labelledby="help-title">
             <h2 id="help-title">{{ getText('ui.help.title') }}</h2>
             <div class="help-panel__sections">
                 <section aria-labelledby="help-marks">

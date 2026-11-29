@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import GameHudView from '@/game/hud/GameHudView';
 import type { GameScene } from '@/scenes/Game';
+import KeyboardSystem from '@/core/KeyboardSystem';
 import SettingsSystem from '@/core/SettingsSystem';
 import { HUD_MARGIN, RENDER_SCALE } from '@/core/Constants';
 
@@ -136,7 +137,6 @@ describe('GameHudView', () => {
   let zoom: number;
   let screen: { width: number; height: number };
   let prerender: (() => void) | undefined;
-  let keydown: ((event: unknown) => void) | undefined;
   let shapes: FakeShape[];
   let clock: number;
 
@@ -148,8 +148,8 @@ describe('GameHudView', () => {
   const spectatorLabel = () => texts[4];
   const dialogButton = (label: string) => texts.find((text) => text.text === label)!;
   const press = (code: string, repeat = false) => {
-    const event = { code, repeat, preventDefault: vi.fn() };
-    keydown?.(event);
+    const event = new KeyboardEvent('keydown', { code, repeat, cancelable: true });
+    window.dispatchEvent(event);
 
     return event;
   };
@@ -167,7 +167,7 @@ describe('GameHudView', () => {
     zoom = 1;
     screen = { width: 1000, height: 800 };
     prerender = undefined;
-    keydown = undefined;
+    KeyboardSystem.start();
     shapes = [];
     clock = 0;
     session.connectionNotice = undefined;
@@ -175,12 +175,6 @@ describe('GameHudView', () => {
       scale: screen,
       time: { get now() { return clock; } },
       cameraSystem: { getCamera: () => ({ zoom }) },
-      input: {
-        keyboard: {
-          on: (_event: string, listener: (event: unknown) => void, context: object) => { keydown = listener.bind(context); },
-          off: () => { keydown = undefined; }
-        }
-      },
       events: {
         on: (_event: string, listener: () => void) => { prerender = listener; },
         once: () => {},
@@ -224,6 +218,7 @@ describe('GameHudView', () => {
     hud.destroy();
     SettingsSystem.closePanel();
     SettingsSystem.closeHelp();
+    KeyboardSystem.stop();
   });
 
   // VIEW-23
@@ -478,7 +473,7 @@ describe('GameHudView', () => {
 
     it('does nothing while the notice of the connection is shown', () => {
       hud.refresh(true);
-      session.connectionNotice = 'ui.notice.connection_lost';
+      KeyboardSystem.pushLayer('CONNECTION_NOTICE', { onKey: () => 'NOT_USED' });
 
       press('Space');
 
@@ -497,7 +492,7 @@ describe('GameHudView', () => {
     it('prevents the scroll of the page', () => {
       hud.refresh(true);
 
-      expect(press('Space').preventDefault).toHaveBeenCalled();
+      expect(press('Space').defaultPrevented).toBe(true);
     });
 
     it('ignores the other keys', () => {
@@ -508,10 +503,10 @@ describe('GameHudView', () => {
       expect(onPassTurn).not.toHaveBeenCalled();
     });
 
-    it('stops listening when the HUD is destroyed', () => {
+    it('takes its layer out of the keyboard when the HUD is destroyed', () => {
       hud.destroy();
 
-      expect(keydown).toBeUndefined();
+      expect(KeyboardSystem.hasLayer('GAME')).toBe(false);
     });
   });
 
@@ -536,15 +531,6 @@ describe('GameHudView', () => {
 
     it('moves the focus frame to the button to confirm on Tab', () => {
       press('Tab');
-
-      expect(focusFrame().x).toBe(dialogButton('Sí').x);
-    });
-
-    it('handles the same event of the browser once', () => {
-      const event = { code: 'Tab', repeat: false, preventDefault: vi.fn() };
-
-      keydown?.(event);
-      keydown?.(event);
 
       expect(focusFrame().x).toBe(dialogButton('Sí').x);
     });

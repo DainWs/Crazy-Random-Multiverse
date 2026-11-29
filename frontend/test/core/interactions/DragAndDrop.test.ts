@@ -1,6 +1,7 @@
 import type CardView from '@/game/cards/CardView';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import dragAndDrop from '@/core/interactions/DragAndDrop';
+import KeyboardSystem from '@/core/KeyboardSystem';
 import CardAnimator from '@/core/visual_effects/CardAnimator';
 import { dispatchAction } from '@/core/interactions/CardInteractionDispatcher';
 import { getTopGameObjectAtCursor } from '@/core/interactions/InteractiveObjectManager';
@@ -33,6 +34,7 @@ describe('CardDragAndDropManager', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    KeyboardSystem.start();
 
     canvasStyle = { cursor: 'default' };
     layerOfCard = new Map();
@@ -50,6 +52,10 @@ describe('CardDragAndDropManager', () => {
       },
       getLayer: (name: string) => ({ add: (card: CardView) => layerOfCard.set(card, name) })
     } as unknown as GameScene;
+  });
+
+  afterEach(() => {
+    KeyboardSystem.stop();
   });
 
   const createMockCard = (canBeClicked = true) => {
@@ -285,6 +291,59 @@ describe('CardDragAndDropManager', () => {
       dragAndDrop.onDragEnd(mockScene, card);
 
       expect(hand.addAt).toHaveBeenCalledWith(card, 1);
+    });
+  });
+
+  // VIEW-32
+  describe('Escape', () => {
+    let card: CombatantView;
+    let hand: HandView;
+    let gameKeys: string[];
+
+    const press = (code: string) => window.dispatchEvent(new KeyboardEvent('keydown', { code, cancelable: true }));
+
+    beforeEach(() => {
+      card = createMockCard(true);
+      hand = createMockHand(2);
+      vi.mocked(getTopGameObjectAtCursor).mockReturnValue(hand);
+      gameKeys = [];
+      KeyboardSystem.pushLayer('GAME', { onKey: (event) => { gameKeys.push(event.code); return 'USED_AND_STOPPED'; } });
+      dragAndDrop.onGrabCard(mockScene, card);
+    });
+
+    it('puts the card back where it came from', () => {
+      press('Escape');
+
+      expect(hand.addAt).toHaveBeenCalledWith(card, 2);
+    });
+
+    it('sends nothing to the server on the release that follows', () => {
+      const slot = createMockZoneSlot();
+      press('Escape');
+
+      dragAndDrop.onDropCard(mockScene, card, slot);
+
+      expect(dispatchAction).not.toHaveBeenCalled();
+    });
+
+    it('puts the card back once when the button is released', () => {
+      press('Escape');
+
+      dragAndDrop.onDragEnd(mockScene, card);
+
+      expect(hand.addAt).toHaveBeenCalledTimes(1);
+    });
+
+    it('lets the key go on, so the menu opens too', () => {
+      press('Escape');
+
+      expect(gameKeys).toEqual(['Escape']);
+    });
+
+    it('takes its layer out of the keyboard when the card is dropped', () => {
+      dragAndDrop.onDragEnd(mockScene, card);
+
+      expect(KeyboardSystem.hasLayer('DRAG')).toBe(false);
     });
   });
 });

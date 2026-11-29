@@ -7,6 +7,7 @@ import { GameScene } from '@/scenes/Game';
 import { Preloader } from '@/scenes/Preloader';
 import useAppController from '@/AppController';
 import { RENDER_SCALE } from '@/core/Constants';
+import KeyboardSystem from '@/core/KeyboardSystem';
 import SessionSystem from '@/core/SessionSystem';
 import MainMenuView from '@/views/MainMenuView.vue';
 import PartyView from '@/views/PartyView.vue';
@@ -27,6 +28,10 @@ const config: Phaser.Types.Core.GameConfig = {
     pixelArt: false,
     antialias: true,
     transparent: true,
+    input: {
+        // KeyboardSystem is the only listener of the keyboard (UI-32)
+        keyboard: false
+    },
     scene: [
         Boot,
         Preloader,
@@ -40,8 +45,14 @@ const config: Phaser.Types.Core.GameConfig = {
 
 const controller = useAppController(config);
 
-onMounted(controller.createGame);
-onUnmounted(controller.destroyGame);
+onMounted(() => {
+    KeyboardSystem.start();
+    controller.createGame();
+});
+onUnmounted(() => {
+    controller.destroyGame();
+    KeyboardSystem.stop();
+});
 
 const game = controller.getReactiveGame();
 const screen = SessionSystem.screen;

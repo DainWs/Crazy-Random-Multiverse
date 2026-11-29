@@ -1,5 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import KeyboardSystem from '@/core/KeyboardSystem';
 import SettingsSystem, { BOARD_CAMERA_STORAGE_KEY, DEFAULT_BOARD_CAMERA } from '@/core/SettingsSystem';
+
+const session = vi.hoisted(() => ({ screen: 'GAME' as string | undefined }));
+
+vi.mock('@/core/SessionSystem', () => ({
+  default: { screen: { get value() { return session.screen; } } }
+}));
 
 /** The choice is read when the module loads, so each test of the loading gets a fresh module. */
 async function loadSettings() {
@@ -11,9 +18,68 @@ async function loadSettings() {
 
 // UI-33
 describe('SettingsSystem', () => {
+  const pressEscape = () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', cancelable: true }));
+
   beforeEach(() => {
     SettingsSystem.closePanel();
+    SettingsSystem.closeHelp();
     window.localStorage.clear();
+    session.screen = 'GAME';
+    KeyboardSystem.start();
+  });
+
+  afterEach(() => {
+    KeyboardSystem.stop();
+  });
+
+  // UI-32, UI-33, UI-34
+  describe('the keys of the panels', () => {
+    it('pushes the layer of the settings screen when it opens', () => {
+      SettingsSystem.openPanel();
+
+      expect(KeyboardSystem.hasLayer('SETTINGS')).toBe(true);
+    });
+
+    it('removes the layer of the settings screen when it closes', () => {
+      SettingsSystem.openPanel();
+
+      SettingsSystem.closePanel();
+
+      expect(KeyboardSystem.hasLayer('SETTINGS')).toBe(false);
+    });
+
+    it('closes the settings screen on Escape on the game screen', () => {
+      SettingsSystem.openPanel();
+
+      pressEscape();
+
+      expect(SettingsSystem.panelOpen.value).toBe(false);
+    });
+
+    it('closes the help panel on Escape', () => {
+      SettingsSystem.toggleHelp();
+
+      pressEscape();
+
+      expect(SettingsSystem.helpOpen.value).toBe(false);
+    });
+
+    it('keeps the settings screen open on Escape outside the game screen', () => {
+      session.screen = 'MAIN_MENU';
+      SettingsSystem.openPanel();
+
+      pressEscape();
+
+      expect(SettingsSystem.panelOpen.value).toBe(true);
+    });
+
+    it('leaves only the layer of the panel that was opened last', () => {
+      SettingsSystem.openPanel();
+
+      SettingsSystem.toggleHelp();
+
+      expect([KeyboardSystem.hasLayer('SETTINGS'), KeyboardSystem.hasLayer('HELP')]).toEqual([false, true]);
+    });
   });
 
   describe('the panel', () => {

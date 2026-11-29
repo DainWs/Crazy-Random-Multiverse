@@ -5,6 +5,7 @@ import type { GameResultSummary } from '@/game/result/GameResultSummary';
 import GameResultLayout from '@/game/result/GameResultLayout';
 import { summarizeResult } from '@/game/result/GameResultSummary';
 import type { TextPart } from '@/core/HudSystem';
+import KeyboardSystem from '@/core/KeyboardSystem';
 import SettingsSystem from '@/core/SettingsSystem';
 import StoreSystem from '@/core/StoreSystem';
 import { getText } from '@/core/Texts';
@@ -35,6 +36,7 @@ class GameResultView {
     public constructor(scene: GameScene, result: GameResult) {
         this.scene = scene;
         this.hideWhatTheVeilCovers();
+        KeyboardSystem.pushLayer('RESULT', { onKey: () => 'NOT_USED' });
         this.layout = new GameResultLayout(toLogicalScreen(scene.scale, Constants.RENDER_SCALE));
 
         const positions = this.layout.positions();
@@ -139,6 +141,7 @@ class GameResultView {
 
     public destroy() {
         this.stopListening();
+        KeyboardSystem.removeLayer('RESULT');
         this.tick?.remove();
         this.container.destroy();
     }

@@ -1,4 +1,7 @@
+import type { KeyAnswer, KeyLayerName } from '@/core/KeyboardSystem';
 import { computed, shallowRef } from 'vue';
+import KeyboardSystem from '@/core/KeyboardSystem';
+import SessionSystem from '@/core/SessionSystem';
 
 /** The cameras the board can be seen with (VIEW-57). */
 type BoardCamera = 'TOP_DOWN' | 'TILTED';
@@ -36,7 +39,7 @@ function saveBoardCamera(camera: BoardCamera) {
 }
 
 /** The panels opened from the buttons of the top right corner; they are never open at once (UI-33, UI-34). */
-type CornerPanel = 'SETTINGS' | 'HELP';
+type CornerPanel = Extract<KeyLayerName, 'SETTINGS' | 'HELP'>;
 
 const currentBoardCamera = shallowRef<BoardCamera>(loadBoardCamera());
 const currentOpenPanel = shallowRef<CornerPanel | undefined>(undefined);
@@ -54,7 +57,7 @@ function setBoardCamera(camera: BoardCamera) {
 }
 
 function openPanel() {
-  currentOpenPanel.value = 'SETTINGS';
+  showCornerPanel('SETTINGS');
 }
 
 function closePanel() {
@@ -73,14 +76,39 @@ function toggleHelp() {
   toggleCornerPanel('HELP');
 }
 
+/** The layer of a panel is pushed when the panel opens and removed when it closes, so what is open and what receives the keys never disagree. */
+function showCornerPanel(panel: CornerPanel) {
+  if (currentOpenPanel.value !== undefined) {
+    KeyboardSystem.removeLayer(currentOpenPanel.value);
+  }
+
+  currentOpenPanel.value = panel;
+  KeyboardSystem.pushLayer(panel, { onKey: (event) => escapeClosesPanel(event, panel) });
+}
+
 function closeCornerPanel(panel: CornerPanel) {
   if (currentOpenPanel.value === panel) {
     currentOpenPanel.value = undefined;
+    KeyboardSystem.removeLayer(panel);
   }
 }
 
 function toggleCornerPanel(panel: CornerPanel) {
-  currentOpenPanel.value = currentOpenPanel.value === panel ? undefined : panel;
+  if (currentOpenPanel.value === panel) {
+    closeCornerPanel(panel);
+  } else {
+    showCornerPanel(panel);
+  }
+}
+
+/** Outside the game screen Escape does nothing, on any screen (UI-33). */
+function escapeClosesPanel(event: KeyboardEvent, panel: CornerPanel): KeyAnswer {
+  const closes = KeyboardSystem.matches(event, 'ESCAPE') && SessionSystem.screen.value === 'GAME';
+  if (closes) {
+    closeCornerPanel(panel);
+  }
+
+  return closes ? 'USED_AND_STOPPED' : 'NOT_USED';
 }
 
 /** The settings of the player (UI-33), preferences of this browser and not game state nor part of the contract, and the panels
