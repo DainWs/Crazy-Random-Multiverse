@@ -153,6 +153,40 @@ class ModelMapperTest {
 		assertThat(partyDto.getMaxUsers()).isEqualTo(6);
 	}
 
+	// PARTY-11
+	@Test
+	void testGivenParty_whenMapToDto_thenNameIsTheNameOfTheOwner() {
+		Party party = this.createParty();
+
+		PartyDto partyDto = ModelMapper.toPartyDto(party);
+
+		assertThat(partyDto.getName()).isEqualTo(party.getOwner().getName());
+	}
+
+	// PARTY-11
+	@Test
+	void testGivenOwnerWhoRenames_whenMapToDto_thenNameIsTheNewName() {
+		Party party = this.createParty();
+		party.getOwner().setName("Renamed");
+
+		PartyDto partyDto = ModelMapper.toPartyDto(party);
+
+		assertThat(partyDto.getName()).isEqualTo("Renamed");
+	}
+
+	// PARTY-11
+	@Test
+	void testGivenOwnerWhoLeaves_whenMapToDto_thenNameIsTheNameOfTheNewOwner() throws NotAllowedException {
+		Party party = this.createParty();
+		User newcomer = new User("user-2", "Newcomer", UserPlatform.WEB);
+		party.add(newcomer);
+		party.remove(party.getOwner());
+
+		PartyDto partyDto = ModelMapper.toPartyDto(party);
+
+		assertThat(partyDto.getName()).isEqualTo("Newcomer");
+	}
+
 	// PARTY-3
 	@Test
 	void testGivenParty_whenMapToDto_thenGameModeIsTheOneOfTheParty() {
