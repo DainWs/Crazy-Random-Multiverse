@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -309,22 +310,33 @@ class UserServiceTest {
 	}
 
 	// USER-3
+	@Test
+	void testGivenUserInParty_whenRename_thenInParty() {
+		User user = this.saveUser();
+		this.partyRepository.save(new Party(user, GameModes.CLASSIC));
+
+		UserException exception = assertThrows(UserException.class, () -> this.userService.rename(user.getCode(), "Gamer"));
+
+		assertEquals("exception.user.in_party", exception.getCodeValue());
+	}
+
+	// USER-3
 	@ParameterizedTest
 	@EnumSource(value = Status.class, names = { "LOADING", "IN_PROGRESS" })
-	void testGivenUserWithGame_whenRename_thenInGame(Status status) {
+	void testGivenUserWithGame_whenRename_thenInParty(Status status) {
 		User user = this.saveUser();
 		this.createPartyGame(user, new UserPlayer(user), status);
 
 		UserException exception = assertThrows(UserException.class, () -> this.userService.rename(user.getCode(), "Gamer"));
 
-		assertEquals("exception.user.in_game", exception.getCodeValue());
+		assertEquals("exception.user.in_party", exception.getCodeValue());
 	}
 
 	// USER-3
 	@Test
-	void testGivenUserWithGame_whenRename_thenNameIsKept() {
+	void testGivenUserInParty_whenRename_thenNameIsKept() {
 		User user = this.saveUser();
-		this.createPartyGame(user, new UserPlayer(user), Status.IN_PROGRESS);
+		this.partyRepository.save(new Party(user, GameModes.CLASSIC));
 
 		assertThrows(UserException.class, () -> this.userService.rename(user.getCode(), "Gamer"));
 
@@ -333,52 +345,27 @@ class UserServiceTest {
 
 	// USER-3
 	@Test
-	void testGivenSpectatorWhoLeftTheGame_whenRename_thenNameIsChanged() throws NotAllowedException {
+	void testGivenUserInParty_whenRename_thenNothingIsSent() {
 		User user = this.saveUser();
-		UserPlayer player = new UserPlayer(user);
-		this.createPartyGame(user, player, Status.IN_PROGRESS);
-		player.changeToSpectator();
-		player.leave();
+		this.partyRepository.save(new Party(user, GameModes.CLASSIC));
 
-		this.userService.rename(user.getCode(), "Gamer");
+		assertThrows(UserException.class, () -> this.userService.rename(user.getCode(), "Gamer"));
 
-		assertEquals("Gamer", user.getName());
+		assertTrue(this.userClient.getRecipients().isEmpty());
 	}
 
 	// USER-3
 	@Test
-	void testGivenPartyWithoutGame_whenRename_thenNameIsChanged() throws NotAllowedException {
+	void testGivenUserWhoLeftTheirParty_whenRename_thenNameIsChanged() throws NotAllowedException {
 		User user = this.saveUser();
-		this.partyRepository.save(new Party(user, GameModes.CLASSIC));
+		Party party = new Party(user, GameModes.CLASSIC);
+		party.add(new User("user-2", "Other", UserPlatform.WEB));
+		party.remove(user);
+		this.partyRepository.save(party);
 
 		this.userService.rename(user.getCode(), "Gamer");
 
 		assertEquals("Gamer", user.getName());
-	}
-
-	// PARTY-10
-	@Test
-	void testGivenUserInParty_whenRename_thenEveryMemberReceivesTheParty() throws Exception {
-		User owner = this.saveUser();
-		User member = new User("user-2", "Other", UserPlatform.WEB);
-		Party party = new Party(owner, GameModes.CLASSIC);
-		party.add(member);
-		this.userRepository.save(member);
-		this.partyRepository.save(party);
-
-		this.userService.rename(member.getCode(), "Gamer");
-
-		assertEquals(Set.of(owner, member), Set.copyOf(this.userClient.getRecipients()));
-	}
-
-	// PARTY-10
-	@Test
-	void testGivenUserWithoutParty_whenRename_thenNothingIsSent() throws NotAllowedException {
-		User user = this.saveUser();
-
-		this.userService.rename(user.getCode(), "Gamer");
-
-		assertTrue(this.userClient.getRecipients().isEmpty());
 	}
 
 	private User createConnectedUser() {
@@ -425,29 +412,13 @@ class UserServiceTest {
 		assertThat(party.getMaxUsers()).isEqualTo(MAX_PLAYERS);
 	}
 
-	// PARTY-11
 	@Test
-	void testGivenOwnerWhoRenamesAfterCreatingTheParty_whenGetPartyOwner_thenPartyShowsTheNewName() throws NotAllowedException {
+	void testGivenSessionCopyOfTheOwner_whenCreateParty_thenPartyHoldsTheStoredUser() throws NotAllowedException {
 		User stored = this.saveUser();
+
 		Party party = this.userService.createParty(stored.clone(), new CreatePartyRequest());
 
-		this.userService.rename(stored.getCode(), "Gamer");
-
-		assertEquals("Gamer", party.getOwner().getName());
-	}
-
-	// PARTY-10
-	@Test
-	void testGivenMemberWhoRenamesAfterJoining_whenGetPartyUsers_thenPartyShowsTheNewName() throws NotAllowedException {
-		User owner = this.saveUser();
-		Party party = this.userService.createParty(owner, new CreatePartyRequest());
-		User member = new User("user-2", "Other", UserPlatform.WEB);
-		this.userRepository.save(member);
-		this.userService.joinParty(party.getCode(), member.clone());
-
-		this.userService.rename(member.getCode(), "Gamer");
-
-		assertEquals("Gamer", party.getUser(member.getCode()).getName());
+		assertSame(stored, party.getOwner());
 	}
 
 	// PARTY-2

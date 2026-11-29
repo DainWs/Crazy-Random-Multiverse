@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -19,13 +18,12 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
-import com.dainws.games.crm.domain.core.GameLifeCycle;
-import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
+import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
-import com.dainws.games.crm.services.GameService;
 import com.dainws.games.crm.services.PartyService;
 import com.dainws.games.crm.services.UserService;
 
@@ -37,6 +35,7 @@ class WebUserControllerTest {
 	private static final String ACCOUNT_BODY_WITH_ANOTHER_ID = "{\"id\":\"user-2\",\"username\":\"Gamer\"}";
 
 	private MemoryUserRepository userRepository;
+	private MemoryPartyRepository partyRepository;
 	private User sessionUser;
 	private MockMvc mockMvc;
 
@@ -45,12 +44,9 @@ class WebUserControllerTest {
 		this.userRepository = new MemoryUserRepository();
 		this.sessionUser = new User(USER_CODE, "Name", UserPlatform.WEB);
 
-		MemoryPartyRepository partyRepository = new MemoryPartyRepository();
-		PartyService partyService = new PartyService(partyRepository);
+		this.partyRepository = new MemoryPartyRepository();
+		PartyService partyService = new PartyService(this.partyRepository);
 		UserService userService = new UserService(this.userRepository, partyService);
-		GameService gameService = new GameService(new GameLifeCycle(), new MemoryGameRepository(), List.of());
-		gameService.setPartyRepository(partyRepository);
-		userService.setGameService(gameService);
 		WebUserController controller = new WebUserController(userService);
 		controller.setUserSession(this.sessionUser);
 		this.mockMvc = MockMvcBuilders.standaloneSetup(controller) //
@@ -102,6 +98,17 @@ class WebUserControllerTest {
 		this.mockMvc.perform(put(USER_URL).contentType(MediaType.APPLICATION_JSON).content(ACCOUNT_BODY));
 
 		assertEquals("Gamer", stored.getName());
+	}
+
+	// USER-3
+	@Test
+	void testGivenUserInParty_whenSetAccount_thenBodyCarriesTheInPartyKey() throws Exception {
+		User stored = this.registerStoredUser();
+		this.partyRepository.save(new Party(stored, GameModes.CLASSIC));
+
+		this.mockMvc.perform(put(USER_URL).contentType(MediaType.APPLICATION_JSON).content(ACCOUNT_BODY)) //
+				.andExpect(status().isBadRequest()) //
+				.andExpect(jsonPath("$.key").value("exception.user.in_party"));
 	}
 
 	// CON-35

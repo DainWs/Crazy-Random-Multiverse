@@ -165,17 +165,6 @@ class ModelMapperTest {
 
 	// PARTY-11
 	@Test
-	void testGivenOwnerWhoRenames_whenMapToDto_thenNameIsTheNewName() throws NotAllowedException {
-		Party party = this.createParty();
-		party.getOwner().rename("Renamed");
-
-		PartyDto partyDto = ModelMapper.toPartyDto(party);
-
-		assertThat(partyDto.getName()).isEqualTo("Renamed");
-	}
-
-	// PARTY-11
-	@Test
 	void testGivenOwnerWhoLeaves_whenMapToDto_thenNameIsTheNameOfTheNewOwner() throws NotAllowedException {
 		Party party = this.createParty();
 		User newcomer = new User("user-2", "Newcomer", UserPlatform.WEB);

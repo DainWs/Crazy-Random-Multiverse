@@ -14,7 +14,7 @@ public class UserException extends UsecaseException {
 		super(code);
 	}
 
-	public static UserException inGame() {
-		return new UserException("in_game");
+	public static UserException inParty() {
+		return new UserException("in_party");
 	}
 }

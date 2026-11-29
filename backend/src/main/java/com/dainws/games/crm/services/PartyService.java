@@ -128,13 +128,6 @@ public class PartyService {
 		return Optional.of(this.repository.findPartyWhereUserIsMember(user.getCode()));
 	}
 
-	public void sendPartyInfoOf(User user) {
-		Optional<Party> party = this.findPartyOf(user);
-		if (party.isPresent()) {
-			this.userClient.sendPartyInfo(party.get());
-		}
-	}
-
 	/** PARTY-4: the public list holds only the parties that are not locked. */
 	public List<Party> getParties() {
 		return this.repository.findAll().stream() //

@@ -4,7 +4,7 @@
 
 - **USER-1** A user is anonymous: there are no passwords or persistent profiles. A user exists for as long as their session lasts and has not been deleted for being disconnected.
 - **USER-2** The server assigns a default name to a new user: `Jugador` followed by 4 random digits, for example `Jugador 4821`. It follows `USER-4`, so two users can get the same one.
-- **USER-3** A user can change their name, except while they have a game: from the start of its loading until the server removes it (`LOAD-1`) or they leave it as a spectator (`SPEC-3`).
+- **USER-3** A user can change their name only while they are not in a party, which also covers having a game (`LOAD-1`). Inside a party it is rejected with `exception.user.in_party`. Decided by the product owner on 2026-11-29.
 - **USER-4** A name has 3 to 20 characters, counted after trimming its surrounding spaces, and it is stored trimmed. Two users can have the same name.
 - **USER-5** A user with an expired session, or with a valid session whose user has been deleted, is a new user.
 - **USER-6** `POST /register` creates the session's user with a default name, or returns the existing one. When it starts, the client calls `GET /user` and, on `exception.user.not_found`, `POST /register`.
@@ -22,8 +22,8 @@
 - **PARTY-7** If the owner leaves or their user is deleted, the member who has been in the party the longest becomes the owner. A user deleted while the party is locked stays a member until it unlocks, so the owner changes then. Meanwhile they still appear in `users` and count in `userCount`, and they can become the owner if the owner leaves (`SPEC-3`) and they are the member who has been in the party the longest. Then the ownership passes again when they leave, as the party unlocks.
 - **PARTY-8** A party is removed when it becomes empty. A locked party does not become empty, because its deleted users stay members (`PARTY-7`) and a player who has not been eliminated cannot leave it (`PARTY-6`). So a party left empty when it unlocks (`LOAD-4`, `WIN-5`) is removed after its game.
 - **PARTY-9** The owner can start the game whenever the party has at least 2 members and is not locked (`exception.party.locked`). No confirmation from the other members is needed.
-- **PARTY-10** Every member receives the updated party when it changes (`party:info`), including when a member changes their name. The lock of `LOAD-1` is the exception and sends none, because every member is in the game.
-- **PARTY-11** The name of a party is the current name of its owner. It changes when the owner changes (`PARTY-7`) or renames themselves.
+- **PARTY-10** Every member receives the updated party when it changes (`party:info`). The lock of `LOAD-1` is the exception and sends none, because every member is in the game.
+- **PARTY-11** The name of a party is the current name of its owner. It changes when the owner changes (`PARTY-7`), because nobody can rename themselves inside a party (`USER-3`).
 - **PARTY-12** A kicked user receives a last `party:info` in which they no longer appear in `users`, and the client goes back to the main menu with a notice with a button "Aceptar" saying that they were kicked (`UI-32`). Decided by the product owner on 2026-11-29. If they are disconnected, they do not receive it, and they find out when a socket is bound again (`CON-23`), which takes them to the main menu without the message, or through the error of their next request. A kicked user can join again like any other user.
 
 ### Scenarios
