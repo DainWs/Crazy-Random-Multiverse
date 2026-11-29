@@ -62,4 +62,26 @@ const checkResponse = async (response: Response): Promise<void> => {
   }
 };
 
-export { ApiException, EXCEPTION_KEYS, ServerUnreachableError, checkResponse, onSessionExpired, readRejection };
+/** The exception key of a failed request, which is what the player is shown (CON-18, UI-24). */
+const toExceptionKey = (error: unknown): string => {
+  let key: string = EXCEPTION_KEYS.UNEXPECTED;
+  if (error instanceof ApiException) {
+    key = error.key;
+  } else if (error instanceof ServerUnreachableError) {
+    key = EXCEPTION_KEYS.SERVER_UNREACHABLE;
+  }
+
+  return key;
+};
+
+/** Returns the exception key if the request failed, or undefined if it was accepted. */
+const attemptRequest = async (request: () => Promise<void>): Promise<string | undefined> => {
+  try {
+    await request();
+    return undefined;
+  } catch (error) {
+    return toExceptionKey(error);
+  }
+};
+
+export { ApiException, EXCEPTION_KEYS, ServerUnreachableError, attemptRequest, checkResponse, onSessionExpired, readRejection, toExceptionKey };

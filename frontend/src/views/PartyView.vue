@@ -2,7 +2,7 @@
 import type User from '@/domain/User';
 import { computed, onUnmounted, ref } from 'vue';
 import partyController from '@/controllers/PartyController';
-import { CODE_COPIED_FEEDBACK_MS, MAX_PARTY_USERS, MIN_PARTY_USERS } from '@/core/Constants';
+import { CODE_COPIED_FEEDBACK_MS } from '@/core/Constants';
 import SessionSystem from '@/core/SessionSystem';
 import StoreSystem from '@/core/StoreSystem';
 import { getText } from '@/core/Texts';
@@ -17,8 +17,8 @@ const isOwner = computed(() => !!party.value && partyController.isOwner(party.va
 const isLocked = computed(() => !!party.value?.isLocked);
 const canStart = computed(() => !!party.value && partyController.canStartGame(party.value, user));
 const members = computed(() => (party.value ? partyController.getMembers(party.value) : []));
-const canLowerCapacity = computed(() => !isLocked.value && (party.value?.maxUsers ?? 0) > MIN_PARTY_USERS);
-const canRaiseCapacity = computed(() => !isLocked.value && (party.value?.maxUsers ?? 0) < MAX_PARTY_USERS);
+const canLowerCapacity = computed(() => !!party.value && partyController.canChangeCapacity(party.value, -1));
+const canRaiseCapacity = computed(() => !!party.value && partyController.canChangeCapacity(party.value, 1));
 
 const confirmation = ref<Confirmation | undefined>();
 const leaveErrorKey = ref<string | undefined>();
@@ -57,7 +57,7 @@ async function kick(member: User) {
 }
 
 async function changeCapacity(step: number) {
-    configErrorKey.value = await partyController.setCapacity(party.value!, party.value!.maxUsers + step);
+    configErrorKey.value = await partyController.changeCapacity(party.value!, step);
 }
 
 async function start() {

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { ApiException, checkResponse, onSessionExpired, readRejection } from '@/api/models/ApiException';
+import {
+  ApiException,
+  ServerUnreachableError,
+  attemptRequest,
+  checkResponse,
+  onSessionExpired,
+  readRejection,
+  toExceptionKey
+} from '@/api/models/ApiException';
 import { vi } from 'vitest';
 
 describe('checkResponse', () => {
@@ -74,5 +82,28 @@ describe('onSessionExpired', () => {
     stop();
 
     expect(listener).not.toHaveBeenCalled();
+  });
+});
+
+describe('toExceptionKey', () => {
+  // CON-18, UI-24
+  it.each([
+    { description: 'a rejection', error: new ApiException('exception.party.locked'), expected: 'exception.party.locked' },
+    { description: 'no response', error: new ServerUnreachableError(), expected: 'exception.server_unreachable' },
+    { description: 'any other failure', error: new Error('boom'), expected: 'exception.unexpected' }
+  ])('returns the key of $description', ({ error, expected }) => {
+    expect(toExceptionKey(error)).toBe(expected);
+  });
+});
+
+describe('attemptRequest', () => {
+  it('returns undefined when the request is accepted', async () => {
+    expect(await attemptRequest(async () => undefined)).toBeUndefined();
+  });
+
+  it('returns the key when the request fails', async () => {
+    const rejected = () => Promise.reject(new ApiException('exception.party.is_full'));
+
+    expect(await attemptRequest(rejected)).toBe('exception.party.is_full');
   });
 });

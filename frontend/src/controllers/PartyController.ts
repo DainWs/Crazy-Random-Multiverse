@@ -1,25 +1,12 @@
 import Party from '@/domain/Party';
 import type User from '@/domain/User';
 import { partyMemberApi, partyOwnerApi, userApi } from '@/api';
-import { ApiException } from '@/api/models/ApiException';
-import { MIN_PARTY_USERS_TO_START } from '@/core/Constants';
+import { attemptRequest, toExceptionKey } from '@/api/models/ApiException';
+import { MAX_PARTY_USERS, MIN_PARTY_USERS, MIN_PARTY_USERS_TO_START } from '@/core/Constants';
 import SessionSystem from '@/core/SessionSystem';
 import { getText } from '@/core/Texts';
 
-const UNEXPECTED_ERROR_KEY = 'exception.unexpected';
-
-/** The exception key of a failed request, which is what the player is shown (CON-18). */
-const toErrorKey = (error: unknown): string => (error instanceof ApiException ? error.key : UNEXPECTED_ERROR_KEY);
-
-/** Returns the exception key if the request was rejected, or undefined if it was accepted. */
-const attempt = async (request: () => Promise<void>): Promise<string | undefined> => {
-  try {
-    await request();
-    return undefined;
-  } catch (error) {
-    return toErrorKey(error);
-  }
-}
+const attempt = attemptRequest;
 
 const createParty = (): Promise<string | undefined> =>
   attempt(async () => SessionSystem.enterParty(await userApi.createParty()));
@@ -34,7 +21,7 @@ const loadParties = async (): Promise<PartyListResult> => {
   try {
     return { parties: await userApi.getPartyList() };
   } catch (error) {
-    return { errorKey: toErrorKey(error) };
+    return { errorKey: toExceptionKey(error) };
   }
 }
 
@@ -58,10 +45,17 @@ const leaveGame = (): Promise<string | undefined> =>
 const kickMember = (party: Party, member: User): Promise<string | undefined> =>
   attempt(() => partyOwnerApi.kickoutUser(party.code, member.code));
 
+/** Whether the owner can add (`1`) or take away (`-1`) a place: inside the limits and while the party is not locked (PARTY-2, UI-16). */
+const canChangeCapacity = (party: Party, step: number): boolean => {
+  const maxUsers = party.maxUsers + step;
+
+  return !party.isLocked && maxUsers >= MIN_PARTY_USERS && maxUsers <= MAX_PARTY_USERS;
+};
+
 /** The server also sends the updated party to every member (PARTY-10). */
-const setCapacity = (party: Party, maxUsers: number): Promise<string | undefined> => {
+const changeCapacity = (party: Party, step: number): Promise<string | undefined> => {
   const requested = new Party(party.code);
-  requested.maxUsers = maxUsers;
+  requested.maxUsers = party.maxUsers + step;
   requested.gameMode = party.gameMode;
 
   return attempt(() => partyOwnerApi.updateParty(requested));
@@ -95,7 +89,8 @@ const partyController = {
   leaveParty,
   leaveGame,
   kickMember,
-  setCapacity,
+  canChangeCapacity,
+  changeCapacity,
   startGame,
   getTitle,
   getMembers,

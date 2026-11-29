@@ -136,12 +136,25 @@ describe('PartyController', () => {
     });
   });
 
-  describe('setCapacity', () => {
+  describe('canChangeCapacity', () => {
+    // PARTY-2, UI-16
+    it.each([
+      { maxUsers: 4, step: 1, overrides: {}, expected: true },
+      { maxUsers: 4, step: -1, overrides: {}, expected: true },
+      { maxUsers: 2, step: -1, overrides: {}, expected: false },
+      { maxUsers: 10, step: 1, overrides: {}, expected: false },
+      { maxUsers: 4, step: 1, overrides: { isLocked: true }, expected: false }
+    ])('is $expected to add $step place to $maxUsers with $overrides', ({ maxUsers, step, overrides, expected }) => {
+      expect(partyController.canChangeCapacity(createParty({ maxUsers, ...overrides }), step)).toBe(expected);
+    });
+  });
+
+  describe('changeCapacity', () => {
     // PARTY-2
     it('sends the new capacity with the mode of the party', async () => {
       vi.mocked(partyOwnerApi.updateParty).mockResolvedValueOnce(undefined);
 
-      await partyController.setCapacity(createParty({ gameMode: 'CLASSIC' }), 6);
+      await partyController.changeCapacity(createParty({ gameMode: 'CLASSIC', maxUsers: 4 }), 2);
 
       expect(partyOwnerApi.updateParty).toHaveBeenCalledWith(expect.objectContaining({ code: 'party-1', maxUsers: 6, gameMode: 'CLASSIC' }));
     });
@@ -150,7 +163,7 @@ describe('PartyController', () => {
     it('returns the key of a rejection', async () => {
       vi.mocked(partyOwnerApi.updateParty).mockRejectedValueOnce(new ApiException('exception.party.max_users_out_of_range'));
 
-      expect(await partyController.setCapacity(party, 1)).toBe('exception.party.max_users_out_of_range');
+      expect(await partyController.changeCapacity(party, -3)).toBe('exception.party.max_users_out_of_range');
     });
   });
 
