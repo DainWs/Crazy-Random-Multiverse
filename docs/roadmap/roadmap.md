@@ -9,6 +9,8 @@ Phased work plan. One phase per session. Mark bullets `- [x]` in the same commit
 ## Phase 12.1 — Lobby: backend
 
 Started at: `ec61b786`
+Review 1: changes requested at `004c98dd`
+
 
 The backend of users and parties, which the screens of Phase 12.3 need. Split from Phase 12 by the product owner on 2026-11-29.
 

@@ -415,7 +415,7 @@ class UserServiceTest {
 
 	@Test
 	void testGivenCreatePartyRequest_whenCreateParty_thenPartyHasTheRequestedMaxPlayers() {
-		User owner = new User("user-1", "Name", UserPlatform.WEB);
+		User owner = this.saveUser();
 		CreatePartyRequest request = new CreatePartyRequest();
 		request.setMaxUsers(MAX_PLAYERS);
 
@@ -424,10 +424,35 @@ class UserServiceTest {
 		assertThat(party.getMaxUsers()).isEqualTo(MAX_PLAYERS);
 	}
 
+	// PARTY-11
+	@Test
+	void testGivenOwnerWhoRenamesAfterCreatingTheParty_whenGetPartyOwner_thenPartyShowsTheNewName() {
+		User stored = this.saveUser();
+		Party party = this.userService.createParty(stored.clone(), new CreatePartyRequest());
+
+		this.userService.rename(stored.getCode(), "Gamer");
+
+		assertEquals("Gamer", party.getOwner().getName());
+	}
+
+	// PARTY-10
+	@Test
+	void testGivenMemberWhoRenamesAfterJoining_whenGetPartyUsers_thenPartyShowsTheNewName() {
+		User owner = this.saveUser();
+		Party party = this.userService.createParty(owner, new CreatePartyRequest());
+		User member = new User("user-2", "Other", UserPlatform.WEB);
+		this.userRepository.save(member);
+		this.userService.joinParty(party.getCode(), member.clone());
+
+		this.userService.rename(member.getCode(), "Gamer");
+
+		assertEquals("Gamer", party.getUser(member.getCode()).getName());
+	}
+
 	// PARTY-2
 	@Test
 	void testGivenCreatePartyRequestWithoutMaxUsers_whenCreateParty_thenPartyHasTheDefaultCapacity() {
-		User owner = new User("user-1", "Name", UserPlatform.WEB);
+		User owner = this.saveUser();
 
 		Party party = this.userService.createParty(owner, new CreatePartyRequest());
 
@@ -438,7 +463,7 @@ class UserServiceTest {
 	@ParameterizedTest
 	@ValueSource(ints = { 0, 1, 11 })
 	void testGivenCapacityOutOfRange_whenCreateParty_thenCodeIsMaxUsersOutOfRange(int maxUsers) {
-		User owner = new User("user-1", "Name", UserPlatform.WEB);
+		User owner = this.saveUser();
 		CreatePartyRequest request = new CreatePartyRequest();
 		request.setMaxUsers(maxUsers);
 
@@ -450,7 +475,7 @@ class UserServiceTest {
 	// PARTY-2
 	@Test
 	void testGivenCapacityOutOfRange_whenCreateParty_thenNoPartyIsCreated() {
-		User owner = new User("user-1", "Name", UserPlatform.WEB);
+		User owner = this.saveUser();
 		CreatePartyRequest request = new CreatePartyRequest();
 		request.setMaxUsers(1);
 

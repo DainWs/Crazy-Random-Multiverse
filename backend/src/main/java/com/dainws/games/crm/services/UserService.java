@@ -59,7 +59,7 @@ public class UserService {
 	public Party createParty(User partyOwner, CreatePartyRequest request) {
 		GameMode gameMode = request.getGameMode().getDomainGameMode();
 
-		Party party = new Party(partyOwner, gameMode);
+		Party party = new Party(this.userRepository.find(partyOwner.getCode()), gameMode);
 
 		try {
 			party.setMaxUsers(request.getMaxUsers());
@@ -71,7 +71,7 @@ public class UserService {
 	}
 	
 	public Party joinParty(PartyCode partyCode, User user) {
-		return this.partyService.joinParty(partyCode, user);
+		return this.partyService.joinParty(partyCode, this.userRepository.find(user.getCode()));
 	}
 	
 	public Optional<Party> findPartyOf(User user) {
