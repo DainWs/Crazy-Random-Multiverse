@@ -8,6 +8,8 @@ Phased work plan. One phase per session. Mark bullets `- [x]` in the same commit
 
 ## Phase 12.1 — Lobby: backend
 
+Started at: `ec61b786`
+
 The backend of users and parties, which the screens of Phase 12.3 need. Split from Phase 12 by the product owner on 2026-11-29.
 
 - [ ] Users: check the backend against `USER-*` and implement the differences: the default name (`USER-2`), the name rules with the name stored trimmed (`USER-4`), deleting the user when the session expires (`USER-7`), and `party:info` sent to the members when a member changes their name (`PARTY-10`). Fix `WebUserController.setAccount`, which saves a clone of the session user over the stored one, so the user loses their sockets and stops receiving events, and ignore the `id` of the body (`CON-35`). Split from one bullet by the product owner on 2026-11-29
