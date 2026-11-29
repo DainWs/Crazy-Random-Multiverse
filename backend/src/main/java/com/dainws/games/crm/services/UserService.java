@@ -91,14 +91,27 @@ public class UserService {
 
 	public void rename(UserCode code, String name) throws NotAllowedException {
 		User user = this.userRepository.find(code);
+		Optional<Party> party = this.partyService.findPartyOf(user);
 
+		if (party.isPresent()) {
+			// The party monitor is the one that locks the party when its game starts (USER-3)
+			synchronized (party.get()) {
+				this.renameWhenWithoutGame(user, name);
+			}
+		} else {
+			this.renameWhenWithoutGame(user, name);
+		}
+
+		this.userRepository.save(user);
+		this.partyService.sendPartyInfoOf(user);
+	}
+
+	private void renameWhenWithoutGame(User user, String name) throws NotAllowedException {
 		if (this.gameService.hasGame(user)) {
 			throw UserException.inGame();
 		}
 
 		user.rename(name);
-		this.userRepository.save(user);
-		this.partyService.sendPartyInfoOf(user);
 	}
 
 	public void registerRequestOf(UserCode code) {

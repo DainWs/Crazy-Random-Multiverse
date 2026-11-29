@@ -95,7 +95,7 @@ public class User {
 	}
 
 	/** USER-4: the name is stored without its surrounding spaces. */
-	public void rename(String newName) throws NotAllowedException {
+	public synchronized void rename(String newName) throws NotAllowedException {
 		String trimmedName = newName.strip();
 
 		if (trimmedName.length() < MIN_NAME_LENGTH || trimmedName.length() > MAX_NAME_LENGTH) {
@@ -113,12 +113,12 @@ public class User {
 		return locale;
 	}
 
-	public String getName() {
+	public synchronized String getName() {
 		return name;
 	}
 
 	public User clone() {
-		User cloned = new User(this.userCode.text(), this.name, this.platform);
+		User cloned = new User(this.userCode.text(), this.getName(), this.platform);
 		cloned.setLocale(this.locale);
 		synchronized (this) {
 			cloned.socketIds.addAll(this.socketIds);
