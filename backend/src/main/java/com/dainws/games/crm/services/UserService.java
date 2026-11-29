@@ -55,7 +55,8 @@ public class UserService {
 	public Party createParty(User partyOwner, CreatePartyRequest request) throws NotAllowedException {
 		GameMode gameMode = request.getGameMode().getDomainGameMode();
 
-		Party party = new Party(this.userRepository.find(partyOwner.getCode()), gameMode);
+		User user = this.userRepository.find(partyOwner.getCode());
+		Party party = new Party(user, gameMode);
 		party.setMaxUsers(request.getMaxUsers());
 
 		return this.partyService.createParty(party);
