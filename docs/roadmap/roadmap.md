@@ -6,40 +6,6 @@ Phased work plan. One phase per session. Mark bullets `- [x]` in the same commit
 
 **MVP scope:** Phases 1 to 13 (including 2.5, 2.6, 5.5, 11.1 to 11.9 and 12.1 to 12.3). Phases 14 and 15 and the Post-MVP section are out of it.
 
-## Phase 12.2 — Keyboard and game menu
-
-The keyboard of the whole frontend and the **game menu**, the one that Escape opens during a game (`UI-36`). Split from Phase 12 by the product owner on 2026-11-29.
-
-Started at: cf0d4225
-Review 1: changes requested at `f8178c98`
-Review 2: changes requested at `e96b6cff`
-
-- [x] Add `KeyboardSystem` to `core/`, the only listener of the keyboard of the frontend, before the game menu (`UI-36`) of the bullet below. Decided by the product owner on 2026-11-29, over Phaser handling Escape on the game screen and over an event bus that every piece hears, because with the bus one Escape would close a panel and open the menu.
-  - **One listener.** A single `keydown` listener on `window`, and the keyboard of Phaser turned off in the configuration of the game, so the `WeakSet` of repeated keys of `GameHudView` goes away; update its entry "A key is handled twice" of `docs/guides/phaser4-troubleshooting.md`.
-  - **Layers.** Each piece that uses keys pushes a layer when it opens and removes it when it closes: the confirmation dialog (`UI-32`), the notices (`UI-9`, `UI-10`, `UI-18`, `UI-24`, `PARTY-12`), the settings screen and the help panel (`UI-33`, `UI-34`), the game menu (`UI-36`), the selection of an attack (`VIEW-4`), the drag (`VIEW-32`), the result of the game (`VIEW-23`) and the game itself, at the bottom. A layer removed out of order leaves the stack without touching the focus. A layer of Phaser is removed where its view removes its other listeners (`docs/constitution.md`, section 7), with a test, because a layer left in the stack would take every key.
-  - **Propagation.** A key goes down the stack from the top, as the events of the browser do, and each layer answers one of three: it uses the key and stops it, it uses the key and lets it go on, or it does not use it. A layer is blocking unless it says otherwise: a blocking layer stops every key it does not use, so nothing under it receives keys, and forgetting an answer leaves the key stopped instead of reaching what is under it. A key that some layer used has its default of the browser cancelled, and one that no layer used keeps it, so typing in the fields of the name and of the code works. Decided by the product owner on 2026-11-29.
-  - **A panel and its layer together.** The function of `SettingsSystem` that opens a panel (the settings screen, the help panel, the game menu) pushes its layer, and the one that closes it removes it, so what is open and what receives the keys never disagree. Decided by the product owner on 2026-11-29.
-  - **One table of keys.** Every key that does something (Space, Escape, Tab, Shift+Tab, the arrows, Enter) and the key of its text are in one table of `KeyboardSystem`, and the tab "Controles" of the settings screen (`UI-33`) is drawn from it, so it cannot say something different from what the game does. Decided by the product owner on 2026-11-29.
-  - **Escape** (`UI-36`), from the top of the stack:
-
-    | Layer | Escape | Blocking |
-    |---|---|---|
-    | Result (`VIEW-23`) | Does not use it | Yes: Escape does nothing |
-    | Confirmation dialog (`UI-32`) | Presses "No" and stops it | Yes |
-    | Notices (`UI-9`, `UI-10`, `UI-18`, `UI-24`, `PARTY-12`) | Does not use it | Yes: the menu does not open under a notice |
-    | Settings screen and help panel (`UI-33`, `UI-34`) | Closes and stops it | Yes |
-    | Game menu (`UI-36`) | Closes and stops it | Yes |
-    | Selection of an attack (`VIEW-4`) | Cancels and stops it | No |
-    | Drag (`VIEW-32`) | Cancels and lets it go on | No |
-    | Game | Opens the menu and stops it | — |
-
-    A test goes through every row: "cancels and stops it" of the attack and "cancels and lets it go on" of the drag differ in a single answer, and changing it by mistake would open the menu on cancelling an attack.
-  - **Focus of the browser.** A layer of Vue moves the focus into itself when it opens, keeps Tab and Shift+Tab inside it, and gives the focus back to the element that had it when it closes. While the layer on top is drawn by Phaser, the focus leaves the elements of Vue, so Enter or Space do not press a button under it. The focusable elements include `[tabindex]` and skip hidden ones, and a layer of Vue waits for its element with `onMounted` or a `watch` with `flush: 'post'`, not with `queueMicrotask`. The game menu keeps its own selection (`UI-36`).
-  - **What it replaces.** `frontend/src/views/FocusTrap.ts`, the listeners of `SettingsPanel.vue` and `HelpPanel.vue`, `GameHudView.onKeyDown` and the Escape of `AttackTargetingPerspective` and of the drag. Add `KeyboardSystem` to the systems of `core/` in `.claude/skills/frontend-conventions/SKILL.md`, section 1, and to the diagram of its section 11 if it names the keyboard. Replaces the fix of `FocusTrap.ts` moved from the pending tasks on 2026-11-24
-- [x] Make the two sections of the help panel scroll with the keyboard (`UI-34`): in `frontend/src/views/HelpPanel.vue` the scroll area has no `tabindex` and `frontend/src/views/FocusTrap.ts` only focuses buttons, so Tab does not reach it. Do it with `KeyboardSystem` above, whose focusable elements include `[tabindex]`. Add a browser test in `e2e/help.spec.ts` that scrolls a section with the keyboard. Moved from the pending tasks by the product owner on 2026-11-24
-- [x] Game menu: Escape and the gear button drawn in Phase 11.9 open it, with "Reanudar", "Ajustes" and "Ayuda", the gear stops opening the settings screen directly, and the help button that Phase 11.9 draws in Phaser is removed from the game screen (`UI-36`, `VIEW-60`, `VIEW-61`). Remove then the notes "Until Phase 12.2" of `UI-33`, `UI-34`, `VIEW-58`, `VIEW-60` and `VIEW-62`, and the help button "until Phase 12.2" of the tree of `.claude/skills/frontend-conventions/SKILL.md`, section 11; the note "Until Phase 12.3" of `UI-33`, about the main menu, goes with the option "Ajustes" of the main menu in Phase 12.3. Escape follows the order of `UI-36`, cancels a drag and opens the menu (`VIEW-32`), and does nothing during the result, where no part of the HUD is drawn (`VIEW-23`, `UI-8`). The help panel and the settings screen close to the game. Escape reaches the menu as a layer of `KeyboardSystem` (bullet above), and outside the game screen it does nothing (`UI-33`). The texts of `UI-36` were approved by the product owner on 2026-11-22. Update the tests and regenerate locally the reference images that show the help button
-- [x] Change the focus of the confirmation dialog (`UI-32`, `VIEW-42`) to the blinking underline of the game menu (`VIEW-60`), without the arrow, and replace the white frame. Decided by the product owner on 2026-11-22; do it with the game menu bullet above. The underline of the dialog follows the skin of the HUD, as the rest of the dialog (`FX-10`), decided by the product owner on 2026-11-24. Update first `VIEW-42` and `UI-32`, the section Skins of `VIEW-60`, which says that only the options of the menu are drawn this way, and the list of `UI-30` of what does not pulse with reduced motion. Whether the dialog has the gold wait of 400 ms of `VIEW-60`, and the thickness and the distance of the underline in board units, are decided with the product owner when `VIEW-42` is updated
-
 ## Phase 12.3 — Main menu, party list, party screen and settings
 
 The screens before a game: the **main menu** (`UI-1`), not the game menu of Phase 12.2, the party list, the party screen and the settings screen. It needs Phase 12.1 for the server and Phase 12.2 for the keyboard. Split from Phase 12 by the product owner on 2026-11-29.
