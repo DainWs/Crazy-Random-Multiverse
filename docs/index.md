@@ -42,7 +42,7 @@ The only index of the documentation: where each thing is, when to read it and wh
 | `.claude/hooks/` | The hooks that `.claude/settings.json` runs: no network or remote access, no credentials, the conventions loaded, the checks before a commit | When a restriction of `CLAUDE.md` changes |
 | `docs/diagrams/` | Domain model, class diagrams and use cases | Only when the user allows it |
 | `docs/skins/` | Skin proposals with their captures and prototype code | By hand |
-| `docs/mockups/` | Images of the main menu, the settings screen (tabs Perfil and Gráficos), the party list (short and with scroll) and the party screen, approved by the product owner on 2026-11-29 as the visual reference of the frontend. Not rules: where an image and `docs/specs/` disagree, the specification wins until its rules are written from the images (Phase 12.3 of `docs/roadmap/roadmap.md`). The "Ejemplo" note in a corner is not part of the screen | With the product owner |
+| `docs/mockups/` | Images of the main menu, the settings screen (tabs Perfil and Gráficos), the party list (short and with scroll) and the party screen, approved by the product owner on 2026-11-29 as the visual reference of the frontend. Not rules: the rules written from them are `VIEW-69` to `VIEW-72`, and where an image and `docs/specs/` disagree, the specification wins. The "Ejemplo" note in a corner is not part of the screen | With the product owner |
 
 ## Order of truth
 
@@ -107,6 +107,10 @@ The `VIEW` rules: what is seen, never how it is built. Separate from the behavio
 | `docs/specs/ui/components/game-notices.md` | The turn and round notices | `VIEW-15` |
 | `docs/specs/ui/components/game-result.md` | The result of the game | `VIEW-23` |
 | `docs/specs/ui/components/hand.md` | The layout of the hand and its place at rest | `VIEW-16`, `VIEW-25` |
+| `docs/specs/ui/components/main-menu.md` | The main menu: title, options on the left, name of the user and illustration | `VIEW-69` |
+| `docs/specs/ui/components/party-list.md` | The party list, its rows, the join by code and the button to go back | `VIEW-70` |
+| `docs/specs/ui/components/party-screen.md` | The party screen: members, code, configuration and bar of buttons | `VIEW-71` |
+| `docs/specs/ui/components/settings-screen.md` | The settings screen: its four tabs and the texts of "Controles" | `VIEW-72` |
 | `docs/specs/ui/components/hud-buttons.md` | The buttons of the HUD and of the confirmation dialog, the label of a spectator, and the panel of the round and the turn | `VIEW-28`, `VIEW-42`, `VIEW-43`, `VIEW-44`, `VIEW-61` |
 | `docs/specs/ui/components/hud-help.md` | The help panel, with the legend of the marks of the board and the summary of the rules | `VIEW-58` |
 | `docs/specs/ui/components/hud-menu.md` | The menu button and the menu of the game screen | `VIEW-60` |
