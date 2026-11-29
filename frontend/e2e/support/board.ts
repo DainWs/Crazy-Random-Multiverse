@@ -40,6 +40,12 @@ const EMPTY_OWN_SLOT: Point = { x: 960, y: 774 };
 const EMPTY_TABLE: Point = { x: 1250, y: 450 };
 /** The menu button, a square in the top right corner of the screen (VIEW-60). */
 const MENU_BUTTON: Point = { x: 1877, y: 43 };
+/** A point of the veil of the game menu, away from its options on the left (VIEW-60). */
+const MENU_VEIL_POINT: Point = { x: 1200, y: 540 };
+/** The surrender button, in the bottom left corner of the screen (VIEW-43). */
+const SURRENDER_BUTTON: Point = { x: 80, y: 1036 };
+/** Time to wait to be sure that an action that should not be sent was not sent. */
+const ACTION_WAIT_MS = 1000;
 
 /** Where the cards of the left rival of the prepared game of three players are drawn, in a rotated zone. */
 const SIDE_RIVAL_WARRIOR: Point = { x: 691, y: 476 };
@@ -304,6 +310,9 @@ function atZoom(point: Point, zoom: number): Point {
 
 export type { Area, PanButton, Point };
 export {
+    ACTION_WAIT_MS,
+    MENU_VEIL_POINT,
+    SURRENDER_BUTTON,
     ELIMINATION_DURATION_MS,
     EMPTY_OWN_SLOT,
     EMPTY_SIDE_RIVAL_SLOT,

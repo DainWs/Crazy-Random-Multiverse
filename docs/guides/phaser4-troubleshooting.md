@@ -89,9 +89,9 @@ Known effects of Phaser 4 on this project, as symptom, likely cause and where to
 
 ## The close button of a panel of Vue shows its focus ring when the panel is opened from the canvas
 
-- **Symptom:** the help panel and the settings screen open with a ring around "Cerrar", which they did not show when they were opened with a button of Vue. Seen on 2026-11-24 in the reference images of the help panel, after the gear and help buttons moved to the canvas (`VIEW-60`), where only the ring of that button changed.
+- **Symptom:** the help panel and the settings screen open with a ring around "Cerrar", which they did not show when they were opened with a button of Vue. Seen on 2026-11-24 in the reference images of the help panel, after the gear and help buttons moved to the canvas (`VIEW-60`), where only the ring of that button changed. Since Phase 12.2 the panels open from the game menu, a piece of Vue, and the reference images show no ring.
 - **Likely cause:** the panel puts the focus on its close button by script (`UI-34`), and the browser shows the ring of a focus set by script unless the last click was on a button of the page. A click on the canvas is not, so the ring is shown.
-- **Where to look:** `frontend/src/views/FocusTrap.ts` and the panels that use it. It is left as it is while the panel is opened from the canvas: the ring tells where the keyboard focus is.
+- **Where to look:** `KeyboardSystem.focusInto` (`frontend/src/core/KeyboardSystem.ts`) and the panels that call it. A ring after a keyboard opening is expected: it tells where the keyboard focus is.
 
 ## What a Layer of Phaser 4 allows, for the named layers of the draw order
 

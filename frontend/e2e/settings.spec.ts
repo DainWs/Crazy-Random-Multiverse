@@ -1,8 +1,6 @@
-import { MENU_BUTTON, openGame, waitForStillFrame } from '@/support/board';
+import { ACTION_WAIT_MS, MENU_BUTTON, openGame, waitForStillFrame } from '@/support/board';
 import { createPreparedGame } from '@/support/preparedGame';
 import { expect, test } from '@/support/test';
-
-const ACTION_WAIT_MS = 1000;
 
 // UI-33
 test.describe('settings in the main menu', () => {

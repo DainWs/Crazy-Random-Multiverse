@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { MenuOption } from '@/core/SettingsSystem';
 import { onUnmounted } from 'vue';
+import { UNDERLINE_BLINK_PERIOD_MS } from '@/core/Constants';
 import EffectSettings from '@/core/EffectSettings';
 import SettingsSystem, { MENU_OPTIONS } from '@/core/SettingsSystem';
 import { getText } from '@/core/Texts';
@@ -15,6 +16,7 @@ const menuOpen = SettingsSystem.menuOpen;
 const selection = SettingsSystem.menuSelection;
 const choice = SettingsSystem.menuChoice;
 const options = MENU_OPTIONS.map((option) => ({ option, text: getText(OPTION_TEXT_KEYS.get(option)!) }));
+const blinkPeriod = `${UNDERLINE_BLINK_PERIOD_MS}ms`;
 const blinks = EffectSettings.plays('NON_ESSENTIAL') && !EffectSettings.pulsesAreStill();
 
 onUnmounted(() => SettingsSystem.closeMenu());
@@ -22,7 +24,7 @@ onUnmounted(() => SettingsSystem.closeMenu());
 
 <template>
     <div v-if="menuOpen" class="game-menu-veil" @click.self="SettingsSystem.closeMenu()">
-        <div class="game-menu" role="menu">
+        <div class="game-menu" role="menu" :style="{ '--blink-period': blinkPeriod }">
             <button
                 v-for="entry in options"
                 :key="entry.option"
@@ -97,7 +99,7 @@ onUnmounted(() => SettingsSystem.closeMenu());
 }
 
 .game-menu__option.is-blinking::after {
-    animation: game-menu-blink 1600ms ease-in-out infinite;
+    animation: game-menu-blink var(--blink-period) ease-in-out infinite;
 }
 
 .game-menu__option.is-chosen {

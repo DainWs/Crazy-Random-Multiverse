@@ -1,10 +1,9 @@
 import type { Page } from '@playwright/test';
 import type BackendDouble from '@/support/BackendDouble';
-import { MENU_BUTTON, openGame, waitForStillFrame } from '@/support/board';
+import { ACTION_WAIT_MS, MENU_BUTTON, openGame, waitForStillFrame } from '@/support/board';
 import { createPreparedGame } from '@/support/preparedGame';
 import { expect, test } from '@/support/test';
 
-const ACTION_WAIT_MS = 1000;
 const LEGEND_ROWS = 8;
 const RULE_PARAGRAPHS = 6;
 

@@ -248,6 +248,15 @@ describe('SettingsSystem', () => {
       expect(SettingsSystem.helpOpen.value).toBe(false);
     });
 
+    it('does not act on a choice when another panel replaces the menu during the wait', () => {
+      SettingsSystem.chooseMenuOption('HELP');
+      SettingsSystem.openPanel();
+
+      vi.advanceTimersByTime(Constants.MENU_CHOICE_WAIT_MS);
+
+      expect(SettingsSystem.helpOpen.value).toBe(false);
+    });
+
     it('stops a key it does not use', () => {
       const event = new KeyboardEvent('keydown', { code: 'Space', cancelable: true });
       const reachedGame = vi.fn(() => 'USED_AND_STOPPED' as const);

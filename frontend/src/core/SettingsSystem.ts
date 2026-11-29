@@ -90,6 +90,7 @@ function toggleHelp() {
 /** The layer of a panel is pushed when the panel opens and removed when it closes, so what is open and what receives the keys never disagree. */
 function showCornerPanel(panel: CornerPanel) {
   if (currentOpenPanel.value !== undefined) {
+    forgetMenuChoice();
     KeyboardSystem.removeLayer(currentOpenPanel.value);
   }
 

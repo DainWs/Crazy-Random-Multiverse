@@ -1,8 +1,6 @@
-import { EMPTY_TABLE, hover, MENU_BUTTON, openGame, OWN_WARRIOR } from '@/support/board';
+import { ACTION_WAIT_MS, EMPTY_TABLE, MENU_BUTTON, MENU_VEIL_POINT, OWN_WARRIOR, hover, openGame } from '@/support/board';
 import { createPreparedGame } from '@/support/preparedGame';
 import { expect, test } from '@/support/test';
-
-const ACTION_WAIT_MS = 1000;
 
 // UI-36, VIEW-60
 test.describe('game menu', () => {
@@ -40,7 +38,7 @@ test.describe('game menu', () => {
     test('closes with a click on the veil', async ({ page }) => {
         await page.keyboard.press('Escape');
 
-        await page.mouse.click(1200, 540);
+        await page.mouse.click(MENU_VEIL_POINT.x, MENU_VEIL_POINT.y);
 
         await expect(page.getByRole('menu')).toBeHidden();
     });

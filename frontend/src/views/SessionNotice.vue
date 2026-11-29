@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onUnmounted, ref, watch } from 'vue';
+import { onMounted, onUnmounted, ref, watch } from 'vue';
 import KeyboardSystem from '@/core/KeyboardSystem';
 import SessionSystem from '@/core/SessionSystem';
 import { getText } from '@/core/Texts';
@@ -7,18 +7,18 @@ import { getText } from '@/core/Texts';
 const notice = SessionSystem.notice;
 const element = ref<HTMLElement | null>(null);
 
-watch(
-    () => Boolean(notice.value),
-    (isOpen) => {
-        if (isOpen) {
-            KeyboardSystem.pushLayer('SESSION_NOTICE', { onKey: () => 'NOT_USED' });
-            KeyboardSystem.focusInto('SESSION_NOTICE', element.value!);
-        } else {
-            KeyboardSystem.removeLayer('SESSION_NOTICE');
-        }
-    },
-    { flush: 'post', immediate: true }
-);
+function syncLayer(isOpen: boolean) {
+    if (isOpen && element.value) {
+        KeyboardSystem.pushLayer('SESSION_NOTICE', { onKey: () => 'NOT_USED' });
+        KeyboardSystem.focusInto('SESSION_NOTICE', element.value);
+    } else if (!isOpen) {
+        KeyboardSystem.removeLayer('SESSION_NOTICE');
+    }
+}
+
+watch(() => Boolean(notice.value), syncLayer, { flush: 'post' });
+
+onMounted(() => syncLayer(Boolean(notice.value)));
 
 onUnmounted(() => KeyboardSystem.removeLayer('SESSION_NOTICE'));
 </script>
