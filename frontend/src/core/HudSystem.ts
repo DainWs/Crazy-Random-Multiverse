@@ -26,7 +26,7 @@ type ButtonPart = SkinnedPart<HudSkin, Phaser.GameObjects.Text, ButtonRole>;
 type MenuButtonPart = SkinnedPart<HudSkin, Phaser.GameObjects.Rectangle, ButtonRole>;
 type MarkPart = SkinnedPart<HudSkin, Phaser.GameObjects.Graphics, MarkRole>;
 type PanelPart = SkinnedPart<HudSkin, Phaser.GameObjects.Rectangle, PanelRole>;
-type FocusFramePart = SkinnedPart<HudSkin, Phaser.GameObjects.Rectangle, 'FOCUS'>;
+type FocusUnderlinePart = SkinnedPart<HudSkin, Phaser.GameObjects.Rectangle, 'FOCUS'>;
 
 /** What every part shows of itself to the system, whatever its layer and role. */
 type KeptPart = { restyle: (skin: HudSkin) => void; hide: () => void; show: () => void };
@@ -104,11 +104,11 @@ class HudSystem {
     return this.keep(part, this.hudParts);
   }
 
-  /** The frame that shows which button has the keyboard focus, not placed nor sized (VIEW-42). */
-  public static createFocusFrame(scene: Phaser.Scene): FocusFramePart {
-    const frame = scene.add.rectangle(0, 0, 0, 0);
+  /** The underline that shows which button has the keyboard focus, not placed nor sized (VIEW-42). */
+  public static createFocusUnderline(scene: Phaser.Scene): FocusUnderlinePart {
+    const underline = scene.add.rectangle(0, 0, 0, 0);
 
-    return this.keep(new SkinnedPart(scene, frame, () => this.skin, 'FOCUS', this.styleFocusFrame.bind(this)), this.hudParts);
+    return this.keep(new SkinnedPart(scene, underline, () => this.skin, 'FOCUS', this.styleFocusUnderline.bind(this)), this.hudParts);
   }
 
   /** The panel of the round and the turn (VIEW-44), the same part on every call until it is destroyed. */
@@ -287,9 +287,9 @@ class HudSystem {
     drawMark(graphics, skin.marks.get(role.mark)!, role);
   }
 
-  private static styleFocusFrame(frame: Phaser.GameObjects.Rectangle, skin: HudSkin) {
+  private static styleFocusUnderline(underline: Phaser.GameObjects.Rectangle, skin: HudSkin) {
     const look = skin.accents.get('FOCUS')!;
-    frame.setStrokeStyle(Constants.FOCUS_FRAME_WIDTH, paletteFill(look.color), look.alpha);
+    underline.setFillStyle(paletteFill(look.color), look.alpha);
   }
 
   private static followPointer(scene: Phaser.Scene, part: UnderPointerPart, paint: PaintUnderPointer) {
@@ -337,5 +337,5 @@ class HudSystem {
   }
 }
 
-export type { ButtonPart, CardSidePanelParts, FocusFramePart, MarkOptions, MarkPart, MenuButtonPart, PanelPart, ResultParts, TextOptions, TextPart, TextRole };
+export type { ButtonPart, CardSidePanelParts, FocusUnderlinePart, MarkOptions, MarkPart, MenuButtonPart, PanelPart, ResultParts, TextOptions, TextPart, TextRole };
 export default HudSystem;

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import GameHudView from '@/game/hud/GameHudView';
 import type { GameScene } from '@/scenes/Game';
+import EffectSettings from '@/core/EffectSettings';
 import KeyboardSystem from '@/core/KeyboardSystem';
 import SettingsSystem from '@/core/SettingsSystem';
 import { HUD_MARGIN, RENDER_SCALE } from '@/core/Constants';
@@ -72,6 +73,8 @@ class FakeShape {
   public y = 0;
   public width = 0;
   public height = 0;
+  public alpha = 1;
+  public setAlpha(alpha: number) { this.alpha = alpha; return this; }
   public setStrokeStyle() { return this; }
   public setFillStyle() { return this; }
   private readonly listeners = new Map<string, () => void>();
@@ -153,9 +156,10 @@ describe('GameHudView', () => {
 
     return event;
   };
-  const focusFrame = () => shapes[shapes.length - 1];
+  const focusUnderline = () => shapes[shapes.length - 1];
 
   beforeEach(() => {
+    vi.restoreAllMocks();
     texts = [];
     containers = [];
     store.round = 2;
@@ -552,10 +556,59 @@ describe('GameHudView', () => {
       surrenderButton().click();
     });
 
-    it('puts the focus frame on the button to decline when it opens', () => {
+    it('puts the underline under the button to decline when it opens', () => {
       const no = dialogButton('No');
 
-      expect([focusFrame().x, focusFrame().y, focusFrame().width, focusFrame().height]).toEqual([no.x, no.y, 108, 38]);
+      expect([focusUnderline().x, focusUnderline().y, focusUnderline().width, focusUnderline().height]).toEqual([no.x, no.y + 15 + 4, 100, 2]);
+    });
+
+    it('draws the underline at full opacity when it opens', () => {
+      expect(focusUnderline().alpha).toBe(1);
+    });
+
+    it('blinks the underline down to nothing half a period after the focus reached it', () => {
+      clock = 800;
+
+      prerender?.();
+
+      expect(focusUnderline().alpha).toBeCloseTo(0);
+    });
+
+    it('starts the blink again at full opacity when the focus moves', () => {
+      clock = 800;
+      prerender?.();
+
+      press('Tab');
+
+      expect(focusUnderline().alpha).toBe(1);
+    });
+
+    it('counts the blink from the moment the focus moved', () => {
+      clock = 500;
+      press('Tab');
+      clock = 900;
+
+      prerender?.();
+
+      expect(focusUnderline().alpha).toBeCloseTo(0.5);
+    });
+
+    it('keeps the underline still when the operating system asks for less motion', () => {
+      vi.spyOn(EffectSettings, 'pulsesAreStill').mockReturnValue(true);
+      clock = 800;
+
+      prerender?.();
+
+      expect(focusUnderline().alpha).toBe(1);
+    });
+
+    it('keeps the underline still without the non-essential effects', () => {
+      vi.spyOn(EffectSettings, 'plays').mockReturnValue(false);
+      clock = 800;
+
+      prerender?.();
+
+      expect(focusUnderline().alpha).toBe(1);
     });
 
     it('closes the dialog without surrendering on Enter', () => {
@@ -564,23 +617,23 @@ describe('GameHudView', () => {
       expect([containers[0].destroyed, onSurrender.mock.calls.length]).toEqual([true, 0]);
     });
 
-    it('moves the focus frame to the button to confirm on Tab', () => {
+    it('moves the underline to the button to confirm on Tab', () => {
       press('Tab');
 
-      expect(focusFrame().x).toBe(dialogButton('Sí').x);
+      expect(focusUnderline().x).toBe(dialogButton('Sí').x);
     });
 
     it('moves the focus back to the button to decline on a second Tab', () => {
       press('Tab');
       press('Tab');
 
-      expect(focusFrame().x).toBe(dialogButton('No').x);
+      expect(focusUnderline().x).toBe(dialogButton('No').x);
     });
 
     it.each([{ code: 'ArrowLeft' }, { code: 'ArrowRight' }])('moves the focus on $code', ({ code }) => {
       press(code);
 
-      expect(focusFrame().x).toBe(dialogButton('Sí').x);
+      expect(focusUnderline().x).toBe(dialogButton('Sí').x);
     });
 
     it('surrenders on Enter after moving the focus to the button to confirm', () => {

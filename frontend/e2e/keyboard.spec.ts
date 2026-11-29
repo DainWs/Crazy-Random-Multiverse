@@ -37,6 +37,13 @@ test.describe('keyboard', () => {
         await expect.poll(() => backend.actions.map((action) => action.type)).toEqual(['SURRENDER_ACTION']);
     });
 
+    // VIEW-42
+    test('draws the underline under the button to decline when the dialog opens', async ({ page }) => {
+        await page.mouse.click(SURRENDER_BUTTON.x, SURRENDER_BUTTON.y);
+
+        await expect(page).toHaveScreenshot('dialog-focus-underline.png', { maxDiffPixels: 0 });
+    });
+
     test('does not surrender with Escape in the dialog', async ({ page, backend }) => {
         await page.mouse.click(SURRENDER_BUTTON.x, SURRENDER_BUTTON.y);
 

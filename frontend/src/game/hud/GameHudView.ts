@@ -8,13 +8,14 @@ import SettingsSystem from '@/core/SettingsSystem';
 import StoreSystem from '@/core/StoreSystem';
 import { getText } from '@/core/Texts';
 import type { ButtonRole } from '@/game/hud/HudSkin';
-import type { ButtonPart, FocusFramePart, MenuButtonPart, PanelPart, TextPart } from '@/core/HudSystem';
+import type { ButtonPart, FocusUnderlinePart, MenuButtonPart, PanelPart, TextPart } from '@/core/HudSystem';
 import HudSystem from '@/core/HudSystem';
 import * as Constants from '@/core/Constants';
 import { toLogicalScreen } from '@/core/cameras/CameraCalculations';
 import { paletteFill } from '@/game/utils/Palette';
 import EffectSettings from '@/core/EffectSettings';
 import { pulseWave } from '@/core/visual_effects/ReadyMarkPulse';
+import { underlineBlinkAlpha } from '@/core/visual_effects/UnderlineBlink';
 
 type DialogButton = 'YES' | 'NO';
 
@@ -43,8 +44,9 @@ class GameHudView {
     private confirmDialog: Phaser.GameObjects.Container | null = null;
     private dialogButtons = new Map<DialogButton, ButtonPart>();
     private dialogActions = new Map<DialogButton, () => void>();
-    private focusFrame: FocusFramePart | null = null;
+    private focusUnderline: FocusUnderlinePart | null = null;
     private focusedButton: DialogButton = 'NO';
+    private focusedSince = 0;
     private stopListening: () => void = () => undefined;
     private enabled = false;
     private endTurnHovered = false;
@@ -126,9 +128,22 @@ class GameHudView {
     // The scene events outlive a restart, so the listener goes with the HUD
     private listenToPreRender() {
         const sceneEvents = this.scene.events;
-        const onPreRender = () => this.followScreen();
+        const onPreRender = this.onPreRender.bind(this);
         sceneEvents.on('prerender', onPreRender);
         this.stopListening = () => sceneEvents.off('prerender', onPreRender);
+    }
+
+    private onPreRender() {
+        this.blinkFocusUnderline();
+        this.followScreen();
+    }
+
+    /** The underline of the focused button of the dialog blinks from the moment the focus reached it, and stays still without the effect (VIEW-42). */
+    private blinkFocusUnderline() {
+        const isStill = EffectSettings.pulsesAreStill() || !EffectSettings.plays('NON_ESSENTIAL');
+        const alpha = isStill ? 1 : underlineBlinkAlpha(this.scene.time.now - this.focusedSince);
+
+        this.focusUnderline?.container.setAlpha(alpha);
     }
 
     private currentScreenSize(): Size2D {
@@ -297,11 +312,13 @@ class GameHudView {
 
     private focusDialogButton(button: DialogButton) {
         const target = this.dialogButtons.get(button)!;
-        const margin = 2 * Constants.FOCUS_FRAME_MARGIN;
+        const underlineY = target.container.y + target.layer.height / 2 + Constants.FOCUS_UNDERLINE_DISTANCE;
 
         this.focusedButton = button;
-        this.focusFrame?.container.setPosition(target.container.x, target.container.y);
-        this.focusFrame?.layer.setSize(target.layer.width + margin, target.layer.height + margin);
+        this.focusedSince = this.scene.time.now;
+        this.focusUnderline?.container.setPosition(target.container.x, underlineY);
+        this.focusUnderline?.layer.setSize(target.layer.width, Constants.FOCUS_UNDERLINE_THICKNESS);
+        this.focusUnderline?.container.setAlpha(1);
     }
 
     private whenEnabled(onClick: () => void) {
@@ -366,10 +383,11 @@ class GameHudView {
 
         this.dialogButtons = new Map<DialogButton, ButtonPart>([['YES', yes], ['NO', no]]);
 
-        this.focusFrame = HudSystem.createFocusFrame(this.scene);
+        this.focusUnderline = HudSystem.createFocusUnderline(this.scene);
+        this.focusUnderline.layer.setOrigin(0.5, 0);
 
         this.confirmDialog = this.scene.add.container(0, 0, [
-            veilShape, panelPart.container, question.container, yes.container, no.container, this.focusFrame.container
+            veilShape, panelPart.container, question.container, yes.container, no.container, this.focusUnderline.container
         ]);
         this.confirmDialog.setScrollFactor(0);
         this.scene.getLayer('DIALOGS').add(this.confirmDialog);
@@ -395,7 +413,7 @@ class GameHudView {
         this.confirmDialog?.destroy();
         this.confirmDialog = null;
         KeyboardSystem.removeLayer('DIALOG');
-        this.focusFrame = null;
+        this.focusUnderline = null;
     }
 }
 

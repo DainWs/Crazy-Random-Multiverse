@@ -336,11 +336,14 @@ export const HELP_SAMPLE_CROWN_DIAMETER = 22;
 /** Diameter in pixels of the crossed circle in a sample of the legend (VIEW-58). */
 export const HELP_SAMPLE_FORBIDDEN_ICON_DIAMETER = 20;
 
-/** Width in board-space units of the frame of the button of the confirmation dialog that has the keyboard focus (VIEW-42). */
-export const FOCUS_FRAME_WIDTH = 3;
+/** Thickness in board-space units of the underline of the button of the confirmation dialog that has the keyboard focus (VIEW-42). */
+export const FOCUS_UNDERLINE_THICKNESS = 2;
 
-/** Units between the button that has the keyboard focus and its frame (VIEW-42). */
-export const FOCUS_FRAME_MARGIN = 4;
+/** Units between the button that has the keyboard focus and its underline (VIEW-42). */
+export const FOCUS_UNDERLINE_DISTANCE = 4;
+
+/** Milliseconds the underline of a selected option takes to go from 100% opacity to 0% and back (VIEW-60, VIEW-42). */
+export const UNDERLINE_BLINK_PERIOD_MS = 1600;
 
 /** Code of the key that ends the turn (UI-32). */
 export const END_TURN_KEY_CODE = 'Space';
