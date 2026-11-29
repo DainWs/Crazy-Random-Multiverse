@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import com.dainws.games.crm.controller.dto.response.CardDto;
 import com.dainws.games.crm.controller.dto.response.GameDto;
+import com.dainws.games.crm.controller.dto.response.GameModeDto;
 import com.dainws.games.crm.controller.dto.response.PartyDto;
 import com.dainws.games.crm.controller.dto.response.UserDto;
 import com.dainws.games.crm.controller.dto.response.PlayerDto;
@@ -143,13 +144,21 @@ class ModelMapperTest {
 	}
 
 	@Test
-	void testGivenParty_whenMapToDto_thenMaxUsersIsThePartyCapacity() {
+	void testGivenParty_whenMapToDto_thenMaxUsersIsThePartyCapacity() throws NotAllowedException {
 		Party party = this.createParty();
 		party.setMaxUsers(6);
 
 		PartyDto partyDto = ModelMapper.toPartyDto(party);
 
 		assertThat(partyDto.getMaxUsers()).isEqualTo(6);
+	}
+
+	// PARTY-3
+	@Test
+	void testGivenParty_whenMapToDto_thenGameModeIsTheOneOfTheParty() {
+		PartyDto partyDto = ModelMapper.toPartyDto(this.createParty());
+
+		assertThat(partyDto.getGameMode()).isEqualTo(GameModeDto.CLASSIC);
 	}
 
 	@Test

@@ -15,4 +15,14 @@ public enum GameModeDto {
 	public GameMode getDomainGameMode() {
 		return domainGameMode;
 	}
+
+	public static GameModeDto from(GameMode domainGameMode) {
+		for (GameModeDto gameMode : values()) {
+			if (gameMode.domainGameMode.equals(domainGameMode)) {
+				return gameMode;
+			}
+		}
+
+		throw new IllegalArgumentException("Unknown game mode " + domainGameMode);
+	}
 }

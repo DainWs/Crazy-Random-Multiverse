@@ -2,9 +2,19 @@ package com.dainws.games.crm.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
@@ -34,8 +44,9 @@ class PartyTest {
 	}
 
 	@Test
-	void testGivenFullParty_whenAdd_thenCodeIsPartyIsFull() {
-		this.party.setMaxUsers(1);
+	void testGivenFullParty_whenAdd_thenCodeIsPartyIsFull() throws NotAllowedException {
+		this.party.setMaxUsers(2);
+		this.party.add(new User("user-3", "Third", UserPlatform.WEB));
 
 		NotAllowedException exception = catchThrowableOfType(() -> this.party.add(this.newcomer), NotAllowedException.class);
 
@@ -49,6 +60,167 @@ class PartyTest {
 		NotAllowedException exception = catchThrowableOfType(() -> this.party.remove(this.owner), NotAllowedException.class);
 
 		assertThat(exception.getCode()).isEqualTo(PartyExceptionCode.LOCKED);
+	}
+
+	// PARTY-2
+	@Test
+	void testGivenNewParty_whenGetMaxUsers_thenIsFour() {
+		assertEquals(4, this.party.getMaxUsers());
+	}
+
+	// PARTY-2
+	@ParameterizedTest
+	@ValueSource(ints = { 2, 3, 10 })
+	void testGivenCapacityInRange_whenSetMaxUsers_thenCapacityIsChanged(int maxUsers) throws NotAllowedException {
+		this.party.setMaxUsers(maxUsers);
+
+		assertEquals(maxUsers, this.party.getMaxUsers());
+	}
+
+	// PARTY-2
+	@ParameterizedTest
+	@ValueSource(ints = { -1, 0, 1, 11 })
+	void testGivenCapacityOutOfRange_whenSetMaxUsers_thenCodeIsMaxUsersOutOfRange(int maxUsers) {
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.party.setMaxUsers(maxUsers));
+
+		assertEquals(PartyExceptionCode.MAX_USERS_OUT_OF_RANGE, exception.getCode());
+	}
+
+	// PARTY-2
+	@Test
+	void testGivenCapacityOutOfRange_whenSetMaxUsers_thenCapacityIsKept() {
+		assertThrows(NotAllowedException.class, () -> this.party.setMaxUsers(11));
+
+		assertEquals(4, this.party.getMaxUsers());
+	}
+
+	// PARTY-2
+	@Test
+	void testGivenFiveMembers_whenSetMaxUsersToFour_thenCodeIsMaxUsersOutOfRange() throws NotAllowedException {
+		this.addMembers(4);
+
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.party.setMaxUsers(4));
+
+		assertEquals(PartyExceptionCode.MAX_USERS_OUT_OF_RANGE, exception.getCode());
+	}
+
+	// PARTY-2
+	@Test
+	void testGivenThreeMembers_whenSetMaxUsersToThree_thenCapacityIsChanged() throws NotAllowedException {
+		this.addMembers(2);
+
+		this.party.setMaxUsers(3);
+
+		assertEquals(3, this.party.getMaxUsers());
+	}
+
+	// PARTY-3
+	@Test
+	void testGivenLockedParty_whenSetMaxUsers_thenCodeIsPartyLocked() {
+		this.party.setCurrentGame(new GameCode());
+
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.party.setMaxUsers(6));
+
+		assertEquals(PartyExceptionCode.LOCKED, exception.getCode());
+	}
+
+	// PARTY-3
+	@Test
+	void testGivenLockedParty_whenChangeMode_thenCodeIsPartyLocked() {
+		this.party.setCurrentGame(new GameCode());
+
+		NotAllowedException exception = assertThrows(NotAllowedException.class,
+				() -> this.party.changeMode(GameModes.CLASSIC));
+
+		assertEquals(PartyExceptionCode.LOCKED, exception.getCode());
+	}
+
+	// PARTY-9
+	@Test
+	void testGivenPartyWithOnlyItsOwner_whenEnsureCanStart_thenCodeIsNotEnoughPlayers() {
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.party.ensureCanStart());
+
+		assertEquals(PartyExceptionCode.NOT_ENOUGH_PLAYERS, exception.getCode());
+	}
+
+	// PARTY-9
+	@Test
+	void testGivenPartyOfTwo_whenEnsureCanStart_thenIsAllowed() throws NotAllowedException {
+		this.party.add(this.newcomer);
+
+		assertDoesNotThrow(() -> this.party.ensureCanStart());
+	}
+
+	// PARTY-9
+	@Test
+	void testGivenLockedParty_whenEnsureCanStart_thenCodeIsPartyLocked() throws NotAllowedException {
+		this.party.add(this.newcomer);
+		this.party.setCurrentGame(new GameCode());
+
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.party.ensureCanStart());
+
+		assertEquals(PartyExceptionCode.LOCKED, exception.getCode());
+	}
+
+	// PARTY-6
+	@Test
+	void testGivenUserWhoIsNotMember_whenRemove_thenCodeIsUserNotInParty() {
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.party.remove(this.newcomer));
+
+		assertEquals(PartyExceptionCode.USER_NOT_IN_PARTY, exception.getCode());
+	}
+
+	// PARTY-6
+	@Test
+	void testGivenLockedPartyAndUserWhoIsNotMember_whenRemove_thenCodeIsUserNotInParty() {
+		this.party.setCurrentGame(new GameCode());
+
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.party.remove(this.newcomer));
+
+		assertEquals(PartyExceptionCode.USER_NOT_IN_PARTY, exception.getCode());
+	}
+
+	// CON-38
+	@Test
+	void testGivenMembersWhoJoinedInOrder_whenGetUsers_thenOwnerIsFirstAndTheOthersKeepTheirOrder()
+			throws NotAllowedException {
+		List<User> joined = this.addMembers(6);
+
+		List<User> expected = new ArrayList<>();
+		expected.add(this.owner);
+		expected.addAll(joined);
+		assertEquals(expected, this.party.getUsers());
+	}
+
+	// PARTY-7
+	@Test
+	void testGivenOwnerAndTwoMembers_whenOwnerLeaves_thenTheOneWhoJoinedFirstIsOwner() throws NotAllowedException {
+		List<User> joined = this.addMembers(2);
+
+		this.party.remove(this.owner);
+
+		assertTrue(this.party.isOwner(joined.get(0)));
+	}
+
+	// PARTY-7
+	@Test
+	void testGivenOwnerAndTwoMembers_whenOwnerLeaves_thenThePartyStillExists() throws NotAllowedException {
+		this.addMembers(2);
+
+		this.party.remove(this.owner);
+
+		assertFalse(this.party.isEmpty());
+	}
+
+	// PARTY-7
+	@Test
+	void testGivenNewOwner_whenLeaves_thenTheNextOneWhoJoinedIsOwner() throws NotAllowedException {
+		List<User> joined = this.addMembers(2);
+		this.party.remove(this.owner);
+
+		this.party.remove(joined.get(0));
+
+		assertTrue(this.party.isOwner(joined.get(1)));
 	}
 
 	@Test
@@ -122,5 +294,17 @@ class PartyTest {
 		this.party.removeWhenUnlocked(this.newcomer.getCode());
 
 		assertThat(this.party.has(this.newcomer)).isFalse();
+	}
+
+	private List<User> addMembers(int count) throws NotAllowedException {
+		this.party.setMaxUsers(10);
+		List<User> members = new ArrayList<>();
+		for (int index = 0; index < count; index++) {
+			User member = new User("member-" + index, "Member", UserPlatform.WEB);
+			this.party.add(member);
+			members.add(member);
+		}
+
+		return members;
 	}
 }

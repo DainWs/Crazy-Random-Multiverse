@@ -1,7 +1,7 @@
 package com.dainws.games.crm.domain;
 
-import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -12,6 +12,10 @@ import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 
 public class Party {
+	public static final int DEFAULT_MAX_USERS = 4;
+	public static final int MIN_USERS = 2;
+	public static final int MAX_USERS = 10;
+
 	private PartyCode partyCode;
 	private UserCode ownerCode;
 	private GameCode currentGame;
@@ -29,10 +33,10 @@ public class Party {
 		this.ownerCode = partyOwner.getCode();
 		this.currentGame = GameCode.NONE;
 		this.gameMode = gameMode;
-		this.users = new HashMap<>();
+		this.users = new LinkedHashMap<>();
 		this.pendingRemoval = new HashSet<>();
 		this.users.put(partyOwner.getCode(), partyOwner);
-		this.maxUsers = 5;
+		this.maxUsers = DEFAULT_MAX_USERS;
 	}
 
 	public boolean isCurrentGame(GameCode code) {
@@ -51,14 +55,29 @@ public class Party {
 		return this.ownerCode.equals(userCode);
 	}
 
-	public void changeMode(GameMode gameMode) {
+	public void changeMode(GameMode gameMode) throws NotAllowedException {
+		this.ensureUnlocked();
+
 		this.gameMode = gameMode;
 	}
 
-	public void add(User user) throws NotAllowedException {
+	/** PARTY-9 */
+	public void ensureCanStart() throws NotAllowedException {
+		this.ensureUnlocked();
+
+		if (this.users.size() < MIN_USERS) {
+			throw new NotAllowedException(PartyExceptionCode.NOT_ENOUGH_PLAYERS);
+		}
+	}
+
+	private void ensureUnlocked() throws NotAllowedException {
 		if (this.isLocked()) {
 			throw new NotAllowedException(PartyExceptionCode.LOCKED);
 		}
+	}
+
+	public void add(User user) throws NotAllowedException {
+		this.ensureUnlocked();
 
 		if (this.users.size() >= this.maxUsers) {
 			throw new NotAllowedException(PartyExceptionCode.IS_FULL);
@@ -72,9 +91,8 @@ public class Party {
 	}
 
 	public void remove(UserCode userCode) throws NotAllowedException {
-		if (this.isLocked()) {
-			throw new NotAllowedException(PartyExceptionCode.LOCKED);
-		}
+		this.ensureMember(userCode);
+		this.ensureUnlocked();
 
 		this.removeMember(userCode);
 	}
@@ -89,6 +107,12 @@ public class Party {
 			this.pendingRemoval.add(userCode);
 		} else {
 			this.removeMember(userCode);
+		}
+	}
+
+	private void ensureMember(UserCode userCode) throws NotAllowedException {
+		if (!this.has(userCode)) {
+			throw new NotAllowedException(PartyExceptionCode.USER_NOT_IN_PARTY);
 		}
 	}
 
@@ -161,7 +185,14 @@ public class Party {
 		return maxUsers;
 	}
 
-	public void setMaxUsers(int maxUsers) {
+	/** PARTY-2, PARTY-3 */
+	public void setMaxUsers(int maxUsers) throws NotAllowedException {
+		this.ensureUnlocked();
+
+		if (maxUsers < MIN_USERS || maxUsers > MAX_USERS || maxUsers < this.users.size()) {
+			throw new NotAllowedException(PartyExceptionCode.MAX_USERS_OUT_OF_RANGE);
+		}
+
 		this.maxUsers = maxUsers;
 	}
 

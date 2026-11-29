@@ -18,8 +18,10 @@ import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserClient;
 import com.dainws.games.crm.domain.UserCode;
 import com.dainws.games.crm.domain.core.GameMode;
+import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.repositories.UserRepository;
+import com.dainws.games.crm.services.exception.PartyException;
 import com.dainws.games.crm.services.exception.UserException;
 import com.dainws.games.crm.usecase.dto.CreatePartyRequest;
 
@@ -58,7 +60,12 @@ public class UserService {
 		GameMode gameMode = request.getGameMode().getDomainGameMode();
 
 		Party party = new Party(partyOwner, gameMode);
-		party.setMaxUsers(request.getMaxUsers());
+
+		try {
+			party.setMaxUsers(request.getMaxUsers());
+		} catch (NotAllowedException e) {
+			throw new PartyException(e.getCode(), e);
+		}
 
 		return this.partyService.createParty(party);
 	}

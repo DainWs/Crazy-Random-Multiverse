@@ -32,11 +32,13 @@ import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.GameStatusSetter;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
+import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
+import com.dainws.games.crm.services.exception.PartyException;
 import com.dainws.games.crm.services.exception.UserException;
 import com.dainws.games.crm.usecase.dto.CreatePartyRequest;
 
@@ -420,6 +422,41 @@ class UserServiceTest {
 		Party party = this.userService.createParty(owner, request);
 
 		assertThat(party.getMaxUsers()).isEqualTo(MAX_PLAYERS);
+	}
+
+	// PARTY-2
+	@Test
+	void testGivenCreatePartyRequestWithoutMaxUsers_whenCreateParty_thenPartyHasTheDefaultCapacity() {
+		User owner = new User("user-1", "Name", UserPlatform.WEB);
+
+		Party party = this.userService.createParty(owner, new CreatePartyRequest());
+
+		assertEquals(4, party.getMaxUsers());
+	}
+
+	// PARTY-2
+	@ParameterizedTest
+	@ValueSource(ints = { 0, 1, 11 })
+	void testGivenCapacityOutOfRange_whenCreateParty_thenCodeIsMaxUsersOutOfRange(int maxUsers) {
+		User owner = new User("user-1", "Name", UserPlatform.WEB);
+		CreatePartyRequest request = new CreatePartyRequest();
+		request.setMaxUsers(maxUsers);
+
+		PartyException exception = assertThrows(PartyException.class, () -> this.userService.createParty(owner, request));
+
+		assertEquals(PartyExceptionCode.MAX_USERS_OUT_OF_RANGE, exception.getCode());
+	}
+
+	// PARTY-2
+	@Test
+	void testGivenCapacityOutOfRange_whenCreateParty_thenNoPartyIsCreated() {
+		User owner = new User("user-1", "Name", UserPlatform.WEB);
+		CreatePartyRequest request = new CreatePartyRequest();
+		request.setMaxUsers(1);
+
+		assertThrows(PartyException.class, () -> this.userService.createParty(owner, request));
+
+		assertTrue(this.partyRepository.findAll().isEmpty());
 	}
 
 	private User saveUserWithoutSocketSince(Instant since) {
