@@ -38,6 +38,8 @@ const HAND_CARD: Point = { x: 830, y: 1050 };
 const SOLE_HAND_CARD: Point = { x: 960, y: 1050 };
 const EMPTY_OWN_SLOT: Point = { x: 960, y: 774 };
 const EMPTY_TABLE: Point = { x: 1250, y: 450 };
+/** The menu button, a square in the top right corner of the screen (VIEW-60). */
+const MENU_BUTTON: Point = { x: 1877, y: 43 };
 
 /** Where the cards of the left rival of the prepared game of three players are drawn, in a rotated zone. */
 const SIDE_RIVAL_WARRIOR: Point = { x: 691, y: 476 };
@@ -307,6 +309,7 @@ export {
     EMPTY_SIDE_RIVAL_SLOT,
     EMPTY_TABLE,
     EXPANDED_HAND_AREA,
+    MENU_BUTTON,
     SIDE_ZONE_AREA,
     HAND_CARD,
     SOLE_HAND_CARD,

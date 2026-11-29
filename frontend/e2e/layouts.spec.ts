@@ -1,7 +1,7 @@
 import type { Point } from '@/support/board';
 import { LEFT_TOOLTIP_AREA, TOOLTIP_AREA, countFramePixels, frameOf, hasFrameSince, hover, openBoard, sameFrame } from '@/support/board';
 import { expect, test } from '@/support/test';
-import { BOARD_CAMERA_STORAGE_KEY } from '@/core/SettingsSystem';
+import { BOARD_CAMERA_STORAGE_KEY } from '@/core/Constants';
 
 /** Where the cards of the prepared game of ten players are drawn at its initial zoom, with the top-down camera. */
 const TEN_OWN_WARRIOR: Point = { x: 921, y: 861 };

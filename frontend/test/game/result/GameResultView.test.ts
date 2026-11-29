@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GameScene } from '@/scenes/Game';
 import HudSystem from '@/core/HudSystem';
+import KeyboardSystem from '@/core/KeyboardSystem';
 import SettingsSystem from '@/core/SettingsSystem';
 import GameResultView from '@/game/result/GameResultView';
 
@@ -59,6 +60,8 @@ describe('GameResultView', () => {
     HudSystem.show();
     SettingsSystem.closePanel();
     SettingsSystem.closeHelp();
+    SettingsSystem.closeMenu();
+    KeyboardSystem.stop();
   });
 
   it('hides the HUD from the start of the veil', () => {
@@ -89,6 +92,27 @@ describe('GameResultView', () => {
     new GameResultView(scene, {});
 
     expect(SettingsSystem.helpOpen.value).toBe(false);
+  });
+
+  // VIEW-23, UI-36
+  it('does nothing on Escape, so the game under it does not open the menu', () => {
+    KeyboardSystem.start();
+    const gameKeys: string[] = [];
+    KeyboardSystem.pushLayer('GAME', { onKey: (event) => { gameKeys.push(event.code); return 'USED_AND_STOPPED'; } });
+    new GameResultView(scene, {});
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', cancelable: true }));
+
+    expect(gameKeys).toEqual([]);
+  });
+
+  // VIEW-23, UI-36
+  it('closes the menu when the veil starts', () => {
+    SettingsSystem.openMenu();
+
+    new GameResultView(scene, {});
+
+    expect(SettingsSystem.menuOpen.value).toBe(false);
   });
 
   it('shows the HUD again for the next game', () => {

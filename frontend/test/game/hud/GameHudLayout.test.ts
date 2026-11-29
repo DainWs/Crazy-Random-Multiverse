@@ -33,16 +33,6 @@ describe('GameHudLayout', () => {
     expect(layout.menuButtonAnchor()).toEqual({ x: 1000 - Constants.HUD_MARGIN, y: Constants.HUD_MARGIN });
   });
 
-  // VIEW-60
-  it('anchors the help button at the left of the menu button, 12 px apart', () => {
-    expect(layout.helpButtonAnchor(38)).toEqual({ x: 1000 - 24 - 38 - 12, y: Constants.HUD_MARGIN });
-  });
-
-  // VIEW-61
-  it('pads a text so its button is as wide as it is tall', () => {
-    expect(layout.squareButtonPadding(38, 14)).toBe(12);
-  });
-
   // UI-3
   describe('with the camera zoomed', () => {
     const zoomed = new GameHudLayout({ width: 1000, height: 800 }, 2);

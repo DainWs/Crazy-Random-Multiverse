@@ -1,11 +1,10 @@
 import type { Page } from '@playwright/test';
 import type BackendDouble from '@/support/BackendDouble';
-import { openGame, waitForStillFrame } from '@/support/board';
+import { MENU_BUTTON, openGame, waitForStillFrame } from '@/support/board';
 import { createPreparedGame } from '@/support/preparedGame';
 import { expect, test } from '@/support/test';
 
 const ACTION_WAIT_MS = 1000;
-const HELP_BUTTON = { x: 1827, y: 43 };
 const LEGEND_ROWS = 8;
 const RULE_PARAGRAPHS = 6;
 
@@ -32,7 +31,9 @@ test.describe('help in the main menu', () => {
 test.describe('help in the game', () => {
     test.beforeEach(async ({ page, backend }) => {
         await openGame(page, backend, createPreparedGame(2));
-        await page.mouse.click(HELP_BUTTON.x, HELP_BUTTON.y);
+        await page.mouse.click(MENU_BUTTON.x, MENU_BUTTON.y);
+        await page.getByRole('menuitem', { name: 'Ayuda' }).click();
+        await expect(page.getByRole('dialog')).toBeVisible();
     });
 
     test('opens the panel with the legend of the marks', async ({ page }) => {
@@ -123,7 +124,9 @@ test.describe('help in the game', () => {
 test.describe('help with the extra signals', () => {
     test.beforeEach(async ({ page, backend }) => {
         await openGameWithExtraMarks(page, backend);
-        await page.mouse.click(HELP_BUTTON.x, HELP_BUTTON.y);
+        await page.mouse.click(MENU_BUTTON.x, MENU_BUTTON.y);
+        await page.getByRole('menuitem', { name: 'Ayuda' }).click();
+        await expect(page.getByRole('dialog')).toBeVisible();
     });
 
     test('shows the signal of each mark', async ({ page }) => {

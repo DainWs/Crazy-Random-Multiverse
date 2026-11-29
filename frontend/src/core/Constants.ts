@@ -133,8 +133,11 @@ export const HUD_BUTTON_GAP = 16;
 /** Padding in pixels around the text of a HUD button. */
 export const HUD_BUTTON_PADDING = { x: 12, y: 6 };
 
-/** Distance in pixels between the menu button and the help button, which is at its left until the game menu exists (VIEW-60). */
-export const HUD_CORNER_BUTTONS_GAP = 12;
+/** Where the browser keeps the camera: the preference stays on that device and is not sent anywhere (UI-27). */
+export const BOARD_CAMERA_STORAGE_KEY = 'crm.settings.boardCamera';
+
+/** Milliseconds an option of the game menu waits, shown chosen, before the menu does what it says (VIEW-60). */
+export const MENU_CHOICE_WAIT_MS = 400;
 
 /** Key of the texture of the gold background, what is seen around the table of the default look (VIEW-68, FX-10). */
 export const SURROUNDINGS_GOLD_TEXTURE_KEY = 'surroundings-gold';

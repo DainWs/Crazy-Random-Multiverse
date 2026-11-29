@@ -218,6 +218,7 @@ describe('GameHudView', () => {
     hud.destroy();
     SettingsSystem.closePanel();
     SettingsSystem.closeHelp();
+    SettingsSystem.closeMenu();
     KeyboardSystem.stop();
   });
 
@@ -234,25 +235,59 @@ describe('GameHudView', () => {
     });
   });
 
-  // VIEW-60
-  describe('corner buttons', () => {
+  // VIEW-60, UI-36
+  describe('menu button', () => {
     const menuButton = () => shapes[1];
-    const helpButton = () => texts[5];
 
-    it('opens the settings screen with the gear', () => {
+    it('opens the menu with the gear', () => {
       menuButton().click();
 
-      expect(SettingsSystem.panelOpen.value).toBe(true);
+      expect(SettingsSystem.menuOpen.value).toBe(true);
     });
 
-    it('opens the help panel with the help button', () => {
-      helpButton().click();
+    it('does not open the settings screen with the gear', () => {
+      menuButton().click();
 
-      expect(SettingsSystem.helpOpen.value).toBe(true);
+      expect(SettingsSystem.panelOpen.value).toBe(false);
+    });
+  });
+
+  // UI-36
+  describe('menu key', () => {
+    it('opens the menu on Escape', () => {
+      press('Escape');
+
+      expect(SettingsSystem.menuOpen.value).toBe(true);
     });
 
-    it('shows the question mark on the help button', () => {
-      expect(helpButton().text).toBe('?');
+    it('opens the menu on Escape for a spectator', () => {
+      store.spectator = true;
+      hud.refresh(false);
+
+      press('Escape');
+
+      expect(SettingsSystem.menuOpen.value).toBe(true);
+    });
+
+    it('stops Escape, so nothing under the game receives it', () => {
+      expect(press('Escape').defaultPrevented).toBe(true);
+    });
+
+    it('does not open the menu under the confirmation dialog', () => {
+      hud.refresh(true);
+      surrenderButton().click();
+
+      press('Escape');
+
+      expect(SettingsSystem.menuOpen.value).toBe(false);
+    });
+
+    it('does not open the menu under a notice', () => {
+      KeyboardSystem.pushLayer('CONNECTION_NOTICE', { onKey: () => 'NOT_USED' });
+
+      press('Escape');
+
+      expect(SettingsSystem.menuOpen.value).toBe(false);
     });
   });
 

@@ -40,7 +40,6 @@ class GameHudView {
     private readonly leaveButton: ButtonPart;
     private readonly spectatorLabel: TextPart;
     private readonly menuButton: MenuButtonPart;
-    private readonly helpButton: ButtonPart;
     private confirmDialog: Phaser.GameObjects.Container | null = null;
     private dialogButtons = new Map<DialogButton, ButtonPart>();
     private dialogActions = new Map<DialogButton, () => void>();
@@ -101,18 +100,10 @@ class GameHudView {
 
         const buttonSide = this.passTurnButton.layer.height;
         this.menuButton = HudSystem.getMenuButton(scene, buttonSide);
-        this.menuButton.layer.on('pointerup', () => SettingsSystem.togglePanel());
-        this.helpButton = this.createHudButton(
-            'NEUTRAL',
-            this.layout.helpButtonAnchor(buttonSide),
-            getText('ui.help.button'),
-            () => SettingsSystem.toggleHelp()
-        );
-        this.helpButton.layer.setOrigin(1, 0);
-        this.makeSquare(this.helpButton, buttonSide);
+        this.menuButton.layer.on('pointerup', () => SettingsSystem.openMenu());
 
         for (const element of [
-            this.turnPanel, this.turnText, this.passTurnButton, this.surrenderButton, this.spectatorLabel, this.menuButton, this.helpButton
+            this.turnPanel, this.turnText, this.passTurnButton, this.surrenderButton, this.spectatorLabel, this.menuButton
         ]) {
             element.setScrollFactor(0);
             scene.getLayer('HUD').add(element.container);
@@ -171,7 +162,6 @@ class GameHudView {
         const surrenderPosition = this.layout.surrenderButtonAnchor();
         const spectatorLabelPosition = this.layout.spectatorLabelAnchor(this.leaveButton.layer.height);
         const menuButtonPosition = this.layout.menuButtonAnchor();
-        const helpButtonPosition = this.layout.helpButtonAnchor(this.passTurnButton.layer.height);
 
         this.turnPanel.container.setScale(scale).setPosition(turnPosition.x, turnPosition.y);
         this.turnText.container.setScale(scale).setPosition(turnPosition.x, turnPosition.y);
@@ -179,7 +169,6 @@ class GameHudView {
         this.surrenderButton.container.setScale(scale).setPosition(surrenderPosition.x, surrenderPosition.y);
         this.leaveButton.container.setScale(scale).setPosition(passTurnPosition.x, passTurnPosition.y);
         this.menuButton.container.setScale(scale).setPosition(menuButtonPosition.x, menuButtonPosition.y);
-        this.helpButton.container.setScale(scale).setPosition(helpButtonPosition.x, helpButtonPosition.y);
         this.spectatorLabel.container.setScale(scale).setPosition(spectatorLabelPosition.x, spectatorLabelPosition.y);
         this.applyDialogZoom();
     }
@@ -220,7 +209,6 @@ class GameHudView {
         this.leaveButton.destroy();
         this.spectatorLabel.destroy();
         this.menuButton.destroy();
-        this.helpButton.destroy();
     }
 
     /** The pulse depends only on the clock of the scene, so it goes on in phase after the pointer leaves the button (VIEW-38). */
@@ -273,14 +261,20 @@ class GameHudView {
         return isOwnTurn ? getText('ui.game.your_turn') : `${getText('ui.game.turn_of')} ${playerWithTurn.name}`;
     }
 
-    /** The game layer of the keyboard: Space ends the turn as the button does (UI-32). Holding it down does not repeat it. */
+    /** The game layer of the keyboard: Space ends the turn as the button does, holding it down does not repeat it, and Escape opens
+     * the menu, which a spectator uses too (UI-32, UI-36). */
     private onGameKey(event: KeyboardEvent): KeyAnswer {
         const isEndTurn = KeyboardSystem.matches(event, 'END_TURN');
+        const isEscape = KeyboardSystem.matches(event, 'ESCAPE');
         if (isEndTurn && !event.repeat && !this.spectator) {
             this.whenEnabled(this.callbacks.onPassTurn);
         }
 
-        return isEndTurn ? 'USED_AND_STOPPED' : 'NOT_USED';
+        if (isEscape) {
+            SettingsSystem.openMenu();
+        }
+
+        return isEndTurn || isEscape ? 'USED_AND_STOPPED' : 'NOT_USED';
     }
 
     /** The confirmation dialog takes the keys that move its focus, press a button and decline, and stops every other key (UI-32). */
@@ -314,14 +308,6 @@ class GameHudView {
         if (this.enabled) {
             onClick();
         }
-    }
-
-    /** A button of one character is as wide as it is tall: the padding at its sides takes what the text leaves (VIEW-61). */
-    private makeSquare(button: ButtonPart, side: number) {
-        const textWidth = button.layer.width - 2 * Constants.HUD_BUTTON_PADDING.x;
-        const padding = this.layout.squareButtonPadding(side, textWidth);
-
-        button.layer.setPadding({ left: padding, right: padding, top: Constants.HUD_BUTTON_PADDING.y, bottom: Constants.HUD_BUTTON_PADDING.y });
     }
 
     private createLabel(position: Point2D, text: string): TextPart {

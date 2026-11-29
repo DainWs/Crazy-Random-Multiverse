@@ -15,6 +15,7 @@ import ConnectionNotice from '@/views/ConnectionNotice.vue';
 import SettingsButton from '@/views/SettingsButton.vue';
 import SettingsPanel from '@/views/SettingsPanel.vue';
 import HelpPanel from '@/views/HelpPanel.vue';
+import GameMenu from '@/views/GameMenu.vue';
 
 const config: Phaser.Types.Core.GameConfig = {
     type: AUTO,
@@ -69,6 +70,7 @@ defineExpose({ scene, game });
         <SettingsPanel />
     </template>
     <SettingsButton v-if="screen === 'MAIN_MENU'" />
+    <GameMenu v-if="screen === 'GAME'" />
     <HelpPanel v-if="screen === 'GAME'" />
 </template>
 
@@ -81,6 +83,7 @@ defineExpose({ scene, game });
     --veil-background: rgba(0, 0, 0, 0.7);
     --button-background: #34495e;
     --button-hover-background: #46627f;
+    --menu-chosen-color: #f1c40f;
     --ui-font: 'Atkinson Hyperlegible', sans-serif;
 }
 

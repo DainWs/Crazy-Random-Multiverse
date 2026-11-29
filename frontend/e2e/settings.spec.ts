@@ -1,9 +1,8 @@
-import { openGame, waitForStillFrame } from '@/support/board';
+import { MENU_BUTTON, openGame, waitForStillFrame } from '@/support/board';
 import { createPreparedGame } from '@/support/preparedGame';
 import { expect, test } from '@/support/test';
 
 const ACTION_WAIT_MS = 1000;
-const GEAR_BUTTON = { x: 1877, y: 43 };
 
 // UI-33
 test.describe('settings in the main menu', () => {
@@ -64,7 +63,9 @@ test.describe('settings in the main menu', () => {
 test.describe('settings in the game', () => {
     test.beforeEach(async ({ page, backend }) => {
         await openGame(page, backend, createPreparedGame(2));
-        await page.mouse.click(GEAR_BUTTON.x, GEAR_BUTTON.y);
+        await page.mouse.click(MENU_BUTTON.x, MENU_BUTTON.y);
+        await page.getByRole('menuitem', { name: 'Ajustes' }).click();
+        await expect(page.getByRole('dialog')).toBeVisible();
     });
 
     test('does not end the turn with Space while it is open', async ({ page, backend }) => {

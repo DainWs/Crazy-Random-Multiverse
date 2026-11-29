@@ -81,6 +81,7 @@ class GameResultView {
         HudSystem.hide();
         SettingsSystem.closePanel();
         SettingsSystem.closeHelp();
+        SettingsSystem.closeMenu();
     }
 
     /** The veil fades in over the board, then the panel with its texts, and the countdown starts when the panel is in (VIEW-23). */

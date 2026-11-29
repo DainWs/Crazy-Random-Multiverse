@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import EffectSettings from '@/core/EffectSettings';
 import KeyboardSystem from '@/core/KeyboardSystem';
-import SettingsSystem, { BOARD_CAMERA_STORAGE_KEY, DEFAULT_BOARD_CAMERA } from '@/core/SettingsSystem';
+import * as Constants from '@/core/Constants';
+import SettingsSystem, { DEFAULT_BOARD_CAMERA } from '@/core/SettingsSystem';
 
 const session = vi.hoisted(() => ({ screen: 'GAME' as string | undefined }));
 
@@ -23,6 +25,7 @@ describe('SettingsSystem', () => {
   beforeEach(() => {
     SettingsSystem.closePanel();
     SettingsSystem.closeHelp();
+    SettingsSystem.closeMenu();
     window.localStorage.clear();
     session.screen = 'GAME';
     KeyboardSystem.start();
@@ -30,6 +33,8 @@ describe('SettingsSystem', () => {
 
   afterEach(() => {
     KeyboardSystem.stop();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   // UI-32, UI-33, UI-34
@@ -156,6 +161,188 @@ describe('SettingsSystem', () => {
     });
   });
 
+  // UI-36, VIEW-60
+  describe('the game menu', () => {
+    const press = (code: string, shiftKey = false) =>
+      window.dispatchEvent(new KeyboardEvent('keydown', { code, shiftKey, cancelable: true }));
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      SettingsSystem.openMenu();
+    });
+
+    it('opens with "Reanudar" selected', () => {
+      expect(SettingsSystem.menuSelection.value).toBe('RESUME');
+    });
+
+    it('pushes its layer when it opens', () => {
+      expect(KeyboardSystem.hasLayer('MENU')).toBe(true);
+    });
+
+    it('removes its layer when it closes', () => {
+      SettingsSystem.closeMenu();
+
+      expect(KeyboardSystem.hasLayer('MENU')).toBe(false);
+    });
+
+    it('closes the settings screen when it opens', () => {
+      SettingsSystem.closeMenu();
+      SettingsSystem.openPanel();
+
+      SettingsSystem.openMenu();
+
+      expect([SettingsSystem.panelOpen.value, SettingsSystem.menuOpen.value]).toEqual([false, true]);
+    });
+
+    it('counts as a panel open', () => {
+      expect(SettingsSystem.anyPanelOpen.value).toBe(true);
+    });
+
+    it.each([
+      { code: 'Tab', shiftKey: false, expected: 'SETTINGS' },
+      { code: 'ArrowDown', shiftKey: false, expected: 'SETTINGS' },
+      { code: 'Tab', shiftKey: true, expected: 'HELP' },
+      { code: 'ArrowUp', shiftKey: false, expected: 'HELP' }
+    ])('moves the selection to $expected on $code (shift $shiftKey)', ({ code, shiftKey, expected }) => {
+      press(code, shiftKey);
+
+      expect(SettingsSystem.menuSelection.value).toBe(expected);
+    });
+
+    it('goes round from the last option to the first', () => {
+      press('Tab');
+      press('Tab');
+
+      press('Tab');
+
+      expect(SettingsSystem.menuSelection.value).toBe('RESUME');
+    });
+
+    it('selects the option under the pointer', () => {
+      SettingsSystem.selectMenuOption('HELP');
+
+      expect(SettingsSystem.menuSelection.value).toBe('HELP');
+    });
+
+    it('closes on Escape at once', () => {
+      press('Escape');
+
+      expect(SettingsSystem.menuOpen.value).toBe(false);
+    });
+
+    it('closes on Escape while an option waits', () => {
+      press('Enter');
+
+      press('Escape');
+
+      expect(SettingsSystem.menuOpen.value).toBe(false);
+    });
+
+    it('does not act after Escape closed it during the wait', () => {
+      SettingsSystem.selectMenuOption('HELP');
+      press('Enter');
+      press('Escape');
+
+      vi.advanceTimersByTime(Constants.MENU_CHOICE_WAIT_MS);
+
+      expect(SettingsSystem.helpOpen.value).toBe(false);
+    });
+
+    it('stops a key it does not use', () => {
+      const event = new KeyboardEvent('keydown', { code: 'Space', cancelable: true });
+      const reachedGame = vi.fn(() => 'USED_AND_STOPPED' as const);
+      KeyboardSystem.pushLayer('GAME', { onKey: reachedGame });
+      SettingsSystem.openMenu();
+
+      window.dispatchEvent(event);
+
+      expect(reachedGame).not.toHaveBeenCalled();
+    });
+
+    it('shows the chosen option while it waits', () => {
+      SettingsSystem.selectMenuOption('SETTINGS');
+
+      press('Enter');
+
+      expect(SettingsSystem.menuChoice.value).toBe('SETTINGS');
+    });
+
+    it('stays open during the wait', () => {
+      press('Enter');
+
+      vi.advanceTimersByTime(Constants.MENU_CHOICE_WAIT_MS - 1);
+
+      expect(SettingsSystem.menuOpen.value).toBe(true);
+    });
+
+    it('does not change the selection during the wait', () => {
+      press('Enter');
+
+      press('Tab');
+
+      expect(SettingsSystem.menuSelection.value).toBe('RESUME');
+    });
+
+    it('does not choose another option during the wait', () => {
+      SettingsSystem.chooseMenuOption('SETTINGS');
+
+      SettingsSystem.chooseMenuOption('HELP');
+
+      expect(SettingsSystem.menuChoice.value).toBe('SETTINGS');
+    });
+
+    it('closes after the wait on "Reanudar"', () => {
+      press('Enter');
+
+      vi.advanceTimersByTime(Constants.MENU_CHOICE_WAIT_MS);
+
+      expect([SettingsSystem.menuOpen.value, SettingsSystem.anyPanelOpen.value]).toEqual([false, false]);
+    });
+
+    it('opens the settings screen after the wait on "Ajustes"', () => {
+      SettingsSystem.chooseMenuOption('SETTINGS');
+
+      vi.advanceTimersByTime(Constants.MENU_CHOICE_WAIT_MS);
+
+      expect([SettingsSystem.menuOpen.value, SettingsSystem.panelOpen.value]).toEqual([false, true]);
+    });
+
+    it('opens the help panel after the wait on "Ayuda"', () => {
+      SettingsSystem.chooseMenuOption('HELP');
+
+      vi.advanceTimersByTime(Constants.MENU_CHOICE_WAIT_MS);
+
+      expect([SettingsSystem.menuOpen.value, SettingsSystem.helpOpen.value]).toEqual([false, true]);
+    });
+
+    it('acts at once without the effects', () => {
+      vi.spyOn(EffectSettings, 'plays').mockReturnValue(false);
+
+      SettingsSystem.chooseMenuOption('HELP');
+      vi.advanceTimersByTime(0);
+
+      expect(SettingsSystem.helpOpen.value).toBe(true);
+    });
+
+    it('opens again with "Reanudar" selected and nothing chosen', () => {
+      SettingsSystem.chooseMenuOption('HELP');
+      SettingsSystem.closeMenu();
+
+      SettingsSystem.openMenu();
+
+      expect([SettingsSystem.menuSelection.value, SettingsSystem.menuChoice.value]).toEqual(['RESUME', undefined]);
+    });
+
+    it('closes the help panel to the game, not to the menu', () => {
+      SettingsSystem.chooseMenuOption('HELP');
+      vi.advanceTimersByTime(Constants.MENU_CHOICE_WAIT_MS);
+
+      SettingsSystem.closeHelp();
+
+      expect(SettingsSystem.menuOpen.value).toBe(false);
+    });
+  });
+
   // VIEW-57
   describe('the camera of the board', () => {
     it('starts with the default camera when none was kept', async () => {
@@ -165,7 +352,7 @@ describe('SettingsSystem', () => {
     });
 
     it('reads a kept choice that is not a camera as the default one', async () => {
-      window.localStorage.setItem(BOARD_CAMERA_STORAGE_KEY, 'FISHEYE');
+      window.localStorage.setItem(Constants.BOARD_CAMERA_STORAGE_KEY, 'FISHEYE');
 
       const settings = await loadSettings();
 
