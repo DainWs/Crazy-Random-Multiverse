@@ -10,6 +10,7 @@ Phased work plan. One phase per session. Mark bullets `- [x]` in the same commit
 
 Started at: `ec61b786`
 Review 1: changes requested at `004c98dd`
+Review 2: approved with observations at `860afd85`
 
 
 The backend of users and parties, which the screens of Phase 12.3 need. Split from Phase 12 by the product owner on 2026-11-29.
@@ -114,7 +115,7 @@ Not tied to a phase.
 - [x] Mark `VIEW-9` as **[Post-MVP]** and add sounds and cursor animations to `SCOPE-4`
 - [x] State in `PARTY-5` that the party screen shows its code to be copied, and that its format is up to the server
 - [x] State in `docs/specs/interface.md` that the party list is loaded when its screen opens and with a refresh button (`PARTY-4`)
-- [x] State in `UI-13` that the interface does not offer renaming inside a party, although the server accepts it (`USER-3`)
+- [x] State in `UI-13` that the interface does not offer renaming inside a party, although the server accepts it (`USER-3`). Since 2026-11-29 the server rejects it too, with `exception.user.in_party` (Phase 12.1)
 - [x] State in `SPEC-3` and `UI-8` that a spectator has a leave button, as an exception to the disabled interaction, and stops receiving the events of the game after leaving
 - [x] State in `docs/specs/interface.md` that surrendering asks for confirmation (`ELIM-2`)
 - [x] State in `USER-4` that spaces are trimmed before validating the length, and in `USER-2` that the default name follows `USER-4`
