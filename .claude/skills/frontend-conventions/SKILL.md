@@ -262,7 +262,7 @@ Interface
         │   │   ├── Buttons
         │   │   │   ├── End turn and surrender (VIEW-43)
         │   │   │   ├── Leave, of a spectator (UI-8)
-        │   │   │   ├── Help (VIEW-60), until Phase 12
+        │   │   │   ├── Help (VIEW-60), until Phase 12.2
         │   │   │   └── Game menu (VIEW-60), single
         │   │   ├── Label of a spectator (VIEW-28), single
         │   │   ├── Round and turn (VIEW-44), single
