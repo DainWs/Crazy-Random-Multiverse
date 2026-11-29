@@ -1,8 +1,10 @@
+import type { KeyAnswer } from "@/core/KeyboardSystem";
 import type { GameScene } from "@/scenes/Game";
 import type CardView from "@/game/cards/CardView";
 import { dispatchAction } from "@/core/interactions/CardInteractionDispatcher";
 import { getTopGameObjectAtCursor } from "@/core/interactions/InteractiveObjectManager";
 import EffectSettings from "@/core/EffectSettings";
+import KeyboardSystem from "@/core/KeyboardSystem";
 import CardAnimator from "@/core/visual_effects/CardAnimator";
 import CombatantView from "@/game/cards/CombatantView";
 import EquipmentView from "@/game/cards/EquipmentView";
@@ -17,12 +19,17 @@ class CardDragAndDropManager {
   private sourceGameObject: SourceGameObject | undefined;
   private sourceGameObjectIndex: number | undefined;
   private targetGameObject: TargetGameObject | undefined;
+  private equipmentTarget: ZoneSlotView | undefined;
+  private cancelled = false;
 
   // On grab card
 
   public onGrabCard(scene: GameScene, card: CardView) {
     if (!card.canBeClicked()) return false;
     scene.tweens.killTweensOf(card);
+
+    this.cancelled = false;
+    KeyboardSystem.pushLayer("DRAG", { onKey: (event) => this.onDragKey(event, scene, card), blocking: false });
 
     scene.input.manager.canvas.style.cursor = "grabbing";
     CardAnimator.playAnimation(scene, card, 'startDrag');
@@ -60,7 +67,7 @@ class CardDragAndDropManager {
   // Drag enter
 
   public onDragEnter(_: GameScene, cardView: CardView, targetGameObject: TargetGameObject) {
-    if (!targetGameObject) return false;
+    if (!targetGameObject || this.cancelled) return false;
     if (targetGameObject === this.sourceGameObject) return false;
 
     if (cardView instanceof CombatantView && targetGameObject instanceof ZoneSlotView) {
@@ -83,6 +90,7 @@ class CardDragAndDropManager {
   private onEquipmentDragEnter(equipmentView: EquipmentView, targetGameObject: ZoneSlotView) {
     const canEquip = targetGameObject.canReceive(equipmentView.card);
     if (canEquip) {
+      this.equipmentTarget = targetGameObject;
       targetGameObject.applyAnimation('highlight_as_target');
     }
   }
@@ -100,13 +108,14 @@ class CardDragAndDropManager {
 
   public onDragLeave(_1: GameScene, cardView: CardView, targetGameObject: TargetGameObject) {
     // The mark of the source slot stays while the card is dragged only in the accessible mode (VIEW-32)
-    if (EffectSettings.accessibleModeIsOn() && targetGameObject === this.sourceGameObject) return;
+    if (this.cancelled || (EffectSettings.accessibleModeIsOn() && targetGameObject === this.sourceGameObject)) return;
 
     if (cardView instanceof CombatantView && targetGameObject instanceof ZoneSlotView) {
       this.onZoneSlotDragLeave(cardView, targetGameObject);
     }
 
     if (cardView instanceof EquipmentView && targetGameObject instanceof ZoneSlotView) {
+      this.equipmentTarget = undefined;
       targetGameObject.applyAnimation('unhighlight');
     }
   }
@@ -123,7 +132,7 @@ class CardDragAndDropManager {
   // On drag
 
   public onDragCard(scene: GameScene, draggedCardView: CardView, _dragX: number, _dragY: number) {
-    if (this.targetGameObject) return;
+    if (this.targetGameObject || this.cancelled) return;
     scene.tweens.killTweensOf(draggedCardView);
     draggedCardView.setScale(0.7);
     draggedCardView.setAngle(0);
@@ -135,6 +144,8 @@ class CardDragAndDropManager {
   // On drop
 
   public onDropCard(scene: GameScene, droppedCard: CardView, targetGameObject: TargetGameObject | undefined) {
+    if (this.cancelled) return false;
+
     if (!targetGameObject) {
       targetGameObject = getTopGameObjectAtCursor(scene, "ZoneSlotView") as TargetGameObject;
     }
@@ -150,6 +161,36 @@ class CardDragAndDropManager {
   // On drag end
 
   public onDragEnd(scene: GameScene, card: CardView) {
+    if (!this.cancelled) {
+      this.finishDrag(scene, card);
+    }
+  }
+
+  // Escape cancels the drag as a drop where nothing is allowed, and the release of the button that follows does nothing (VIEW-32)
+
+  private onDragKey(event: KeyboardEvent, scene: GameScene, card: CardView): KeyAnswer {
+    const isCancel = KeyboardSystem.matches(event, 'ESCAPE');
+    if (isCancel) {
+      this.cancelDrag(scene, card);
+    }
+
+    return isCancel ? 'USED_AND_PASSED' : 'NOT_USED';
+  }
+
+  private cancelDrag(scene: GameScene, card: CardView) {
+    this.successfullyDropped = false;
+    if (this.targetGameObject instanceof ZoneSlotView) {
+      this.targetGameObject.stopPreviewingCard();
+      this.targetGameObject.applyAnimation('unhighlight');
+    }
+    this.equipmentTarget?.applyAnimation('unhighlight');
+    this.finishDrag(scene, card);
+    this.cancelled = true;
+  }
+
+  private finishDrag(scene: GameScene, card: CardView) {
+    KeyboardSystem.removeLayer("DRAG");
+    this.equipmentTarget = undefined;
     scene.input.manager.canvas.style.cursor = "grab";
 
     if (this.sourceGameObject && !this.successfullyDropped) {

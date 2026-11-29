@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AttackTargetingPerspective from '@/game/perspectives/AttackTargetingPerspective';
 import * as Constants from '@/core/Constants';
+import KeyboardSystem from '@/core/KeyboardSystem';
 import type ZoneSlotView from '@/game/zone/ZoneSlotView';
 import type { GameScene } from '@/scenes/Game';
 
@@ -25,7 +26,7 @@ vi.mock('@/core/StoreSystem', () => ({ default: { getPlayer: () => ({ code: 'p-1
 describe('AttackTargetingPerspective', () => {
   const onCancel = vi.fn();
   const restoreBoardOrder = vi.fn();
-  const input = { on: vi.fn(), off: vi.fn(), keyboard: { on: vi.fn(), off: vi.fn() } };
+  const input = { on: vi.fn(), off: vi.fn() };
   const events = { once: vi.fn(), off: vi.fn() };
   const scene = { input, events, restoreBoardOrder } as unknown as GameScene;
 
@@ -46,7 +47,19 @@ describe('AttackTargetingPerspective', () => {
     lifts.length = 0;
     sourceSlot = createSlot(true);
     perspective = new AttackTargetingPerspective(scene, sourceSlot, onCancel);
+    KeyboardSystem.start();
   });
+
+  afterEach(() => {
+    KeyboardSystem.stop();
+  });
+
+  function press(code: string): KeyboardEvent {
+    const event = new KeyboardEvent('keydown', { code, cancelable: true });
+    window.dispatchEvent(event);
+
+    return event;
+  }
 
   describe('enter', () => {
     it('lifts the attacker to 112% with its shadow', () => {
@@ -61,6 +74,35 @@ describe('AttackTargetingPerspective', () => {
       perspective.enter();
 
       expect(liftOf(sourceSlot).frame).not.toHaveBeenCalled();
+    });
+  });
+
+  // UI-36
+  describe('Escape', () => {
+    let gameKeys: string[];
+
+    beforeEach(() => {
+      gameKeys = [];
+      KeyboardSystem.pushLayer('GAME', { onKey: (event) => { gameKeys.push(event.code); return 'USED_AND_STOPPED'; } });
+      perspective.enter();
+    });
+
+    it('cancels the selection', () => {
+      press('Escape');
+
+      expect(onCancel).toHaveBeenCalledTimes(1);
+    });
+
+    it('stops the key, so the menu does not open', () => {
+      press('Escape');
+
+      expect(gameKeys).toEqual([]);
+    });
+
+    it('lets the other keys go to the game', () => {
+      press('Space');
+
+      expect(gameKeys).toEqual(['Space']);
     });
   });
 
@@ -174,7 +216,7 @@ describe('AttackTargetingPerspective', () => {
       perspective.commit(createSlot(false));
 
       expect(input.off).toHaveBeenCalledWith('pointerdown', expect.any(Function));
-      expect(input.keyboard.off).toHaveBeenCalledWith('keydown-ESC', expect.any(Function));
+      expect(KeyboardSystem.hasLayer('ATTACK')).toBe(false);
     });
 
     it('keeps the target lifted when the pointer leaves it', () => {

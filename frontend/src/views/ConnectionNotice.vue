@@ -1,14 +1,30 @@
 <script setup lang="ts">
+import { onUnmounted, ref, watch } from 'vue';
+import KeyboardSystem from '@/core/KeyboardSystem';
 import SessionSystem from '@/core/SessionSystem';
-import { createFocusTrapRef } from '@/views/FocusTrap';
 import { getText } from '@/core/Texts';
 
 const noticeKey = SessionSystem.connectionNoticeKey;
-const trapFocus = createFocusTrapRef();
+const element = ref<HTMLElement | null>(null);
+
+watch(
+    () => Boolean(noticeKey.value),
+    (isOpen) => {
+        if (isOpen) {
+            KeyboardSystem.pushLayer('CONNECTION_NOTICE', { onKey: () => 'NOT_USED' });
+            KeyboardSystem.focusInto('CONNECTION_NOTICE', element.value!);
+        } else {
+            KeyboardSystem.removeLayer('CONNECTION_NOTICE');
+        }
+    },
+    { flush: 'post', immediate: true }
+);
+
+onUnmounted(() => KeyboardSystem.removeLayer('CONNECTION_NOTICE'));
 </script>
 
 <template>
-    <div v-if="noticeKey" :ref="trapFocus" class="connection-notice" role="alert">
+    <div v-if="noticeKey" ref="element" class="connection-notice" role="alert">
         <p class="connection-notice__panel">{{ getText(noticeKey) }}</p>
     </div>
 </template>

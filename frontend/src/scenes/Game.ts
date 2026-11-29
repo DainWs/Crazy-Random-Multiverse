@@ -23,6 +23,7 @@ import HudSystem from '@/core/HudSystem';
 import CameraSystem from '@/core/CameraSystem';
 import type { BoardCamera } from '@/core/SettingsSystem';
 import { watch } from 'vue';
+import KeyboardSystem from '@/core/KeyboardSystem';
 import SettingsSystem from '@/core/SettingsSystem';
 import { useBoardCamera } from '@/core/cameras/BoardCameraStrategyDispatcher';
 import ScenerySystem from '@/core/ScenerySystem';
@@ -340,10 +341,11 @@ class GameScene extends Scene {
         }
     }
 
-    /** Their listeners of the scene and of the keyboard are taken off when the game ends, so the next one starts with none left. */
+    /** Their listeners of the scene and their layers of the keyboard are taken off when the game ends, so the next one starts with none left. */
     private destroyHudAndResult() {
         this.resultView?.destroy();
         this.hudView.destroy();
+        KeyboardSystem.removeLayer('DRAG');
     }
 
     /** Shows the result over the board, or updates it when the winner arrives (WIN-4). */

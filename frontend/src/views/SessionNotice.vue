@@ -1,14 +1,30 @@
 <script setup lang="ts">
+import { onUnmounted, ref, watch } from 'vue';
+import KeyboardSystem from '@/core/KeyboardSystem';
 import SessionSystem from '@/core/SessionSystem';
-import { createFocusTrapRef } from '@/views/FocusTrap';
 import { getText } from '@/core/Texts';
 
 const notice = SessionSystem.notice;
-const trapFocus = createFocusTrapRef();
+const element = ref<HTMLElement | null>(null);
+
+watch(
+    () => Boolean(notice.value),
+    (isOpen) => {
+        if (isOpen) {
+            KeyboardSystem.pushLayer('SESSION_NOTICE', { onKey: () => 'NOT_USED' });
+            KeyboardSystem.focusInto('SESSION_NOTICE', element.value!);
+        } else {
+            KeyboardSystem.removeLayer('SESSION_NOTICE');
+        }
+    },
+    { flush: 'post', immediate: true }
+);
+
+onUnmounted(() => KeyboardSystem.removeLayer('SESSION_NOTICE'));
 </script>
 
 <template>
-    <p v-if="notice" :ref="trapFocus" class="notice" role="alert">
+    <p v-if="notice" ref="element" class="notice" role="alert">
         <span>{{ getText(notice.key) }}</span>
         <button type="button" @click="SessionSystem.dismissNotice()">{{ getText('ui.notice.dismiss') }}</button>
     </p>

@@ -2,7 +2,8 @@ import type Player from '@/domain/Player';
 import type { Point2D, Size2D } from '@/domain/Geometry';
 import type { GameScene } from '@/scenes/Game';
 import GameHudLayout from '@/game/hud/GameHudLayout';
-import SessionSystem from '@/core/SessionSystem';
+import type { KeyAnswer, KeyName } from '@/core/KeyboardSystem';
+import KeyboardSystem from '@/core/KeyboardSystem';
 import SettingsSystem from '@/core/SettingsSystem';
 import StoreSystem from '@/core/StoreSystem';
 import { getText } from '@/core/Texts';
@@ -18,9 +19,7 @@ import { pulseWave } from '@/core/visual_effects/ReadyMarkPulse';
 type DialogButton = 'YES' | 'NO';
 
 /** The keys that move the focus between the buttons of the confirmation dialog (UI-32). */
-const DIALOG_FOCUS_KEYS = new Set(['Tab', 'ArrowLeft', 'ArrowRight']);
-const DIALOG_PRESS_KEYS = new Set(['Enter', 'NumpadEnter']);
-const DIALOG_CANCEL_KEY = 'Escape';
+const DIALOG_FOCUS_KEYS: readonly KeyName[] = ['FOCUS_NEXT', 'FOCUS_PREVIOUS', 'ARROW_PREVIOUS', 'ARROW_NEXT'];
 
 type HudCallbacks = {
     onPassTurn: () => void;
@@ -47,7 +46,6 @@ class GameHudView {
     private dialogActions = new Map<DialogButton, () => void>();
     private focusFrame: FocusFramePart | null = null;
     private focusedButton: DialogButton = 'NO';
-    private readonly handledKeys = new WeakSet<KeyboardEvent>();
     private stopListening: () => void = () => undefined;
     private enabled = false;
     private endTurnHovered = false;
@@ -123,7 +121,7 @@ class GameHudView {
         scene.getLayer('HUD').add(this.leaveButton.container);
         this.applyZoom();
         this.listenToPreRender();
-        this.scene.input.keyboard?.on('keydown', this.onKeyDown, this);
+        KeyboardSystem.pushLayer('GAME', { onKey: this.onGameKey.bind(this) });
     }
 
     private createLayout(zoom: number): GameHudLayout {
@@ -213,7 +211,7 @@ class GameHudView {
 
     public destroy() {
         this.stopListening();
-        this.scene.input.keyboard?.off('keydown', this.onKeyDown, this);
+        KeyboardSystem.removeLayer('GAME');
         this.closeConfirmDialog();
         this.turnPanel.destroy();
         this.turnText.destroy();
@@ -275,42 +273,32 @@ class GameHudView {
         return isOwnTurn ? getText('ui.game.your_turn') : `${getText('ui.game.turn_of')} ${playerWithTurn.name}`;
     }
 
-    /** The keys of the HUD: Space ends the turn, and the dialog takes every key while it is open (UI-32). Phaser can deliver
-     * the same event of the browser more than once, so each one is handled once (`docs/guides/phaser4-troubleshooting.md`). */
-    private onKeyDown(event: KeyboardEvent) {
-        if (this.handledKeys.has(event)) {
-            return;
+    /** The game layer of the keyboard: Space ends the turn as the button does (UI-32). Holding it down does not repeat it. */
+    private onGameKey(event: KeyboardEvent): KeyAnswer {
+        const isEndTurn = KeyboardSystem.matches(event, 'END_TURN');
+        if (isEndTurn && !event.repeat && !this.spectator) {
+            this.whenEnabled(this.callbacks.onPassTurn);
         }
 
-        this.handledKeys.add(event);
-        if (this.confirmDialog) {
-            this.onDialogKey(event);
-            return;
-        }
-
-        if (event.code !== Constants.END_TURN_KEY_CODE || SettingsSystem.anyPanelOpen.value) {
-            return;
-        }
-
-        event.preventDefault();
-        if (event.repeat || this.spectator || SessionSystem.connectionNoticeKey.value) {
-            return;
-        }
-
-        this.whenEnabled(this.callbacks.onPassTurn);
+        return isEndTurn ? 'USED_AND_STOPPED' : 'NOT_USED';
     }
 
-    private onDialogKey(event: KeyboardEvent) {
-        if (DIALOG_FOCUS_KEYS.has(event.code)) {
-            event.preventDefault();
-            this.focusDialogButton(this.focusedButton === 'NO' ? 'YES' : 'NO');
-        } else if (DIALOG_PRESS_KEYS.has(event.code)) {
-            event.preventDefault();
-            this.dialogActions.get(this.focusedButton)?.();
-        } else if (event.code === DIALOG_CANCEL_KEY) {
-            event.preventDefault();
-            this.dialogActions.get('NO')?.();
+    /** The confirmation dialog takes the keys that move its focus, press a button and decline, and stops every other key (UI-32). */
+    private onDialogKey(event: KeyboardEvent): KeyAnswer {
+        const answers = new Map<KeyName, () => void>([
+            ['CONFIRM', () => this.dialogActions.get(this.focusedButton)?.()],
+            ['ESCAPE', () => this.dialogActions.get('NO')?.()]
+        ]);
+        for (const key of DIALOG_FOCUS_KEYS) {
+            answers.set(key, () => this.focusDialogButton(this.focusedButton === 'NO' ? 'YES' : 'NO'));
         }
+
+        const key = [...answers.keys()].find((candidate) => KeyboardSystem.matches(event, candidate));
+        if (key) {
+            answers.get(key)!();
+        }
+
+        return key ? 'USED_AND_STOPPED' : 'NOT_USED';
     }
 
     private focusDialogButton(button: DialogButton) {
@@ -401,6 +389,7 @@ class GameHudView {
         this.scene.getLayer('DIALOGS').add(this.confirmDialog);
         this.focusDialogButton('NO');
         this.applyDialogZoom();
+        KeyboardSystem.pushLayer('DIALOG', { onKey: this.onDialogKey.bind(this) });
     }
 
     private confirm(onYes: () => void) {
@@ -419,6 +408,7 @@ class GameHudView {
     public closeConfirmDialog() {
         this.confirmDialog?.destroy();
         this.confirmDialog = null;
+        KeyboardSystem.removeLayer('DIALOG');
         this.focusFrame = null;
     }
 }

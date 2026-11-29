@@ -98,11 +98,11 @@ The format of the commits is in `CLAUDE.md`. Refactoring is not mixed with funct
 |---|---|
 | `api/` | Single point of contact with the backend: REST (`*Api.ts`, using `fetch`), Socket.IO (`SocketService`, `SocketEventHandler`, `SocketReconnectHandler`). |
 | `controllers/` | Connect interaction and actions (`CardController`, `HandController`). They send commands to the backend; they do not mutate the authoritative state. |
-| `core/` | Static cross-cutting systems: `StoreSystem`, `SessionSystem`, `AnimationSystem`, `EffectSettings`, `ResourceSystem`, `CameraSystem`, `ProjectionSystem`, plus `cameras/`, `interactions/`, `visual_effects/`. |
+| `core/` | Static cross-cutting systems: `StoreSystem`, `SessionSystem`, `AnimationSystem`, `EffectSettings`, `ResourceSystem`, `CameraSystem`, `ProjectionSystem`, `KeyboardSystem`, plus `cameras/`, `interactions/`, `visual_effects/`. |
 | `domain/` | Frontend model (`Card`, `Zone`, `Player`, `Party`, `Battlefield`, `Action`…). No Phaser, no Vue, no `api`. |
 | `game/` | Phaser views: `battlefield`, `cards`, `hand`, `hud`, `zone`, `perspectives`. They only draw and animate. |
 | `scenes/` | Phaser scenes. They orchestrate, they contain no rules. |
-| `views/` | Vue screens of the menus (main menu, party). They show state and call `controllers/`; no logic of their own, except `FocusTrap.ts`, the DOM focus helper of their notices (`UI-32`). Their texts come from `core/Texts.ts`, a temporary key to Spanish text module that will be replaced by real localization. |
+| `views/` | Vue screens of the menus (main menu, party). They show state and call `controllers/`; no logic of their own. Their texts come from `core/Texts.ts`, a temporary key to Spanish text module that will be replaced by real localization. |
 | `main.ts`, `App.vue`, `AppController.ts` | Vue and Phaser bootstrap. |
 | `env.ts`, `core/Constants.ts` | Configuration and constants. |
 
@@ -183,6 +183,7 @@ this.cameras.main.setZoom(CAMERA_MIN_ZOOM);
 - A tween is created only by `playMotion` (`core/visual_effects/Motion.ts`), never with `scene.tweens.add`. It takes one of the three speeds (`FAST`, `MEDIUM`, `SLOW`) or, for a named exception of the effect, the milliseconds as a constant; one of the four curves (`ENTER`, `LEAVE`, `TRAVEL`, `STRIKE`) or an ease kept as a constant; and the kind of effect (`ESSENTIAL`, `NON_ESSENTIAL`), which `EffectSettings` asks before playing. It resolves when the tween ends or the scene shuts down. Motions are described in `core/visual_effects` or in the view's animation module; they are not mixed with rules logic.
 - `update` does not allocate new objects nor create closures per frame.
 - `setScrollFactor(0)` keeps the HUD, the dialogs and the result in place when the camera pans, but does not undo the zoom, so their layout compensates it (`GameHudLayout`). The player's hand does not use it: `HandView` follows the camera on every `prerender` and is scaled by `1 / zoom` (`docs/guides/phaser4-troubleshooting.md`). A card that leaves the hand gets a scroll factor of `1`.
+- The keyboard has one listener, `KeyboardSystem` (`UI-32`): a view or a piece of Vue never listens to a key. It pushes a layer when it opens and removes it where it removes its other listeners, so a layer left in the stack would take every key.
 - All interaction goes through `core/interactions` (`CardInputManager`, `DragAndDrop`, `CardClickHandler`); a view does not register mouse handlers on its own.
 
 ---

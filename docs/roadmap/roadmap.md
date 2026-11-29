@@ -10,6 +10,8 @@ Phased work plan. One phase per session. Mark bullets `- [x]` in the same commit
 
 The keyboard of the whole frontend and the **game menu**, the one that Escape opens during a game (`UI-36`). Split from Phase 12 by the product owner on 2026-11-29.
 
+Started at: cf0d4225
+
 - [ ] Add `KeyboardSystem` to `core/`, the only listener of the keyboard of the frontend, before the game menu (`UI-36`) of the bullet below. Decided by the product owner on 2026-11-29, over Phaser handling Escape on the game screen and over an event bus that every piece hears, because with the bus one Escape would close a panel and open the menu.
   - **One listener.** A single `keydown` listener on `window`, and the keyboard of Phaser turned off in the configuration of the game, so the `WeakSet` of repeated keys of `GameHudView` goes away; update its entry "A key is handled twice" of `docs/guides/phaser4-troubleshooting.md`.
   - **Layers.** Each piece that uses keys pushes a layer when it opens and removes it when it closes: the confirmation dialog (`UI-32`), the notices (`UI-9`, `UI-10`, `UI-18`, `UI-24`, `PARTY-12`), the settings screen and the help panel (`UI-33`, `UI-34`), the game menu (`UI-36`), the selection of an attack (`VIEW-4`), the drag (`VIEW-32`), the result of the game (`VIEW-23`) and the game itself, at the bottom. A layer removed out of order leaves the stack without touching the focus. A layer of Phaser is removed where its view removes its other listeners (`docs/constitution.md`, section 7), with a test, because a layer left in the stack would take every key.

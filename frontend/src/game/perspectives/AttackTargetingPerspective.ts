@@ -1,3 +1,4 @@
+import type { KeyAnswer } from "@/core/KeyboardSystem";
 import type Perspective from "@/game/perspectives/Perspective";
 import type ZoneSlotView from "@/game/zone/ZoneSlotView";
 import type { GameScene } from "@/scenes/Game";
@@ -5,10 +6,9 @@ import type { LiftSize } from "@/game/zone/CardLift";
 import Phaser from "phaser";
 import CardView from "@/game/cards/CardView";
 import CardLift from "@/game/zone/CardLift";
+import KeyboardSystem from "@/core/KeyboardSystem";
 import StoreSystem from "@/core/StoreSystem";
 import * as Constants from "@/core/Constants";
-
-const CANCEL_KEY_EVENT = "keydown-ESC";
 
 const ATTACKER_LIFT: LiftSize = { scale: Constants.ATTACKER_LIFT_SCALE, shadowOffset: Constants.ATTACKER_SHADOW_OFFSET };
 const TARGET_LIFT: LiftSize = { scale: Constants.TARGET_LIFT_SCALE, shadowOffset: Constants.TARGET_SHADOW_OFFSET };
@@ -33,6 +33,14 @@ class AttackTargetingPerspective implements Perspective {
         }
     };
     private readonly handleCancelKey = () => this.onCancel();
+    private readonly handleKey = (event: KeyboardEvent): KeyAnswer => {
+        const isCancel = KeyboardSystem.matches(event, 'ESCAPE');
+        if (isCancel) {
+            this.onCancel();
+        }
+
+        return isCancel ? 'USED_AND_STOPPED' : 'NOT_USED';
+    };
 
     constructor(scene: GameScene, sourceSlot: ZoneSlotView, onCancel: () => void) {
         this.scene = scene;
@@ -45,7 +53,7 @@ class AttackTargetingPerspective implements Perspective {
         this.sourceLift.lift();
 
         this.scene.input.on("pointerdown", this.handlePointerDown);
-        this.scene.input.keyboard?.on(CANCEL_KEY_EVENT, this.handleCancelKey);
+        KeyboardSystem.pushLayer("ATTACK", { onKey: this.handleKey, blocking: false });
         this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.handleCancelKey);
     }
 
@@ -120,7 +128,7 @@ class AttackTargetingPerspective implements Perspective {
 
     private stopListening(): void {
         this.scene.input.off("pointerdown", this.handlePointerDown);
-        this.scene.input.keyboard?.off(CANCEL_KEY_EVENT, this.handleCancelKey);
+        KeyboardSystem.removeLayer("ATTACK");
         this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.handleCancelKey);
     }
 }
