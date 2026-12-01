@@ -6,24 +6,6 @@ Phased work plan. One phase per session. Mark bullets `- [x]` in the same commit
 
 **MVP scope:** Phases 1 to 13 (including 2.5, 2.6, 5.5, 11.1 to 11.9 and 12.1 to 12.3). Phases 14 and 15 and the Post-MVP section are out of it.
 
-## Phase 12.3 — Main menu, party list, party screen and settings
-
-The screens before a game: the **main menu** (`UI-1`), not the game menu of Phase 12.2, the party list, the party screen and the settings screen. It needs Phase 12.1 for the server and Phase 12.2 for the keyboard. Split from Phase 12 by the product owner on 2026-11-29.
-
-Started at: e8453c2d
-Review 1: changes requested at `1b9d4ae1`
-
-- [x] Decide with the product owner, and write in `UI-32` and `UI-15`, before the other bullets of this phase: what is shown when a notice opens while another one is open, for example the kick of `PARTY-12` over the lost connection of `UI-9` (one over the other, one after the other, or the new one replacing the old one); and whether the confirmations of the party screen, to leave and to kick (`UI-15`), which Vue draws, look and work with the keyboard as the confirmation dialog of the game (`UI-32`, `VIEW-42`). Recorded by the product owner on 2026-11-29
-- [x] Write in `UI-14` and `UI-19` the text that shows the name of a party, "Partida de <name>" (`PARTY-11`, `UI-2`), and show it in the party list and the party screen. Decided by the product owner on 2026-11-24
-- [x] Write with the product owner the look of the main menu, the party list, the party screen and the settings screen, one file each in `docs/specs/ui/components/`, with their rows in `docs/index.md`, before the bullets of this phase that build them: which the options of the main menu aligned to the left are and how they are drawn, since `VIEW-60` says that only the options of the game menu have its arrow and underline. Decided by the product owner on 2026-11-24. Write them from the images of `docs/mockups/`, approved on 2026-11-29, with the texts of the tab "Controles" (`UI-33`). The rules the images contradicted were changed on 2026-11-29: `VIEW-60`, `UI-13`, `UI-14`, `UI-18`, `UI-32`, `UI-33` and `PARTY-12`
-- [x] Party list: a screen of its own, opened from the main menu, with a button to go back to it, loaded when it opens and with a refresh button, with the members out of the capacity, the join button disabled for a full party, and a rejected join shown as a message below the list that reloads it, and the field to join with the party code below the list, aligned to the right, with its failures below it (`UI-1`, `UI-14`, `UI-17`, `UI-18`)
-- [x] Lobby: listing, owner controls, kicking, configuration (`PARTY-*`, `UI-23`), and the notice with "Aceptar" for a kicked user (`PARTY-12`, `UI-32`); leaving is already in Phase 2.5. Leaving and kicking ask for confirmation (`UI-15`)
-- [x] Show a rejected start as a message below the start button (`UI-20`), and disable kicking and the configuration while the party is locked, keeping leaving enabled (`UI-16`)
-- [x] Name of the user: the main menu shows "Jugando como <name>", and the name is changed in the tab "Perfil" of the settings screen, saved with `PUT /user` by "Guardar" or Enter, with a rejected name shown below the field, and disabled inside a party with its text (`USER-3`, `UI-13`)
-- [x] Settings screen in full screen, on the main menu and on the game screen, with the tabs "Perfil", "Gráficos", "Controles" and "Créditos" on its left, opening on "Perfil", and the X in its top right corner (`UI-33`). "Gráficos" holds the camera and the dimming, "Controles" lists the keys to be read only, from the table of keys of `KeyboardSystem` (Phase 12.2), and "Créditos" waits for the text of the product owner (the `[OPEN]` of `UI-33`). The option "Atenuar el resto al atacar" of "Gráficos" is not built here: it is the pending task that adds it with its effect (Pending tasks). Decided by the product owner on 2026-11-29. The texts `ui.keys.*` that the table of keys of `KeyboardSystem` points at (`frontend/src/core/KeyboardSystem.ts`) are written with the tab and wait for the approval of the product owner (Pending checks of `docs/roadmap/roadmap-test.md`)
-- [x] Replace the settings button of the main menu with the option "Ajustes", one of the options of the main menu aligned to the left, and remove `frontend/src/views/SettingsButton.vue` (`UI-33`). Show a failure of creating a party as a notice with "Aceptar" (`UI-18`). Remove then the note "Until Phase 12.3" of `UI-33`. Decided by the product owner on 2026-11-22
-- [x] Style the main menu and the party screen, which use the default controls of the browser, as the files of the bullet that writes their look say, with `docs/mockups/` as the visual reference, and show the members with the owner first and the others in the order they joined (`UI-19`, `CON-38`), which the server keeps from Phase 12.1
-
 ## Phase 13 — Testing
 
 Cross-cutting tests are in `docs/roadmap/roadmap-test.md`.
