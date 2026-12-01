@@ -61,7 +61,7 @@ test.describe('party screen of the owner', () => {
     test('asks before leaving, with the focus on "No"', async ({ page }) => {
         await page.getByRole('button', { name: 'Salir de la party' }).click();
 
-        await expect(page.getByRole('alertdialog')).toContainText('¿Seguro que quieres salir de la party?');
+        await expect(page.getByRole('alertdialog')).toContainText('¿Seguro que quieres salir de la partida?');
         await expect(page.getByRole('button', { name: 'No', exact: true })).toBeFocused();
     });
 

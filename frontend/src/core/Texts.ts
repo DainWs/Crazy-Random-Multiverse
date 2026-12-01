@@ -111,7 +111,7 @@ const TEXTS: Record<string, string> = {
   'ui.party.kick': 'Expulsar',
   'ui.party.kick_confirm': '¿Seguro que quieres expulsar a',
   'ui.party.leave': 'Salir de la party',
-  'ui.party.leave_confirm': '¿Seguro que quieres salir de la party?',
+  'ui.party.leave_confirm': '¿Seguro que quieres salir de la partida?',
   'ui.party.start': 'Empezar partida',
   'ui.party.config': 'Configuración',
   'ui.party.capacity': 'Capacidad',
