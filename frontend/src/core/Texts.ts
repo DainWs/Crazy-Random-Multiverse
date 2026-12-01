@@ -169,7 +169,7 @@ const TEXTS: Record<string, string> = {
   'exception.party.user_is_not_party_owner': 'Solo el owner puede hacer esto',
   'exception.party.locked': 'La party tiene una partida en curso',
   'exception.party.is_full': 'La party está llena',
-  'exception.party.deck_without_leader': 'No hay ningún líder para repartir a todos los jugadores',
+  'exception.party.deck_without_leader': 'No se puede empezar la partida ahora',
   'exception.party.cannot_kick_owner': 'El anfitrión no puede expulsarse a sí mismo',
   'exception.party.not_enough_players': 'Hacen falta al menos 2 jugadores',
   'exception.game.not_in_progress': 'La partida no está en curso',

@@ -17,7 +17,7 @@ The look of the settings screen (`UI-13`, `UI-33`), opened from the main menu an
 
 ## Texts of "Controles"
 
-**[PROPOSED]** The texts are mine, pending the approval of the product owner (`UI-33`). They are the keys `ui.keys.*` that the table of keys points at (`frontend/src/core/KeyboardSystem.ts`).
+The texts were approved by the product owner on 2026-12-01 (`UI-33`). They are the keys `ui.keys.*` that the table of keys points at (`frontend/src/core/KeyboardSystem.ts`).
 
 | Key of the table | Name of the key | What it does |
 |---|---|---|
