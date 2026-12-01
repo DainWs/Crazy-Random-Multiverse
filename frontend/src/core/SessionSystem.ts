@@ -5,7 +5,7 @@ import type { ConnectionStatus } from '@/api/models/ConnectionStatus';
 import type Party from '@/domain/Party';
 import { computed, shallowRef } from 'vue';
 import { gameEventApi, gameStateApi, socketService, userApi, userEventApi } from '@/api';
-import { ApiException, EXCEPTION_KEYS, ServerUnreachableError } from '@/api/models/ApiException';
+import { EXCEPTION_KEYS, ServerUnreachableError, toExceptionKey } from '@/api/models/ApiException';
 import StoreSystem from '@/core/StoreSystem';
 
 const currentParty = shallowRef<Party | undefined>();
@@ -192,7 +192,7 @@ const sessionExpired = async (): Promise<void> => {
     socketService.disconnect();
     socketService.connect();
   } catch (error) {
-    showNotice(error instanceof ApiException ? error.key : EXCEPTION_KEYS.UNEXPECTED);
+    showNotice(toExceptionKey(error));
   } finally {
     recoveringSession = false;
   }

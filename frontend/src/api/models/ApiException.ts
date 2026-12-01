@@ -63,16 +63,7 @@ const checkResponse = async (response: Response): Promise<void> => {
 };
 
 /** The exception key of a failed request, which is what the player is shown (CON-18, UI-24). */
-const toExceptionKey = (error: unknown): string => {
-  let key: string = EXCEPTION_KEYS.UNEXPECTED;
-  if (error instanceof ApiException) {
-    key = error.key;
-  } else if (error instanceof ServerUnreachableError) {
-    key = EXCEPTION_KEYS.SERVER_UNREACHABLE;
-  }
-
-  return key;
-};
+const toExceptionKey = (error: unknown): string => (error instanceof ApiException ? error.key : EXCEPTION_KEYS.UNEXPECTED);
 
 /** Returns the exception key if the request failed, or undefined if it was accepted. */
 const attemptRequest = async (request: () => Promise<void>): Promise<string | undefined> => {
