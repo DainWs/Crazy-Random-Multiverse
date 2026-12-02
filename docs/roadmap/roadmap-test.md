@@ -119,7 +119,7 @@ Automated tests for the checks that were done by hand in a real browser, with tw
 **Turns and rejections:**
 - [x] The HUD shows the round and whose turn it is, ending the turn passes it, and the round advances after the last player (`UI-3`). `turns.spec.ts`
 - [x] The player without the turn cannot act (`UI-4`). `turns.spec.ts`
-- [ ] An action the client allows and the double rejects with a 400 and `exception.player-action.allowed_only_on_turn` shows "No es tu turno" and puts the card back in the hand (`UI-6`). `turns.spec.ts` covers the message and the empty slot, but the card does not come back to the hand: after the rejection of a `PUT_ACTION` the hand shows two cards, with and without animations. Found on 2026-12-02 and not fixed yet. The client blocks an action out of turn first (`UI-4`), so only the double can produce the rejection
+- [x] An action the client allows and the double rejects with a 400 and `exception.player-action.allowed_only_on_turn` shows "No es tu turno" and puts the card back in the hand (`UI-6`). The client blocks an action out of turn first (`UI-4`), so only the double can produce the rejection. `turns.spec.ts`. It found that the card did not come back to the hand: the slot had left it at the size of the slot (a third of the hand's), almost off the screen. Fixed in `CardController.returnCardToHand`, with a unit test of each part
 
 **Camera:**
 - [x] The wheel changes the zoom, and dragging with the right button pans by the distance moved divided by the zoom. `camera.spec.ts`: the board moves as far on the screen as the pointer, at the initial zoom and zoomed out
