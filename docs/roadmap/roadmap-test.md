@@ -135,8 +135,8 @@ Automated tests for the checks that were done by hand in a real browser, with tw
 - [x] Reference images approved by a person of the lifted cards of the attack, the confirmation dialog and the result. The images of the attack are those of `visual.spec.ts`, and `game-end.spec.ts` adds `surrender-dialog`, `result-victory` and `result-defeat`. The agent generated them: their approval is in "Pending checks"
 
 **Reconnection and spectators:**
-- [ ] A reload or a lost connection with several cards in the hand, among them copies of the same card, restores the hand from `GAME_SYNC` without duplicating or losing cards (`CON-11`, `CON-13`, `HAND-4`)
-- [ ] An eliminated player has an empty hand, sends no action when dragging or clicking a card, and only has the leave button (`ELIM-3`, `SPEC-1`, `UI-8`)
+- [x] A reload or a lost connection with several cards in the hand, among them copies of the same card, restores the hand from `GAME_SYNC` without duplicating or losing cards (`CON-11`, `CON-13`, `HAND-4`). `reload.spec.ts` compares the expanded hand before and after, with two copies of a warrior and an equipment
+- [x] An eliminated player has an empty hand, sends no action when dragging or clicking a card, and only has the leave button (`ELIM-3`, `SPEC-1`, `UI-8`). `game-end.spec.ts`: the hand does not expand and the end turn and surrender buttons send nothing; the leave button is the one of the existing test of the spectator. The cards of the zone are gone with the elimination, so there is none to drag or click
 
 ## Pending checks
 

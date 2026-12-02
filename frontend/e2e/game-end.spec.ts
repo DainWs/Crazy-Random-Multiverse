@@ -7,6 +7,9 @@ import {
     ACTION_WAIT_MS,
     ELIMINATION_DURATION_MS,
     END_TURN_BUTTON,
+    EMPTY_TABLE,
+    EXPANDED_HAND_AREA,
+    HAND_CARD,
     OWN_WARRIOR,
     RIVAL_WARRIOR,
     SURRENDER_BUTTON,
@@ -14,6 +17,7 @@ import {
     frameOf,
     hover,
     openGame,
+    sameFrame,
     waitForStillFrame
 } from '@/support/board';
 import { LOCAL_USER, createLoadingGame, createPreparedGame, withCombatant, withEliminatedPlayer } from '@/support/preparedGame';
@@ -309,5 +313,34 @@ test.describe('second game of the party', () => {
 
         await expect.poll(() => backend.actions.map((action) => action.game)).toEqual([NEXT_GAME_CODE]);
         expect(errors).toEqual([]);
+    });
+});
+
+// ELIM-3, SPEC-1, UI-8
+test.describe('player who was eliminated', () => {
+    const prepared = createPreparedGame(3);
+
+    test.beforeEach(async ({ page, backend }) => {
+        await openGame(page, backend, prepared);
+        const eliminated = withEliminatedPlayer(prepared.game, OWN_ZONE);
+        backend.emitGameEvent('PLAYER_DIE', { game: eliminated, targetPlayer: eliminated.zones[OWN_ZONE].owner });
+        await waitForStillFrame(page);
+    });
+
+    test('has an empty hand', async ({ page }) => {
+        await hover(page, EMPTY_TABLE);
+        const noHand = await frameOf(page, EXPANDED_HAND_AREA);
+
+        await hover(page, HAND_CARD);
+
+        expect(await sameFrame(page, await frameOf(page, EXPANDED_HAND_AREA), noHand)).toBe(true);
+    });
+
+    test('sends no action when clicking the buttons of a player', async ({ page, backend }) => {
+        await page.mouse.click(END_TURN_BUTTON.x, END_TURN_BUTTON.y);
+        await page.mouse.click(SURRENDER_BUTTON.x, SURRENDER_BUTTON.y);
+        await page.waitForTimeout(ACTION_WAIT_MS);
+
+        expect(backend.actions).toEqual([]);
     });
 });

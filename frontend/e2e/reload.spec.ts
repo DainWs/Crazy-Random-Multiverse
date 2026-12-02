@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import type BackendDouble from '@/support/BackendDouble';
-import { openBoard, sameFrame, waitForStillFrame } from '@/support/board';
-import { createLoadingGame } from '@/support/preparedGame';
+import { EMPTY_TABLE, EXPANDED_HAND_AREA, HAND_CARD, frameOf, hover, openBoard, openGame, sameFrame, waitForStillFrame } from '@/support/board';
+import { createEquipment, createLoadingGame, createPreparedGame, createWarrior } from '@/support/preparedGame';
 import { expect, test } from '@/support/test';
 
 const FIXED_TEXTURE = 'card.unknown';
@@ -95,6 +95,42 @@ test.describe('lost connection', () => {
 
         await expect(notice).toHaveText('Sin conexión. Reconectando...');
         await expect(notice).toBeHidden();
+    });
+});
+
+// CON-11, CON-13, HAND-4
+test.describe('hand with copies of the same card', () => {
+    const prepared = createPreparedGame(2);
+    const withCopies = { ...prepared, hand: [createWarrior('20'), createWarrior('20'), createEquipment('30')] };
+
+    async function frameOfExpandedHand(page: Page) {
+        await hover(page, HAND_CARD);
+        const expandedHand = await frameOf(page, EXPANDED_HAND_AREA);
+        await hover(page, EMPTY_TABLE);
+
+        return expandedHand;
+    }
+
+    test.beforeEach(async ({ page, backend }) => {
+        await openGame(page, backend, withCopies);
+    });
+
+    test('is restored after a reload', async ({ page, backend }) => {
+        const handBefore = await frameOfExpandedHand(page);
+
+        await reloadDuringTheGame(page, backend);
+
+        expect(await sameFrame(page, await frameOfExpandedHand(page), handBefore)).toBe(true);
+    });
+
+    test('is restored after a lost connection', async ({ page, backend }) => {
+        const handBefore = await frameOfExpandedHand(page);
+
+        backend.dropSocket();
+        await expect(page.getByRole('alert')).toBeVisible();
+        await expect(page.getByRole('alert')).toBeHidden();
+
+        expect(await sameFrame(page, await frameOfExpandedHand(page), handBefore)).toBe(true);
     });
 });
 
