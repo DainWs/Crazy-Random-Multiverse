@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import type BackendDouble from '@/support/BackendDouble';
-import { waitForStillFrame } from '@/support/board';
-import { createLoadingGame } from '@/support/preparedGame';
+import { TABLE_AREA, frameOf, sameFrame, waitForStillFrame } from '@/support/board';
+import { createLoadingGame, createPreparedGame } from '@/support/preparedGame';
 import { expect, test } from '@/support/test';
 
 /** The loading screen is centered on the window of 1920 by 1080, with its panel a little below the middle (VIEW-29). */
@@ -62,6 +62,21 @@ test.describe('game load', () => {
         await waitForStillFrame(page);
 
         await expect(page).toHaveScreenshot('waiting.png', LOADING_VIEW);
+    });
+
+    // LOAD-2
+    test('reaches the board when the game starts after ready', async ({ page, backend }) => {
+        await openLoadWaitingForTexture(page, backend);
+        await backend.releaseTextures();
+        await expect.poll(() => backend.readyCalls).toBe(1);
+        await waitForStillFrame(page);
+        const waiting = await frameOf(page, TABLE_AREA);
+        const started = createPreparedGame(2).game;
+
+        backend.emitGameEvent('GAME_START', { game: started });
+        await waitForStillFrame(page, waiting);
+
+        expect(await sameFrame(page, await frameOf(page, TABLE_AREA), waiting)).toBe(false);
     });
 
     // UI-12

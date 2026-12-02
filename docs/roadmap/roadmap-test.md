@@ -98,8 +98,8 @@ Automated tests for the checks that were done by hand in a real browser, with tw
 - [x] No file uses `Phaser` as a value without importing it (`docs/guides/phaser4-troubleshooting.md`). It was checked once with a script over the TypeScript AST, because `tsc` does not catch it, and that check is not automated yet
 
 **Party and game start:**
-- [ ] A party is created, a second client joins with its code, and the start button is only enabled from 2 members (`UI-18`, `UI-20`)
-- [ ] Starting the game downloads the resources, confirms `/ready` and reaches the board on both clients (`LOAD-2`)
+- [x] A party is created, a second client joins with its code, and the start button is only enabled from 2 members (`UI-18`, `UI-20`). Covered by `main-menu.spec.ts`, `party-list.spec.ts` and `party.spec.ts`; the second client is the server, which sends the updated party to the one under test
+- [x] Starting the game downloads the resources, confirms `/ready` and reaches the board (`LOAD-2`). `loading.spec.ts` covers the client under test; the other client is the server
 
 **Board:**
 - [ ] The local zone is at the bottom and the rival at the top, each with its leader placed (`VIEW-1`)

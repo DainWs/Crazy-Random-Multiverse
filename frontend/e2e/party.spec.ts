@@ -173,6 +173,13 @@ test.describe('party screen of the owner', () => {
         await expect(page.getByRole('button', { name: 'Empezar partida' })).toBeDisabled();
     });
 
+    // UI-20
+    test('enables the start with two members', async ({ page, backend }) => {
+        backend.emitUpdatedParty(createParty({ users: [LOCAL_USER, LUCIA], userCount: 2 }));
+
+        await expect(page.getByRole('button', { name: 'Empezar partida' })).toBeEnabled();
+    });
+
     // UI-16
     test('disables kicking, the configuration and the start while locked, and not leaving', async ({ page, backend }) => {
         backend.emitUpdatedParty(createParty({ locked: true }));
