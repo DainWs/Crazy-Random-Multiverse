@@ -91,11 +91,12 @@ Done before Phase 7 of `docs/roadmap/roadmap.md`, so that the next phases have a
 ## T13 — Remaining checks
 
 Started at: `dcbc7e8`
+Review 1: changes requested at `04a58d49`
 
 Automated tests for the checks that were done by hand in a real browser, with two clients against a local backend, to validate the migration of Phase 6, so that they no longer have to be checked by hand.
 
 **Startup:**
-- [x] No file uses `Phaser` as a value without importing it (`docs/guides/phaser4-troubleshooting.md`). It was checked once with a script over the TypeScript AST, because `tsc` does not catch it, and that check is not automated yet
+- [x] No file uses `Phaser` as a value without importing it (`docs/guides/phaser4-troubleshooting.md`). It was checked once with a script over the TypeScript AST, because `tsc` does not catch it. `frontend/test/PhaserImports.test.ts` now parses every file of `src/` and fails when one uses it as a value without the import
 
 **Party and game start:**
 - [x] A party is created, a second client joins with its code, and the start button is only enabled from 2 members (`UI-18`, `UI-20`). Covered by `main-menu.spec.ts`, `party-list.spec.ts` and `party.spec.ts`; the second client is the server, which sends the updated party to the one under test
@@ -119,7 +120,7 @@ Automated tests for the checks that were done by hand in a real browser, with tw
 **Turns and rejections:**
 - [x] The HUD shows the round and whose turn it is, ending the turn passes it, and the round advances after the last player (`UI-3`). `turns.spec.ts`
 - [x] The player without the turn cannot act (`UI-4`). `turns.spec.ts`
-- [x] An action the client allows and the double rejects with a 400 and `exception.player-action.allowed_only_on_turn` shows "No es tu turno" and puts the card back in the hand (`UI-6`). The client blocks an action out of turn first (`UI-4`), so only the double can produce the rejection. `turns.spec.ts`. It found that the card did not come back to the hand: the slot had left it at the size of the slot (a third of the hand's), almost off the screen. Fixed in `CardController.returnCardToHand`, with a unit test of each part
+- [x] An action the client allows and the double rejects with a 400 and `exception.player-action.allowed_only_on_turn` shows "No es tu turno" and puts the card back in the hand (`UI-6`). The client blocks an action out of turn first (`UI-4`), so only the double can produce the rejection. `turns.spec.ts`. It found that the card did not come back to the hand: the slot had left it at the size of the slot (a third of the hand's), almost off the screen. Fixed in `CardController.returnCardToHand`, with a unit test of each part. `placement.spec.ts` checks that an equipment rejected by the server comes back too, which needed no fix
 
 **Camera:**
 - [x] The wheel changes the zoom, and dragging with the right button pans by the distance moved divided by the zoom. `camera.spec.ts`: the board moves as far on the screen as the pointer, at the initial zoom and zoomed out
@@ -129,10 +130,10 @@ Automated tests for the checks that were done by hand in a real browser, with tw
 - [x] Surrendering asks for confirmation and "Sí" ends the game (`UI-15`, `ELIM-2`). `game-end.spec.ts`: "Sí" sends `SURRENDER_ACTION`, and the end of the game is what the server sends next, which the bullets below cover
 - [x] The result covers the board with "Victoria" or "Derrota", the winner and the countdown, and gameplay stays disabled (`WIN-4`). `game-end.spec.ts` compares the title and the winner and clicks the end turn button and Space under it. The countdown changes every second, so no image holds it
 - [x] Killing the last rival leader ends the game, and both clients go back to the party when the `party:info` that unlocks it arrives (`WIN-4`, `WIN-5`). `game-end.spec.ts` for the client under test; the other client is the server
-- [x] A second game can be started from the same party, with the game scene starting again and no console errors from the first game (`UI-17`). `game-end.spec.ts`
+- [x] A second game can be started from the same party, with the game scene starting again and no console errors from the first game (`UI-17`). `game-end.spec.ts` listens to the uncaught errors of the page (`pageerror`), not to the messages of the console
 
 **Visual regression:**
-- [x] Reference images approved by a person of the lifted cards of the attack, the confirmation dialog and the result. The images of the attack are those of `visual.spec.ts`, and `game-end.spec.ts` adds `surrender-dialog`, `result-victory` and `result-defeat`. The agent generated them: their approval is in "Pending checks"
+- [x] Reference images of the lifted cards of the attack, the confirmation dialog and the result, generated. The images of the attack are those of `visual.spec.ts`, and `game-end.spec.ts` adds `surrender-dialog`, `result-victory` and `result-defeat`. The agent generated them: the approval by a person is a bullet of "Pending checks"
 
 **Reconnection and spectators:**
 - [x] A reload or a lost connection with several cards in the hand, among them copies of the same card, restores the hand from `GAME_SYNC` without duplicating or losing cards (`CON-11`, `CON-13`, `HAND-4`). `reload.spec.ts` compares the expanded hand before and after, with two copies of a warrior and an equipment
