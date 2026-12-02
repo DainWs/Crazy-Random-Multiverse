@@ -12,6 +12,7 @@ import type ZoneSlotView from '@/game/zone/ZoneSlotView';
 
 const ROW_COUNT = 3;
 const GAME_CODE = 'game-1';
+const HAND_SCALE = { scaleX: 1, scaleY: 1 };
 const player = new Player('p-1', 'One');
 
 const canPlayerAct = vi.hoisted(() => vi.fn(() => true));
@@ -71,6 +72,7 @@ class FakeZoneSlot {
 class FakeHand {
   public readonly cards: unknown[];
   public readonly shown: unknown[];
+  public laidOut = 0;
 
   public constructor(cards: unknown[]) {
     this.cards = cards;
@@ -79,6 +81,10 @@ class FakeHand {
 
   public getCards(): unknown[] {
     return this.cards;
+  }
+
+  public updateCards(): void {
+    this.laidOut += 1;
   }
 
   public addAt(view: unknown, index: number): void {
@@ -105,7 +111,12 @@ describe('CardController', () => {
     canPlayerAct.mockReturnValue(true);
     onRejected = vi.fn<(key: string) => void>();
     controller = new CardController(onRejected);
-    cardView = { card: { code: { code: '1', type: 'WARRIOR' }, isType: () => false }, reset: vi.fn() } as unknown as CombatantView;
+    cardView = {
+      card: { code: { code: '1', type: 'WARRIOR' }, isType: () => false },
+      reset: vi.fn(),
+      getOriginalScale: () => HAND_SCALE,
+      setOriginalScale: vi.fn()
+    } as unknown as CombatantView;
     hand = new FakeHand([{}, cardView]);
     handView = hand as unknown as HandView;
     slot = new FakeZoneSlot(1, 2);
@@ -207,6 +218,26 @@ describe('CardController', () => {
       await flushPromises();
 
       expect(hand.shown[1]).toBe(cardView);
+    });
+
+    // UI-6
+    it('gives the card the size it had in the hand when the server rejects the action', async () => {
+      sendPlayerAction.mockRejectedValue(new ApiException('exception.player-action.allowed_only_on_turn'));
+      controller.putCardOnZoneSlot(cardView, handView, slotView);
+
+      await flushPromises();
+
+      expect(cardView.setOriginalScale).toHaveBeenCalledWith(HAND_SCALE.scaleX, HAND_SCALE.scaleY);
+    });
+
+    // UI-6
+    it('lays out the hand again when the server rejects the action', async () => {
+      sendPlayerAction.mockRejectedValue(new ApiException('exception.player-action.allowed_only_on_turn'));
+      controller.putCardOnZoneSlot(cardView, handView, slotView);
+
+      await flushPromises();
+
+      expect(hand.laidOut).toBe(1);
     });
 
     it('reports the key of the rejection', async () => {

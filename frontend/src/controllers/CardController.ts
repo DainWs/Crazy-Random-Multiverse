@@ -20,6 +20,13 @@ const CANNOT_MOVE_KEY = "ui.feedback.cannot_move";
 
 type UndoPreviewCallback = () => void;
 
+interface CardReturn {
+  cardView: CombatantView;
+  handView: HandView;
+  zoneSlotView: ZoneSlotView;
+  handScale: ReturnType<CombatantView["getOriginalScale"]>;
+}
+
 class CardController {
   private actionPending = false;
   private readonly onRejected: (key: string) => void;
@@ -91,9 +98,10 @@ class CardController {
       return false;
     }
 
+    const handScale = cardView.getOriginalScale();
     zoneSlotView.holdCard(cardView);
     const action = this.createPutAction(cardView, zoneSlotView);
-    const undoPreview = () => this.returnCardToHand(cardView, handView, zoneSlotView);
+    const undoPreview = () => this.returnCardToHand({ cardView, handView, zoneSlotView, handScale });
     void this.send("PUT_ACTION", action, undoPreview);
     return true;
   }
@@ -131,12 +139,15 @@ class CardController {
     return new Action(gameCode, source, target);
   }
 
-  private returnCardToHand(cardView: CombatantView, handView: HandView, zoneSlotView: ZoneSlotView) {
+  /** The slot gave the card its own place and size as the original ones, so the hand gets its size back and lays out its cards again. */
+  private returnCardToHand({ cardView, handView, zoneSlotView, handScale }: CardReturn) {
     zoneSlotView.releaseCard();
     const handCards = handView.getCards();
     const handIndex = handCards.indexOf(cardView);
     handView.addAt(cardView, handIndex);
+    cardView.setOriginalScale(handScale.scaleX, handScale.scaleY);
     cardView.reset();
+    handView.updateCards();
   }
 
   /** The cards show their new places as a preview until the server answers; the state changes with the events (ARCH-2, CON-19). */

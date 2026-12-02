@@ -3,6 +3,7 @@ import {
     EMPTY_OWN_SLOT,
     EMPTY_TABLE,
     END_TURN_BUTTON,
+    EXPANDED_HAND_AREA,
     HAND_CARD,
     OWN_SLOT_AREA,
     OWN_WARRIOR,
@@ -136,6 +137,16 @@ test.describe('card of the hand rejected by the server', () => {
         await backend.rejectHeldActions(NOT_YOUR_TURN_KEY);
 
         await expect.poll(async () => sameFrame(page, await frameOf(page, REJECTION_MESSAGE_AREA), noMessage)).toBe(false);
+    });
+
+    test('puts the card back in the hand', async ({ page, backend }) => {
+        const fullHand = await frameOf(page, EXPANDED_HAND_AREA);
+        await dragTo(page, HAND_CARD, EMPTY_OWN_SLOT);
+
+        await backend.rejectHeldActions(NOT_YOUR_TURN_KEY);
+        await hover(page, EMPTY_TABLE);
+
+        expect(await sameFrame(page, await frameOf(page, EXPANDED_HAND_AREA), fullHand)).toBe(true);
     });
 
     test('empties the slot again', async ({ page, backend }) => {
