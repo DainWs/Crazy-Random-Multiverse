@@ -111,10 +111,10 @@ Automated tests for the checks that were done by hand in a real browser, with tw
 - [x] Dropping an equipment on a warrior of the board removes it from the hand and adds its values to the card. `placement.spec.ts`
 
 **Combat:**
-- [ ] During an attack the attacker pulses, the floating damage text rises and fades, and the HUD buttons are dimmed and gameplay disabled until the animations end (`VIEW-5`, `VIEW-6`, `UI-4`)
-- [ ] A leader cannot be attacked while its zone has a warrior, and can be once there is none (`PROT-6`)
-- [ ] A warrior that dies, also with equipment, disappears from the board drawn afterwards (`COMBAT-7`, `EQUIP-8`, `VIEW-7`, `VIEW-18`)
-- [ ] A dead leader shrinks and fades out with its own animation (`ELIM-3`, `VIEW-7`)
+- [x] During an attack the attacker pulses, the floating damage text rises and fades, and the HUD buttons are dimmed and gameplay disabled until the animations end (`VIEW-5`, `VIEW-6`, `UI-4`). `combat.spec.ts` checks that the areas of the attacker, the target and the end turn button change while the effects play and that a click is refused and then accepted. It does not isolate the floating text from the shake of the target: its look stays in "Pending checks"
+- [x] A leader cannot be attacked while its zone has a warrior, and can be once there is none (`PROT-6`). `combat.spec.ts`
+- [x] A warrior that dies, also with equipment, disappears from the board drawn afterwards (`COMBAT-7`, `EQUIP-8`, `VIEW-7`, `VIEW-18`). `combat.spec.ts` compares the slot after the death with the same slot of a board where the card was never there
+- [x] A dead leader shrinks and fades out with its own animation (`ELIM-3`, `VIEW-7`). `combat.spec.ts` checks that its area changes over several frames; the veil of the elimination changes it too, so how it shrinks and fades stays in "Pending checks"
 
 **Turns and rejections:**
 - [ ] The HUD shows the round and whose turn it is, ending the turn passes it, and the round advances after the last player (`UI-3`)

@@ -44,6 +44,11 @@ const MENU_BUTTON: Point = { x: 1877, y: 43 };
 const MENU_VEIL_POINT: Point = { x: 1200, y: 540 };
 /** The surrender button, in the bottom left corner of the screen (VIEW-43). */
 const SURRENDER_BUTTON: Point = { x: 80, y: 1036 };
+/** The end turn button, in the bottom right corner of the screen (VIEW-43), and the area around it. */
+const END_TURN_BUTTON: Point = { x: 1806, y: 1037 };
+const END_TURN_BUTTON_AREA: Area = { x: 1700, y: 1000, width: 220, height: 80 };
+/** The leader of the rival of the prepared game of two players, at the top of the table. */
+const RIVAL_LEADER: Point = { x: 960, y: 190 };
 /** Time to wait to be sure that an action that should not be sent was not sent. */
 const ACTION_WAIT_MS = 1000;
 
@@ -241,6 +246,24 @@ async function dragTo(page: Page, from: Point, to: Point): Promise<void> {
     await waitForStillFrame(page);
 }
 
+/** Longest effect of an attack, the death of a leader, ends in 1450 ms (VIEW-33). */
+const ATTACK_WINDOW_MS = 2000;
+
+/** How many frames of an area, taken while the effects of an attack play, differ from the last one: 0 when nothing moved in it. */
+async function countFramesBeforeEnd(page: Page, clip: Area): Promise<number> {
+    const frames: Buffer[] = [];
+    const end = Date.now() + ATTACK_WINDOW_MS;
+
+    while (Date.now() < end) {
+        frames.push(await frameOf(page, clip));
+    }
+
+    const last = frames[frames.length - 1];
+    const sameAsLast = await Promise.all(frames.map((frame) => sameFrame(page, frame, last)));
+
+    return sameAsLast.filter((same) => !same).length;
+}
+
 const CARD_AREA_MARGIN = 70;
 
 /** The area of a card drawn around `center`, with room for its lift (VIEW-4). */
@@ -311,6 +334,9 @@ function atZoom(point: Point, zoom: number): Point {
 export type { Area, PanButton, Point };
 export {
     ACTION_WAIT_MS,
+    END_TURN_BUTTON,
+    END_TURN_BUTTON_AREA,
+    RIVAL_LEADER,
     MENU_VEIL_POINT,
     SURRENDER_BUTTON,
     ELIMINATION_DURATION_MS,
@@ -334,6 +360,7 @@ export {
     WHEEL_UP_DELTA,
     atZoom,
     cardArea,
+    countFramesBeforeEnd,
     darkShare,
     edgeStrength,
     dragTo,
