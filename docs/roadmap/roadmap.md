@@ -6,12 +6,6 @@ Phased work plan. One phase per session. Mark bullets `- [x]` in the same commit
 
 **MVP scope:** Phases 1 to 13 (including 2.5, 2.6, 5.5, 11.1 to 11.9 and 12.1 to 12.3). Phases 14 and 15 and the Post-MVP section are out of it.
 
-## Phase 13 — Testing
-
-Cross-cutting tests are in `docs/roadmap/roadmap-test.md`.
-
-- [ ] Complete T13 of `docs/roadmap/roadmap-test.md`
-
 ## Phase 14 — AI
 
 The AI is rethought around an LLM, starting from nothing. The current implementation is removed in Phase 2.

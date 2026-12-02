@@ -90,8 +90,9 @@ Done before Phase 7 of `docs/roadmap/roadmap.md`, so that the next phases have a
 
 ## T13 — Remaining checks
 
-Started at: `dcbc7e8`
+Started at: `dcbc7e8` · Finished at: `ecf60b6`
 Review 1: changes requested at `04a58d49`
+Review 2: approved with observations at `ecf60b6`. The product owner accepted the three observations of the auditors on 2026-12-02: waits of a fixed time to check that nothing was sent, frames sampled against the real clock, and a click inside a poll
 
 Automated tests for the checks that were done by hand in a real browser, with two clients against a local backend, to validate the migration of Phase 6, so that they no longer have to be checked by hand.
 

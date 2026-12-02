@@ -483,3 +483,11 @@ Review 2: approved with observations at `e12cfba7`
 - [x] Settings screen in full screen, on the main menu and on the game screen, with the tabs "Perfil", "Gráficos", "Controles" and "Créditos" on its left, opening on "Perfil", and the X in its top right corner (`UI-33`). "Gráficos" holds the camera and the dimming, "Controles" lists the keys to be read only, from the table of keys of `KeyboardSystem` (Phase 12.2), and "Créditos" waits for the text of the product owner (the `[OPEN]` of `UI-33`). The option "Atenuar el resto al atacar" of "Gráficos" is not built here: it is the pending task that adds it with its effect (Pending tasks). Decided by the product owner on 2026-11-29. The texts `ui.keys.*` that the table of keys of `KeyboardSystem` points at (`frontend/src/core/KeyboardSystem.ts`) are written with the tab and wait for the approval of the product owner (Pending checks of `docs/roadmap/roadmap-test.md`)
 - [x] Replace the settings button of the main menu with the option "Ajustes", one of the options of the main menu aligned to the left, and remove `frontend/src/views/SettingsButton.vue` (`UI-33`). Show a failure of creating a party as a notice with "Aceptar" (`UI-18`). Remove then the note "Until Phase 12.3" of `UI-33`. Decided by the product owner on 2026-11-22
 - [x] Style the main menu and the party screen, which use the default controls of the browser, as the files of the bullet that writes their look say, with `docs/mockups/` as the visual reference, and show the members with the owner first and the others in the order they joined (`UI-19`, `CON-38`), which the server keeps from Phase 12.1
+
+## Phase 13 — Testing
+
+Started at: `dcbc7e8` · Finished at: `ecf60b6`
+
+Cross-cutting tests are in `docs/roadmap/roadmap-test.md`.
+
+- [x] Complete T13 of `docs/roadmap/roadmap-test.md`. It also fixed a bug that the test of a rejected card found: the card did not come back to the hand after the server rejected its `PUT_ACTION` (`UI-6`)
