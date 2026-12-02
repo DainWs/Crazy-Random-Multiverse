@@ -491,3 +491,19 @@ Started at: `dcbc7e8` · Finished at: `ecf60b6`
 Cross-cutting tests are in `docs/roadmap/roadmap-test.md`.
 
 - [x] Complete T13 of `docs/roadmap/roadmap-test.md`. It also fixed a bug that the test of a rejected card found: the card did not come back to the hand after the server rejected its `PUT_ACTION` (`UI-6`)
+
+## Pending tasks done
+
+Tasks of the "Pending tasks" section of `docs/roadmap/roadmap.md` that were finished, moved here on 2026-12-02.
+
+- [x] Resolve the apparent `ActionMapper.toPlayerCode()` recursion bug
+- [x] Decide what to do with `GameBehaviorIntegrationTest`: kept as it is, abstract and with no subclass. The test of T5 of `docs/roadmap/roadmap-test.md` does not use it, because it needs the real services. `GameEventWatcher`, `GameEventDebuger`, `PartyPopulator`, `UserPopulator` and `PersistenceTestConfiguration` are only referenced among themselves
+- [x] Stop the pulse of the gold frame when its slot is destroyed (`VIEW-20`): `ZoneSlotView.preDestroy` only removes the listener of `pulseReadyMark`, so `pulseTurnGlow` keeps running on `UPDATE` and reads `this.scene.time` of a destroyed slot. Found on 2026-11-14 recording the elimination of a rival in a game of three without reduced motion: the error `Cannot read properties of undefined (reading 'time')` repeats on every frame, the animations freeze, the zone never shows its veil (`VIEW-11`) and gameplay stays disabled (`UI-4`). The browser tests run with `reducedMotion: 'reduce'`, which skips the read of the clock, so none catches it: add one without reduced motion. `showReadyMark` also removes the listener of `pulseTurnGlow`, which stops the gold pulse of a leader that can attack
+- [x] Replace `IllegalAccessException` in `PlayerUsecase` with an `AccessDeniedException` that extends `UsecaseException`
+- [x] Mark `VIEW-9` as **[Post-MVP]** and add sounds and cursor animations to `SCOPE-4`
+- [x] State in `PARTY-5` that the party screen shows its code to be copied, and that its format is up to the server
+- [x] State in `docs/specs/interface.md` that the party list is loaded when its screen opens and with a refresh button (`PARTY-4`)
+- [x] State in `UI-13` that the interface does not offer renaming inside a party, although the server accepts it (`USER-3`). Since 2026-11-29 the server rejects it too, with `exception.user.in_party` (Phase 12.1)
+- [x] State in `SPEC-3` and `UI-8` that a spectator has a leave button, as an exception to the disabled interaction, and stops receiving the events of the game after leaving
+- [x] State in `docs/specs/interface.md` that surrendering asks for confirmation (`ELIM-2`)
+- [x] State in `USER-4` that spaces are trimmed before validating the length, and in `USER-2` that the default name follows `USER-4`
