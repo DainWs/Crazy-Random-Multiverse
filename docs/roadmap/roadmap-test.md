@@ -90,10 +90,12 @@ Done before Phase 7 of `docs/roadmap/roadmap.md`, so that the next phases have a
 
 ## T13 — Remaining checks
 
+Started at: `dcbc7e8`
+
 Automated tests for the checks that were done by hand in a real browser, with two clients against a local backend, to validate the migration of Phase 6, so that they no longer have to be checked by hand.
 
 **Startup:**
-- [ ] No file uses `Phaser` as a value without importing it (`docs/guides/phaser4-troubleshooting.md`). It was checked once with a script over the TypeScript AST, because `tsc` does not catch it, and that check is not automated yet
+- [x] No file uses `Phaser` as a value without importing it (`docs/guides/phaser4-troubleshooting.md`). It was checked once with a script over the TypeScript AST, because `tsc` does not catch it, and that check is not automated yet
 
 **Party and game start:**
 - [ ] A party is created, a second client joins with its code, and the start button is only enabled from 2 members (`UI-18`, `UI-20`)
