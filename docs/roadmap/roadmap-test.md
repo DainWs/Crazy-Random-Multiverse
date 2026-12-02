@@ -126,13 +126,13 @@ Automated tests for the checks that were done by hand in a real browser, with tw
 - [x] The hand stays pinned to the same place of the screen at zooms from 0.5 to 1.1 and after panning. `camera.spec.ts` zooms out two steps (0.8) and in two steps, and pans; the images of `visual.spec.ts` cover 0.5
 
 **End of the game:**
-- [ ] Surrendering asks for confirmation and "Sí" ends the game (`UI-15`, `ELIM-2`)
-- [ ] The result covers the board with "Victoria" or "Derrota", the winner and the countdown, and gameplay stays disabled (`WIN-4`)
-- [ ] Killing the last rival leader ends the game, and both clients go back to the party when the `party:info` that unlocks it arrives (`WIN-4`, `WIN-5`)
-- [ ] A second game can be started from the same party, with the game scene starting again and no console errors from the first game (`UI-17`)
+- [x] Surrendering asks for confirmation and "Sí" ends the game (`UI-15`, `ELIM-2`). `game-end.spec.ts`: "Sí" sends `SURRENDER_ACTION`, and the end of the game is what the server sends next, which the bullets below cover
+- [x] The result covers the board with "Victoria" or "Derrota", the winner and the countdown, and gameplay stays disabled (`WIN-4`). `game-end.spec.ts` compares the title and the winner and clicks the end turn button and Space under it. The countdown changes every second, so no image holds it
+- [x] Killing the last rival leader ends the game, and both clients go back to the party when the `party:info` that unlocks it arrives (`WIN-4`, `WIN-5`). `game-end.spec.ts` for the client under test; the other client is the server
+- [x] A second game can be started from the same party, with the game scene starting again and no console errors from the first game (`UI-17`). `game-end.spec.ts`
 
 **Visual regression:**
-- [ ] Reference images approved by a person of the lifted cards of the attack, the confirmation dialog and the result
+- [x] Reference images approved by a person of the lifted cards of the attack, the confirmation dialog and the result. The images of the attack are those of `visual.spec.ts`, and `game-end.spec.ts` adds `surrender-dialog`, `result-victory` and `result-defeat`. The agent generated them: their approval is in "Pending checks"
 
 **Reconnection and spectators:**
 - [ ] A reload or a lost connection with several cards in the hand, among them copies of the same card, restores the hand from `GAME_SYNC` without duplicating or losing cards (`CON-11`, `CON-13`, `HAND-4`)
@@ -209,3 +209,4 @@ Not a phase. What could not be verified from the agent environment, for a person
 - [ ] A person approves the reference images that Phase 11.9 regenerated locally with `npm run test:e2e:update`: the ones that changed with the HUD buttons drawn by Phaser, the surroundings drawn by Phaser the sharper texts of the side panel and the label "Eliminado" (`accessible-eliminated` and `zone-labels-eliminated`, 9 pixels each). The agent generated them and only looked at a few; they are not in the repository
 - [ ] A person compares the main menu, the party list (short and with scroll), the party screen of the owner and of another member, and the four tabs of the settings screen with the images of `docs/mockups/` in a real browser at 1920 by 1080 (`VIEW-69` to `VIEW-72`). Not checked: the browser tests of `main-menu.spec.ts`, `party-list.spec.ts`, `party.spec.ts` and `settings.spec.ts` check what is shown and what is sent, not the look, and they keep no reference images. The illustration of the main menu is drawn by hand from the image, and the text of the tab "Créditos" is still open (`UI-33`)
 - [x] A person approves the texts and keys that Phase 12.3 proposed: the tab "Controles", the keyboard of the main menu (`UI-37`) and the texts of `exception.party.deck_without_leader` and `exception.party.cannot_kick_owner`. Answered by the product owner on 2026-12-01
+- [ ] A person looks at the reference images that T13 generated in `game-end.spec.ts`: `surrender-dialog`, `result-victory` and `result-defeat` (`UI-15`, `WIN-4`). The agent generated them and looked at them; the approval of a reference image is a person's, and they are not in the repository
