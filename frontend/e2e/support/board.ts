@@ -203,6 +203,33 @@ async function measureEdgeStrength({ base64, share }: { base64: string; share: n
     return strongest.reduce((sum, step) => sum + step, 0) / strongest.length;
 }
 
+/** Lowest value of every channel of the pixels that `firstBrightColumn` takes for the white of a card. */
+const BRIGHT_CHANNEL_MIN = 240;
+
+/** Column of the first white pixel of a row of the screen: the left edge of a card over the dark table, which is opaque and rigid. */
+async function firstBrightColumn(page: Page, clip: Area): Promise<number> {
+    const frame = await page.screenshot({ clip });
+
+    return page.evaluate(findBrightColumn, { base64: frame.toString('base64'), min: BRIGHT_CHANNEL_MIN });
+}
+
+async function findBrightColumn({ base64, min }: { base64: string; min: number }): Promise<number> {
+    const image = new Image();
+    image.src = `data:image/png;base64,${base64}`;
+    await image.decode();
+
+    const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, image.width, 1);
+
+    let column = 0;
+    while (column < image.width && !(data[column * 4] >= min && data[column * 4 + 1] >= min && data[column * 4 + 2] >= min)) {
+        column++;
+    }
+
+    return column;
+}
+
 /** Share of the screen that is dark. The table is dark and the background behind it is bright. */
 async function darkShare(page: Page): Promise<number> {
     const frame = await page.screenshot();
@@ -364,6 +391,7 @@ export {
     darkShare,
     edgeStrength,
     dragTo,
+    firstBrightColumn,
     frameOf,
     hover,
     countFramePixels,

@@ -1,11 +1,15 @@
-import type { PanButton, Point } from '@/support/board';
+import type { Page } from '@playwright/test';
+import type { Area, PanButton, Point } from '@/support/board';
 import {
     EMPTY_TABLE,
+    INITIAL_ZOOM,
     OWN_WARRIOR,
     RIVAL_WARRIOR,
     TABLE_AREA,
     WHEEL_UP_DELTA,
+    atZoom,
     darkShare,
+    firstBrightColumn,
     frameOf,
     hover,
     openBoard,
@@ -32,6 +36,10 @@ const PAN_SEQUENCES: { from: Point; delta: Point; repeats: number }[] = [
     { from: { x: 960, y: 40 }, delta: { x: 0, y: 960 }, repeats: 2 }
 ];
 const MAX_ZOOM_STEPS = 2;
+/** The cards of the hand at rest are opaque, so what is under them does not change what is seen: only their place does (VIEW-16). */
+const HAND_AT_REST_AREA: Area = { x: 760, y: 1034, width: 400, height: 44 };
+const PAN_TO_THE_RIGHT: Point = { x: 100, y: 0 };
+const ZOOM_OUT_STEPS = 2;
 const MIN_TABLE_SHARE = 0.05;
 /** Change of the dark share of the screen that is not a change of the zoom: a dragged card and its marks are a few small spots. */
 const TABLE_SHARE_NOISE = 0.01;
@@ -125,5 +133,72 @@ test.describe('panning the camera', () => {
 
             expect(await darkShare(page)).toBeGreaterThan(MIN_TABLE_SHARE);
         }
+    });
+});
+
+// VIEW-19
+test.describe('distance of the pan', () => {
+    const PAN_ZOOMS = { initial: INITIAL_ZOOM, zoomedOut: 0.8 };
+    /** The edge of a card is found on the row of its center, from the left of the table, where no other card is. */
+    const SCAN_WIDTH = 500;
+    const SCAN_START_X = 600;
+
+    function cardRow(zoom: number): Area {
+        return { x: SCAN_START_X, y: Math.round(atZoom(OWN_WARRIOR, zoom).y), width: SCAN_WIDTH, height: 1 };
+    }
+
+    async function panDistance(page: Page, zoom: number): Promise<number> {
+        await hover(page, EMPTY_TABLE);
+        const before = await firstBrightColumn(page, cardRow(zoom));
+
+        await pan(page, 'right', EMPTY_TABLE, PAN_TO_THE_RIGHT);
+
+        return (await firstBrightColumn(page, cardRow(zoom))) - before;
+    }
+
+    test.beforeEach(async ({ page, backend }) => {
+        await openBoard(page, backend);
+    });
+
+    test('moves the board as far as the pointer at the initial zoom', async ({ page }) => {
+        expect(await panDistance(page, PAN_ZOOMS.initial)).toBeCloseTo(PAN_TO_THE_RIGHT.x, -1);
+    });
+
+    test('moves the board as far as the pointer when zoomed out', async ({ page }) => {
+        await zoomOut(page, ZOOM_OUT_STEPS);
+
+        expect(await panDistance(page, PAN_ZOOMS.zoomedOut)).toBeCloseTo(PAN_TO_THE_RIGHT.x, -1);
+    });
+});
+
+// VIEW-16, VIEW-19
+test.describe('place of the hand', () => {
+    test.beforeEach(async ({ page, backend }) => {
+        await openBoard(page, backend);
+        await hover(page, EMPTY_TABLE);
+    });
+
+    test('stays when zooming out', async ({ page }) => {
+        const before = await frameOf(page, HAND_AT_REST_AREA);
+
+        await zoomOut(page, ZOOM_OUT_STEPS);
+
+        expect(await sameFrame(page, await frameOf(page, HAND_AT_REST_AREA), before)).toBe(true);
+    });
+
+    test('stays when zooming in', async ({ page }) => {
+        const before = await frameOf(page, HAND_AT_REST_AREA);
+
+        await zoomIn(page, MAX_ZOOM_STEPS);
+
+        expect(await sameFrame(page, await frameOf(page, HAND_AT_REST_AREA), before)).toBe(true);
+    });
+
+    test('stays after panning', async ({ page }) => {
+        const before = await frameOf(page, HAND_AT_REST_AREA);
+
+        await pan(page, 'right', EMPTY_TABLE, PAN_TO_THE_RIGHT);
+
+        expect(await sameFrame(page, await frameOf(page, HAND_AT_REST_AREA), before)).toBe(true);
     });
 });

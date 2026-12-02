@@ -122,8 +122,8 @@ Automated tests for the checks that were done by hand in a real browser, with tw
 - [ ] An action the client allows and the double rejects with a 400 and `exception.player-action.allowed_only_on_turn` shows "No es tu turno" and puts the card back in the hand (`UI-6`). `turns.spec.ts` covers the message and the empty slot, but the card does not come back to the hand: after the rejection of a `PUT_ACTION` the hand shows two cards, with and without animations. Found on 2026-12-02 and not fixed yet. The client blocks an action out of turn first (`UI-4`), so only the double can produce the rejection
 
 **Camera:**
-- [ ] The wheel changes the zoom, and dragging with the right button pans by the distance moved divided by the zoom
-- [ ] The hand stays pinned to the same place of the screen at zooms from 0.5 to 1.1 and after panning
+- [x] The wheel changes the zoom, and dragging with the right button pans by the distance moved divided by the zoom. `camera.spec.ts`: the board moves as far on the screen as the pointer, at the initial zoom and zoomed out
+- [x] The hand stays pinned to the same place of the screen at zooms from 0.5 to 1.1 and after panning. `camera.spec.ts` zooms out two steps (0.8) and in two steps, and pans; the images of `visual.spec.ts` cover 0.5
 
 **End of the game:**
 - [ ] Surrendering asks for confirmation and "Sí" ends the game (`UI-15`, `ELIM-2`)
