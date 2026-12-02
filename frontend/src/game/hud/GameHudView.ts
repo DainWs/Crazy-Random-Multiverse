@@ -15,7 +15,6 @@ import { toLogicalScreen } from '@/core/cameras/CameraCalculations';
 import { paletteFill } from '@/game/utils/Palette';
 import EffectSettings from '@/core/EffectSettings';
 import { pulseWave } from '@/core/visual_effects/ReadyMarkPulse';
-import { underlineBlinkAlpha } from '@/core/visual_effects/UnderlineBlink';
 
 type DialogButton = 'YES' | 'NO';
 
@@ -138,10 +137,18 @@ class GameHudView {
         this.followScreen();
     }
 
-    /** The underline of the focused button of the dialog blinks from the moment the focus reached it, and stays still without the effect (VIEW-42). */
+    /**
+     * The underline of the focused button of the dialog blinks from the moment the focus reached it, and stays still without
+     * the effect (VIEW-42). Its opacity is 1 when the focus arrives, down to 0 and back to 1 as a smooth wave every
+     * `UNDERLINE_BLINK_PERIOD_MS` (VIEW-60).
+     */
+    // TODO: review where this calculation should live (here, next to `OptionMenu` or in `core/visual_effects/`)
+    // once more than this view blinks an underline.
     private blinkFocusUnderline() {
         const isStill = EffectSettings.pulsesAreStill() || !EffectSettings.plays('NON_ESSENTIAL');
-        const alpha = isStill ? 1 : underlineBlinkAlpha(this.scene.time.now - this.focusedSince);
+        const elapsedMs = this.scene.time.now - this.focusedSince;
+        const phase = (elapsedMs % Constants.UNDERLINE_BLINK_PERIOD_MS) / Constants.UNDERLINE_BLINK_PERIOD_MS;
+        const alpha = isStill ? 1 : (1 + Math.cos(2 * Math.PI * phase)) / 2;
 
         this.focusUnderline?.container.setAlpha(alpha);
     }
