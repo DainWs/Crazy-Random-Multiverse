@@ -153,6 +153,19 @@ test.describe('equipment dropped on a warrior', () => {
         expect(await sameFrame(page, await frameOf(page, EXPANDED_HAND_AREA), fullHand)).toBe(false);
     });
 
+    // UI-6
+    test('puts the equipment back in the hand when the server rejects it', async ({ page, backend }) => {
+        await hover(page, HAND_CARD);
+        const fullHand = await frameOf(page, EXPANDED_HAND_AREA);
+        backend.holdActions();
+        await dragEquipmentToWarrior(page);
+
+        await backend.rejectHeldActions('exception.player-action.allowed_only_on_turn');
+        await hover(page, HAND_CARD);
+
+        expect(await sameFrame(page, await frameOf(page, EXPANDED_HAND_AREA), fullHand)).toBe(true);
+    });
+
     // EQUIP-1, EQUIP-4
     test('adds its values to the warrior after the event', async ({ page, backend }) => {
         await hover(page, OWN_WARRIOR);

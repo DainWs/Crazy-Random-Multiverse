@@ -49,6 +49,8 @@ const END_TURN_BUTTON: Point = { x: 1806, y: 1037 };
 const END_TURN_BUTTON_AREA: Area = { x: 1700, y: 1000, width: 220, height: 80 };
 /** The leader of the rival of the prepared game of two players, at the top of the table. */
 const RIVAL_LEADER: Point = { x: 960, y: 190 };
+/** The "Sí" button of the confirmation dialog, which opens in the center of the screen (UI-15). */
+const CONFIRM_YES_BUTTON: Point = { x: 830, y: 590 };
 /** Time to wait to be sure that an action that should not be sent was not sent. */
 const ACTION_WAIT_MS = 1000;
 
@@ -361,6 +363,7 @@ function atZoom(point: Point, zoom: number): Point {
 export type { Area, PanButton, Point };
 export {
     ACTION_WAIT_MS,
+    CONFIRM_YES_BUTTON,
     END_TURN_BUTTON,
     END_TURN_BUTTON_AREA,
     RIVAL_LEADER,

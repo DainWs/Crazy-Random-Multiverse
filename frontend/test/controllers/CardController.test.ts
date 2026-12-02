@@ -13,6 +13,7 @@ import type ZoneSlotView from '@/game/zone/ZoneSlotView';
 const ROW_COUNT = 3;
 const GAME_CODE = 'game-1';
 const HAND_SCALE = { scaleX: 1, scaleY: 1 };
+const SLOT_SCALE = { scaleX: 0.3, scaleY: 0.3 };
 const player = new Player('p-1', 'One');
 
 const canPlayerAct = vi.hoisted(() => vi.fn(() => true));
@@ -26,6 +27,21 @@ vi.mock('@/core/StoreSystem', () => ({
     getPlayerZone: () => ({ slots: new Array(ROW_COUNT) })
   }
 }));
+
+/** A card that keeps the size it is drawn at, which the slot that holds it replaces with its own. */
+class FakeCard {
+  public readonly card = { code: { code: '1', type: 'WARRIOR' }, isType: () => false };
+  public readonly reset = vi.fn();
+  private scale = HAND_SCALE;
+
+  public getOriginalScale() {
+    return this.scale;
+  }
+
+  public setOriginalScale(scaleX: number, scaleY: number): void {
+    this.scale = { scaleX, scaleY };
+  }
+}
 
 /** A slot that keeps the card it shows, so the tests check what is on the board and not the calls. */
 class FakeZoneSlot {
@@ -59,6 +75,9 @@ class FakeZoneSlot {
 
   public holdCard(view: unknown): void {
     this.held = view;
+    if (view instanceof FakeCard) {
+      view.setOriginalScale(SLOT_SCALE.scaleX, SLOT_SCALE.scaleY);
+    }
   }
 
   public releaseCard(): unknown {
@@ -111,12 +130,7 @@ describe('CardController', () => {
     canPlayerAct.mockReturnValue(true);
     onRejected = vi.fn<(key: string) => void>();
     controller = new CardController(onRejected);
-    cardView = {
-      card: { code: { code: '1', type: 'WARRIOR' }, isType: () => false },
-      reset: vi.fn(),
-      getOriginalScale: () => HAND_SCALE,
-      setOriginalScale: vi.fn()
-    } as unknown as CombatantView;
+    cardView = new FakeCard() as unknown as CombatantView;
     hand = new FakeHand([{}, cardView]);
     handView = hand as unknown as HandView;
     slot = new FakeZoneSlot(1, 2);
@@ -227,7 +241,7 @@ describe('CardController', () => {
 
       await flushPromises();
 
-      expect(cardView.setOriginalScale).toHaveBeenCalledWith(HAND_SCALE.scaleX, HAND_SCALE.scaleY);
+      expect(cardView.getOriginalScale()).toEqual(HAND_SCALE);
     });
 
     // UI-6

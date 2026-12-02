@@ -5,6 +5,7 @@ import type BackendDouble from '@/support/BackendDouble';
 import type { PreparedGame } from '@/support/preparedGame';
 import {
     ACTION_WAIT_MS,
+    CONFIRM_YES_BUTTON,
     ELIMINATION_DURATION_MS,
     END_TURN_BUTTON,
     EMPTY_TABLE,
@@ -155,7 +156,6 @@ test.describe('elimination of a rival with the animations on', () => {
 // UI-8, UI-15, SPEC-3
 test.describe('spectator who was eliminated', () => {
     const LEAVE_BUTTON = { x: 1850, y: 1035 };
-    const CONFIRM_YES = { x: 830, y: 590 };
     const prepared = createPreparedGame(3);
 
     test('leaves the game after confirming and returns to the main menu', async ({ page, backend }) => {
@@ -166,14 +166,13 @@ test.describe('spectator who was eliminated', () => {
 
         await page.mouse.click(LEAVE_BUTTON.x, LEAVE_BUTTON.y);
         await waitForStillFrame(page);
-        await page.mouse.click(CONFIRM_YES.x, CONFIRM_YES.y);
+        await page.mouse.click(CONFIRM_YES_BUTTON.x, CONFIRM_YES_BUTTON.y);
 
         await expect(page.getByRole('menuitem', { name: 'Crear partida' })).toBeVisible();
         expect(backend.leaveCalls).toBe(1);
     });
 });
 
-const SURRENDER_YES = { x: 830, y: 590 };
 const SURRENDER_DIALOG = { clip: { x: 699, y: 439, width: 522, height: 202 }, maxDiffPixels: 0 };
 /** The title and the winner of the result, without the countdown line below them, which changes every second (VIEW-23). */
 const RESULT_TEXTS = { clip: { x: 580, y: 444, width: 760, height: 160 }, maxDiffPixels: 0, timeout: RESULT_TIMEOUT_MS };
@@ -231,8 +230,8 @@ test.describe('surrender', () => {
         expect(backend.actions).toEqual([]);
     });
 
-    test('sends SURRENDER_ACTION with "Sí"', async ({ page, backend }) => {
-        await page.mouse.click(SURRENDER_YES.x, SURRENDER_YES.y);
+    test('sends SURRENDER_ACTION on confirming', async ({ page, backend }) => {
+        await page.mouse.click(CONFIRM_YES_BUTTON.x, CONFIRM_YES_BUTTON.y);
 
         await expect.poll(() => backend.actions.map((action) => action.type)).toEqual(['SURRENDER_ACTION']);
     });
