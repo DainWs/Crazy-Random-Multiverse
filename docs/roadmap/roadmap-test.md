@@ -102,8 +102,8 @@ Automated tests for the checks that were done by hand in a real browser, with tw
 - [x] Starting the game downloads the resources, confirms `/ready` and reaches the board (`LOAD-2`). `loading.spec.ts` covers the client under test; the other client is the server
 
 **Board:**
-- [ ] The local zone is at the bottom and the rival at the top, each with its leader placed (`VIEW-1`)
-- [ ] A card whose image does not exist keeps `card.unknown` and does not interrupt the game (`UI-21`)
+- [x] The local zone is at the bottom and the rival at the top, each with its leader placed (`VIEW-1`). Covered by the reference images of `layouts.spec.ts` and `leaderIntro.spec.ts`, and by `smoke.spec.ts`, which attacks from the card at the bottom to the one at the top
+- [x] A card whose image does not exist keeps `card.unknown` and does not interrupt the game (`UI-21`). `loading.spec.ts` fails the download of the art of a rival and attacks it. It does not look at the image: the double serves the same file for `card.unknown` and for the art
 
 **Hand and placement:**
 - [ ] A warrior dropped on a slot whose row towards the leader is not full is not placed and stays in the hand

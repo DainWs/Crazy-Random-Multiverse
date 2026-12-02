@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import type BackendDouble from '@/support/BackendDouble';
-import { TABLE_AREA, frameOf, sameFrame, waitForStillFrame } from '@/support/board';
+import { cardImageKey } from '@/domain/ResourceKeys';
+import { OWN_WARRIOR, RIVAL_WARRIOR, TABLE_AREA, frameOf, hover, sameFrame, waitForStillFrame } from '@/support/board';
 import { createLoadingGame, createPreparedGame } from '@/support/preparedGame';
 import { expect, test } from '@/support/test';
 
@@ -117,5 +118,27 @@ test.describe('cancelled game load', () => {
 
         await expect(page.getByRole('alert')).toContainText('La partida se ha cancelado');
         expect(backend.readyCalls).toBe(0);
+    });
+});
+
+// UI-21
+test.describe('art of a card that fails to download', () => {
+    const RIVAL_ART_KEY = cardImageKey('WARRIOR', '11', 'COMMON');
+
+    test('keeps the game going', async ({ page, backend }) => {
+        const errors: string[] = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        backend.prepare(createPreparedGame(2));
+        backend.failTextureOnce(RIVAL_ART_KEY);
+
+        await page.goto('/');
+        await expect.poll(() => backend.textureRequests).toContain(RIVAL_ART_KEY);
+        await waitForStillFrame(page);
+        await page.mouse.click(OWN_WARRIOR.x, OWN_WARRIOR.y);
+        await hover(page, RIVAL_WARRIOR);
+        await page.mouse.click(RIVAL_WARRIOR.x, RIVAL_WARRIOR.y);
+
+        await expect.poll(() => backend.actions.map((action) => action.type)).toEqual(['ATTACK_ACTION']);
+        expect(errors).toEqual([]);
     });
 });
