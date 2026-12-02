@@ -106,9 +106,9 @@ Automated tests for the checks that were done by hand in a real browser, with tw
 - [x] A card whose image does not exist keeps `card.unknown` and does not interrupt the game (`UI-21`). `loading.spec.ts` fails the download of the art of a rival and attacks it. It does not look at the image: the double serves the same file for `card.unknown` and for the art
 
 **Hand and placement:**
-- [ ] A warrior dropped on a slot whose row towards the leader is not full is not placed and stays in the hand
-- [ ] Dragging a warrior between slots of its zone moves it (`BOARD-7`)
-- [ ] Dropping an equipment on a warrior of the board removes it from the hand and adds its values to the card
+- [x] A warrior dropped on a slot whose row towards the leader is not full is not placed and stays in the hand (`BOARD-5`, `UI-25`). `placement.spec.ts`
+- [x] Dragging a warrior between slots of its zone moves it (`BOARD-7`). `placement.spec.ts` for the move to a free slot, `gameplay.spec.ts` for the swap
+- [x] Dropping an equipment on a warrior of the board removes it from the hand and adds its values to the card. `placement.spec.ts`
 
 **Combat:**
 - [ ] During an attack the attacker pulses, the floating damage text rises and fades, and the HUD buttons are dimmed and gameplay disabled until the animations end (`VIEW-5`, `VIEW-6`, `UI-4`)
