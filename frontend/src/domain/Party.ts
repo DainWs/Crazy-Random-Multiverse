@@ -12,6 +12,8 @@ class Party {
   public owner?: User;
   public users: User[];
   public isLocked: boolean;
+  /** Whether the server has the AIs enabled, so the owner can add them (AI-6). */
+  public isAiAvailable: boolean;
 
   public constructor(code: PartyCode) {
     this.code = code;
@@ -21,6 +23,7 @@ class Party {
     this.maxUsers = 4;
     this.users = [];
     this.isLocked = false;
+    this.isAiAvailable = false;
   }
 }
 

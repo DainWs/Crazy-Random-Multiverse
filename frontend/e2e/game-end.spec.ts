@@ -176,7 +176,7 @@ test.describe('spectator who was eliminated', () => {
 const SURRENDER_DIALOG = { clip: { x: 699, y: 439, width: 522, height: 202 }, maxDiffPixels: 0 };
 /** The title and the winner of the result, without the countdown line below them, which changes every second (VIEW-23). */
 const RESULT_TEXTS = { clip: { x: 580, y: 444, width: 760, height: 160 }, maxDiffPixels: 0, timeout: RESULT_TIMEOUT_MS };
-const RIVAL_USER = { id: 'user-2', username: 'Rival' };
+const RIVAL_USER = { id: 'user-2', username: 'Rival', ai: false };
 const NEXT_GAME_CODE = 'game-2';
 
 /** The party once the server unlocks it, with the members of the game that ended (WIN-5). */
@@ -189,7 +189,8 @@ function createUnlockedParty(): PartyDto {
         maxUsers: 4,
         owner: LOCAL_USER,
         users: [LOCAL_USER, RIVAL_USER],
-        locked: false
+        locked: false,
+        aiAvailable: false
     };
 }
 

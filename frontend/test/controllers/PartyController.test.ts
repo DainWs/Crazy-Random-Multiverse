@@ -10,7 +10,7 @@ vi.mock('@/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api')>()),
   userApi: { createParty: vi.fn(), joinParty: vi.fn(), getPartyList: vi.fn() },
   partyMemberApi: { leaveParty: vi.fn() },
-  partyOwnerApi: { startPartyGame: vi.fn(), kickoutUser: vi.fn(), updateParty: vi.fn() }
+  partyOwnerApi: { startPartyGame: vi.fn(), kickoutUser: vi.fn(), updateParty: vi.fn(), addAi: vi.fn() }
 }));
 
 describe('PartyController', () => {
@@ -133,6 +133,46 @@ describe('PartyController', () => {
       vi.mocked(partyOwnerApi.kickoutUser).mockRejectedValueOnce(new ApiException('exception.party.locked'));
 
       expect(await partyController.kickMember(party, member)).toBe('exception.party.locked');
+    });
+  });
+
+  describe('addAi', () => {
+    // AI-2
+    it('asks the server to add an AI to the party', async () => {
+      vi.mocked(partyOwnerApi.addAi).mockResolvedValueOnce(undefined);
+
+      await partyController.addAi(party);
+
+      expect(partyOwnerApi.addAi).toHaveBeenCalledWith('party-1');
+    });
+
+    // AI-2, UI-23
+    it('returns the key of a rejection', async () => {
+      vi.mocked(partyOwnerApi.addAi).mockRejectedValueOnce(new ApiException('exception.party.ai_unavailable'));
+
+      expect(await partyController.addAi(party)).toBe('exception.party.ai_unavailable');
+    });
+  });
+
+  describe('canSeeAddAi', () => {
+    // UI-23
+    it.each([
+      { viewer: owner, isAiAvailable: true, expected: true },
+      { viewer: owner, isAiAvailable: false, expected: false },
+      { viewer: member, isAiAvailable: true, expected: false }
+    ])('is $expected for $viewer.name when the AIs are available is $isAiAvailable', ({ viewer, isAiAvailable, expected }) => {
+      expect(partyController.canSeeAddAi(createParty({ isAiAvailable }), viewer)).toBe(expected);
+    });
+  });
+
+  describe('canAddAi', () => {
+    // UI-23
+    it.each([
+      { overrides: { userCount: 2, maxUsers: 4 }, expected: true },
+      { overrides: { userCount: 4, maxUsers: 4 }, expected: false },
+      { overrides: { userCount: 2, maxUsers: 4, isLocked: true }, expected: false }
+    ])('is $expected with $overrides', ({ overrides, expected }) => {
+      expect(partyController.canAddAi(createParty(overrides))).toBe(expected);
     });
   });
 

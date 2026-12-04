@@ -63,6 +63,21 @@ const changeCapacity = (party: Party, step: number): Promise<string | undefined>
   return attempt(() => partyOwnerApi.updateParty(requested));
 }
 
+/** The server also sends the party with the new AI to every member (AI-2, PARTY-10). */
+const addAi = (party: Party): Promise<string | undefined> => {
+  return attempt(() => partyOwnerApi.addAi(party.code));
+};
+
+/** The owner sees the button only when the server has the AIs enabled (UI-23). */
+const canSeeAddAi = (party: Party, user: User): boolean => {
+  return isOwner(party, user) && party.isAiAvailable;
+};
+
+/** The button is disabled while the party is locked or full (UI-23). */
+const canAddAi = (party: Party): boolean => {
+  return !party.isLocked && !isFull(party);
+};
+
 const startGame = (party: Party): Promise<string | undefined> => {
   return attempt(() => partyOwnerApi.startPartyGame(party.code));
 };
@@ -97,6 +112,9 @@ const partyController = {
   kickMember,
   canChangeCapacity,
   changeCapacity,
+  addAi,
+  canSeeAddAi,
+  canAddAi,
   startGame,
   getTitle,
   getMembers,

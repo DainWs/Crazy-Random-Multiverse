@@ -77,5 +77,25 @@ describe('PartyApi', () => {
         { method: 'POST' }
       );
     });
+
+    // AI-2, CON-35
+    it('addAi sends POST to the ai endpoint', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({ ok: true } as Response);
+
+      await partyOwnerApi.addAi('party-1');
+
+      expect(fetchSpy).toHaveBeenCalledWith(`/party/${toBase64UrlSafe('party-1')}/ai`, { method: 'POST' });
+    });
+
+    // AI-6, CON-36
+    it('addAi throws the key of a rejected request', async () => {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+        ok: false,
+        status: 400,
+        json: async () => ({ key: 'exception.party.ai_unavailable' })
+      } as Response);
+
+      await expect(partyOwnerApi.addAi('party-1')).rejects.toThrow(new ApiException('exception.party.ai_unavailable'));
+    });
   });
 });

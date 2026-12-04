@@ -29,6 +29,12 @@ const kickoutUser = async (partyCode: PartyCode, userCode: UserCode) => {
   await checkResponse(response);
 }
 
+/** AI-2 */
+const addAi = async (partyCode: PartyCode) => {
+  const response = await request(`/party/${toBase64UrlSafe(partyCode)}/ai`, { method: 'POST' });
+  await checkResponse(response);
+}
+
 const startPartyGame = async (partyCode: PartyCode) => {
   const response = await request(`/party/${toBase64UrlSafe(partyCode)}/start`, { method: 'POST' });
   await checkResponse(response);
@@ -41,6 +47,7 @@ const partyMemberApi = {
 const partyOwnerApi = {
   updateParty,
   kickoutUser,
+  addAi,
   startPartyGame
 }
 

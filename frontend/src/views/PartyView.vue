@@ -19,6 +19,8 @@ const canStart = computed(() => !!party.value && partyController.canStartGame(pa
 const members = computed(() => (party.value ? partyController.getMembers(party.value) : []));
 const canLowerCapacity = computed(() => !!party.value && partyController.canChangeCapacity(party.value, -1));
 const canRaiseCapacity = computed(() => !!party.value && partyController.canChangeCapacity(party.value, 1));
+const canSeeAddAi = computed(() => !!party.value && partyController.canSeeAddAi(party.value, user));
+const canAddAi = computed(() => !!party.value && partyController.canAddAi(party.value));
 
 const confirmation = ref<Confirmation | undefined>();
 const leaveErrorKey = ref<string | undefined>();
@@ -60,6 +62,10 @@ async function changeCapacity(step: number) {
     configErrorKey.value = await partyController.changeCapacity(party.value!, step);
 }
 
+async function addAi() {
+    configErrorKey.value = await partyController.addAi(party.value!);
+}
+
 async function start() {
     startErrorKey.value = await partyController.startGame(party.value!);
 }
@@ -91,7 +97,16 @@ onUnmounted(() => clearTimeout(copiedTimer));
 
                 <ul class="party__members">
                     <li v-for="member in members" :key="member.code" class="party__member">
-                        <span>{{ member.name }}</span>
+                        <span class="party__name">
+                            <svg v-if="member.isAi" class="party__ai-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="4" y="8" width="16" height="12" rx="2" />
+                                <path d="M12 4v4M9 17h6M2 13v3M22 13v3" />
+                                <circle cx="12" cy="3" r="1" />
+                                <circle class="party__ai-eye" cx="9" cy="13.5" r="1.3" />
+                                <circle class="party__ai-eye" cx="15" cy="13.5" r="1.3" />
+                            </svg>
+                            {{ member.name }}
+                        </span>
                         <span v-if="partyController.isOwner(party, member)" class="party__owner">★ {{ getText('ui.party.owner') }}</span>
                         <button
                             v-else-if="isOwner"
@@ -140,6 +155,10 @@ onUnmounted(() => clearTimeout(copiedTimer));
                         <option value="CLASSIC">{{ getText('ui.party.mode.classic') }}</option>
                     </select>
                 </div>
+
+                <button v-if="canSeeAddAi" type="button" class="party__button party__add-ai" :disabled="!canAddAi" @click="addAi">
+                    {{ getText('ui.party.add_ai') }}
+                </button>
 
                 <p v-if="configErrorKey" class="party__error" role="alert">{{ getText(configErrorKey) }}</p>
             </section>
@@ -281,6 +300,26 @@ onUnmounted(() => clearTimeout(copiedTimer));
     border-bottom: 1px solid var(--panel-border);
 }
 
+.party__name {
+    display: flex;
+    align-items: center;
+}
+
+.party__ai-icon {
+    width: 26px;
+    height: 26px;
+    margin-right: 10px;
+    fill: none;
+    stroke: var(--secondary-text-color);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.party__ai-eye {
+    fill: var(--secondary-text-color);
+}
+
 .party__owner {
     margin-right: auto;
     margin-left: 12px;
@@ -358,6 +397,11 @@ onUnmounted(() => clearTimeout(copiedTimer));
     color: var(--text-color);
     font-family: var(--ui-font);
     font-size: 24px;
+}
+
+.party__add-ai {
+    width: 100%;
+    height: 46px;
 }
 
 .party__error {

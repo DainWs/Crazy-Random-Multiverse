@@ -3,10 +3,13 @@ import User from "@/domain/User";
 interface UserDto {
   id: string;
   username: string;
+  ai: boolean;
 }
 
 const toUser = (dto: UserDto): User => {
-  return new User(dto.id, dto.username);
+  const user = new User(dto.id, dto.username);
+  user.isAi = dto.ai;
+  return user;
 }
 
 export type { UserDto }

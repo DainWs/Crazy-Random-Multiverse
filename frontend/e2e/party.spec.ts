@@ -4,8 +4,8 @@ import type BackendDouble from '@/support/BackendDouble';
 import { LOCAL_USER } from '@/support/preparedGame';
 import { expect, test } from '@/support/test';
 
-const LUCIA = { id: 'user-2', username: 'Lucía' };
-const MARCOS = { id: 'user-3', username: 'Marcos' };
+const LUCIA = { id: 'user-2', username: 'Lucía', ai: false };
+const MARCOS = { id: 'user-3', username: 'Marcos', ai: false };
 
 function createParty(overrides: Partial<PartyDto> = {}): PartyDto {
     return {
@@ -17,6 +17,7 @@ function createParty(overrides: Partial<PartyDto> = {}): PartyDto {
         owner: LOCAL_USER,
         users: [LOCAL_USER, LUCIA, MARCOS],
         locked: false,
+        aiAvailable: false,
         ...overrides
     };
 }
@@ -191,6 +192,73 @@ test.describe('party screen of the owner', () => {
     });
 });
 
+// UI-23, VIEW-71, AI-2
+test.describe('AIs on the party screen', () => {
+    const AI_1 = { id: 'ai-1', username: 'IA 1', ai: true };
+    const USER_NAMED_LIKE_AN_AI = { id: 'user-4', username: 'IA 2', ai: false };
+
+    test.beforeEach(async ({ page, backend }) => {
+        await enterParty(page, backend, createParty({ aiAvailable: true }));
+        await expect(page.getByRole('listitem')).toHaveCount(3);
+    });
+
+    test('asks the server for an AI with "Añadir IA"', async ({ page, backend }) => {
+        await page.getByRole('button', { name: 'Añadir IA' }).click();
+
+        await expect.poll(() => backend.lobbyRequests.at(-1)).toBe('POST /party/cGFydHktb3du/ai');
+    });
+
+    test('shows a rejected add below the configuration', async ({ page, backend }) => {
+        backend.rejectNext('ADD_AI', 'exception.party.ai_unavailable');
+
+        await page.getByRole('button', { name: 'Añadir IA' }).click();
+
+        await expect(page.getByRole('alert')).toHaveText('Este servidor no tiene IA');
+    });
+
+    test('hides "Añadir IA" when the server has no AIs', async ({ page, backend }) => {
+        backend.emitUpdatedParty(createParty({ aiAvailable: false }));
+
+        await expect(page.getByRole('button', { name: 'Añadir IA' })).toHaveCount(0);
+    });
+
+    test('disables "Añadir IA" while the party is full', async ({ page, backend }) => {
+        backend.emitUpdatedParty(createParty({ aiAvailable: true, maxUsers: 3 }));
+
+        await expect(page.getByRole('button', { name: 'Añadir IA' })).toBeDisabled();
+    });
+
+    // UI-16
+    test('disables "Añadir IA" while the party is locked', async ({ page, backend }) => {
+        backend.emitUpdatedParty(createParty({ aiAvailable: true, locked: true }));
+
+        await expect(page.getByRole('button', { name: 'Añadir IA' })).toBeDisabled();
+    });
+
+    test('marks the row of an AI with the robot icon', async ({ page, backend }) => {
+        backend.emitUpdatedParty(createParty({ aiAvailable: true, users: [LOCAL_USER, AI_1], userCount: 2 }));
+
+        await expect(page.getByRole('listitem').filter({ hasText: 'IA 1' }).locator('.party__ai-icon')).toHaveCount(1);
+    });
+
+    test('does not mark a user named like an AI', async ({ page, backend }) => {
+        backend.emitUpdatedParty(createParty({ aiAvailable: true, users: [LOCAL_USER, USER_NAMED_LIKE_AN_AI], userCount: 2 }));
+
+        await expect(page.getByRole('listitem').filter({ hasText: 'IA 2' }).locator('.party__ai-icon')).toHaveCount(0);
+    });
+
+    // AI-4, UI-15
+    test('kicks an AI after confirming', async ({ page, backend }) => {
+        backend.emitUpdatedParty(createParty({ aiAvailable: true, users: [LOCAL_USER, AI_1], userCount: 2 }));
+        await page.getByRole('listitem').filter({ hasText: 'IA 1' }).getByRole('button', { name: 'Expulsar' }).click();
+        await expect(page.getByRole('alertdialog')).toContainText('¿Seguro que quieres expulsar a IA 1?');
+
+        await page.getByRole('button', { name: 'Sí', exact: true }).click();
+
+        await expect.poll(() => backend.lobbyRequests.at(-1)).toContain('/kick/');
+    });
+});
+
 // UI-23, UI-20
 test.describe('party screen of a member', () => {
     test.beforeEach(async ({ page, backend }) => {
@@ -202,6 +270,12 @@ test.describe('party screen of a member', () => {
         await expect(page.getByRole('button', { name: 'Expulsar' })).toHaveCount(0);
         await expect(page.getByText('Configuración')).toHaveCount(0);
         await expect(page.getByRole('button', { name: 'Empezar partida' })).toHaveCount(0);
+    });
+
+    test('shows no "Añadir IA" although the server has AIs', async ({ page, backend }) => {
+        backend.emitUpdatedParty(createParty({ owner: LUCIA, name: LUCIA.username, users: [LUCIA, LOCAL_USER], aiAvailable: true }));
+
+        await expect(page.getByRole('button', { name: 'Añadir IA' })).toHaveCount(0);
     });
 
     test('can leave', async ({ page }) => {

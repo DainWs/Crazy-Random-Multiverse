@@ -346,9 +346,14 @@ describe('API Models and DTO Mappers', () => {
       gameMode: 'CLASSIC' as const,
       userCount: 3,
       maxUsers: 4,
-      owner: { id: 'u1', username: 'One' },
-      users: [{ id: 'u1', username: 'One' }, { id: 'u2', username: 'Two' }, { id: 'u3', username: 'Three' }],
+      owner: { id: 'u1', username: 'One', ai: false },
+      users: [
+        { id: 'u1', username: 'One', ai: false },
+        { id: 'u2', username: 'Two', ai: false },
+        { id: 'u3', username: 'Three', ai: false }
+      ],
       locked: true,
+      aiAvailable: true,
     };
 
     it('toParty maps the locked flag', () => {
@@ -357,6 +362,23 @@ describe('API Models and DTO Mappers', () => {
 
     it('toMinimalParty maps the locked flag', () => {
       expect(toMinimalParty(partyDto).isLocked).toBe(true);
+    });
+
+    // AI-6, CON-38
+    it('toParty maps the availability of the AIs', () => {
+      expect(toParty(partyDto).isAiAvailable).toBe(true);
+    });
+
+    // AI-6, CON-38
+    it('toMinimalParty maps the availability of the AIs', () => {
+      expect(toMinimalParty(partyDto).isAiAvailable).toBe(true);
+    });
+
+    // AI-1, CON-38
+    it('toParty marks an AI member', () => {
+      const withAi = { ...partyDto, users: [...partyDto.users, { id: 'ai-1', username: 'IA 1', ai: true }] };
+
+      expect(toParty(withAi).users.map((member) => member.isAi)).toEqual([false, false, false, true]);
     });
 
     it('toParty maps complete Party entity', () => {

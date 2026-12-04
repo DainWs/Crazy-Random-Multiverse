@@ -15,7 +15,7 @@ interface PreparedGame {
     hand: CardDto[];
 }
 
-const LOCAL_USER: UserDto = { id: 'user-1', username: 'Tester' };
+const LOCAL_USER: UserDto = { id: 'user-1', username: 'Tester', ai: false };
 const FIRST_RIVAL_NAMES = ['Rival', 'Tercero'];
 const WARRIOR_COLUMNS = 3;
 

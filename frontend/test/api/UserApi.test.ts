@@ -12,7 +12,7 @@ describe('UserApi', () => {
   it('register creates user from POST response', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
       ok: true,
-      json: async () => ({ id: 'usr-1', username: 'PlayerOne' })
+      json: async () => ({ id: 'usr-1', username: 'PlayerOne', ai: false })
     } as Response);
 
     const user = await register();
@@ -47,7 +47,7 @@ describe('UserApi', () => {
   it('findAccount fetches user profile', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
       ok: true,
-      json: async () => ({ id: 'usr-3', username: 'Existing' })
+      json: async () => ({ id: 'usr-3', username: 'Existing', ai: false })
     } as Response);
 
     const user = await findAccount();
@@ -65,7 +65,7 @@ describe('UserApi', () => {
     expect(fetchSpy).toHaveBeenCalledWith('/user', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id: 'usr-4', username: 'UpdatedName' }),
+      body: JSON.stringify({ id: 'usr-4', username: 'UpdatedName', ai: false }),
     });
   });
 
@@ -78,8 +78,8 @@ describe('UserApi', () => {
         gameMode: 'CLASSIC',
         userCount: 1,
         maxUsers: 4,
-        owner: { id: 'usr-1', username: 'One' },
-        users: [{ id: 'usr-1', username: 'One' }],
+        owner: { id: 'usr-1', username: 'One', ai: false },
+        users: [{ id: 'usr-1', username: 'One', ai: false }],
       })
     } as Response);
 
@@ -103,8 +103,8 @@ describe('UserApi', () => {
         gameMode: 'CLASSIC',
         userCount: 2,
         maxUsers: 4,
-        owner: { id: 'usr-1', username: 'One' },
-        users: [{ id: 'usr-1', username: 'One' }, { id: 'usr-2', username: 'Two' }],
+        owner: { id: 'usr-1', username: 'One', ai: false },
+        users: [{ id: 'usr-1', username: 'One', ai: false }, { id: 'usr-2', username: 'Two', ai: false }],
       })
     } as Response);
 
@@ -125,8 +125,8 @@ describe('UserApi', () => {
             gameMode: 'CLASSIC',
             userCount: 2,
             maxUsers: 4,
-            owner: { id: 'usr-1', username: 'One' },
-            users: [{ id: 'usr-1', username: 'One' }, { id: 'usr-2', username: 'Two' }],
+            owner: { id: 'usr-1', username: 'One', ai: false },
+            users: [{ id: 'usr-1', username: 'One', ai: false }, { id: 'usr-2', username: 'Two', ai: false }],
           }
         ]
       })

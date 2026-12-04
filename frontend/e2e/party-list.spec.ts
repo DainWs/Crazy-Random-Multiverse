@@ -8,9 +8,10 @@ function createListedParty(code: string, ownerName: string, userCount: number, m
         gameMode: 'CLASSIC',
         userCount,
         maxUsers,
-        owner: { id: `owner-${code}`, username: ownerName },
+        owner: { id: `owner-${code}`, username: ownerName, ai: false },
         users: [],
-        locked: false
+        locked: false,
+        aiAvailable: false
     };
 }
 

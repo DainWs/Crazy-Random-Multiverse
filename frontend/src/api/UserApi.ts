@@ -28,6 +28,7 @@ const updateAccount = async (user: User) => {
   const userDto: UserDto = {
     id: user.code,
     username: user.name,
+    ai: user.isAi,
   }
 
   const response = await request('/user', {

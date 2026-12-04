@@ -22,6 +22,7 @@ interface PartyDto {
   owner: UserDto;
   users: UserDto[];
   locked: boolean;
+  aiAvailable: boolean;
 }
 
 
@@ -34,6 +35,7 @@ const toParty = (dto: PartyDto): Party => {
   party.owner = toUser(dto.owner);
   party.users = dto.users.map(toUser);
   party.isLocked = dto.locked;
+  party.isAiAvailable = dto.aiAvailable;
   return party;
 }
 
@@ -45,6 +47,7 @@ const toMinimalParty = (dto: PartyDto): Party => {
   party.maxUsers = dto.maxUsers;
   party.owner = toUser(dto.owner);
   party.isLocked = dto.locked;
+  party.isAiAvailable = dto.aiAvailable;
   return party;
 }
 

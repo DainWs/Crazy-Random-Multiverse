@@ -23,6 +23,7 @@ const JOIN_URL = /\/party\/([^/]+)\/join$/;
 const UPDATE_PARTY_URL = /\/party\/(?!list$)[^/]+$/;
 const KICK_URL = /\/party\/[^/]+\/kick\/[^/]+$/;
 const START_URL = /\/party\/[^/]+\/start$/;
+const ADD_AI_URL = /\/party\/[^/]+\/ai$/;
 const READY_URL = /\/game\/[^/]+\/ready$/;
 const TEXTURE_URL = '**/resources/e2e/*';
 const BACKEND_PATH = /^\/(game|party|register|user|resources|socket\.io)(\/|$)/;
@@ -39,7 +40,7 @@ const BOARD_DRAWN_TIMEOUT_MS = 15000;
 const LEADER_CARD_TYPE = 'LEADER';
 
 /** The requests of the lobby that the double can answer with a rejection (UI-14, UI-18, UI-20, UI-23). */
-type LobbyRequest = 'LIST' | 'CREATE' | 'JOIN' | 'UPDATE_PARTY' | 'KICK' | 'START' | 'LEAVE' | 'RENAME';
+type LobbyRequest = 'LIST' | 'CREATE' | 'JOIN' | 'UPDATE_PARTY' | 'KICK' | 'ADD_AI' | 'START' | 'LEAVE' | 'RENAME';
 
 const NO_SESSION = { status: 400, json: { key: 'exception.user.not_found' } };
 const TEXTURES_URL_PREFIX = '/resources/e2e/';
@@ -104,6 +105,7 @@ class BackendDouble {
         await this.page.route(JOIN_URL, (route) => this.answerLobby(route, 'JOIN', this.joinParty(route)));
         await this.page.route(UPDATE_PARTY_URL, (route) => this.answerLobby(route, 'UPDATE_PARTY'));
         await this.page.route(KICK_URL, (route) => this.answerLobby(route, 'KICK'));
+        await this.page.route(ADD_AI_URL, (route) => this.answerLobby(route, 'ADD_AI'));
         await this.page.route(START_URL, (route) => this.answerLobby(route, 'START'));
         await this.page.route('**/register', (route) => route.fulfill({ json: LOCAL_USER }));
         await this.page.route(MANIFEST_URL, (route) => route.fulfill({ json: this.createManifest() }));
@@ -332,7 +334,8 @@ class BackendDouble {
             maxUsers: 4,
             owner: user,
             users: [user],
-            locked: true
+            locked: true,
+            aiAvailable: false
         };
 
         this.socket!.send(`${SOCKET_EVENT}${JSON.stringify([PARTY_INFO_CHANNEL, party])}`);
@@ -351,7 +354,8 @@ const OWN_PARTY: PartyDto = {
     maxUsers: 4,
     owner: LOCAL_USER,
     users: [LOCAL_USER],
-    locked: false
+    locked: false,
+    aiAvailable: false
 };
 
 function textureKeyOf(route: Route): string {
