@@ -27,15 +27,16 @@ const loadParties = async (): Promise<PartyListResult> => {
   }
 }
 
-const leaveParty = (party: Party): Promise<string | undefined> =>
-  attempt(async () => {
+const leaveParty = (party: Party): Promise<string | undefined> => {
+  return attempt(async () => {
     await partyMemberApi.leaveParty(party.code);
     SessionSystem.leaveParty();
   });
+};
 
 /** A spectator leaves the game and the party with it (SPEC-3). */
-const leaveGame = (): Promise<string | undefined> =>
-  attempt(async () => {
+const leaveGame = (): Promise<string | undefined> => {
+  return attempt(async () => {
     const currentParty = SessionSystem.party.value;
     if (currentParty) {
       await partyMemberApi.leaveParty(currentParty.code);
@@ -43,9 +44,11 @@ const leaveGame = (): Promise<string | undefined> =>
 
     SessionSystem.leaveGame();
   });
+};
 
-const kickMember = (party: Party, member: User): Promise<string | undefined> =>
-  attempt(() => partyOwnerApi.kickoutUser(party.code, member.code));
+const kickMember = (party: Party, member: User): Promise<string | undefined> => {
+  return attempt(() => partyOwnerApi.kickoutUser(party.code, member.code));
+};
 
 /** Whether the owner can add (`1`) or take away (`-1`) a place: inside the limits and while the party is not locked (PARTY-2, UI-16). */
 const canChangeCapacity = (party: Party, step: number): boolean => {
@@ -95,13 +98,18 @@ const getMembers = (party: Party): User[] => {
   return [...owners, ...others];
 }
 
-const isFull = (party: Party): boolean => party.userCount >= party.maxUsers;
+const isFull = (party: Party): boolean => {
+  return party.userCount >= party.maxUsers;
+};
 
-const isOwner = (party: Party, user: User): boolean => party.owner?.code === user.code;
+const isOwner = (party: Party, user: User): boolean => {
+  return party.owner?.code === user.code;
+};
 
 /** Only the owner can start, with enough members and while the party is not locked (UI-16, UI-20). */
-const canStartGame = (party: Party, user: User): boolean =>
-  isOwner(party, user) && !party.isLocked && party.userCount >= MIN_PARTY_USERS_TO_START;
+const canStartGame = (party: Party, user: User): boolean => {
+  return isOwner(party, user) && !party.isLocked && party.userCount >= MIN_PARTY_USERS_TO_START;
+};
 
 const partyController = {
   createParty,

@@ -18,7 +18,9 @@ describe('PartyController', () => {
   const member = new User('usr-2', 'Two');
   let party: Party;
 
-  const createParty = (overrides: Partial<Party> = {}) => Object.assign(new Party('party-1'), { owner, userCount: 2, ...overrides });
+  const createParty = (overrides: Partial<Party> = {}) => {
+    return Object.assign(new Party('party-1'), { owner, userCount: 2, ...overrides });
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();
