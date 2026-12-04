@@ -241,14 +241,14 @@ class PartyTest {
 
 	// AI-3
 	@Test
-	void testGivenIa1RemovedAndIa2Left_whenAddAi_thenItsNameIsIa1() throws NotAllowedException {
+	void testGivenIa1RemovedAndIa2Left_whenAddAi_thenItsNameIsIa2() throws NotAllowedException {
 		User firstAi = this.party.addAi();
 		this.party.addAi();
 		this.party.remove(firstAi);
 
 		User ai = this.party.addAi();
 
-		assertEquals("IA 1", ai.getName());
+		assertEquals("IA 2", ai.getName());
 	}
 
 	// AI-3

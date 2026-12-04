@@ -113,11 +113,17 @@ public class Party {
 	}
 
 	private String nextAiName() {
-		long number = this.users.values().stream() //
-				.filter(User::isAi) //
-				.count();
+		int number = 1;
+		while (this.hasAiNamed(String.format("IA %d", number))) {
+			number++;
+		}
 
-		return String.format("IA %d", number + 1);
+		return String.format("IA %d", number);
+	}
+
+	private boolean hasAiNamed(String name) {
+		return this.users.values().stream() //
+				.anyMatch(user -> user.isAi() && user.getName().equals(name));
 	}
 
 	public synchronized void remove(User user) throws NotAllowedException {
