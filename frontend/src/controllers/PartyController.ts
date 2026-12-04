@@ -8,11 +8,13 @@ import { getText } from '@/core/Texts';
 
 const attempt = attemptRequest;
 
-const createParty = (): Promise<string | undefined> =>
-  attempt(async () => SessionSystem.enterParty(await userApi.createParty()));
+const createParty = (): Promise<string | undefined> => {
+  return attempt(async () => SessionSystem.enterParty(await userApi.createParty()));
+};
 
-const joinParty = (partyCode: string): Promise<string | undefined> =>
-  attempt(async () => SessionSystem.enterParty(await userApi.joinParty(partyCode.trim())));
+const joinParty = (partyCode: string): Promise<string | undefined> => {
+  return attempt(async () => SessionSystem.enterParty(await userApi.joinParty(partyCode.trim())));
+};
 
 /** The list of parties, or the exception key if it could not be loaded (UI-14). */
 type PartyListResult = { parties?: Party[]; errorKey?: string };
@@ -61,10 +63,14 @@ const changeCapacity = (party: Party, step: number): Promise<string | undefined>
   return attempt(() => partyOwnerApi.updateParty(requested));
 }
 
-const startGame = (party: Party): Promise<string | undefined> => attempt(() => partyOwnerApi.startPartyGame(party.code));
+const startGame = (party: Party): Promise<string | undefined> => {
+  return attempt(() => partyOwnerApi.startPartyGame(party.code));
+};
 
 /** The name of a party as the interface shows it, "Partida de <name>" (UI-14, UI-19). */
-const getTitle = (party: Party): string => `${getText('ui.party.name_of')} ${party.name}`;
+const getTitle = (party: Party): string => {
+  return `${getText('ui.party.name_of')} ${party.name}`;
+};
 
 /** The owner first, marked, and the others in the order they joined (UI-19, CON-38). */
 const getMembers = (party: Party): User[] => {
