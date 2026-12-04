@@ -6,7 +6,7 @@ An AI player is a rival played by a language model, which takes the seat of a pl
 
 - **AI-1** An AI is a member of a party that is not a user: it has no session, it never connects or disconnects, and the rules of users and of absence do not apply to it (`USER-1` to `USER-8`, `CON-3`, `ABSENT-1` to `ABSENT-3`). It has a public id like a user (`CON-24`), and its player in a game has that same code.
 - **AI-2** The owner adds an AI to the party with `POST /party/{partyCode}/ai`. It is rejected with `exception.party.ai_unavailable` when the AIs are not enabled on the server (`AI-6`), with `exception.party.locked` while the party is locked, and with `exception.party.is_full` when it has reached its capacity. An AI takes a place of the capacity like any member (`PARTY-2`, `PARTY-5`) and counts for the 2 members needed to start (`PARTY-9`), so the owner alone with one AI can start a game.
-- **AI-3** The name of an AI is `IA` followed by a space and a number: the number of AIs in the party when it is added, plus one, so the first one is `IA 1`. After an AI is removed, a new one can take the name of an AI that is still in the party, and two AIs then have the same name. Decided by the product owner on 2026-12-04. It never changes, and the user rules of names do not apply to it (`USER-3`, `USER-4`).
+- **AI-3** The name of an AI is `IA` followed by a space and a number: the lowest number from 1 that no other AI of the party has, for example `IA 1`. It never changes, and the user rules of names do not apply to it (`USER-3`, `USER-4`).
 - **AI-4** The owner removes an AI as they kick a member (`PARTY-6`), with its id: also rejected while the party is locked. A removed AI receives nothing (`PARTY-12`).
 - **AI-5** An AI is never the owner. When the owner leaves or their user is deleted, the owner becomes the person who has been in the party the longest (`PARTY-7`). A party without any person left is removed with its AIs (`PARTY-8`). The AIs stay in the party after a game (`WIN-5`), so the owner can start another one with them.
 
@@ -45,7 +45,7 @@ An AI player is a rival played by a language model, which takes the seat of a pl
 **Number of a new AI**
 - Given a party with `IA 1` and `IA 2`
 - When the owner removes `IA 1` and adds another AI
-- Then the new AI is `IA 2`, as the one that stayed
+- Then the new AI is `IA 1`
 
 **Server without AIs**
 - Given a server whose `crm.ai.enabled` is `false`
