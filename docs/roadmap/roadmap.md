@@ -8,15 +8,22 @@ Phased work plan. One phase per session. Mark bullets `- [x]` in the same commit
 
 ## Phase 14 — AI
 
-Started at: `8de140cc`
+The AI is rethought around an LLM, starting from nothing. The current implementation is removed in Phase 2. Its rules are in `docs/specs/ai.md`. Split in two by the product owner on 2026-12-04: the AI in the party (14.1), and the AI playing (14.2).
 
-The AI is rethought around an LLM, starting from nothing. The current implementation is removed in Phase 2. Its rules are in `docs/specs/ai.md`.
+## Phase 14.1 — AI: in the party
+
+Started at: `8de140cc`
 
 - [x] Discuss the specifications of the LLM model (`docs/specs/ai.md`, decided by the product owner on 2026-12-02)
 - [ ] Decide with the product owner, from an image of the party screen, whether the row of an AI has a mark (the `[OPEN]` of `VIEW-71`). The button "Añadir IA" goes with the configuration controls, decided on 2026-12-04
-- [ ] Backend: the AIs as members of a party (`AI-1` to `AI-5`, `PARTY-7`, `PARTY-8`), with `UserDto.ai`, `PartyDto.aiAvailable`, `POST /party/{partyCode}/ai`, `exception.party.ai_unavailable` and `crm.ai.model` (`AI-6`, `CON-35`, `CON-38`)
+- [ ] Backend: the AIs as members of a party (`AI-1` to `AI-5`, `PARTY-7`, `PARTY-8`), with `UserDto.ai`, `PartyDto.aiAvailable`, `POST /party/{partyCode}/ai`, `exception.party.ai_unavailable` and `crm.ai.model` (`AI-6`, `CON-35`, `CON-38`). If the code needs a common abstraction of a user and an AI, ask first (`docs/constitution.md`, section 4)
+- [ ] Backend: the AI as a player of the game: it confirms the load at once (`AI-13`), and the game and its party are removed when no person is left (`AI-17`). Until Phase 14.2 the AI asks no model: the server passes its turn at once, as in `AI-15`
+- [ ] Frontend: `UserDto.ai` and `PartyDto.aiAvailable`, the button "Añadir IA" of the party screen and the text of `exception.party.ai_unavailable` (`UI-23`, `VIEW-71`)
+
+## Phase 14.2 — AI: playing
+
 - [ ] Backend: the trimmed state and the menu of valid values (`AI-8`, `AI-9`), with a test of every kind of action of the menu: each combination it offers is accepted by the server
-- [ ] Backend: the AI in the game, against a fake model in the tests: the load (`AI-13`), the turn one action at a time without surrendering (`AI-14`), the turn passed on a failure, a timeout or a rejected action (`AI-15`), the minimum time between actions (`AI-16`), the log of the answers (`AI-12`) and the removal of a game without persons (`AI-17`). Waiting for the model never holds the lock of the game (`docs/constitution.md`, section 9)
+- [ ] Backend: the AI in the game, against a fake model in the tests: the turn one action at a time without surrendering (`AI-14`), the turn passed on a failure, a timeout, an answer that cannot be read or a rejected action (`AI-15`), the late answer discarded (`AI-15`), the minimum time between actions (`AI-16`) and the log of the answers (`AI-12`). Waiting for the model never holds the lock of the game (`docs/constitution.md`, section 9)
 - [x] Research with the product owner which local model plays (`AI-6`): kinds (a dense model or a mixture of experts), sizes, speed and how well each one keeps to the menu. Done on 2026-12-04 on a Strix Halo with Ollama 0.33.2: the API compatible with OpenAI constrains the answer to the menu (no answer out of it in more than 900), gemma4 12B and qwen3.8 27B chose a good action in 80 of 90 requests, and gemma4 took 6 seconds at most against 16. The product owner chose `gemma4:12b-it-q4_K_M` (`AI-6`), one list of slots per warrior to move (`AI-9`), the settings of the request (`AI-10`) and 120 seconds of timeout (`AI-15`). The first text of the instructions (`AI-11`) is this one:
 
   ```text
@@ -36,7 +43,6 @@ The AI is rethought around an LLM, starting from nothing. The current implementa
 
   The menu of the research encoded a slot of the own zone as `"<row>-<column>"`, a card of another player as `"<playerCode>@<row>-<column>"` and a card of the hand as `"<type>:<code>"`, and every model handled it
 - [ ] Backend: the client of the chat API compatible with OpenAI, with the answer constrained to the menu (`AI-6`, `AI-10`), and the instructions in English (`AI-11`). A new dependency is asked first. Its tests use a local double, never the network (`docs/constitution.md`, section 11). A person checks that Ollama and llama.cpp constrain the answer the same way through that API, and records it in the "Pending checks" of `docs/roadmap/roadmap-test.md` if it is not done in the phase
-- [ ] Frontend: `UserDto.ai` and `PartyDto.aiAvailable`, the button "Añadir IA" of the party screen and the text of `exception.party.ai_unavailable` (`UI-23`, `VIEW-71`)
 - [ ] With the product owner and `gemma4:12b-it-q4_K_M`, served by Ollama, in real games: review the instructions (`AI-11`) and set `crm.ai.action-delay` (`AI-16`). It needs a person with a model, so it is recorded in the "Pending checks" of `docs/roadmap/roadmap-test.md` if the phase closes before
 
 ## Phase 15 — Skins
