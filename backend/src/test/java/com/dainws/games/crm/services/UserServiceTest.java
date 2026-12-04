@@ -371,19 +371,6 @@ class UserServiceTest {
 		assertEquals("Gamer", user.getName());
 	}
 
-	private User createConnectedUser() {
-		User user = new User("user-1", "Name", UserPlatform.WEB);
-		this.userService.create(user);
-		user.bindSocket("socket-1");
-		return user;
-	}
-
-	private User saveUser() {
-		User user = new User("user-1", "Name", UserPlatform.WEB);
-		this.userRepository.save(user);
-		return user;
-	}
-
 	// AI-17
 	@Test
 	void testGivenLastPersonOfAGameWithAnAi_whenDelete_thenThePartyIsRemoved() throws NotAllowedException {
@@ -417,6 +404,19 @@ class UserServiceTest {
 		this.userService.delete(user.getCode());
 
 		assertTrue(player.isAlive());
+	}
+
+	private User createConnectedUser() {
+		User user = new User("user-1", "Name", UserPlatform.WEB);
+		this.userService.create(user);
+		user.bindSocket("socket-1");
+		return user;
+	}
+
+	private User saveUser() {
+		User user = new User("user-1", "Name", UserPlatform.WEB);
+		this.userRepository.save(user);
+		return user;
 	}
 
 	private Party createPartyGameWithAnAi(User user, Player player) throws NotAllowedException {

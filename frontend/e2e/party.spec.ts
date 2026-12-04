@@ -273,7 +273,9 @@ test.describe('party screen of a member', () => {
     });
 
     test('shows no "Añadir IA" although the server has AIs', async ({ page, backend }) => {
-        backend.emitUpdatedParty(createParty({ owner: LUCIA, name: LUCIA.username, users: [LUCIA, LOCAL_USER], aiAvailable: true }));
+        const partyWithAis = createParty({ owner: LUCIA, name: LUCIA.username, users: [LUCIA, LOCAL_USER], aiAvailable: true });
+
+        backend.emitUpdatedParty(partyWithAis);
 
         await expect(page.getByRole('button', { name: 'Añadir IA' })).toHaveCount(0);
     });

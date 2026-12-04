@@ -60,7 +60,7 @@ public class GameService {
 		return game;
 	}
 
-	/** AI-13: an AI has nothing to download, so the game does not wait for it. */
+	// AI-13: an AI has nothing to download, so the game does not wait for it
 	private boolean loadGameForUsers(Player player) {
 		return player instanceof UserPlayer userPlayer && !userPlayer.isAi();
 	}

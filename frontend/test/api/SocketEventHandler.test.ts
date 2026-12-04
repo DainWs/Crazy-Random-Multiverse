@@ -339,7 +339,17 @@ describe('SocketEventHandler', () => {
   describe('party:info', () => {
     const createPartyDto = () => {
       const owner = { id: 'usr-1', username: 'One', ai: false };
-      return { code: 'party-1', name: 'Party', gameMode: 'CLASSIC', userCount: 1, maxUsers: 4, owner, users: [owner], locked: false, aiAvailable: false };
+      return {
+        code: 'party-1',
+        name: 'Party',
+        gameMode: 'CLASSIC',
+        userCount: 1,
+        maxUsers: 4,
+        owner,
+        users: [owner],
+        locked: false,
+        aiAvailable: false
+      };
     };
 
     it('notifies listeners with the mapped party', () => {

@@ -156,7 +156,7 @@ public class Party {
 		}
 	}
 
-	/** PARTY-7, AI-5: the ownership skips the AIs. */
+	// PARTY-7, AI-5: the ownership skips the AIs
 	private void removeMember(UserCode userCode) {
 		this.users.remove(userCode);
 
@@ -188,10 +188,7 @@ public class Party {
 		return gameMode;
 	}
 
-	/**
-	 * PARTY-8, AI-17: a party with only AIs left is removed as an empty one. A user deleted while the party is locked
-	 * stays a member but is not a person left.
-	 */
+	/** PARTY-8, AI-17: only AIs, or users deleted while the party is locked, are left. */
 	public synchronized boolean hasNoPerson() {
 		if (this.users.isEmpty()) {
 			return true;

@@ -201,13 +201,6 @@ class PartyServiceTest {
 		assertEquals(List.of(full), partyService.getParties());
 	}
 
-	private PartyService createService() {
-		PartyService partyService = new PartyService(new MemoryPartyRepository());
-		this.userClient = new RecordingUserClient();
-		partyService.setUserClient(this.userClient);
-		return partyService;
-	}
-
 	// AI-17
 	@Test
 	void testGivenLastPersonAsSpectatorWithAnAi_whenLeaveParty_thenThePartyIsRemoved() throws NotAllowedException {
@@ -242,7 +235,13 @@ class PartyServiceTest {
 		assertTrue(locked.userClient().getRecipients().isEmpty());
 	}
 
-	/** A party locked by a game of its owner, the `leaver`, and an AI. */
+	private PartyService createService() {
+		PartyService partyService = new PartyService(new MemoryPartyRepository());
+		this.userClient = new RecordingUserClient();
+		partyService.setUserClient(this.userClient);
+		return partyService;
+	}
+
 	private LockedGame lockPartyOfAPersonAndAnAi() throws NotAllowedException {
 		this.partyRepository = new MemoryPartyRepository();
 		this.gameRepository = new MemoryGameRepository();

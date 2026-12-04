@@ -46,10 +46,7 @@ public class AiService {
 		this.logger = LoggerFactory.getLogger(getClass());
 	}
 
-	/**
-	 * AI-16: the turn is passed on a task after the delay and outside the lock of the action that started it, so the
-	 * turns of several AIs in a row never chain inside one thread.
-	 */
+	/** AI-16: passes the turn on a task after the delay, so the turns of several AIs never chain in one thread. */
 	@EventListener
 	public void scheduleTurnOfAi(Event event) {
 		if (event.getCode() != EventCode.TURN_CHANGE) {

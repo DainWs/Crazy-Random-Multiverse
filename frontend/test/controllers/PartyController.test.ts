@@ -157,10 +157,10 @@ describe('PartyController', () => {
   describe('canSeeAddAi', () => {
     // UI-23
     it.each([
-      { viewer: owner, isAiAvailable: true, expected: true },
-      { viewer: owner, isAiAvailable: false, expected: false },
-      { viewer: member, isAiAvailable: true, expected: false }
-    ])('is $expected for $viewer.name when the AIs are available is $isAiAvailable', ({ viewer, isAiAvailable, expected }) => {
+      { condition: 'the owner with AIs', viewer: owner, isAiAvailable: true, expected: true },
+      { condition: 'the owner without AIs', viewer: owner, isAiAvailable: false, expected: false },
+      { condition: 'another member', viewer: member, isAiAvailable: true, expected: false }
+    ])('is $expected for $condition', ({ viewer, isAiAvailable, expected }) => {
       expect(partyController.canSeeAddAi(createParty({ isAiAvailable }), viewer)).toBe(expected);
     });
   });
@@ -168,10 +168,10 @@ describe('PartyController', () => {
   describe('canAddAi', () => {
     // UI-23
     it.each([
-      { overrides: { userCount: 2, maxUsers: 4 }, expected: true },
-      { overrides: { userCount: 4, maxUsers: 4 }, expected: false },
-      { overrides: { userCount: 2, maxUsers: 4, isLocked: true }, expected: false }
-    ])('is $expected with $overrides', ({ overrides, expected }) => {
+      { condition: 'a free place', overrides: { userCount: 2, maxUsers: 4 }, expected: true },
+      { condition: 'a full party', overrides: { userCount: 4, maxUsers: 4 }, expected: false },
+      { condition: 'a locked party', overrides: { userCount: 2, maxUsers: 4, isLocked: true }, expected: false }
+    ])('is $expected with $condition', ({ overrides, expected }) => {
       expect(partyController.canAddAi(createParty(overrides))).toBe(expected);
     });
   });

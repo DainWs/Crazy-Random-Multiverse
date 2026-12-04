@@ -142,7 +142,9 @@ class GameServiceTest {
 	// AI-13
 	@Test
 	void testGivenPartyOfTheUserAndAnAi_whenTheUserLoads_thenTheGameStarts() throws NotAllowedException {
-		Game game = this.loadGameOfTheUserAndAnAi();
+		this.useClassicMode();
+		Party party = this.createPartyOfTheUserAndAnAi();
+		Game game = this.gameService.loadPartyGame(party);
 
 		this.gameService.loadCompleteFor(game.getCode(), this.user.getCode().toPlayerCode());
 
@@ -152,23 +154,28 @@ class GameServiceTest {
 	// AI-13, LOAD-2
 	@Test
 	void testGivenPartyOfTheUserAndAnAi_whenLoadPartyGame_thenTheGameWaitsForTheUser() throws NotAllowedException {
-		Game game = this.loadGameOfTheUserAndAnAi();
+		this.useClassicMode();
+		Party party = this.createPartyOfTheUserAndAnAi();
+
+		Game game = this.gameService.loadPartyGame(party);
 
 		assertEquals(Status.LOADING, game.getStatus());
 	}
 
-	private Game loadGameOfTheUserAndAnAi() throws NotAllowedException {
+	private void useClassicMode() {
 		MemoryCardRepository deck = new MemoryCardRepository();
 		deck.set(new Leader(0));
 		List<GameModeFactory> modeFactories = List.of(new ClassicGameModeFactory(deck));
 		this.gameService = new GameService(this.gameLifeCycle, this.gameRepository, modeFactories);
 		this.gameService.setPartyRepository(this.partyRepository);
+	}
 
+	private Party createPartyOfTheUserAndAnAi() throws NotAllowedException {
 		Party party = new Party(this.user, GameModes.CLASSIC);
 		party.allowAis();
 		party.addAi();
 		this.partyRepository.save(party);
-		return this.gameService.loadPartyGame(party);
+		return party;
 	}
 
 	private Game createLoadingGameOfTheUser(LockRecordingPublisher publisher) {

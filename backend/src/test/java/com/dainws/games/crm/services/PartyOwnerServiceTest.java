@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import com.dainws.games.crm.controller.dto.response.GameModeDto;
 import com.dainws.games.crm.domain.Party;
+import com.dainws.games.crm.domain.PartyCode;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.RecordingUserClient;
 import com.dainws.games.crm.domain.UserPlatform;
@@ -226,7 +227,9 @@ class PartyOwnerServiceTest {
 	// AI-2, AI-6
 	@Test
 	void testGivenPartyWithoutAis_whenAddAi_thenCodeIsAiUnavailable() {
-		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.service.addAi(this.owner, this.party.getCode()));
+		PartyCode partyCode = this.party.getCode();
+
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.service.addAi(this.owner, partyCode));
 
 		assertEquals(PartyExceptionCode.AI_UNAVAILABLE, exception.getCode());
 	}
@@ -236,8 +239,9 @@ class PartyOwnerServiceTest {
 	void testGivenLockedParty_whenAddAi_thenCodeIsPartyLocked() {
 		this.party.allowAis();
 		this.party.setCurrentGame(new GameCode());
+		PartyCode partyCode = this.party.getCode();
 
-		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.service.addAi(this.owner, this.party.getCode()));
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.service.addAi(this.owner, partyCode));
 
 		assertEquals(PartyExceptionCode.LOCKED, exception.getCode());
 	}
