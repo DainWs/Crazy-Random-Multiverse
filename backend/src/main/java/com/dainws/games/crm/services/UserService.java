@@ -139,8 +139,9 @@ public class UserService {
 
 	public void delete(UserCode userCode) {
 		User user = this.userRepository.find(userCode);
-		this.gameService.eliminate(user);
+		// AI-17: when it was the last person, the party and its game are removed first, so nothing is published
 		this.partyService.leaveDeletedUser(user);
+		this.gameService.eliminate(user);
 		this.userRepository.delete(userCode);
 		this.userClient.disconnect(user);
 	}

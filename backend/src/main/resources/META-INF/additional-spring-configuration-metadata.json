@@ -30,6 +30,11 @@
 	  "description": "Name of the model in the local chat service compatible with OpenAI, default = \"gemma4:12b-it-q4_K_M\""
 	},
 	{
+	  "name": "crm.ai.action-delay",
+	  "type": "java.lang.String",
+	  "description": "Least time between the start of the turn of an AI, or its previous action, and its next action, as an ISO-8601 duration, default = \"PT1S\""
+	},
+	{
 	  "name": "crm.communication.socket-io.enabled",
 	  "type": "java.lang.String",
 	  "description": "Enables Socket-io based connections"

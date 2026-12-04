@@ -330,6 +330,28 @@ class PartyTest {
 		assertTrue(this.party.hasNoPerson());
 	}
 
+	// AI-17
+	@Test
+	void testGivenLockedPartyWithAnAi_whenItsOnlyPersonIsDeleted_thenThePartyHasNoPerson() throws NotAllowedException {
+		this.party.addAi();
+		this.party.setCurrentGame(new GameCode());
+
+		this.party.removeWhenUnlocked(this.owner.getCode());
+
+		assertTrue(this.party.hasNoPerson());
+	}
+
+	// AI-17, PARTY-7
+	@Test
+	void testGivenLockedPartyWithTwoPersons_whenOneIsDeleted_thenThePartyStillHasAPerson() throws NotAllowedException {
+		this.party.add(this.newcomer);
+		this.party.setCurrentGame(new GameCode());
+
+		this.party.removeWhenUnlocked(this.newcomer.getCode());
+
+		assertFalse(this.party.hasNoPerson());
+	}
+
 	// PARTY-7
 	@Test
 	void testGivenNewOwner_whenLeaves_thenTheNextOneWhoJoinedIsOwner() throws NotAllowedException {

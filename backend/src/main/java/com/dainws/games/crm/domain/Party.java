@@ -188,14 +188,17 @@ public class Party {
 		return gameMode;
 	}
 
-	/** PARTY-8: a party with only AIs left is removed as an empty one. */
+	/**
+	 * PARTY-8, AI-17: a party with only AIs left is removed as an empty one. A user deleted while the party is locked
+	 * stays a member but is not a person left.
+	 */
 	public synchronized boolean hasNoPerson() {
 		if (this.users.isEmpty()) {
 			return true;
 		}
 
 		return this.users.values().stream() //
-				.allMatch(User::isAi);
+				.allMatch(user -> user.isAi() || this.pendingRemoval.contains(user.getCode()));
 	}
 
 	public synchronized boolean isLocked() {		

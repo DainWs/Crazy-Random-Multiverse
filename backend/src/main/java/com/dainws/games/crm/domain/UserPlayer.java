@@ -23,6 +23,10 @@ public class UserPlayer extends Player {
 	public boolean isPlayingOn(UserPlatform platform) {
 		return this.user.isPlayingFrom(platform);
 	}
+
+	public boolean isAi() {
+		return this.user.isAi();
+	}
 	
 	public User toUser() {
 		return user;

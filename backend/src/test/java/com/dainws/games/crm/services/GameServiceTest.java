@@ -25,8 +25,13 @@ import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventDetails;
 import com.dainws.games.crm.domain.core.event.LockRecordingPublisher;
+import com.dainws.games.crm.domain.core.card.Leader;
+import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
+import com.dainws.games.crm.domain.mode.GameModeFactory;
 import com.dainws.games.crm.domain.mode.GameModes;
+import com.dainws.games.crm.domain.mode.classic.ClassicGameModeFactory;
+import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.services.exception.AccessDeniedException;
@@ -132,6 +137,38 @@ class GameServiceTest {
 		this.gameService.updateEventGame(new Event(EventCode.PLAYER_SURRENDER, new EventDetails(game)));
 
 		assertThat(game.hasEnded()).isFalse();
+	}
+
+	// AI-13
+	@Test
+	void testGivenPartyOfTheUserAndAnAi_whenTheUserLoads_thenTheGameStarts() throws NotAllowedException {
+		Game game = this.loadGameOfTheUserAndAnAi();
+
+		this.gameService.loadCompleteFor(game.getCode(), this.user.getCode().toPlayerCode());
+
+		assertEquals(Status.IN_PROGRESS, game.getStatus());
+	}
+
+	// AI-13, LOAD-2
+	@Test
+	void testGivenPartyOfTheUserAndAnAi_whenLoadPartyGame_thenTheGameWaitsForTheUser() throws NotAllowedException {
+		Game game = this.loadGameOfTheUserAndAnAi();
+
+		assertEquals(Status.LOADING, game.getStatus());
+	}
+
+	private Game loadGameOfTheUserAndAnAi() throws NotAllowedException {
+		MemoryCardRepository deck = new MemoryCardRepository();
+		deck.set(new Leader(0));
+		List<GameModeFactory> modeFactories = List.of(new ClassicGameModeFactory(deck));
+		this.gameService = new GameService(this.gameLifeCycle, this.gameRepository, modeFactories);
+		this.gameService.setPartyRepository(this.partyRepository);
+
+		Party party = new Party(this.user, GameModes.CLASSIC);
+		party.allowAis();
+		party.addAi();
+		this.partyRepository.save(party);
+		return this.gameService.loadPartyGame(party);
 	}
 
 	private Game createLoadingGameOfTheUser(LockRecordingPublisher publisher) {

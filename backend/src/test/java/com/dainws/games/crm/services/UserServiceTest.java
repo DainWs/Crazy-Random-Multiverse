@@ -27,8 +27,8 @@ import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.UserPlayer;
 import com.dainws.games.crm.domain.builder.GameBuilder;
-import com.dainws.games.crm.domain.builder.PlayerBuilder;
 import com.dainws.games.crm.domain.core.Game;
+import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.GameStatusSetter;
@@ -69,6 +69,8 @@ class UserServiceTest {
 		PartyService partyService = new PartyService(this.partyRepository);
 		this.userClient = new RecordingUserClient();
 		partyService.setUserClient(this.userClient);
+		partyService.setPartyEventService(
+				new PartyEventService(this.partyRepository, this.gameRepository, new ManualTaskScheduler()));
 		this.userService = new UserService(this.userRepository, partyService);
 		this.userService.setUserClient(this.userClient);
 		this.userService.setSessionTimeout(SESSION_TIMEOUT);
@@ -142,7 +144,7 @@ class UserServiceTest {
 
 	// ABSENT-3
 	@Test
-	void testGivenDisconnectedPlayerInGame_whenDeleteDisconnectedUsers_thenPlayerIsEliminated() {
+	void testGivenDisconnectedPlayerInGame_whenDeleteDisconnectedUsers_thenPlayerIsEliminated() throws NotAllowedException {
 		User user = this.saveUserWithoutSocketSince(NOW);
 		Player player = new UserPlayer(user);
 		this.createPartyGame(user, player, Status.IN_PROGRESS);
@@ -155,7 +157,7 @@ class UserServiceTest {
 
 	// ABSENT-3
 	@Test
-	void testGivenDisconnectedPlayerInGame_whenDeleteDisconnectedUsers_thenUserIsDeleted() {
+	void testGivenDisconnectedPlayerInGame_whenDeleteDisconnectedUsers_thenUserIsDeleted() throws NotAllowedException {
 		User user = this.saveUserWithoutSocketSince(NOW);
 		this.createPartyGame(user, new UserPlayer(user), Status.IN_PROGRESS);
 		this.userService.setClock(this.clockAt(AFTER_GRACE_PERIOD));
@@ -167,7 +169,7 @@ class UserServiceTest {
 
 	// ABSENT-3
 	@Test
-	void testGivenDisconnectedPlayerInGame_whenDeleteDisconnectedUsers_thenTheyStayInThePartyUntilItUnlocks() {
+	void testGivenDisconnectedPlayerInGame_whenDeleteDisconnectedUsers_thenTheyStayInThePartyUntilItUnlocks() throws NotAllowedException {
 		User user = this.saveUserWithoutSocketSince(NOW);
 		Party party = this.createPartyGame(user, new UserPlayer(user), Status.IN_PROGRESS);
 		this.userService.setClock(this.clockAt(AFTER_GRACE_PERIOD));
@@ -225,7 +227,7 @@ class UserServiceTest {
 
 	// USER-7, ABSENT-3
 	@Test
-	void testGivenPlayerWithExpiredSession_whenDeleteDisconnectedUsers_thenPlayerIsEliminated() {
+	void testGivenPlayerWithExpiredSession_whenDeleteDisconnectedUsers_thenPlayerIsEliminated() throws NotAllowedException {
 		User user = this.createConnectedUser();
 		Player player = new UserPlayer(user);
 		this.createPartyGame(user, player, Status.IN_PROGRESS);
@@ -324,7 +326,7 @@ class UserServiceTest {
 	// USER-3
 	@ParameterizedTest
 	@EnumSource(value = Status.class, names = { "LOADING", "IN_PROGRESS" })
-	void testGivenUserWithGame_whenRename_thenInParty(Status status) {
+	void testGivenUserWithGame_whenRename_thenInParty(Status status) throws NotAllowedException {
 		User user = this.saveUser();
 		this.createPartyGame(user, new UserPlayer(user), status);
 
@@ -382,14 +384,65 @@ class UserServiceTest {
 		return user;
 	}
 
-	private Party createPartyGame(User user, Player player, Status status) {
+	// AI-17
+	@Test
+	void testGivenLastPersonOfAGameWithAnAi_whenDelete_thenThePartyIsRemoved() throws NotAllowedException {
+		User user = this.saveUser();
+		Party party = this.createPartyGameWithAnAi(user, new UserPlayer(user));
+
+		this.userService.delete(user.getCode());
+
+		assertFalse(this.partyRepository.has(party.getCode()));
+	}
+
+	// AI-17
+	@Test
+	void testGivenLastPersonOfAGameWithAnAi_whenDelete_thenTheGameIsRemoved() throws NotAllowedException {
+		User user = this.saveUser();
+		Party party = this.createPartyGameWithAnAi(user, new UserPlayer(user));
+		GameCode gameCode = party.getCurrentGame();
+
+		this.userService.delete(user.getCode());
+
+		assertFalse(this.gameRepository.exists(gameCode));
+	}
+
+	// AI-17: the game is removed without publishing the elimination
+	@Test
+	void testGivenLastPersonOfAGameWithAnAi_whenDelete_thenTheirPlayerIsNotEliminated() throws NotAllowedException {
+		User user = this.saveUser();
+		Player player = new UserPlayer(user);
+		this.createPartyGameWithAnAi(user, player);
+
+		this.userService.delete(user.getCode());
+
+		assertTrue(player.isAlive());
+	}
+
+	private Party createPartyGameWithAnAi(User user, Player player) throws NotAllowedException {
+		Party party = new Party(user, GameModes.CLASSIC);
+		party.allowAis();
+		User ai = party.addAi();
+
 		Game game = new GameBuilder() //
-				.withPlayers(player, new PlayerBuilder().build()) //
+				.withPlayers(player, new UserPlayer(ai)) //
+				.build();
+		this.gameRepository.save(game);
+		party.setCurrentGame(game.getCode());
+		this.partyRepository.save(party);
+		return party;
+	}
+
+	private Party createPartyGame(User user, Player player, Status status) throws NotAllowedException {
+		User other = new User("user-2", "Other", UserPlatform.WEB);
+		Game game = new GameBuilder() //
+				.withPlayers(player, new UserPlayer(other)) //
 				.build();
 		GameStatusSetter.setStatus(game, status);
 		this.gameRepository.save(game);
 
 		Party party = new Party(user, GameModes.CLASSIC);
+		party.add(other);
 		party.setCurrentGame(game.getCode());
 		this.partyRepository.save(party);
 		return party;

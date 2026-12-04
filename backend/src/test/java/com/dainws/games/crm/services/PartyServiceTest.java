@@ -29,6 +29,8 @@ import com.dainws.games.crm.services.exception.PartyException;
 class PartyServiceTest {
 
 	RecordingUserClient userClient;
+	MemoryPartyRepository partyRepository;
+	MemoryGameRepository gameRepository;
 
 	@Test
 	void testGivenUserWithoutParty_whenLeaveDeletedUser_thenDoesNotFail() {
@@ -204,6 +206,64 @@ class PartyServiceTest {
 		this.userClient = new RecordingUserClient();
 		partyService.setUserClient(this.userClient);
 		return partyService;
+	}
+
+	// AI-17
+	@Test
+	void testGivenLastPersonAsSpectatorWithAnAi_whenLeaveParty_thenThePartyIsRemoved() throws NotAllowedException {
+		LockedGame locked = this.lockPartyOfAPersonAndAnAi();
+		locked.spectator().die();
+
+		locked.service().leaveParty(locked.party().getCode(), locked.leaver());
+
+		assertFalse(this.partyRepository.has(locked.party().getCode()));
+	}
+
+	// AI-17
+	@Test
+	void testGivenLastPersonAsSpectatorWithAnAi_whenLeaveParty_thenTheGameIsRemoved() throws NotAllowedException {
+		LockedGame locked = this.lockPartyOfAPersonAndAnAi();
+		GameCode gameCode = locked.party().getCurrentGame();
+		locked.spectator().die();
+
+		locked.service().leaveParty(locked.party().getCode(), locked.leaver());
+
+		assertFalse(this.gameRepository.exists(gameCode));
+	}
+
+	// AI-17
+	@Test
+	void testGivenLastPersonAsSpectatorWithAnAi_whenLeaveParty_thenNothingIsSent() throws NotAllowedException {
+		LockedGame locked = this.lockPartyOfAPersonAndAnAi();
+		locked.spectator().die();
+
+		locked.service().leaveParty(locked.party().getCode(), locked.leaver());
+
+		assertTrue(locked.userClient().getRecipients().isEmpty());
+	}
+
+	/** A party locked by a game of its owner, the `leaver`, and an AI. */
+	private LockedGame lockPartyOfAPersonAndAnAi() throws NotAllowedException {
+		this.partyRepository = new MemoryPartyRepository();
+		this.gameRepository = new MemoryGameRepository();
+		PartyService partyService = new PartyService(this.partyRepository);
+		partyService.setGameRepository(this.gameRepository);
+		partyService.setPartyEventService(
+				new PartyEventService(this.partyRepository, this.gameRepository, new ManualTaskScheduler()));
+		RecordingUserClient userClient = new RecordingUserClient();
+		partyService.setUserClient(userClient);
+
+		Party party = this.createPartyOwnedBy("owner");
+		party.allowAis();
+		User ai = party.addAi();
+		partyService.createParty(party);
+
+		UserPlayer spectator = new UserPlayer(party.getOwner());
+		Game game = new GameBuilder().withPlayers(spectator, new UserPlayer(ai)).build();
+		this.gameRepository.save(game);
+		party.setCurrentGame(game.getCode());
+
+		return new LockedGame(partyService, party, party.getOwner(), spectator, userClient);
 	}
 
 	private LockedGame lockPartyOfTwo() {
