@@ -98,6 +98,11 @@ public class GameLifeCycle {
 		}
 	}
 
+	/** AI-17: a game removed while it loads keeps nothing registered. */
+	public void discard(GameCode code) {
+		this.loadingPlayers.remove(code);
+	}
+
 	private void continueLoadingWithout(Game game, Player player) {
 		this.removePlayerFromLoadingList(game, player.getPlayerCode());
 

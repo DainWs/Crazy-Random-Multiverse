@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.UserClient;
 import com.dainws.games.crm.domain.core.GameCode;
+import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.repositories.GameRepository;
@@ -29,6 +30,7 @@ public class PartyEventService {
 	private PartyRepository repository;
 	private GameRepository gameRepository;
 	private TaskScheduler scheduler;
+	private GameLifeCycle gameLifeCycle;
 	private Map<GameCode, ScheduledFuture<?>> pendingReleases;
 
 	@Value("${crm.game.result-duration}")
@@ -40,6 +42,7 @@ public class PartyEventService {
 		this.repository = repository;
 		this.gameRepository = gameRepository;
 		this.scheduler = scheduler;
+		this.gameLifeCycle = new GameLifeCycle();
 		this.pendingReleases = new ConcurrentHashMap<>();
 	}
 
@@ -84,6 +87,7 @@ public class PartyEventService {
 			pendingRelease.cancel(false);
 		}
 
+		this.gameLifeCycle.discard(code);
 		this.gameRepository.delete(code);
 	}
 
@@ -100,6 +104,11 @@ public class PartyEventService {
 	@Autowired
 	public void setClock(Clock clock) {
 		this.clock = clock;
+	}
+
+	@Autowired
+	public void setGameLifeCycle(GameLifeCycle gameLifeCycle) {
+		this.gameLifeCycle = gameLifeCycle;
 	}
 
 	public void setResultDuration(Duration resultDuration) {

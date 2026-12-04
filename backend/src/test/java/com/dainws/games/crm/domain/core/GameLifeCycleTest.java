@@ -62,6 +62,14 @@ class GameLifeCycleTest {
 		assertTrue(this.gameLifeCycle.register(this.game, player -> true));
 	}
 
+	// AI-17
+	@Test
+	void testGivenLoadingGame_whenDiscard_thenGameLeavesNothingRegistered() {
+		this.gameLifeCycle.discard(this.game.getCode());
+
+		assertTrue(this.gameLifeCycle.register(this.game, player -> true));
+	}
+
 	@Test
 	void testGivenPlayerAlreadyReady_whenTheyConfirmAgain_thenGameKeepsLoading() {
 		this.gameLifeCycle.loadCompleteFor(this.game, this.first.getPlayerCode());

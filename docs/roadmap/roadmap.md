@@ -13,6 +13,7 @@ The AI is rethought around an LLM, starting from nothing. The current implementa
 ## Phase 14.1 — AI: in the party
 
 Started at: `8de140cc`
+Review 1: changes requested at `b6203981`
 
 - [x] Discuss the specifications of the LLM model (`docs/specs/ai.md`, decided by the product owner on 2026-12-02)
 - [x] Decide with the product owner, from an image of the party screen, whether the row of an AI has a mark (the `[OPEN]` of `VIEW-71`). The button "Añadir IA" goes with the configuration controls, decided on 2026-12-04

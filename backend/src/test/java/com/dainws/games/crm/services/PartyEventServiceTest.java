@@ -1,6 +1,7 @@
 package com.dainws.games.crm.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -17,6 +18,7 @@ import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
+import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.mode.GameModes;
@@ -161,5 +163,17 @@ class PartyEventServiceTest {
 		this.service.discardGameOf(this.party);
 
 		assertThat(this.gameRepository.exists(this.game.getCode())).isFalse();
+	}
+
+	// AI-17
+	@Test
+	void testGivenPartyWithLoadingGame_whenDiscardGameOf_thenTheGameLeavesNothingRegistered() {
+		GameLifeCycle gameLifeCycle = new GameLifeCycle();
+		gameLifeCycle.register(this.game, player -> true);
+		this.service.setGameLifeCycle(gameLifeCycle);
+
+		this.service.discardGameOf(this.party);
+
+		assertTrue(gameLifeCycle.register(this.game, player -> true));
 	}
 }
