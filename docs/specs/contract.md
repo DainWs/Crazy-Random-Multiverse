@@ -136,8 +136,8 @@ Types of the details:
 
 - `CardCodeDto`: `{ code, type }`. See `CON-7` and `CON-26`.
 - `PositionDto`: `{ row, column }`.
-- `UserDto`: `{ id, username }`. See `CON-24`.
-- `PartyDto`: `{ code, name, gameMode, userCount, maxUsers, owner, users, locked }`. `name` is computed by the server (`PARTY-11`), `owner` is a `UserDto`, `users` a `UserDto[]` in the order the users joined the party (`PARTY-7`, `UI-19`), and `locked` says whether the party is locked (`LOAD-1`, `LOAD-4`, `WIN-5`).
+- `UserDto`: `{ id, username, ai }`. See `CON-24`. `ai` is `true` for an AI member of a party (`AI-1`), whose `username` is its name (`AI-3`), and `false` for a user, always in `POST /register` and `GET /user`.
+- `PartyDto`: `{ code, name, gameMode, userCount, maxUsers, owner, users, locked, aiAvailable }`. `name` is computed by the server (`PARTY-11`), `owner` is a `UserDto`, `users` a `UserDto[]` with the members, AIs included, in the order they joined the party (`PARTY-7`, `UI-19`), `userCount` counts the AIs too, `locked` says whether the party is locked (`LOAD-1`, `LOAD-4`, `WIN-5`), and `aiAvailable` whether the server has a model to add AIs (`AI-6`).
 - `PartyListDto`: `{ parties }`, a `PartyDto[]` whose `users` are empty: the list shows `userCount` (`UI-14`).
 - `gameMode`: `CLASSIC` is the only value in the MVP.
 - `ResourceManifestDto`: `{ fixed, dynamic }`, both `ResourceDto[]`. See `CON-28`.
@@ -200,7 +200,7 @@ Types of the fields:
 
 ## User identifiers
 
-- **CON-24** `UserDto.id` is a public id, different from the session id, because it is shared with the other users. `/party/{partyCode}/kick/{userCode}` uses it. `PlayerDto.code` has the same value, so the client identifies its own player without exposing the session.
+- **CON-24** `UserDto.id` is a public id, different from the session id, because it is shared with the other users. `/party/{partyCode}/kick/{userCode}` uses it, also to remove an AI (`AI-4`). `PlayerDto.code` has the same value, so the client identifies its own player without exposing the session, and the player of an AI has the id of the AI (`AI-1`).
 
 ## Game resources
 
@@ -234,6 +234,7 @@ Types of the fields:
 | `POST /party/{partyCode}/leave` | Member | | |
 | `PUT /party/{partyCode}` | Owner | `{ gameMode, maxUsers }`, both required (`PARTY-2`, `PARTY-3`) | |
 | `POST /party/{partyCode}/kick/{userCode}` | Owner | | |
+| `POST /party/{partyCode}/ai` | Owner | | (`AI-2`) |
 | `POST /party/{partyCode}/start` | Owner | | |
 | `GET /game/{gameCode}/resources` | Player | | `ResourceManifestDto` |
 | `POST /game/{gameCode}/ready` | Player | | |
@@ -253,8 +254,9 @@ A request to an endpoint of the owner from any other user is rejected with `exce
 | `exception.party.user_is_not_party_owner` | Only the owner can do this (`CON-35`) |
 | `exception.party.user_already_in_party` | The user already belongs to a party (`PARTY-1`) |
 | `exception.request.malformed` | The body or the path of the request cannot be read, or an action lacks a required field (`CON-37`) |
-| `exception.party.locked` | The party is locked (`LOAD-1`, `PARTY-3`, `PARTY-5`, `PARTY-6`, `PARTY-9`) |
-| `exception.party.is_full` | The party has reached its capacity (`PARTY-5`) |
+| `exception.party.locked` | The party is locked (`LOAD-1`, `PARTY-3`, `PARTY-5`, `PARTY-6`, `PARTY-9`, `AI-2`) |
+| `exception.party.is_full` | The party has reached its capacity (`PARTY-5`, `AI-2`) |
+| `exception.party.ai_unavailable` | The server has no model to add an AI (`AI-2`, `AI-6`) |
 | `exception.party.cannot_kick_owner` | `PARTY-6` |
 | `exception.party.user_not_in_party` | The user who leaves, or the one kicked, is not a member (`PARTY-6`) |
 | `exception.party.max_users_out_of_range` | The capacity is outside 2 to 10 or below the current members (`PARTY-2`) |

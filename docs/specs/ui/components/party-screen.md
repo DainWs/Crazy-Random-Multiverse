@@ -11,6 +11,10 @@ The look of the party screen (`UI-16`, `UI-19`, `UI-20`, `UI-23`), where a user 
     - "Capacidad": a stepper, which is a button "−", a box with the number in white at the body level, centered, with a fill of Night, and a button "+", in one row with no gaps, each part 46 px tall. The buttons are disabled at the limits of `PARTY-2`.
     - "Modo de juego": a selector as wide as the panel, 46 px tall, with a fill of Night, a border of 2 px `#34495e`, the chosen mode ("Clásico") in white at the body level and a small arrow pointing down at its right.
 
+    - "Añadir IA" (`UI-23`, `AI-2`), only when the party has `aiAvailable`: a button of `VIEW-61` as wide as the panel and 46 px tall, with the text in white at the body level, 24 px under "Modo de juego", with no label. Decided by the product owner on 2026-12-04, who placed it with the configuration controls.
+
+    **[OPEN]** Whether the row of an AI shows a mark besides its name `IA <n>` (`AI-3`): decided by the product owner from an image of the screen.
+
     The controls are disabled while the party is locked (`UI-16`). A rejection (`UI-23`) is shown under the controls in red on dark `#ff6b6b` at the label level.
   - **Bar of buttons.** At the bottom of the window, `HUD_MARGIN` from the left, right and bottom edges: the button "Salir de la party" at the left, always enabled (`UI-16`), and, only for the owner, "Empezar partida" at the right, in the blue of the end turn button (`#1a5fa8`, `#2674c4` under the pointer, `VIEW-43`), disabled as `UI-20` says. Under each button there is a strip of one line of the label level, always reserved, so the buttons do not move when a message appears: the rejection of leaving (`UI-16`) is shown in it at the left, and the rejection of starting (`UI-20`) at the right, in red on dark.
   - **Confirmations.** Leaving and kicking (`UI-15`) open the confirmation dialog of `UI-32`, over a veil, with the look it has with no skin (`VIEW-42`).

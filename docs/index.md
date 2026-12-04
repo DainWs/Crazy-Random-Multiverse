@@ -65,6 +65,7 @@ A rule is cited by its identifier (`docs/specs/readme.md`, Conventions), and thi
 | `docs/specs/game-end.md` | Elimination, absence, winning and spectators | `ELIM`, `ABSENT`, `WIN`, `SPEC` |
 | `docs/specs/lobby.md` | Users, parties and game loading | `USER`, `PARTY`, `LOAD` |
 | `docs/specs/interface.md` | Interface behavior | `UI` |
+| `docs/specs/ai.md` | AI players: in the party, the local model (what it receives, its menu and its answer) and in the game | `AI` |
 | `docs/specs/visual-effects.md` | Effects by rarity (heartbeat, border glow) and interface skins, all Post-MVP or open | `FX` |
 | `docs/specs/post-mvp.md` | Teams, spells and variants | `TEAM`, `SPELL`, `VAR` |
 
