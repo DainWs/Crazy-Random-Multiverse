@@ -1,6 +1,7 @@
 package com.dainws.games.crm.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -28,6 +29,7 @@ class WebPartyOwnerControllerTest {
 
 	private static final int NEW_MAX_USERS = 3;
 	private static final String BODY = "{\"gameMode\":\"CLASSIC\",\"maxUsers\":%d}".formatted(NEW_MAX_USERS);
+	private static final String ADD_AI_URL = "/party/{partyCode}/ai";
 
 	private MemoryPartyRepository repository;
 	private User owner;
@@ -37,7 +39,7 @@ class WebPartyOwnerControllerTest {
 	@BeforeEach
 	void beforeEach() {
 		this.repository = new MemoryPartyRepository();
-		this.owner = new User("user-1", "Owner", UserPlatform.WEB);
+		this.owner =new User("user-1", "Owner", UserPlatform.WEB);
 		this.party = new Party(this.owner, GameModes.CLASSIC);
 		this.repository.save(this.party);
 		this.mockMvc = this.createMockMvcOf(this.owner);
@@ -100,16 +102,36 @@ class WebPartyOwnerControllerTest {
 				.andExpect(jsonPath("$.key").value("exception.party.max_users_out_of_range"));
 	}
 
+	// AI-2, CON-35
+	@Test
+	void testGivenPartyCodeInThePath_whenAddAi_thenThatPartyHasTwoMembers() throws Exception {
+		this.party.allowAis();
+
+		this.mockMvc.perform(post(ADD_AI_URL, this.encodedPartyCode()));
+
+		assertThat(this.repository.find(this.party.getCode()).getUsers()).hasSize(2);
+	}
+
+	// AI-2, AI-6, CON-36
+	@Test
+	void testGivenPartyWithoutAis_whenAddAi_thenBodyCarriesTheAiUnavailableKey() throws Exception {
+		this.mockMvc.perform(post(ADD_AI_URL, this.encodedPartyCode())) //
+				.andExpect(status().isBadRequest()) //
+				.andExpect(jsonPath("$.key").value("exception.party.ai_unavailable"));
+	}
+
 	private MockHttpServletRequestBuilder updateRequest() {
 		return this.updateRequestWith(BODY);
 	}
 
 	private MockHttpServletRequestBuilder updateRequestWith(String body) {
-		byte[] bytes = this.party.getCode().text().getBytes(StandardCharsets.UTF_8);
-		String partyCode = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-
-		return put("/party/{partyCode}", partyCode) //
+		return put("/party/{partyCode}", this.encodedPartyCode()) //
 				.contentType(MediaType.APPLICATION_JSON) //
 				.content(body);
+	}
+
+	private String encodedPartyCode() {
+		byte[] bytes = this.party.getCode().text().getBytes(StandardCharsets.UTF_8);
+		return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
 	}
 }

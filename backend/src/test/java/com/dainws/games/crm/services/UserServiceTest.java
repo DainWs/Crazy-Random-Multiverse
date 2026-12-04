@@ -77,6 +77,7 @@ class UserServiceTest {
 		this.userService.setGameService(gameService);
 		this.userService.setDisconnectGracePeriod(GRACE_PERIOD);
 		this.userService.setClock(this.clockAt(NOW));
+		this.userService.setAiEnabled(false);
 	}
 
 	@Test
@@ -419,6 +420,27 @@ class UserServiceTest {
 		Party party = this.userService.createParty(stored.clone(), new CreatePartyRequest());
 
 		assertSame(stored, party.getOwner());
+	}
+
+	// AI-6
+	@Test
+	void testGivenServerWithoutAis_whenCreateParty_thenThePartyDoesNotAllowAis() throws NotAllowedException {
+		User owner = this.saveUser();
+
+		Party party = this.userService.createParty(owner, new CreatePartyRequest());
+
+		assertFalse(party.isAiAvailable());
+	}
+
+	// AI-6
+	@Test
+	void testGivenServerWithAis_whenCreateParty_thenThePartyAllowsAis() throws NotAllowedException {
+		this.userService.setAiEnabled(true);
+		User owner = this.saveUser();
+
+		Party party = this.userService.createParty(owner, new CreatePartyRequest());
+
+		assertTrue(party.isAiAvailable());
 	}
 
 	// PARTY-2

@@ -20,6 +20,16 @@
 	  "description": "Time a user can stay without an open socket before the cleanup task deletes it, as an ISO-8601 duration, default = \"PT5M\""
 	},
 	{
+	  "name": "crm.ai.enabled",
+	  "type": "java.lang.Boolean",
+	  "description": "Whether the server offers AIs in the parties; it needs the local chat service of crm.ai.model, default = false"
+	},
+	{
+	  "name": "crm.ai.model",
+	  "type": "java.lang.String",
+	  "description": "Name of the model in the local chat service compatible with OpenAI, default = \"gemma4:12b-it-q4_K_M\""
+	},
+	{
 	  "name": "crm.communication.socket-io.enabled",
 	  "type": "java.lang.String",
 	  "description": "Enables Socket-io based connections"

@@ -16,6 +16,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.dainws.games.crm.domain.Party;
@@ -30,12 +31,14 @@ import com.dainws.games.crm.services.UserService;
 class WebUserControllerTest {
 
 	private static final String USER_CODE = "user-1";
+	private static final String PARTY_BODY = "{\"gameMode\":\"CLASSIC\",\"maxUsers\":4}";
 	private static final String USER_URL = "/user";
 	private static final String ACCOUNT_BODY = "{\"username\":\"Gamer\"}";
 	private static final String ACCOUNT_BODY_WITH_ANOTHER_ID = "{\"id\":\"user-2\",\"username\":\"Gamer\"}";
 
 	private MemoryUserRepository userRepository;
 	private MemoryPartyRepository partyRepository;
+	private UserService userService;
 	private User sessionUser;
 	private MockMvc mockMvc;
 
@@ -46,8 +49,9 @@ class WebUserControllerTest {
 
 		this.partyRepository = new MemoryPartyRepository();
 		PartyService partyService = new PartyService(this.partyRepository);
-		UserService userService = new UserService(this.userRepository, partyService);
-		WebUserController controller = new WebUserController(userService);
+		this.userService = new UserService(this.userRepository, partyService);
+		this.userService.setAiEnabled(false);
+		WebUserController controller = new WebUserController(this.userService);
 		controller.setUserSession(this.sessionUser);
 		this.mockMvc = MockMvcBuilders.standaloneSetup(controller) //
 				.setControllerAdvice(new RestExceptionAdvice()) //
@@ -65,6 +69,32 @@ class WebUserControllerTest {
 	void testGivenSessionWithoutUser_whenRegister_thenResponseCarriesThePublicId() throws Exception {
 		this.mockMvc.perform(post("/register")) //
 				.andExpect(jsonPath("$.id").value(USER_CODE));
+	}
+
+	// CON-38
+	@Test
+	void testGivenSessionWithoutUser_whenRegister_thenResponseSaysItIsNotAnAi() throws Exception {
+		this.mockMvc.perform(post("/register")) //
+				.andExpect(jsonPath("$.ai").value(false));
+	}
+
+	// AI-6, CON-38
+	@Test
+	void testGivenServerWithoutAis_whenCreateParty_thenAiIsNotAvailable() throws Exception {
+		this.registerStoredUser();
+
+		this.mockMvc.perform(this.createPartyRequest()) //
+				.andExpect(jsonPath("$.aiAvailable").value(false));
+	}
+
+	// AI-6, CON-38
+	@Test
+	void testGivenServerWithAis_whenCreateParty_thenAiIsAvailable() throws Exception {
+		this.userService.setAiEnabled(true);
+		this.registerStoredUser();
+
+		this.mockMvc.perform(this.createPartyRequest()) //
+				.andExpect(jsonPath("$.aiAvailable").value(true));
 	}
 
 	@Test
@@ -190,5 +220,11 @@ class WebUserControllerTest {
 		User stored = new User(USER_CODE, "Name", UserPlatform.WEB);
 		this.userRepository.save(stored);
 		return stored;
+	}
+
+	private MockHttpServletRequestBuilder createPartyRequest() {
+		return post("/party") //
+				.contentType(MediaType.APPLICATION_JSON) //
+				.content(PARTY_BODY);
 	}
 }

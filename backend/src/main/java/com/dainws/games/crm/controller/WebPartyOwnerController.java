@@ -37,6 +37,12 @@ public class WebPartyOwnerController implements PartyOwnerController {
 	}
 
 	@Override
+	public void addAi(String partyCodeBase64UrlSafe) throws PartyException, NotAllowedException {
+		PartyCode partyCode = PartyCode.fromBase64UrlSafe(partyCodeBase64UrlSafe);
+		this.partyOwnerService.addAi(this.userSession.clone(), partyCode);
+	}
+
+	@Override
 	public void startPartyGame(String partyCodeBase64UrlSafe) throws PartyException {
 		PartyCode partyCode = PartyCode.fromBase64UrlSafe(partyCodeBase64UrlSafe);
 		this.partyOwnerService.startPartyGame(this.userSession.clone(), partyCode);

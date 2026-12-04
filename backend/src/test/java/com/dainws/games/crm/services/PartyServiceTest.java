@@ -3,6 +3,7 @@ package com.dainws.games.crm.services;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -155,6 +156,22 @@ class PartyServiceTest {
 		partyService.leaveParty(party.getCode(), party.getOwner());
 
 		assertTrue(party.isOwner(first));
+	}
+
+	// AI-5, PARTY-8
+	@Test
+	void testGivenOwnerAndTwoAis_whenOwnerLeaves_thenThePartyIsRemoved() throws NotAllowedException {
+		MemoryPartyRepository repository = new MemoryPartyRepository();
+		PartyService partyService = new PartyService(repository);
+		Party party = this.createPartyOwnedBy("owner");
+		party.allowAis();
+		party.addAi();
+		party.addAi();
+		partyService.createParty(party);
+
+		partyService.leaveParty(party.getCode(), party.getOwner());
+
+		assertFalse(repository.has(party.getCode()));
 	}
 
 	// PARTY-4

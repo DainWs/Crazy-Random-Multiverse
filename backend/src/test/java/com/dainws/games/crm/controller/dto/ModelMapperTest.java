@@ -1,6 +1,8 @@
 package com.dainws.games.crm.controller.dto;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -41,6 +43,26 @@ class ModelMapperTest {
 
 	private static final Coordinate WARRIOR_COORDINATE = new Coordinate(1, 0);
 	private static final Coordinate EMPTY_COORDINATE = new Coordinate(1, 1);
+
+	// CON-38
+	@Test
+	void testGivenUser_whenMapToDto_thenIsNotAi() {
+		User user = new User("user-1", "Name", UserPlatform.WEB);
+
+		UserDto userDto = ModelMapper.toUserDto(user);
+
+		assertFalse(userDto.isAi());
+	}
+
+	// CON-38
+	@Test
+	void testGivenAiMember_whenMapToDto_thenIsAi() {
+		User ai = new User("ai-1", "IA 1", UserPlatform.AI);
+
+		UserDto userDto = ModelMapper.toUserDto(ai);
+
+		assertTrue(userDto.isAi());
+	}
 
 	@Test
 	void testGivenPlayer_whenMapToDto_thenCodeIsThePlayerCode() {
@@ -217,6 +239,25 @@ class ModelMapperTest {
 		PartyDto partyDto = ModelMapper.toPartyDto(party);
 
 		assertThat(partyDto.isLocked()).isTrue();
+	}
+
+	// AI-6, CON-38
+	@Test
+	void testGivenPartyWithoutAis_whenMapToDto_thenAiIsNotAvailable() {
+		PartyDto partyDto = ModelMapper.toPartyDto(this.createParty());
+
+		assertFalse(partyDto.isAiAvailable());
+	}
+
+	// AI-6, CON-38
+	@Test
+	void testGivenPartyThatAllowsAis_whenMapToDto_thenAiIsAvailable() {
+		Party party = this.createParty();
+		party.allowAis();
+
+		PartyDto partyDto = ModelMapper.toPartyDto(party);
+
+		assertTrue(partyDto.isAiAvailable());
 	}
 
 	@Test

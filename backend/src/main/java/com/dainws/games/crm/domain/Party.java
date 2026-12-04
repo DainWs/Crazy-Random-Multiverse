@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import java.util.function.Predicate;
 
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.GameMode;
@@ -23,6 +25,7 @@ public class Party {
 	private int maxUsers;
 	private Map<UserCode, User> users;
 	private Set<UserCode> pendingRemoval;
+	private boolean isAiAvailable;
 
 	public Party(User partyOwner, GameMode gameMode) {
 		this(new PartyCode(), partyOwner, gameMode);
@@ -86,6 +89,37 @@ public class Party {
 		this.users.put(user.getCode(), user);
 	}
 
+	/** AI-6: the server has a model, so AIs can be added. */
+	public synchronized void allowAis() {
+		this.isAiAvailable = true;
+	}
+
+	public synchronized boolean isAiAvailable() {
+		return this.isAiAvailable;
+	}
+
+	/** AI-2, AI-3 */
+	public synchronized User addAi() throws NotAllowedException {
+		if (!this.isAiAvailable) {
+			throw new NotAllowedException(PartyExceptionCode.AI_UNAVAILABLE);
+		}
+
+		String uuid = UUID.randomUUID().toString();
+
+		User ai = new User(uuid, this.nextAiName(), UserPlatform.AI);
+
+		this.add(ai);
+		return ai;
+	}
+
+	private String nextAiName() {
+		long number = this.users.values().stream() //
+				.filter(User::isAi) //
+				.count();
+
+		return String.format("IA %d", number + 1);
+	}
+
 	public synchronized void remove(User user) throws NotAllowedException {
 		this.remove(user.getCode());
 	}
@@ -116,12 +150,20 @@ public class Party {
 		}
 	}
 
+	/** PARTY-7, AI-5: the ownership skips the AIs. */
 	private void removeMember(UserCode userCode) {
 		this.users.remove(userCode);
 
-		if (this.ownerCode.equals(userCode) && this.users.size() > 0) {
-			this.ownerCode = this.users.entrySet().iterator().next().getKey();
+		if (this.ownerCode.equals(userCode) && !this.hasNoPerson()) {
+			this.ownerCode = this.findLongestPerson().getCode();
 		}
+	}
+
+	private User findLongestPerson() {
+		return this.users.values().stream() //
+				.filter(Predicate.not(User::isAi)) //
+				.findFirst() //
+				.orElseThrow();
 	}
 
 	public synchronized boolean has(User user) {
@@ -140,8 +182,14 @@ public class Party {
 		return gameMode;
 	}
 
-	public synchronized boolean isEmpty() {
-		return this.users.isEmpty();
+	/** PARTY-8: a party with only AIs left is removed as an empty one. */
+	public synchronized boolean hasNoPerson() {
+		if (this.users.isEmpty()) {
+			return true;
+		}
+
+		return this.users.values().stream() //
+				.allMatch(User::isAi);
 	}
 
 	public synchronized boolean isLocked() {		

@@ -68,7 +68,7 @@ public class PartyService {
 		Party party = this.repository.findPartyWhereUserIsMember(user.getCode());
 		party.removeWhenUnlocked(user.getCode());
 
-		if (party.isEmpty()) {
+		if (party.hasNoPerson()) {
 			this.deleteParty(party);
 		} else {
 			this.userClient.sendPartyInfo(party);
@@ -86,7 +86,7 @@ public class PartyService {
 				party.remove(user);
 			}
 
-			if (party.isEmpty()) {
+			if (party.hasNoPerson()) {
 				this.deleteParty(party);
 			} else {
 				this.userClient.sendPartyInfo(party);

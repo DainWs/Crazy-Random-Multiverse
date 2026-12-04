@@ -39,6 +39,7 @@ public class ModelMapper {
 		UserDto userDto = new UserDto();
 		userDto.setId(user.getCode().text());
 		userDto.setUsername(user.getName());
+		userDto.setAi(user.isAi());
 		return userDto;
 	}
 
@@ -83,6 +84,7 @@ public class ModelMapper {
 		partyDto.setUserCount(party.getUsers().size());
 		partyDto.setMaxUsers(party.getMaxUsers());
 		partyDto.setLocked(party.isLocked());
+		partyDto.setAiAvailable(party.isAiAvailable());
 		partyDto.setOwner(toUserDto(party.getOwner()));
 
 		List<UserDto> users = new ArrayList<>();

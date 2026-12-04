@@ -16,7 +16,7 @@ Started at: `8de140cc`
 
 - [x] Discuss the specifications of the LLM model (`docs/specs/ai.md`, decided by the product owner on 2026-12-02)
 - [x] Decide with the product owner, from an image of the party screen, whether the row of an AI has a mark (the `[OPEN]` of `VIEW-71`). The button "Añadir IA" goes with the configuration controls, decided on 2026-12-04
-- [ ] Backend: the AIs as members of a party (`AI-1` to `AI-5`, `PARTY-7`, `PARTY-8`), with `UserDto.ai`, `PartyDto.aiAvailable`, `POST /party/{partyCode}/ai`, `exception.party.ai_unavailable` and `crm.ai.model` (`AI-6`, `CON-35`, `CON-38`). If the code needs a common abstraction of a user and an AI, ask first (`docs/constitution.md`, section 4)
+- [x] Backend: the AIs as members of a party (`AI-1` to `AI-5`, `PARTY-7`, `PARTY-8`), with `UserDto.ai`, `PartyDto.aiAvailable`, `POST /party/{partyCode}/ai`, `exception.party.ai_unavailable`, `crm.ai.enabled` and `crm.ai.model` (`AI-6`, `CON-35`, `CON-38`). If the code needs a common abstraction of a user and an AI, ask first (`docs/constitution.md`, section 4)
 - [ ] Backend: the AI as a player of the game: it confirms the load at once (`AI-13`), and the game and its party are removed when no person is left (`AI-17`). Until Phase 14.2 the AI asks no model: the server passes its turn at once, as in `AI-15`
 - [ ] Frontend: `UserDto.ai` and `PartyDto.aiAvailable`, the button "Añadir IA" of the party screen and the text of `exception.party.ai_unavailable` (`UI-23`, `VIEW-71`)
 

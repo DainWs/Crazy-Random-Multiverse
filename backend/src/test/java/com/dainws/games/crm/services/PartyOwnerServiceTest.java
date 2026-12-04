@@ -3,6 +3,7 @@ package com.dainws.games.crm.services;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -210,6 +211,70 @@ class PartyOwnerServiceTest {
 		assertThrows(PartyException.class, () -> serviceWithEmptyDeck.startPartyGame(this.owner, this.party.getCode()));
 
 		assertThat(this.party.isLocked()).isFalse();
+	}
+
+	// AI-2
+	@Test
+	void testGivenPartyThatAllowsAis_whenAddAi_thenThePartyHasAnAiMember() throws NotAllowedException {
+		this.party.allowAis();
+
+		this.service.addAi(this.owner, this.party.getCode());
+
+		assertTrue(this.repository.find(this.party.getCode()).getUsers().get(1).isAi());
+	}
+
+	// AI-2, AI-6
+	@Test
+	void testGivenPartyWithoutAis_whenAddAi_thenCodeIsAiUnavailable() {
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.service.addAi(this.owner, this.party.getCode()));
+
+		assertEquals(PartyExceptionCode.AI_UNAVAILABLE, exception.getCode());
+	}
+
+	// AI-2
+	@Test
+	void testGivenLockedParty_whenAddAi_thenCodeIsPartyLocked() {
+		this.party.allowAis();
+		this.party.setCurrentGame(new GameCode());
+
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.service.addAi(this.owner, this.party.getCode()));
+
+		assertEquals(PartyExceptionCode.LOCKED, exception.getCode());
+	}
+
+	// AI-2
+	@Test
+	void testGivenUserWhoIsNotOwner_whenAddAi_thenFails() {
+		User other = new User("user-2", "Other", UserPlatform.WEB);
+
+		assertThrows(PartyException.class, () -> this.service.addAi(other, this.party.getCode()));
+	}
+
+	// AI-2, PARTY-10
+	@Test
+	void testGivenOwner_whenAddAi_thenTheOwnerReceivesThePartyWithTheAi() throws NotAllowedException {
+		this.party.allowAis();
+		RecordingUserClient userClient = this.useRecordingUserClient();
+
+		this.service.addAi(this.owner, this.party.getCode());
+
+		assertEquals(2, userClient.getSentParties().get(0).getUsers().size());
+	}
+
+	// AI-4
+	@Test
+	void testGivenAi_whenKickUser_thenTheAiIsNoLongerAMember() throws NotAllowedException {
+		User ai = this.addAi();
+
+		this.service.kickUserFromParty(this.owner, this.party.getCode(), ai.getCode());
+
+		assertFalse(this.party.has(ai));
+	}
+
+	private User addAi() throws NotAllowedException {
+		this.party.allowAis();
+		this.service.addAi(this.owner, this.party.getCode());
+		return this.party.getUsers().get(1);
 	}
 
 	private PartyOwnerService createServiceWithEmptyDeck() {

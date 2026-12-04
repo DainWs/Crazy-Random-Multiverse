@@ -24,6 +24,9 @@ public interface PartyOwnerController {
 		@PathVariable("userCode") String userCodeBase64UrlSafe
 	);
 
+	@PostMapping("/party/{partyCode}/ai")
+	void addAi(@PathVariable("partyCode") String partyCodeBase64UrlSafe) throws NotAllowedException;
+
 	@PostMapping("/party/{partyCode}/start")
 	void startPartyGame(@PathVariable("partyCode") String partyCodeBase64UrlSafe);
 }

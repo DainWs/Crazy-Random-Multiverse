@@ -38,6 +38,9 @@ public class UserService {
 	@Value("${spring.session.timeout}")
 	private Duration sessionTimeout;
 
+	@Value("${crm.ai.enabled}")
+	private boolean isAiEnabled;
+
 	private final Logger logger;
 
 	public UserService(UserRepository userRepository, PartyService partyService) {
@@ -58,6 +61,9 @@ public class UserService {
 		User user = this.userRepository.find(partyOwner.getCode());
 		Party party = new Party(user, gameMode);
 		party.setMaxUsers(request.getMaxUsers());
+		if (this.isAiEnabled) {
+			party.allowAis();
+		}
 
 		return this.partyService.createParty(party);
 	}
@@ -160,5 +166,9 @@ public class UserService {
 
 	public void setSessionTimeout(Duration sessionTimeout) {
 		this.sessionTimeout = sessionTimeout;
+	}
+
+	public void setAiEnabled(boolean isAiEnabled) {
+		this.isAiEnabled = isAiEnabled;
 	}
 }

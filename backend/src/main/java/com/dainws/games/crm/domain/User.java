@@ -38,6 +38,10 @@ public class User {
 		return this.platform.equals(platform);
 	}
 
+	public boolean isAi() {
+		return this.isPlayingFrom(UserPlatform.AI);
+	}
+
 	public boolean isLocale(Locale locale) {
 		return this.locale.equals(locale);
 	}

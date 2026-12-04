@@ -32,6 +32,7 @@ class PartyTest {
 		this.owner = new User("user-1", "Owner", UserPlatform.WEB);
 		this.newcomer = new User("user-2", "Newcomer", UserPlatform.WEB);
 		this.party = new Party(this.owner, GameModes.CLASSIC);
+		this.party.allowAis();
 	}
 
 	@Test
@@ -209,7 +210,124 @@ class PartyTest {
 
 		this.party.remove(this.owner);
 
-		assertFalse(this.party.isEmpty());
+		assertFalse(this.party.hasNoPerson());
+	}
+
+	// AI-1
+	@Test
+	void testGivenParty_whenAddAi_thenTheNewMemberIsAnAi() throws NotAllowedException {
+		User ai = this.party.addAi();
+
+		assertTrue(this.party.getUser(ai.getCode()).isAi());
+	}
+
+	// AI-3
+	@Test
+	void testGivenPartyWithoutAis_whenAddAi_thenItsNameIsIa1() throws NotAllowedException {
+		User ai = this.party.addAi();
+
+		assertEquals("IA 1", ai.getName());
+	}
+
+	// AI-3
+	@Test
+	void testGivenPartyWithIa1_whenAddAi_thenItsNameIsIa2() throws NotAllowedException {
+		this.party.addAi();
+
+		User ai = this.party.addAi();
+
+		assertEquals("IA 2", ai.getName());
+	}
+
+	// AI-3
+	@Test
+	void testGivenIa1RemovedAndIa2Left_whenAddAi_thenItsNameIsIa1() throws NotAllowedException {
+		User firstAi = this.party.addAi();
+		this.party.addAi();
+		this.party.remove(firstAi);
+
+		User ai = this.party.addAi();
+
+		assertEquals("IA 1", ai.getName());
+	}
+
+	// AI-3
+	@Test
+	void testGivenUserNamedIa1_whenAddAi_thenItsNameIsIa1() throws NotAllowedException {
+		this.party.add(new User("user-3", "IA 1", UserPlatform.WEB));
+
+		User ai = this.party.addAi();
+
+		assertEquals("IA 1", ai.getName());
+	}
+
+	// AI-2, AI-6
+	@Test
+	void testGivenPartyThatDoesNotAllowAis_whenAddAi_thenCodeIsAiUnavailable() {
+		Party partyWithoutAis = new Party(this.owner, GameModes.CLASSIC);
+
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> partyWithoutAis.addAi());
+
+		assertEquals(PartyExceptionCode.AI_UNAVAILABLE, exception.getCode());
+	}
+
+	// AI-2, AI-6
+	@Test
+	void testGivenNewParty_whenIsAiAvailable_thenIsFalse() {
+		Party partyWithoutAis = new Party(this.owner, GameModes.CLASSIC);
+
+		assertFalse(partyWithoutAis.isAiAvailable());
+	}
+
+	// AI-2
+	@Test
+	void testGivenLockedParty_whenAddAi_thenCodeIsPartyLocked() {
+		this.party.setCurrentGame(new GameCode());
+
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.party.addAi());
+
+		assertEquals(PartyExceptionCode.LOCKED, exception.getCode());
+	}
+
+	// AI-2
+	@Test
+	void testGivenFullParty_whenAddAi_thenCodeIsPartyIsFull() throws NotAllowedException {
+		this.party.setMaxUsers(2);
+		this.party.add(this.newcomer);
+
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.party.addAi());
+
+		assertEquals(PartyExceptionCode.IS_FULL, exception.getCode());
+	}
+
+	// AI-2, PARTY-9
+	@Test
+	void testGivenOwnerAndAnAi_whenEnsureCanStart_thenIsAllowed() throws NotAllowedException {
+		this.party.addAi();
+
+		assertDoesNotThrow(() -> this.party.ensureCanStart());
+	}
+
+	// AI-5, PARTY-7
+	@Test
+	void testGivenAiThatJoinedBeforeAUser_whenOwnerLeaves_thenTheUserIsOwner() throws NotAllowedException {
+		this.party.addAi();
+		this.party.add(this.newcomer);
+
+		this.party.remove(this.owner);
+
+		assertTrue(this.party.isOwner(this.newcomer));
+	}
+
+	// AI-5, PARTY-8
+	@Test
+	void testGivenOwnerAndTwoAis_whenOwnerLeaves_thenThePartyHasNoPerson() throws NotAllowedException {
+		this.party.addAi();
+		this.party.addAi();
+
+		this.party.remove(this.owner);
+
+		assertTrue(this.party.hasNoPerson());
 	}
 
 	// PARTY-7

@@ -13,6 +13,9 @@ public class UserDto {
 	@JsonProperty(value = "username", required = true)
 	private String username;
 
+	@JsonProperty("ai")
+	private boolean ai;
+
 	public void setId(String uid) {
 		this.id = uid;
 	}
@@ -27,6 +30,14 @@ public class UserDto {
 
 	public void setUsername(String username) {
 		this.username = username;
+	}
+
+	public void setAi(boolean ai) {
+		this.ai = ai;
+	}
+
+	public boolean isAi() {
+		return ai;
 	}
 
 }

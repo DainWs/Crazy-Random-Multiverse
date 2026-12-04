@@ -137,7 +137,7 @@ Types of the details:
 - `CardCodeDto`: `{ code, type }`. See `CON-7` and `CON-26`.
 - `PositionDto`: `{ row, column }`.
 - `UserDto`: `{ id, username, ai }`. See `CON-24`. `ai` is `true` for an AI member of a party (`AI-1`), whose `username` is its name (`AI-3`), and `false` for a user, always in `POST /register` and `GET /user`.
-- `PartyDto`: `{ code, name, gameMode, userCount, maxUsers, owner, users, locked, aiAvailable }`. `name` is computed by the server (`PARTY-11`), `owner` is a `UserDto`, `users` a `UserDto[]` with the members, AIs included, in the order they joined the party (`PARTY-7`, `UI-19`), `userCount` counts the AIs too, `locked` says whether the party is locked (`LOAD-1`, `LOAD-4`, `WIN-5`), and `aiAvailable` whether the server has a model to add AIs (`AI-6`).
+- `PartyDto`: `{ code, name, gameMode, userCount, maxUsers, owner, users, locked, aiAvailable }`. `name` is computed by the server (`PARTY-11`), `owner` is a `UserDto`, `users` a `UserDto[]` with the members, AIs included, in the order they joined the party (`PARTY-7`, `UI-19`), `userCount` counts the AIs too, `locked` says whether the party is locked (`LOAD-1`, `LOAD-4`, `WIN-5`), and `aiAvailable` whether the AIs are enabled on the server (`AI-6`).
 - `PartyListDto`: `{ parties }`, a `PartyDto[]` whose `users` are empty: the list shows `userCount` (`UI-14`).
 - `gameMode`: `CLASSIC` is the only value in the MVP.
 - `ResourceManifestDto`: `{ fixed, dynamic }`, both `ResourceDto[]`. See `CON-28`.
@@ -256,7 +256,7 @@ A request to an endpoint of the owner from any other user is rejected with `exce
 | `exception.request.malformed` | The body or the path of the request cannot be read, or an action lacks a required field (`CON-37`) |
 | `exception.party.locked` | The party is locked (`LOAD-1`, `PARTY-3`, `PARTY-5`, `PARTY-6`, `PARTY-9`, `AI-2`) |
 | `exception.party.is_full` | The party has reached its capacity (`PARTY-5`, `AI-2`) |
-| `exception.party.ai_unavailable` | The server has no model to add an AI (`AI-2`, `AI-6`) |
+| `exception.party.ai_unavailable` | The AIs are not enabled on the server (`AI-2`, `AI-6`) |
 | `exception.party.cannot_kick_owner` | `PARTY-6` |
 | `exception.party.user_not_in_party` | The user who leaves, or the one kicked, is not a member (`PARTY-6`) |
 | `exception.party.max_users_out_of_range` | The capacity is outside 2 to 10 or below the current members (`PARTY-2`) |

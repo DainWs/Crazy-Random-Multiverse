@@ -54,6 +54,15 @@ public class PartyOwnerService {
 		}
 	}
 
+	/** AI-2 */
+	public void addAi(User supposedOwner, PartyCode partyCode) throws PartyException, NotAllowedException {
+		Party party = this.getPartyOwnedBy(partyCode, supposedOwner);
+		party.addAi();
+
+		this.repository.save(party);
+		this.userClient.sendPartyInfo(party);
+	}
+
 	public void startPartyGame(User supposedOwner, PartyCode partyCode) throws PartyException {
 		Party party = this.getPartyOwnedBy(partyCode, supposedOwner);
 

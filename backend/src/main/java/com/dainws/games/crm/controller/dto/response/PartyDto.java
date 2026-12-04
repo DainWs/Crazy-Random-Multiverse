@@ -11,7 +11,8 @@ public class PartyDto {
 	private boolean locked;
 	private UserDto owner;
 	private List<UserDto> users;
-	
+	private boolean aiAvailable;
+
 	public PartyDto() {
 		this.maxUsers = 4;
 	}
@@ -78,5 +79,13 @@ public class PartyDto {
 
 	public List<UserDto> getUsers() {
 		return users;
+	}
+
+	public void setAiAvailable(boolean aiAvailable) {
+		this.aiAvailable = aiAvailable;
+	}
+
+	public boolean isAiAvailable() {
+		return aiAvailable;
 	}
 }

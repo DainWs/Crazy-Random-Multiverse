@@ -69,7 +69,7 @@ public class PartyEventService {
 	}
 
 	private void sendOrRemove(Party party) {
-		if (party.isEmpty()) {
+		if (party.hasNoPerson()) {
 			this.repository.delete(party.getCode());
 		} else {
 			this.userClient.sendPartyInfo(party);
