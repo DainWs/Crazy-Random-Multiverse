@@ -127,6 +127,21 @@ Domain                     domain.*                         used by every ring; 
 - **New game mode**: subpackage in `domain/mode/<mode>` with its `GameModeFactory`, `GameFlow`, `GameModeStrategy` and `GameModeEventDispatcher`, registered in `GameModeConfiguration`. Follow `classic`.
 - **New card or effect type**: in `domain/core/card` / `domain/core/effect`.
 - **New endpoint**: interface + `Web` implementation in `controller`, with a use case or service behind it.
+- **New query or rule about a domain object**: a method of that object or of its hierarchy, even when it means changing the domain class and its test doubles. A service or use case does not decide by inspecting a domain object from outside: no `instanceof`, no casts, no chains of getters. A private method of a service that takes a domain object and only reads it is the signal that it belongs to the domain. Moving it there is not a "future-proofing" layer: KISS does not argue against it. Decided by the product owner on 2026-12-07.
+
+```java
+// BAD — the service asks the type and decides for the player
+private boolean isAi(Player player) {
+	return player instanceof UserPlayer userPlayer && userPlayer.isAi();
+}
+
+// GOOD — the player answers
+public abstract class Player {
+	public abstract boolean isAi();
+}
+
+if (game.getPlayerWithTurn().isAi()) {
+```
 
 The `*Controller` interfaces are the exception to "single implementation → concrete class": they separate the Spring annotations from the implementation.
 

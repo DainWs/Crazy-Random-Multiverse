@@ -67,7 +67,7 @@ The rules are in `docs/constitution.md`, section 11.
 Work on **one roadmap phase per session**. Do not start the next one.
 
 1. Read the indicated phase in `docs/roadmap/roadmap.md`, or in `docs/roadmap/roadmap-test.md` for a test phase.
-2. Propose a short plan and wait for confirmation before writing code.
+2. Propose a short plan and wait for confirmation before writing code. The plan names the domain classes that change and the new queries or rules each one gains (`.claude/skills/backend-conventions/SKILL.md`, section 1, "Where each new thing goes").
 3. Before the first change, record in the phase the commit it starts from (the current `HEAD`): `Started at: <short hash>`.
 4. Implement bullet by bullet.
 5. Write the tests in the same commit as the code they test.
