@@ -120,6 +120,6 @@ When a decision is the user's to make, ask it with a questionnaire (the `AskUser
 
 The rules most often broken, all of them in `docs/constitution.md` (sections 2, 5 and 3):
 
-1. **KISS above all.** Interfaces with a single implementation: no. "Future-proofing" layers: no.
+1. **Designed for the known evolution, KISS when in doubt.** Long-term maintainability over short-term convenience, without premature abstractions. Interfaces with a single implementation: no. "Future-proofing" layers for hypothetical needs: no.
 2. **No magic values.** Every literal with meaning is an enum, a constant or configuration.
 3. **The backend rules.** The frontend does not mutate the game state before the server confirms.

@@ -24,7 +24,11 @@ Principles conflict with each other. When that happens, the order is:
 5. Extensible  make foreseeable change easy, not every imaginable change
 ```
 
-**KISS always wins.** If an abstraction needs to be argued for, it is not needed.
+**Long-term maintainability over short-term convenience.** Design for the known evolution, which is what `docs/roadmap/` and the `[Post-MVP]` marks of `docs/specs/` already plan, keeping the solution simple and without premature abstractions. Before an architectural decision, weigh the cost of keeping the simple solution against the technical debt it may generate, taking into account how likely that evolution is. Do not take on complexity today to solve hypothetical problems, and do not ignore foreseeable problems to keep today's solution simpler.
+
+**Fundamental principle:** do not try to anticipate every future need; make the decisions that minimize the cost of adapting when those needs become real.
+
+**When in doubt, KISS wins.** An abstraction that needs to be argued for without a known evolution behind it is not needed.
 
 Practical corollary on DRY: two pieces of code that look alike today but change for different reasons are **not duplication**. Unifying them creates coupling that will cost more than the repetition. The rule of three applies: factor out on the third occurrence, not before.
 
