@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.UserClient;
+import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.event.Event;
@@ -87,8 +88,17 @@ public class PartyEventService {
 			pendingRelease.cancel(false);
 		}
 
-		this.gameLifeCycle.discard(code);
-		this.gameRepository.delete(code);
+		if (this.gameRepository.exists(code)) {
+			this.discard(this.gameRepository.find(code));
+		}
+	}
+
+	private void discard(Game game) {
+		// One writer at a time per game (docs/constitution.md, section 9): an AI never acts on a removed game
+		synchronized (game) {
+			this.gameLifeCycle.discard(game.getCode());
+			this.gameRepository.delete(game.getCode());
+		}
 	}
 
 	private void scheduleRelease(GameCode code) {

@@ -1,12 +1,15 @@
 package com.dainws.games.crm.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,6 +25,7 @@ import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.mode.GameModes;
+import com.dainws.games.crm.persistence.memory.LockObservingGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 
@@ -175,5 +179,25 @@ class PartyEventServiceTest {
 		this.service.discardGameOf(this.party);
 
 		assertTrue(gameLifeCycle.register(this.game, player -> true));
+	}
+
+	// AI-17
+	@Test
+	void testGivenPartyWhoseGameWasReleased_whenDiscardGameOf_thenNothingFails() {
+		this.gameRepository.delete(this.game.getCode());
+
+		assertDoesNotThrow(() -> this.service.discardGameOf(this.party));
+	}
+
+	// AI-17, one writer at a time per game (docs/constitution.md, section 9)
+	@Test
+	void testGivenPartyWithGame_whenDiscardGameOf_thenTheGameIsRemovedHoldingItsLock() {
+		LockObservingGameRepository lockObservingRepository = new LockObservingGameRepository(this.game);
+		lockObservingRepository.save(this.game);
+		PartyEventService service = new PartyEventService(this.partyRepository, lockObservingRepository, this.scheduler);
+
+		service.discardGameOf(this.party);
+
+		assertEquals(List.of(true), lockObservingRepository.getLockedWhileDeleting());
 	}
 }
