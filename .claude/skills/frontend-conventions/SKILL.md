@@ -309,7 +309,7 @@ What is drawn over what is `VIEW-68` (`docs/specs/ui/draw-order.md`). Each of it
 
 ### The two systems
 
-`HudSystem` (`core/HudSystem.ts`) and `ScenerySystem` (`core/ScenerySystem.ts`) are systems of `core/` that always exist, as the other systems (section 3). Each one holds the active skin of its element, `DEFAULT_HUD_SKIN` and the default battlefield skin until Phase 15, and the skin chosen in the settings is given to it with `setSkin` (`FX-12`, `UI-27`), also when no game is shown. Each one is the only one that creates the parts of its element: a view that shows one of them asks the system for it, and never creates it with `scene.add` and a style of its own. `core/` already imports views of `game/` (`CameraSystem`, `core/interactions/`), so both follow an existing pattern. Decided by the product owner on 2026-11-22.
+`HudSystem` (`core/HudSystem.ts`) and `ScenerySystem` (`core/ScenerySystem.ts`) are systems of `core/` that always exist, as the other systems (section 3). Each one holds the active skin of its element, `DEFAULT_HUD_SKIN` and the default battlefield skin until Phase 18, and the skin chosen in the settings is given to it with `setSkin` (`FX-12`, `UI-27`), also when no game is shown. Each one is the only one that creates the parts of its element: a view that shows one of them asks the system for it, and never creates it with `scene.add` and a style of its own. `core/` already imports views of `game/` (`CameraSystem`, `core/interactions/`), so both follow an existing pattern. Decided by the product owner on 2026-11-22.
 
 ```
 core
