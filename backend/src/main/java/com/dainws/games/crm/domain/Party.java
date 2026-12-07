@@ -113,6 +113,7 @@ public class Party {
 
 	private String nextAiName() {
 		String aiNameFormat = "IA %d";
+
 		int number = 1;
 		while (this.hasAiNamed(String.format(aiNameFormat, number))) {
 			number++;
