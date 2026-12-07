@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 
@@ -21,6 +20,7 @@ import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.services.ManualTaskScheduler;
 import com.dainws.games.crm.usecase.RecordingPlayerActionFacade;
+import com.dainws.games.crm.usecase.ai.AiClient;
 import com.dainws.games.crm.usecase.ai.AiUsecase;
 
 class AiEventControllerTest {
@@ -35,9 +35,9 @@ class AiEventControllerTest {
 	void beforeEach() {
 		MemoryGameRepository gameRepository = new MemoryGameRepository();
 		this.scheduler = new ManualTaskScheduler();
-		AiUsecase aiUsecase = new AiUsecase(gameRepository, new RecordingPlayerActionFacade(), this.scheduler);
+		AiUsecase aiUsecase = new AiUsecase(gameRepository, new RecordingPlayerActionFacade(), new AiClient());
+		aiUsecase.setScheduler(this.scheduler);
 		aiUsecase.setClock(Clock.fixed(NOW, ZoneOffset.UTC));
-		aiUsecase.setActionDelay(Duration.ofSeconds(1));
 		this.controller = new AiEventController(aiUsecase);
 
 		UserPlayer ai = new UserPlayer(new User("ai-1", "IA 1", UserPlatform.AI));

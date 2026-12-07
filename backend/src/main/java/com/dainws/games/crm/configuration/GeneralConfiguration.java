@@ -3,6 +3,7 @@ package com.dainws.games.crm.configuration;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.random.RandomGenerator;
 
@@ -21,6 +22,11 @@ public class GeneralConfiguration {
 	@Bean(name = "applicationEventMulticaster")
 	SimpleApplicationEventMulticaster simpleApplicationEventMulticaster() {
 		return new GameEventMulticaster(Executors.newCachedThreadPool());
+	}
+
+	@Bean("aiExecutor")
+	ExecutorService aiExecutor() {
+		return Executors.newCachedThreadPool();
 	}
 
 	@Bean("availableGameModes")
