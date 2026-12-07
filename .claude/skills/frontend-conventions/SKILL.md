@@ -43,6 +43,7 @@ The frontend is a **view of the server state**: Vue mounts the application and t
 - `switch` is banned (`docs/constitution.md`, section 12): a `Map` of handlers is used instead.
 - Maximum 3 positional parameters. Beyond that, they are grouped into a value object. (For backend constructors the maximum is also 3: `.claude/skills/backend-conventions/SKILL.md`, section 9.)
 - Boolean parameters are forbidden in public signatures: turn it into two functions or an enum. A boolean at the call site forces you to open the definition to know what it means.
+- A literal with meaning that only one method uses is a local variable at the start of that method, named after what it is (`String aiNameFormat = "IA %d";`), not a constant of the class. It becomes a constant of the class only when several methods use it, and a module constant or configuration (`docs/constitution.md`, section 5) when other classes use it. Decided by the product owner on 2026-12-07.
 - Modules by responsibility, not by type.
 - No `import *` or `import package.*`. Explicit imports.
 
