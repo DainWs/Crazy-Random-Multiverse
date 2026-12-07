@@ -17,7 +17,6 @@ public class Party {
 	public static final int DEFAULT_MAX_USERS = 4;
 	public static final int MIN_USERS = 2;
 	public static final int MAX_USERS = 10;
-	private static final String AI_NAME_FORMAT = "IA %d";
 
 	private PartyCode partyCode;
 	private UserCode ownerCode;
@@ -113,12 +112,13 @@ public class Party {
 	}
 
 	private String nextAiName() {
+		String aiNameFormat = "IA %d";
 		int number = 1;
-		while (this.hasAiNamed(String.format(AI_NAME_FORMAT, number))) {
+		while (this.hasAiNamed(String.format(aiNameFormat, number))) {
 			number++;
 		}
 
-		return String.format(AI_NAME_FORMAT, number);
+		return String.format(aiNameFormat, number);
 	}
 
 	private boolean hasAiNamed(String name) {
