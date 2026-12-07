@@ -53,7 +53,7 @@
 - **DECK-1** In the MVP, every game uses the single deck of the server. Choosing or uploading a deck is **[Post-MVP]** (`VAR-3`).
 - **DECK-2** The deck never runs out. Each deal picks at random among the cards of the requested category, and cards can repeat.
 - **DECK-3** If the deck has no card of the requested category, nothing is dealt for that slot and the game continues.
-- **DECK-4** A game cannot start without a leader, so the deck must contain at least one. Starting a game with a deck without leaders is rejected (`exception.party.deck_without_leader`).
+- **DECK-4** A game cannot start without a leader, so the deck must contain at least one. A deck without leaders is rejected by whoever creates it, never when a game starts. The server checks its single deck (`DECK-1`) when it loads it, and does not start if the deck has no leader, logging the reason. **[Post-MVP]** A deck without leaders is rejected when it is chosen or uploaded (`VAR-3`), with `exception.party.deck_without_leader`, whose text is decided with the product owner when choosing or uploading a deck is specified. Decided by the product owner on 2026-12-07.
 - **DECK-5** Leaders can repeat in a game. **[Post-MVP]** They do not repeat when the deck has enough for every player.
 
 ## Hand
