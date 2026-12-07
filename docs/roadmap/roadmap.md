@@ -113,6 +113,7 @@ Out of the MVP (`SCOPE-4`). When an item starts being worked out it becomes an i
 - Spectators from outside the game
 - English translation
 - Discussion: defensive programming between actions and the domain. Some rules are validated twice (for example `MoveAction.checkContext` and `Zone.putCombatant`); decide where each rule lives
+- Discussion, to raise the grade: whether to replace the inheritance of `Player` with composition, and how. Today `Player` is abstract and its only production subclass is `UserPlayer`, which keeps the `User` only to answer `isAi()` and `isPlayingOn(UserPlatform.WEB)`; `is(UserCode)`, `is(User)` and `toUser()` have no callers, and `DummyPlayer` only exists for the tests. `GameService.loadGameForUsers` and `CommunicationClient.canSendTo` still ask `instanceof UserPlayer`. The proposal found on 2026-12-07: a concrete `Player` created with `Player.person(code, name)` or `Player.ai(code, name)`, a `User.toPlayer()`, and `UserPlayer` and `DummyPlayer` removed. `canSendTo` would then send to every player that is not an AI, which is the same as playing from `WEB` only while `UserPlatform` has no other values than `WEB` and `AI`
 - Infinite stats and true damage
 - Excess damage of Legendary cards carried over to health (`COMBAT-5`), once Legendary cards are dealt
 - Combat log and dynamic localization
