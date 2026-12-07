@@ -18,12 +18,12 @@ import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.Turn;
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
 import com.dainws.games.crm.domain.core.action.ActionResult;
+import com.dainws.games.crm.domain.core.action.ActionType;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.repositories.GameRepository;
 import com.dainws.games.crm.usecase.PlayerActionFacade;
-import com.dainws.games.crm.usecase.dto.ActionType;
 
 /** Plays the turn of the AIs. Until Phase 14.2 the AI asks no model and passes its turn (AI-15). */
 @Service
@@ -68,7 +68,7 @@ public class AiService {
 			if (this.isStillTheTurn(game, turn)) {
 				Player player = game.getPlayerWithTurn();
 				ActionContextTemplate contextTemplate = this.createPassTurnTemplate(game, player);
-				ActionResult result = this.actionFacade.perform(ActionType.PASS_TURN, contextTemplate);
+				ActionResult result = this.actionFacade.perform(contextTemplate);
 				this.logRejection(game, player, result);
 			}
 		}
@@ -82,6 +82,7 @@ public class AiService {
 
 	private ActionContextTemplate createPassTurnTemplate(Game game, Player player) {
 		ActionContextTemplate contextTemplate = new ActionContextTemplate();
+		contextTemplate.setType(ActionType.PASS_TURN);
 		contextTemplate.setGameCode(game.getCode());
 		contextTemplate.setSourcePlayerCode(player.getPlayerCode());
 		return contextTemplate;

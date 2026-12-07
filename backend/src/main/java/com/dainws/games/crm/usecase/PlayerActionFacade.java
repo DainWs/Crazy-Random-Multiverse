@@ -11,13 +11,13 @@ import com.dainws.games.crm.domain.core.action.ActionContext;
 import com.dainws.games.crm.domain.core.action.ActionContextFactory;
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
 import com.dainws.games.crm.domain.core.action.ActionResult;
+import com.dainws.games.crm.domain.core.action.ActionType;
 import com.dainws.games.crm.domain.core.action.AttackAction;
 import com.dainws.games.crm.domain.core.action.EquipAction;
 import com.dainws.games.crm.domain.core.action.MoveAction;
 import com.dainws.games.crm.domain.core.action.PassTurnAction;
 import com.dainws.games.crm.domain.core.action.PutAction;
 import com.dainws.games.crm.domain.core.action.SurrenderAction;
-import com.dainws.games.crm.usecase.dto.ActionType;
 
 /** The only door through which an action of a player reaches the game, for a person and for an AI. */
 @Component
@@ -38,8 +38,8 @@ public class PlayerActionFacade {
 		// TODO Post-MVP (SPELL-4): register UseSpellAction when ActionType has an entry for the spells
 	}
 
-	public ActionResult perform(ActionType type, ActionContextTemplate contextTemplate) {
-		Action action = this.actionFactories.get(type).get();
+	public ActionResult perform(ActionContextTemplate contextTemplate) {
+		Action action = this.actionFactories.get(contextTemplate.getType()).get();
 		ActionContext context = this.contextFactory.createContextFromTemplate(contextTemplate);
 		return action.perform(context);
 	}

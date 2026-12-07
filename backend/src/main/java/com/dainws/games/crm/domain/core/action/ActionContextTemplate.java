@@ -6,6 +6,7 @@ import com.dainws.games.crm.domain.core.card.CardCode;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
 
 public class ActionContextTemplate {
+	private ActionType type;
 	private GameCode gameCode;
 
 	private PlayerCode sourcePlayerCode;
@@ -15,6 +16,14 @@ public class ActionContextTemplate {
 	private PlayerCode targetPlayerCode;
 	private CardCode targetCardCode;
 	private Coordinate targetCoordinate;
+
+	public ActionType getType() {
+		return type;
+	}
+
+	public void setType(ActionType type) {
+		this.type = type;
+	}
 
 	public GameCode getGameCode() {
 		return gameCode;

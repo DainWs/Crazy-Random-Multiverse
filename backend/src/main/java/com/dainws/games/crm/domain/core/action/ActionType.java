@@ -1,4 +1,4 @@
-package com.dainws.games.crm.usecase.dto;
+package com.dainws.games.crm.domain.core.action;
 
 public enum ActionType {
 	PUT_ACTION,

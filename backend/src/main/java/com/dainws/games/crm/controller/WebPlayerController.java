@@ -14,9 +14,9 @@ import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
 import com.dainws.games.crm.domain.core.action.ActionResult;
+import com.dainws.games.crm.domain.core.action.ActionType;
 import com.dainws.games.crm.usecase.PlayerUsecase;
 import com.dainws.games.crm.usecase.dto.ActionDto;
-import com.dainws.games.crm.usecase.dto.ActionType;
 
 @RestController
 public class WebPlayerController implements PlayerController {
@@ -52,8 +52,7 @@ public class WebPlayerController implements PlayerController {
 		}
 
 		User user = this.userSession.clone();
-		ActionType type = actionDto.getType();
-		ActionResult result = this.playerUsecase.performAction(user, type, contextTemplate);
+		ActionResult result = this.playerUsecase.performAction(user, contextTemplate);
 
 		return this.toResponse(result);
 	}

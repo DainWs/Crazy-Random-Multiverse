@@ -7,7 +7,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
 import com.dainws.games.crm.domain.core.action.ActionResult;
-import com.dainws.games.crm.usecase.dto.ActionType;
 
 /** Observes the lock of the game and the pass turns running at once. */
 public class LockObservingFacade extends PlayerActionFacade {
@@ -25,7 +24,7 @@ public class LockObservingFacade extends PlayerActionFacade {
 	}
 
 	@Override
-	public ActionResult perform(ActionType type, ActionContextTemplate contextTemplate) {
+	public ActionResult perform(ActionContextTemplate contextTemplate) {
 		int performingNow = this.performing.incrementAndGet();
 		this.mostPerformingAtOnce.accumulateAndGet(performingNow, Math::max);
 		this.lockedWhilePerforming.add(Thread.holdsLock(this.game));

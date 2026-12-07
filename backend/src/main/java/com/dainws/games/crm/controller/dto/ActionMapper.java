@@ -2,6 +2,7 @@ package com.dainws.games.crm.controller.dto;
 
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
+import com.dainws.games.crm.domain.core.action.ActionType;
 import com.dainws.games.crm.domain.core.board.Coordinate;
 import com.dainws.games.crm.domain.core.card.CardCode;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
@@ -17,6 +18,7 @@ public final class ActionMapper {
 		PlayerCode playerCode = toPlayerCode(actionDto.getSourcePlayerCode());
 
 		ActionContextTemplate contextTemplate = new ActionContextTemplate();
+		contextTemplate.setType(ActionType.PUT_ACTION);
 		contextTemplate.setGameCode(toGameCode(actionDto.getGameCode()));
 		contextTemplate.setSourcePlayerCode(playerCode);
 		contextTemplate.setSourceCardCode(toCardCode(actionDto.getSourceCardCode()));
@@ -27,6 +29,7 @@ public final class ActionMapper {
 
 	public static ActionContextTemplate mapMoveActionDto(ActionDto actionDto) {
 		ActionContextTemplate contextTemplate = new ActionContextTemplate();
+		contextTemplate.setType(ActionType.MOVE_ACTION);
 		contextTemplate.setGameCode(toGameCode(actionDto.getGameCode()));
 		contextTemplate.setSourcePlayerCode(toPlayerCode(actionDto.getSourcePlayerCode()));
 		contextTemplate.setSourceCoordinate(toPosition(actionDto.getSourcePosition()));
@@ -37,6 +40,7 @@ public final class ActionMapper {
 
 	public static ActionContextTemplate mapAttackActionDto(ActionDto actionDto) {
 		ActionContextTemplate contextTemplate = new ActionContextTemplate();
+		contextTemplate.setType(ActionType.ATTACK_ACTION);
 		contextTemplate.setGameCode(toGameCode(actionDto.getGameCode()));
 		contextTemplate.setSourcePlayerCode(toPlayerCode(actionDto.getSourcePlayerCode()));
 		contextTemplate.setSourceCoordinate(toPosition(actionDto.getSourcePosition()));
@@ -47,6 +51,7 @@ public final class ActionMapper {
 
 	public static ActionContextTemplate mapPassTurnActionDto(ActionDto actionDto) {
 		ActionContextTemplate contextTemplate = new ActionContextTemplate();
+		contextTemplate.setType(ActionType.PASS_TURN);
 		contextTemplate.setGameCode(toGameCode(actionDto.getGameCode()));
 		contextTemplate.setSourcePlayerCode(toPlayerCode(actionDto.getSourcePlayerCode()));
 		return contextTemplate;
@@ -54,6 +59,7 @@ public final class ActionMapper {
 
 	public static ActionContextTemplate mapEquipActionDto(ActionDto actionDto) {
 		ActionContextTemplate contextTemplate = new ActionContextTemplate();
+		contextTemplate.setType(ActionType.EQUIP_ACTION);
 		contextTemplate.setGameCode(toGameCode(actionDto.getGameCode()));
 		contextTemplate.setSourcePlayerCode(toPlayerCode(actionDto.getSourcePlayerCode()));
 		contextTemplate.setSourceCardCode(toCardCode(actionDto.getSourceCardCode()));
@@ -64,6 +70,7 @@ public final class ActionMapper {
 
 	public static ActionContextTemplate mapSurrenderActionDto(ActionDto actionDto) {
 		ActionContextTemplate contextTemplate = new ActionContextTemplate();
+		contextTemplate.setType(ActionType.SURRENDER_ACTION);
 		contextTemplate.setGameCode(toGameCode(actionDto.getGameCode()));
 		contextTemplate.setSourcePlayerCode(toPlayerCode(actionDto.getSourcePlayerCode()));
 		return contextTemplate;

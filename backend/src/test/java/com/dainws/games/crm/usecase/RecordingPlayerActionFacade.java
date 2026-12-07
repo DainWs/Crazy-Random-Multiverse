@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
 import com.dainws.games.crm.domain.core.action.ActionResult;
-import com.dainws.games.crm.usecase.dto.ActionType;
+import com.dainws.games.crm.domain.core.action.ActionType;
 
 public class RecordingPlayerActionFacade extends PlayerActionFacade {
 	private List<ActionType> performedActions;
@@ -18,8 +18,8 @@ public class RecordingPlayerActionFacade extends PlayerActionFacade {
 	}
 
 	@Override
-	public ActionResult perform(ActionType type, ActionContextTemplate contextTemplate) {
-		this.performedActions.add(type);
+	public ActionResult perform(ActionContextTemplate contextTemplate) {
+		this.performedActions.add(contextTemplate.getType());
 		return this.result;
 	}
 

@@ -20,11 +20,11 @@ import com.dainws.games.crm.domain.builder.PlayerBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
+import com.dainws.games.crm.domain.core.action.ActionType;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.services.exception.AccessDeniedException;
-import com.dainws.games.crm.usecase.dto.ActionType;
 
 class PlayerUsecaseTest {
 
@@ -38,11 +38,11 @@ class PlayerUsecaseTest {
 	void testGivenEquipAction_whenPerformAction_thenEquipIsPerformed() {
 		RecordingPlayerActionFacade facade = new RecordingPlayerActionFacade();
 		GameCode gameCode = this.registerGame();
-		ActionContextTemplate contextTemplate = this.createTemplate(gameCode, USER_CODE);
+		ActionContextTemplate contextTemplate = this.createTemplate(ActionType.EQUIP_ACTION, gameCode, USER_CODE);
 		contextTemplate.setTargetPlayerCode(PlayerCode.from(USER_CODE));
 		PlayerUsecase playerUsecase = new PlayerUsecase(facade, this.gameRepository);
 
-		playerUsecase.performAction(this.createUser(USER_CODE), ActionType.EQUIP_ACTION, contextTemplate);
+		playerUsecase.performAction(this.createUser(USER_CODE), contextTemplate);
 
 		assertThat(facade.getPerformedActions())
 				.containsExactly(ActionType.EQUIP_ACTION);
@@ -52,10 +52,10 @@ class PlayerUsecaseTest {
 	void testGivenSurrenderAction_whenPerformAction_thenSurrenderIsPerformed() {
 		RecordingPlayerActionFacade facade = new RecordingPlayerActionFacade();
 		GameCode gameCode = this.registerGame();
-		ActionContextTemplate contextTemplate = this.createTemplate(gameCode, USER_CODE);
+		ActionContextTemplate contextTemplate = this.createTemplate(ActionType.SURRENDER_ACTION, gameCode, USER_CODE);
 		PlayerUsecase playerUsecase = new PlayerUsecase(facade, this.gameRepository);
 
-		playerUsecase.performAction(this.createUser(USER_CODE), ActionType.SURRENDER_ACTION, contextTemplate);
+		playerUsecase.performAction(this.createUser(USER_CODE), contextTemplate);
 
 		assertThat(facade.getPerformedActions())
 				.containsExactly(ActionType.SURRENDER_ACTION);
@@ -108,9 +108,9 @@ class PlayerUsecaseTest {
 		Game game = this.gameRepository.find(gameCode);
 		LockObservingFacade facade = new LockObservingFacade(game);
 		PlayerUsecase playerUsecase = new PlayerUsecase(facade, this.gameRepository);
-		ActionContextTemplate contextTemplate = this.createTemplate(gameCode, USER_CODE);
+		ActionContextTemplate contextTemplate = this.createTemplate(ActionType.PASS_TURN, gameCode, USER_CODE);
 
-		playerUsecase.performAction(this.createUser(USER_CODE), ActionType.PASS_TURN, contextTemplate);
+		playerUsecase.performAction(this.createUser(USER_CODE), contextTemplate);
 
 		assertEquals(List.of(true), facade.getLockedWhilePerforming());
 	}
@@ -144,31 +144,32 @@ class PlayerUsecaseTest {
 	private ThrowingCallable performActionOfOutsider(RecordingPlayerActionFacade facade) {
 		Game game = new GameBuilder().withPlayers(new PlayerBuilder().withCode(OTHER_USER_CODE).build()).build();
 		this.gameRepository.save(game);
-		ActionContextTemplate contextTemplate = this.createTemplate(game.getCode(), USER_CODE);
+		ActionContextTemplate contextTemplate = this.createTemplate(ActionType.PASS_TURN, game.getCode(), USER_CODE);
 		PlayerUsecase playerUsecase = new PlayerUsecase(facade, this.gameRepository);
 		User user = this.createUser(USER_CODE);
-		return () -> playerUsecase.performAction(user, ActionType.PASS_TURN, contextTemplate);
+		return () -> playerUsecase.performAction(user, contextTemplate);
 	}
 
 	private Executable performEquipOnPlayerOutsideTheGame(RecordingPlayerActionFacade facade) {
 		GameCode gameCode = this.registerGame();
-		ActionContextTemplate contextTemplate = this.createTemplate(gameCode, USER_CODE);
+		ActionContextTemplate contextTemplate = this.createTemplate(ActionType.EQUIP_ACTION, gameCode, USER_CODE);
 		contextTemplate.setTargetPlayerCode(PlayerCode.from(UNKNOWN_PLAYER_CODE));
 		PlayerUsecase playerUsecase = new PlayerUsecase(facade, this.gameRepository);
 		User user = this.createUser(USER_CODE);
-		return () -> playerUsecase.performAction(user, ActionType.EQUIP_ACTION, contextTemplate);
+		return () -> playerUsecase.performAction(user, contextTemplate);
 	}
 
 	private ThrowingCallable performActionOfAnotherUser(RecordingPlayerActionFacade facade) {
 		GameCode gameCode = this.registerGame();
-		ActionContextTemplate contextTemplate = this.createTemplate(gameCode, USER_CODE);
+		ActionContextTemplate contextTemplate = this.createTemplate(ActionType.PASS_TURN, gameCode, USER_CODE);
 		User otherUser = this.createUser(OTHER_USER_CODE);
 		PlayerUsecase playerUsecase = new PlayerUsecase(facade, this.gameRepository);
-		return () -> playerUsecase.performAction(otherUser, ActionType.PASS_TURN, contextTemplate);
+		return () -> playerUsecase.performAction(otherUser, contextTemplate);
 	}
 
-	private ActionContextTemplate createTemplate(GameCode gameCode, String sourcePlayerCode) {
+	private ActionContextTemplate createTemplate(ActionType type, GameCode gameCode, String sourcePlayerCode) {
 		ActionContextTemplate contextTemplate = new ActionContextTemplate();
+		contextTemplate.setType(type);
 		contextTemplate.setGameCode(gameCode);
 		contextTemplate.setSourcePlayerCode(PlayerCode.from(sourcePlayerCode));
 		return contextTemplate;

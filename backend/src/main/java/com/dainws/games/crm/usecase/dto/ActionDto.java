@@ -1,5 +1,6 @@
 package com.dainws.games.crm.usecase.dto;
 
+import com.dainws.games.crm.domain.core.action.ActionType;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.validation.constraints.NotNull;

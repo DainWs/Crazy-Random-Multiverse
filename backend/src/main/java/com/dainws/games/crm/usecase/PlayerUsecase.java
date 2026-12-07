@@ -10,7 +10,6 @@ import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.domain.repositories.GameRepository;
 import com.dainws.games.crm.services.exception.AccessDeniedException;
-import com.dainws.games.crm.usecase.dto.ActionType;
 
 @Component
 public class PlayerUsecase {
@@ -23,7 +22,7 @@ public class PlayerUsecase {
 		this.gameRepository = gameRepository;
 	}
 
-	public ActionResult performAction(User user, ActionType type, ActionContextTemplate contextTemplate) {
+	public ActionResult performAction(User user, ActionContextTemplate contextTemplate) {
 		PlayerCode userPlayerCode = user.getCode().toPlayerCode();
 		if (!userPlayerCode.equals(contextTemplate.getSourcePlayerCode())) {
 			throw AccessDeniedException.identityMismatch();
@@ -40,7 +39,7 @@ public class PlayerUsecase {
 
 		// One writer at a time per game (docs/constitution.md, section 9)
 		synchronized (game) {
-			return this.actionFacade.perform(type, contextTemplate);
+			return this.actionFacade.perform(contextTemplate);
 		}
 	}
 
