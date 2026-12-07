@@ -1,7 +1,10 @@
 package com.dainws.games.crm.domain.core.board;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Predicate;
 
+import com.dainws.games.crm.domain.core.card.CardType;
 import com.dainws.games.crm.domain.core.card.Combatant;
 import com.dainws.games.crm.domain.core.card.statistics.Health;
 import com.dainws.games.crm.domain.core.player.Player;
@@ -154,6 +157,56 @@ public abstract class Zone {
 		if (!this.validate(coordinate)) return false;
 		if (this.hasCombatant(coordinate)) return false;
 		return this.isPreviousRowFilled(coordinate.getRow());
+	}
+
+	public List<Coordinate> getOccupiedCoordinates() {
+		List<Coordinate> coordinates = this.getCoordinates();
+		return coordinates.stream().filter(this::hasCombatant).toList();
+	}
+
+	public List<Coordinate> getCoordinatesToPut(Combatant combatant) {
+		List<Coordinate> coordinates = this.getCoordinates();
+		return coordinates.stream().filter(coordinate -> this.canPutCombatant(coordinate, combatant)).toList();
+	}
+
+	public List<Coordinate> getCoordinatesToMoveFrom(Coordinate from) {
+		List<Coordinate> destinations = new ArrayList<>();
+		Combatant combatant = this.getCombatant(from);
+		if (combatant != NONE && !combatant.isType(CardType.LEADER)) {
+			List<Coordinate> coordinates = this.getCoordinates();
+			destinations.addAll(coordinates.stream().filter(to -> this.canMoveTo(from, combatant, to)).toList());
+		}
+
+		return destinations;
+	}
+
+	private boolean canMoveTo(Coordinate from, Combatant combatant, Coordinate to) {
+		if (this.hasCombatant(to)) {
+			return this.canSwapCombatants(from, to);
+		}
+
+		return this.canPutCombatant(to, combatant);
+	}
+
+	public List<Coordinate> getCoordinatesToAttackFrom() {
+		List<Coordinate> coordinates = this.getCoordinates();
+		return coordinates.stream().filter(this::canAttackFrom).toList();
+	}
+
+	public List<Coordinate> getTargetableCoordinates() {
+		List<Coordinate> coordinates = this.getCoordinates();
+		return coordinates.stream().filter(this::canBeTargeted).toList();
+	}
+
+	private List<Coordinate> getCoordinates() {
+		List<Coordinate> coordinates = new ArrayList<>();
+		for (int rowIndex = 0; rowIndex < this.combatants.length; rowIndex++) {
+			for (int columnIndex = 0; columnIndex < this.combatants[rowIndex].length; columnIndex++) {
+				coordinates.add(new Coordinate(rowIndex, columnIndex));
+			}
+		}
+
+		return coordinates;
 	}
 
 	public Combatant[] getVisibleCombatants() {

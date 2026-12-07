@@ -127,6 +127,10 @@ public class Game {
 		return this.players.filter(Player::isAlive);
 	}
 
+	public PlayerStorage getAliveRivalsOf(Player player) {
+		return this.players.filter(rival -> rival.isAlive() && !rival.equals(player));
+	}
+
 	public PlayerStorage getDeathPlayers() {
 		return this.players.filter(Player::isDeath);
 	}

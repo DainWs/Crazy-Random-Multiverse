@@ -105,4 +105,18 @@ class GameTest {
 
 		assertThat(this.game.isInProgressWithTurn(turn)).isFalse();
 	}
+
+	// WIN-1
+	@Test
+	void testGivenTwoPlayers_whenGetAliveRivalsOf_thenOnlyTheOtherPlayerIsListed() {
+		assertThat(this.game.getAliveRivalsOf(this.first)).containsExactly(this.second);
+	}
+
+	// ELIM-2
+	@Test
+	void testGivenEliminatedRival_whenGetAliveRivalsOf_thenNoRivalIsListed() {
+		this.game.eliminate(this.second);
+
+		assertThat(this.game.getAliveRivalsOf(this.first)).isEmpty();
+	}
 }

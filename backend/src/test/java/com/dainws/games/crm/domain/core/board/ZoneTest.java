@@ -3,6 +3,8 @@ package com.dainws.games.crm.domain.core.board;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.List;
+
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 
@@ -363,6 +365,124 @@ class ZoneTest {
 		assertThat(zone.isEnemy(player)).isTrue();
 	}
 
+	// BOARD-5, BOARD-7
+	@Test
+	void testGivenLeaderOnly_whenGetCoordinatesToPut_thenTheFirstRowWarriorsSlotsAreListed() throws NotAllowedException {
+		ZoneWithLeader zone = this.createZoneWithLeader();
+		zone.putCombatant(ZoneWithLeader.LEADER_COORDINATE, CardBuilder.buildLeader());
+		Warrior warrior = CardBuilder.buildCommonWarrior();
+
+		List<Coordinate> coordinates = zone.getCoordinatesToPut(warrior);
+
+		assertThat(coordinates).containsExactly(new Coordinate(1, 0), new Coordinate(1, 1));
+	}
+
+	// BOARD-5
+	@Test
+	void testGivenFullBackRowAndOneFrontCard_whenGetCoordinatesToPut_thenTheTwoFreeFrontSlotsAreListed()
+			throws NotAllowedException {
+		ZoneWithLeader zone = this.createZoneWithFullBackRowAndOneFrontCard();
+		Warrior warrior = CardBuilder.buildCommonWarrior();
+
+		List<Coordinate> coordinates = zone.getCoordinatesToPut(warrior);
+
+		assertThat(coordinates).containsExactly(new Coordinate(2, 1), new Coordinate(2, 2));
+	}
+
+	// BOARD-7
+	@Test
+	void testGivenFullBackRowAndOneFrontCard_whenGetCoordinatesToMoveFrom_thenFreeSlotsAndOtherWarriorsAreListed()
+			throws NotAllowedException {
+		ZoneWithLeader zone = this.createZoneWithFullBackRowAndOneFrontCard();
+
+		List<Coordinate> coordinates = zone.getCoordinatesToMoveFrom(new Coordinate(1, 0));
+
+		assertThat(coordinates).containsExactlyInAnyOrder(new Coordinate(1, 1), new Coordinate(1, 2),
+				new Coordinate(2, 0), new Coordinate(2, 1), new Coordinate(2, 2));
+	}
+
+	// BOARD-7
+	@Test
+	void testGivenWarrior_whenGetCoordinatesToMoveFrom_thenItsOwnSlotIsNotListed() throws NotAllowedException {
+		ZoneWithLeader zone = this.createZoneWithFullBackRowAndOneFrontCard();
+		Coordinate from = new Coordinate(1, 0);
+
+		List<Coordinate> coordinates = zone.getCoordinatesToMoveFrom(from);
+
+		assertThat(coordinates).doesNotContain(from);
+	}
+
+	// BOARD-7
+	@Test
+	void testGivenWarrior_whenGetCoordinatesToMoveFrom_thenTheLeaderSlotIsNotListed() throws NotAllowedException {
+		ZoneWithLeader zone = this.createZoneWithFullBackRowAndOneFrontCard();
+
+		List<Coordinate> coordinates = zone.getCoordinatesToMoveFrom(new Coordinate(1, 0));
+
+		assertThat(coordinates).doesNotContain(ZoneWithLeader.LEADER_COORDINATE);
+	}
+
+	// BOARD-7
+	@Test
+	void testGivenLeader_whenGetCoordinatesToMoveFrom_thenNothingIsListed() throws NotAllowedException {
+		ZoneWithLeader zone = this.createZoneWithFullBackRowAndOneFrontCard();
+
+		List<Coordinate> coordinates = zone.getCoordinatesToMoveFrom(ZoneWithLeader.LEADER_COORDINATE);
+
+		assertThat(coordinates).isEmpty();
+	}
+
+	// BOARD-7
+	@Test
+	void testGivenEmptySlot_whenGetCoordinatesToMoveFrom_thenNothingIsListed() throws NotAllowedException {
+		ZoneWithLeader zone = this.createZoneWithFullBackRowAndOneFrontCard();
+
+		List<Coordinate> coordinates = zone.getCoordinatesToMoveFrom(new Coordinate(2, 2));
+
+		assertThat(coordinates).isEmpty();
+	}
+
+	// COMBAT-7
+	@Test
+	void testGivenProtectedLeader_whenGetCoordinatesToAttackFrom_thenOnlyTheWarriorIsListed() throws NotAllowedException {
+		ZoneWithLeader zone = this.createZoneWithProtectedLeader();
+
+		List<Coordinate> coordinates = zone.getCoordinatesToAttackFrom();
+
+		assertThat(coordinates).containsExactly(new Coordinate(SECOND_ROW, FIRST_COLUMN));
+	}
+
+	// COMBAT-7
+	@Test
+	void testGivenExposedLeader_whenGetCoordinatesToAttackFrom_thenTheLeaderIsListed() throws NotAllowedException {
+		ZoneWithLeader zone = this.createZoneWithLeader();
+		zone.putCombatant(ZoneWithLeader.LEADER_COORDINATE, CardBuilder.buildLeader());
+
+		List<Coordinate> coordinates = zone.getCoordinatesToAttackFrom();
+
+		assertThat(coordinates).containsExactly(ZoneWithLeader.LEADER_COORDINATE);
+	}
+
+	// PROT-1, PROT-2
+	@Test
+	void testGivenProtectedLeader_whenGetTargetableCoordinates_thenOnlyTheWarriorIsListed() throws NotAllowedException {
+		ZoneWithLeader zone = this.createZoneWithProtectedLeader();
+
+		List<Coordinate> coordinates = zone.getTargetableCoordinates();
+
+		assertThat(coordinates).containsExactly(new Coordinate(SECOND_ROW, FIRST_COLUMN));
+	}
+
+	// EQUIP-3
+	@Test
+	void testGivenLeaderAndWarrior_whenGetOccupiedCoordinates_thenBothAreListed() throws NotAllowedException {
+		ZoneWithLeader zone = this.createZoneWithProtectedLeader();
+
+		List<Coordinate> coordinates = zone.getOccupiedCoordinates();
+
+		assertThat(coordinates).containsExactly(ZoneWithLeader.LEADER_COORDINATE, new Coordinate(SECOND_ROW, FIRST_COLUMN));
+	}
+
 	private ThrowingCallable putInSecondRowWithFirstRowNotFilled() {
 		Zone zone = this.createZone();
 		Coordinate firstCoordinate = new Coordinate(FIRST_ROW, FIRST_COLUMN);
@@ -402,6 +522,17 @@ class ZoneTest {
 		ZoneWithLeader zone = this.createZoneWithLeader();
 		zone.putCombatant(ZoneWithLeader.LEADER_COORDINATE, CardBuilder.buildLeader());
 		zone.putCombatant(new Coordinate(SECOND_ROW, FIRST_COLUMN), CardBuilder.buildCommonWarrior());
+		return zone;
+	}
+
+	private ZoneWithLeader createZoneWithFullBackRowAndOneFrontCard() throws NotAllowedException {
+		ZoneWithLeader zone = new ZoneWithLeader();
+		zone.putCombatant(ZoneWithLeader.LEADER_COORDINATE, CardBuilder.buildLeader());
+		for (int column = 0; column < 3; column++) {
+			zone.putCombatant(new Coordinate(1, column), CardBuilder.buildCommonWarrior());
+		}
+
+		zone.putCombatant(new Coordinate(2, 0), CardBuilder.buildCommonWarrior());
 		return zone;
 	}
 }

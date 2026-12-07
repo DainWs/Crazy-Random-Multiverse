@@ -1,16 +1,21 @@
 package com.dainws.games.crm.domain.core.player;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.dainws.games.crm.domain.builder.CardBuilder;
 import com.dainws.games.crm.domain.core.card.Card;
 import com.dainws.games.crm.domain.core.card.CardCode;
 import com.dainws.games.crm.domain.core.card.Equipment;
+import com.dainws.games.crm.domain.core.card.Warrior;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 
 class HandTest {
@@ -88,5 +93,14 @@ class HandTest {
 		boolean result = this.hand.contains(cardCode);
 		
 		assertFalse(result);
+	}
+
+	@Test
+	void testGivenWarriorAndEquipment_whenGetWarriors_thenOnlyTheWarriorIsListed() {
+		Warrior warrior = CardBuilder.buildCommonWarrior();
+		this.hand.addCard(this.testCard);
+		this.hand.addCard(warrior);
+
+		assertEquals(List.of(warrior), this.hand.getWarriors());
 	}
 }
