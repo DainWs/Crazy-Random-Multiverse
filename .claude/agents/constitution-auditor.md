@@ -19,7 +19,7 @@ You are the **constitution-auditor** of CRM Game. You check, statically and read
 |---|---|---|
 | C1 | 3 — The frontend mutates the board, the hand or the turn before the server confirms; the identity of the player read from a request field instead of the session; the hand of another player received or stored | critical |
 | C2 | 8 — A secret, a session, a token or the contents of `.env.local.*` in code or in a log; a hand logged above `trace`, or by the frontend | critical |
-| C3 | 4 — An import against the dependency rule (`domain` importing outside `domain`; `game/*` calling `api`; URLs, event names or DTOs outside `api/`; game logic in a `.vue`); an interface with a single implementation outside the listed exceptions; inheritance to reuse code | high |
+| C3 | 4 — An import against the dependency rule (`domain` importing outside `domain`; `usecase` or `services` importing `controller`; `game/*` calling `api`; URLs, event names or DTOs outside `api/`; game logic in a `.vue`); an interface with a single implementation outside the listed exceptions; inheritance to reuse code | high |
 | C4 | 5 — A literal with meaning in the logic; a value declared in two places | high |
 | C5 | 7 — An action that mutates and then undoes; an empty `catch` or one that swallows; an infrastructure failure shown as a game error; an `on` without its `off`; a resource not released on the error path | high |
 | C6 | 9 and 10 — `get` followed by `put` on a shared map; shared mutable `static`; `new Thread`; a swallowed `InterruptedException`; `Instant.now()`, `System.currentTimeMillis()` or `Math.random()` in the domain | high |

@@ -57,14 +57,15 @@ The backend follows a hexagonal architecture in rings:
 
 ```text
 ┌──────────────────────────────────────────────┐
-│ Adapters: input  (controllers, events)       │
-│           output (persistence, clients)      │
+│ Input adapters (controllers, events)         │
 │   ┌──────────────────────────────────────┐   │
-│   │ Use cases and services               │   │
+│   │ Use cases and services,              │   │
+│   │ with their output clients            │   │
 │   │   ┌──────────────────────────────┐   │   │
 │   │   │ Domain                       │   │   │
 │   │   └──────────────────────────────┘   │   │
 │   └──────────────────────────────────────┘   │
+│ Persistence (repository ports of domain)     │
 └──────────────────────────────────────────────┘
 ```
 
@@ -73,7 +74,11 @@ The concrete packages and folders are in the skills of each application (`.claud
 ### Dependency rule
 
 - An outer ring may use any inner ring.
-- An inner ring does not know the outer ones, **except to make a request** through an interface defined in `domain`.
+- Nothing in the project uses the input adapters: only the framework calls them (HTTP, Socket.IO, Spring events). The application layer (use cases and services) never imports a controller nor its DTOs.
+- An output client (a service outside the server, such as the model of the AI) belongs to the application layer: it lives in the submodule of the use case that calls it (`usecase.ai`), and that use case uses it directly, without an interface (see "When to create an abstraction").
+- The application layer uses the repositories through their ports in `domain/repositories`; their implementations live in `persistence`.
+- The domain does not know the outer rings, **except to make a request** through an interface defined in `domain` (`EventPublisher`, the repository ports).
+- Decided by the product owner on 2026-12-07, replacing "an inner ring only knows an outer one through an interface of `domain`".
 - `domain` imports nothing from outside `domain`: no other project packages, no Spring, no Jackson. This holds today and is maintained. (`slf4j` is tolerated for logging.)
 - In the frontend:
 
@@ -140,7 +145,7 @@ A value cannot live in two places. Event names and exception codes shared betwee
 - Infrastructure failures (network, socket, serialization) are not disguised as game errors.
 - Catch the specific. The generic error is only caught as a last net after the specific `catch` blocks, when it needs to be handled, logged or translated, and never to ignore it. If it is propagated, the original cause is preserved. Never an empty `catch`, nor one that swallows the error without logging it.
 - Errors carry context (game code, player code, action), not just a message.
-- Exceptions from external libraries are translated into own errors in the adapter (frontend: `SocketService`, `*Api`; backend: `controller/events`), preserving the original cause where appropriate.
+- Exceptions from external libraries are translated into own errors in the adapter (frontend: `SocketService`, `*Api`; backend: the input adapters of `controller` and the output clients), preserving the original cause where appropriate.
 - Resource cleanup (listeners, sockets, tweens, Phaser objects) goes in `try/finally`, try-with-resources where applicable, or in the object's own destroy method. A listener that is not unsubscribed accumulates in every game: every `on` without its `off` is a bug.
 
 ---

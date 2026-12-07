@@ -99,15 +99,19 @@ The format of the commits is in `CLAUDE.md`. Refactoring is not mixed with funct
 Input adapters             controller.*Controller · controller.Web*Controller · controller.events.*
         │                  parse the request or the event, decide nothing
         ▼
-Use cases and services     usecase.*Usecase · services.*Service
-        │                  orchestrate; call the domain and ports
+Use cases and services     usecase.*Usecase · usecase.<module>.* · services.*Service
+  with their output        orchestrate; call the domain, their output clients and the repository ports
+  clients                  usecase.ai.AiClient (the model of the AI)
+        │
         ▼
-Output adapters            persistence.memory.* · controller.events.*CommunicationClient
+Persistence                persistence.memory.*             implements the ports of domain.repositories
 
 Domain                     domain.*                         used by every ring; uses none
 ```
 
-`controller/events` is both input (connections, `GameEventController`) and output (`CommunicationClient` pushes events to the client). The domain emits events through `EventPublisher` (a port in `domain.core`); `SpringEventPublisher` adapts them to Spring events and `SpringGameEventDispatcher` distributes them to the clients.
+Nothing uses the input adapters, and the application layer never imports `controller` (`docs/constitution.md`, section 4). An output client lives in the submodule of the use case that calls it and is used directly, without an interface.
+
+`controller/events` is input (connections, `GameEventController`), except two outputs that Phase 16 moves to `usecase`: `CommunicationClient`, which pushes events to the client, and `SpringEventPublisher`. The domain emits events through `EventPublisher` (a port in `domain.core`); `SpringEventPublisher` adapts them to Spring events and `SpringGameEventDispatcher` distributes them to the clients.
 
 ### Main packages
 
@@ -116,7 +120,7 @@ Domain                     domain.*                         used by every ring; 
 | `configuration` | Spring `@Configuration`: security, session, sockets, game modes, repositories. `configuration/persistence` contains the card populators. No business logic. |
 | `controller` | HTTP input. Each controller is an `XController` interface carrying the Spring annotations and one or more implementations. |
 | `controller/events` | Socket.IO connections, publishing and dispatching of game events. |
-| `usecase` | Use cases (`PlayerUsecase`). `usecase/dto` contains the action input DTOs (`ActionDto`, `ActionMapper`). |
+| `usecase` | Use cases (`PlayerUsecase`). `usecase/dto` contains the action input DTOs (`ActionDto`, `ActionMapper`). A use case with an output client of its own is a submodule: `usecase/ai` holds `AiUsecase`, `AiClient` (called only by `AiUsecase`, talks to the model), its DTOs and `AiMenu`. |
 | `services` | Application services that coordinate the domain and repositories. |
 | `domain` | Model and rules: `core` (game, board, cards, actions, turns, events, exceptions), `mode` (game modes), `repositories` (ports). Imports nothing from outside `domain`. |
 | `persistence` | Implementations of the `domain/repositories` ports: `persistence/memory`. |
