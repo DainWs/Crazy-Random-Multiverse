@@ -17,6 +17,7 @@ public class Party {
 	public static final int DEFAULT_MAX_USERS = 4;
 	public static final int MIN_USERS = 2;
 	public static final int MAX_USERS = 10;
+	private static final String AI_NAME_FORMAT = "IA %d";
 
 	private PartyCode partyCode;
 	private UserCode ownerCode;
@@ -99,7 +100,7 @@ public class Party {
 	}
 
 	/** AI-2, AI-3 */
-	public synchronized User addAi() throws NotAllowedException {
+	public synchronized void addAi() throws NotAllowedException {
 		if (!this.isAiAvailable) {
 			throw new NotAllowedException(PartyExceptionCode.AI_UNAVAILABLE);
 		}
@@ -109,16 +110,15 @@ public class Party {
 		User ai = new User(uuid, this.nextAiName(), UserPlatform.AI);
 
 		this.add(ai);
-		return ai;
 	}
 
 	private String nextAiName() {
 		int number = 1;
-		while (this.hasAiNamed(String.format("IA %d", number))) {
+		while (this.hasAiNamed(String.format(AI_NAME_FORMAT, number))) {
 			number++;
 		}
 
-		return String.format("IA %d", number);
+		return String.format(AI_NAME_FORMAT, number);
 	}
 
 	private boolean hasAiNamed(String name) {

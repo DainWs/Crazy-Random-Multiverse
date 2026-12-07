@@ -153,6 +153,7 @@ class PartyEventServiceTest {
 		assertThat(this.partyRepository.has(this.party.getCode())).isFalse();
 	}
 
+	// AI-17
 	@Test
 	void testGivenPartyWithPendingRelease_whenDiscardGameOf_thenTheWaitIsCancelled() {
 		this.service.releasePartiesWhenGameFinishes(new Event(EventCode.GAME_END, this.game));
@@ -162,6 +163,7 @@ class PartyEventServiceTest {
 		assertThat(this.scheduler.getFuture().isCancelled()).isTrue();
 	}
 
+	// AI-17
 	@Test
 	void testGivenPartyWithGame_whenDiscardGameOf_thenTheGameIsRemoved() {
 		this.service.discardGameOf(this.party);

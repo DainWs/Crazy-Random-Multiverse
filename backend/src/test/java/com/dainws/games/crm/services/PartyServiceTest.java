@@ -254,7 +254,8 @@ class PartyServiceTest {
 
 		Party party = this.createPartyOwnedBy("owner");
 		party.allowAis();
-		User ai = party.addAi();
+		party.addAi();
+		User ai = party.getUsers().get(1);
 		partyService.createParty(party);
 
 		UserPlayer spectator = new UserPlayer(party.getOwner());

@@ -71,6 +71,7 @@ class AiServiceTest {
 		assertEquals(List.of(ActionType.PASS_TURN), this.actionFacade.getPerformedActions());
 	}
 
+	// AI-16
 	@Test
 	void testGivenTurnOfAPerson_whenTurnChange_thenNothingIsScheduled() {
 		this.passTurnTo(SEAT_OF_THE_PERSON);
@@ -80,6 +81,7 @@ class AiServiceTest {
 		assertFalse(this.scheduler.hasScheduledTask());
 	}
 
+	// AI-16
 	@Test
 	void testGivenTurnOfAnAi_whenAnotherEvent_thenNothingIsScheduled() {
 		this.aiService.scheduleTurnOfAi(new Event(EventCode.ROUND_CHANGE, this.game));
@@ -87,6 +89,7 @@ class AiServiceTest {
 		assertFalse(this.scheduler.hasScheduledTask());
 	}
 
+	// AI-15
 	@Test
 	void testGivenTurnThatEndedBeforeTheDelay_whenTheDelayEnds_thenNothingIsPerformed() {
 		this.aiService.scheduleTurnOfAi(new Event(EventCode.TURN_CHANGE, this.game));

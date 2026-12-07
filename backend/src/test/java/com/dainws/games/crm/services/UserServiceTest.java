@@ -422,7 +422,8 @@ class UserServiceTest {
 	private Party createPartyGameWithAnAi(User user, Player player) throws NotAllowedException {
 		Party party = new Party(user, GameModes.CLASSIC);
 		party.allowAis();
-		User ai = party.addAi();
+		party.addAi();
+		User ai = party.getUsers().get(1);
 
 		Game game = new GameBuilder() //
 				.withPlayers(player, new UserPlayer(ai)) //

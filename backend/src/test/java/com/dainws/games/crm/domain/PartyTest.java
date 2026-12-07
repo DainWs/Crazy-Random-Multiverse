@@ -216,7 +216,7 @@ class PartyTest {
 	// AI-1
 	@Test
 	void testGivenParty_whenAddAi_thenTheNewMemberIsAnAi() throws NotAllowedException {
-		User ai = this.party.addAi();
+		User ai = this.addAi();
 
 		assertTrue(this.party.getUser(ai.getCode()).isAi());
 	}
@@ -224,7 +224,7 @@ class PartyTest {
 	// AI-3
 	@Test
 	void testGivenPartyWithoutAis_whenAddAi_thenItsNameIsIa1() throws NotAllowedException {
-		User ai = this.party.addAi();
+		User ai = this.addAi();
 
 		assertEquals("IA 1", ai.getName());
 	}
@@ -234,7 +234,7 @@ class PartyTest {
 	void testGivenPartyWithIa1_whenAddAi_thenItsNameIsIa2() throws NotAllowedException {
 		this.party.addAi();
 
-		User ai = this.party.addAi();
+		User ai = this.addAi();
 
 		assertEquals("IA 2", ai.getName());
 	}
@@ -242,11 +242,11 @@ class PartyTest {
 	// AI-3
 	@Test
 	void testGivenIa1RemovedAndIa2Left_whenAddAi_thenItsNameIsIa1() throws NotAllowedException {
-		User firstAi = this.party.addAi();
+		User firstAi = this.addAi();
 		this.party.addAi();
 		this.party.remove(firstAi);
 
-		User ai = this.party.addAi();
+		User ai = this.addAi();
 
 		assertEquals("IA 1", ai.getName());
 	}
@@ -256,7 +256,7 @@ class PartyTest {
 	void testGivenUserNamedIa1_whenAddAi_thenItsNameIsIa1() throws NotAllowedException {
 		this.party.add(new User("user-3", "IA 1", UserPlatform.WEB));
 
-		User ai = this.party.addAi();
+		User ai = this.addAi();
 
 		assertEquals("IA 1", ai.getName());
 	}
@@ -446,5 +446,11 @@ class PartyTest {
 		}
 
 		return members;
+	}
+
+	private User addAi() throws NotAllowedException {
+		this.party.addAi();
+		List<User> members = this.party.getUsers();
+		return members.get(members.size() - 1);
 	}
 }
