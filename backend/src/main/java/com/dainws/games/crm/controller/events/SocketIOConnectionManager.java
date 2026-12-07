@@ -15,6 +15,7 @@ import com.corundumstudio.socketio.SocketIOClient;
 import com.corundumstudio.socketio.SocketIOServer;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
+import com.dainws.games.crm.domain.UserCode;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.event.Event;
@@ -77,21 +78,29 @@ public class SocketIOConnectionManager {
 	public void onDisconnected(SocketIOClient client) {
 		String socketId = String.valueOf(client.getSessionId());
 
-		this.findUserOf(client) //
-				.ifPresent(user -> this.unbindSocketOf(user, socketId));
-	}
+		Optional<User> optionalUser = this.findUserOf(client);
+		if (optionalUser.isPresent()) {
+			User user = optionalUser.get();
+			user.unbindSocket(socketId, this.clock.instant());
 
-	private void unbindSocketOf(User user, String socketId) {
-		user.unbindSocket(socketId, this.clock.instant());
-		this.userService.update(user);
+			this.userService.update(user);
+		}
 	}
 
 	private Optional<User> findUserOf(SocketIOClient client) {
 		String cookieHeader = client.getHandshakeData().getHttpHeaders().get(HttpHeaderNames.COOKIE);
 
-		return this.sessionUserResolver.resolve(cookieHeader) //
-				.filter(this.userService::exists) //
-				.map(this.userService::get);
+		Optional<UserCode> optional = this.sessionUserResolver.resolve(cookieHeader);
+		if (optional.isEmpty()) {
+			return Optional.empty();
+		}
+
+		UserCode userCode = optional.get();
+		if (this.userService.exists(userCode)) {
+			return Optional.of(this.userService.get(userCode));
+		}
+
+		return Optional.empty();
 	}
 
 	private void sendStateOf(User user, SocketIOClient client) {

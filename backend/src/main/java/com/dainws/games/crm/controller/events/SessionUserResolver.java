@@ -35,12 +35,18 @@ public class SessionUserResolver {
 			return Optional.empty();
 		}
 
-		return ServerCookieDecoder.LAX.decode(cookieHeader).stream() //
-				.filter(cookie -> SESSION_COOKIE_NAME.equals(cookie.name())) //
-				.map(Cookie::value) //
-				.findFirst() //
-				.flatMap(this::decodeSessionId) //
-				.flatMap(this::findUserCode);
+		Optional<String> decodedCookieValue = Optional.empty(); 
+		for (Cookie cookie : ServerCookieDecoder.LAX.decode(cookieHeader)) {
+			if (SESSION_COOKIE_NAME.equals(cookie.name())) {
+				decodedCookieValue = this.decodeSessionId(cookie.value());
+			}
+		}
+
+		if (decodedCookieValue.isEmpty()) {
+			return Optional.empty();
+		}
+
+		return this.findUserCode(decodedCookieValue.get());
 	}
 
 	private Optional<String> decodeSessionId(String cookieValue) {
