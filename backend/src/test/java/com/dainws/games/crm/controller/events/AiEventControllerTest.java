@@ -20,7 +20,8 @@ import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.services.ManualTaskScheduler;
 import com.dainws.games.crm.usecase.RecordingPlayerActionFacade;
-import com.dainws.games.crm.usecase.ai.AiClient;
+import com.dainws.games.crm.usecase.ai.AiSettings;
+import com.dainws.games.crm.usecase.ai.AiTurnScheduler;
 import com.dainws.games.crm.usecase.ai.AiUsecase;
 
 class AiEventControllerTest {
@@ -35,9 +36,10 @@ class AiEventControllerTest {
 	void beforeEach() {
 		MemoryGameRepository gameRepository = new MemoryGameRepository();
 		this.scheduler = new ManualTaskScheduler();
-		AiUsecase aiUsecase = new AiUsecase(gameRepository, new RecordingPlayerActionFacade(), new AiClient());
-		aiUsecase.setScheduler(this.scheduler);
-		aiUsecase.setClock(Clock.fixed(NOW, ZoneOffset.UTC));
+		AiTurnScheduler turnScheduler = new AiTurnScheduler(this.scheduler, Runnable::run);
+		turnScheduler.setClock(Clock.fixed(NOW, ZoneOffset.UTC));
+		AiUsecase aiUsecase = new AiUsecase(gameRepository, new RecordingPlayerActionFacade(), new AiSettings());
+		aiUsecase.setTurnScheduler(turnScheduler);
 		this.controller = new AiEventController(aiUsecase);
 
 		UserPlayer ai = new UserPlayer(new User("ai-1", "IA 1", UserPlatform.AI));

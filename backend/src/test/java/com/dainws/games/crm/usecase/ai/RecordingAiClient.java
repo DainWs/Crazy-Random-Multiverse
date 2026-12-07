@@ -7,30 +7,24 @@ import java.util.Deque;
 import java.util.List;
 
 import com.dainws.games.crm.domain.core.Game;
-import com.dainws.games.crm.domain.core.player.Player;
+import com.dainws.games.crm.usecase.ai.answer.AiAnswer;
+import com.dainws.games.crm.usecase.ai.prompt.AiPrompt;
 
 /** Answers what the test queued, takes the time the test says and notes whether it held the lock of the game. */
 public class RecordingAiClient extends AiClient {
 	private final AdjustableClock clock;
 	private final Deque<AiAnswer> answers;
-	private final List<Boolean> lockedWhileWriting;
 	private final List<Boolean> lockedWhileAsking;
 	private Game game;
 	private Duration modelTime;
 	private RuntimeException failure;
 
 	public RecordingAiClient(AdjustableClock clock) {
+		super(new AiSettings());
 		this.clock = clock;
 		this.answers = new ArrayDeque<>();
-		this.lockedWhileWriting = new ArrayList<>();
 		this.lockedWhileAsking = new ArrayList<>();
 		this.modelTime = Duration.ZERO;
-	}
-
-	@Override
-	public AiPrompt write(Game game, Player player, AiMenu menu) {
-		this.lockedWhileWriting.add(Thread.holdsLock(game));
-		return new AiPrompt("message", "schema");
 	}
 
 	@Override
@@ -58,10 +52,6 @@ public class RecordingAiClient extends AiClient {
 
 	public void setFailure(RuntimeException failure) {
 		this.failure = failure;
-	}
-
-	public List<Boolean> getLockedWhileWriting() {
-		return List.copyOf(this.lockedWhileWriting);
 	}
 
 	public List<Boolean> getLockedWhileAsking() {

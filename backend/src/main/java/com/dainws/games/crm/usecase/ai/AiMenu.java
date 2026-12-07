@@ -29,22 +29,26 @@ public class AiMenu {
 	}
 
 	public boolean hasPlace() {
-		return !this.getPlaceCards().isEmpty() && !this.getPlaceSlots().isEmpty();
+		return !this.getPlaceCards().isEmpty() //
+			&& !this.getPlaceSlots().isEmpty();
 	}
 
 	public List<CardCode> getPlaceCards() {
 		List<Warrior> warriors = this.player.getHand().getWarriors();
-		return warriors.stream().map(Card::getCode).distinct().toList();
+		return warriors.stream() //
+			.map(Card::getCode) //
+			.distinct() //
+			.toList();
 	}
 
 	public List<Coordinate> getPlaceSlots() {
 		List<Warrior> warriors = this.player.getHand().getWarriors();
-		List<Coordinate> slots = List.of();
-		if (!warriors.isEmpty()) {
-			slots = this.getOwnZone().getCoordinatesToPut(warriors.get(0));
+		if (warriors.isEmpty()) {
+			return List.of();
 		}
 
-		return slots;
+		return this.getOwnZone() //
+			.getCoordinatesToPut(warriors.get(0));
 	}
 
 	public boolean hasMove() {
@@ -53,9 +57,11 @@ public class AiMenu {
 
 	public Map<Coordinate, List<Coordinate>> getMoves() {
 		Zone zone = this.getOwnZone();
+
 		Map<Coordinate, List<Coordinate>> moves = new LinkedHashMap<>();
 		for (Coordinate from : zone.getOccupiedCoordinates()) {
 			List<Coordinate> destinations = zone.getCoordinatesToMoveFrom(from);
+
 			if (!destinations.isEmpty()) {
 				moves.put(from, destinations);
 			}
@@ -65,22 +71,26 @@ public class AiMenu {
 	}
 
 	public boolean hasAttack() {
-		return !this.getAttackers().isEmpty() && !this.getTargets().isEmpty();
+		return !this.getAttackers().isEmpty() //
+			&& !this.getTargets().isEmpty();
 	}
 
 	public List<Coordinate> getAttackers() {
-		List<Coordinate> attackers = List.of();
-		if (this.game.canAct(this.player)) {
-			attackers = this.getOwnZone().getCoordinatesToAttackFrom();
+		if (!this.game.canAct(this.player)) {
+			return List.of();
 		}
 
-		return attackers;
+		return this.getOwnZone() //
+			.getCoordinatesToAttackFrom();
 	}
 
 	public Map<PlayerCode, List<Coordinate>> getTargets() {
 		Map<PlayerCode, List<Coordinate>> targets = new LinkedHashMap<>();
 		for (Player rival : this.game.getAliveRivalsOf(this.player)) {
-			List<Coordinate> targetable = this.game.getPlayerZone(rival).getTargetableCoordinates();
+
+			List<Coordinate> targetable = this.game.getPlayerZone(rival)
+					.getTargetableCoordinates();
+
 			if (!targetable.isEmpty()) {
 				targets.put(rival.getPlayerCode(), targetable);
 			}
@@ -90,17 +100,22 @@ public class AiMenu {
 	}
 
 	public boolean hasEquip() {
-		return !this.getEquipment().isEmpty() && !this.getEquipSlots().isEmpty();
+		return !this.getEquipment().isEmpty() //
+			&& !this.getEquipSlots().isEmpty();
 	}
 
 	public List<CardCode> getEquipment() {
 		Hand hand = this.player.getHand();
 		List<Card> equipment = hand.getCardsOf(CardType.EQUIPMENT);
-		return equipment.stream().map(Card::getCode).distinct().toList();
+		return equipment.stream() //
+			.map(Card::getCode) //
+			.distinct() //
+			.toList();
 	}
 
 	public List<Coordinate> getEquipSlots() {
-		return this.getOwnZone().getOccupiedCoordinates();
+		return this.getOwnZone() //
+			.getOccupiedCoordinates();
 	}
 
 	private Zone getOwnZone() {

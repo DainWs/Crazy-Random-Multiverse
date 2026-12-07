@@ -1,4 +1,4 @@
-package com.dainws.games.crm.usecase.ai;
+package com.dainws.games.crm.usecase.ai.answer;
 
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
 

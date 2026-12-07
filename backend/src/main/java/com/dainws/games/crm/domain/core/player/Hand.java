@@ -7,6 +7,7 @@ import java.util.Optional;
 import com.dainws.games.crm.domain.core.card.Card;
 import com.dainws.games.crm.domain.core.card.CardCode;
 import com.dainws.games.crm.domain.core.card.CardType;
+import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.card.Warrior;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 
@@ -88,6 +89,13 @@ public class Hand {
 		return this.cards.stream() //
 				.filter(Warrior.class::isInstance) //
 				.map(Warrior.class::cast) //
+				.toList();
+	}
+
+	public List<Equipment> getEquipment() {
+		return this.cards.stream() //
+				.filter(Equipment.class::isInstance) //
+				.map(Equipment.class::cast) //
 				.toList();
 	}
 

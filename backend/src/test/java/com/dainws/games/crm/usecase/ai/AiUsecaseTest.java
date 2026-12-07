@@ -31,6 +31,8 @@ import com.dainws.games.crm.services.ManualTaskScheduler;
 import com.dainws.games.crm.usecase.LockObservingFacade;
 import com.dainws.games.crm.usecase.PlayerActionFacade;
 import com.dainws.games.crm.usecase.RecordingPlayerActionFacade;
+import com.dainws.games.crm.usecase.ai.answer.AiAnswer;
+import com.dainws.games.crm.usecase.ai.answer.AiFailure;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
@@ -49,6 +51,7 @@ class AiUsecaseTest {
 	ManualTaskScheduler scheduler;
 	AdjustableClock clock;
 	RecordingAiClient aiClient;
+	RecordingAiMapper aiMapper;
 	AiUsecase aiUsecase;
 	Game game;
 	Logger usecaseLogger;
@@ -61,6 +64,7 @@ class AiUsecaseTest {
 		this.scheduler = new ManualTaskScheduler();
 		this.clock = new AdjustableClock(NOW);
 		this.aiClient = new RecordingAiClient(this.clock);
+		this.aiMapper = new RecordingAiMapper();
 		this.aiUsecase = this.createUsecase(this.actionFacade);
 
 		UserPlayer ai = new UserPlayer(new User(AI_CODE, "IA 1", UserPlatform.AI));
@@ -68,6 +72,7 @@ class AiUsecaseTest {
 		this.game = new GameBuilder().withPlayers(ai, person).build();
 		this.gameRepository.save(this.game);
 		this.aiClient.setGame(this.game);
+		this.aiMapper.setGame(this.game);
 
 		this.usecaseLogger = (Logger) LoggerFactory.getLogger(AiUsecase.class);
 		this.usecaseLogger.setLevel(Level.TRACE);
@@ -106,7 +111,7 @@ class AiUsecaseTest {
 
 		this.runScheduledTasks(1);
 
-		assertEquals(List.of(true), this.aiClient.getLockedWhileWriting());
+		assertEquals(List.of(true), this.aiMapper.getLockedWhileWriting());
 	}
 
 	// Waiting for the model never holds the lock (docs/constitution.md, section 9)
@@ -304,11 +309,16 @@ class AiUsecaseTest {
 	}
 
 	private AiUsecase createUsecase(PlayerActionFacade facade) {
-		AiUsecase usecase = new AiUsecase(this.gameRepository, facade, this.aiClient);
-		usecase.setScheduler(this.scheduler);
-		usecase.setExecutor(Runnable::run);
-		usecase.setClock(this.clock);
-		usecase.setActionDelay(ACTION_DELAY);
+		AiSettings settings = new AiSettings();
+		settings.setActionDelay(ACTION_DELAY);
+
+		AiTurnScheduler turnScheduler = new AiTurnScheduler(this.scheduler, Runnable::run);
+		turnScheduler.setClock(this.clock);
+
+		AiUsecase usecase = new AiUsecase(this.gameRepository, facade, settings);
+		usecase.setAiClient(this.aiClient);
+		usecase.setAiMapper(this.aiMapper);
+		usecase.setTurnScheduler(turnScheduler);
 		return usecase;
 	}
 

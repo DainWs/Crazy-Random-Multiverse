@@ -35,6 +35,36 @@
 	  "description": "Least time between the start of the turn of an AI, or its previous action, and its next action, as an ISO-8601 duration, default = \"PT1S\""
 	},
 	{
+	  "name": "crm.ai.url",
+	  "type": "java.lang.String",
+	  "description": "Address of the local chat service compatible with OpenAI, without the final slash, default = \"http://localhost:11434/v1\""
+	},
+	{
+	  "name": "crm.ai.response-timeout",
+	  "type": "java.lang.String",
+	  "description": "Longest wait for the answer of the model, as an ISO-8601 duration, default = \"PT120S\""
+	},
+	{
+	  "name": "crm.ai.reasoning-effort",
+	  "type": "java.lang.String",
+	  "description": "Reasoning of the model itself, \"none\" turns it off, default = \"none\""
+	},
+	{
+	  "name": "crm.ai.temperature",
+	  "type": "java.lang.Double",
+	  "description": "Temperature of the model, default = 0"
+	},
+	{
+	  "name": "crm.ai.max-tokens",
+	  "type": "java.lang.Integer",
+	  "description": "Longest answer of the model, in tokens, default = 1024"
+	},
+	{
+	  "name": "crm.ai.instructions-file",
+	  "type": "org.springframework.core.io.Resource",
+	  "description": "Text file with the instructions of the model, in English, default = \"classpath:ai/instructions.txt\""
+	},
+	{
 	  "name": "crm.communication.socket-io.enabled",
 	  "type": "java.lang.String",
 	  "description": "Enables Socket-io based connections"

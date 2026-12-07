@@ -103,4 +103,13 @@ class HandTest {
 
 		assertEquals(List.of(warrior), this.hand.getWarriors());
 	}
+
+	@Test
+	void testGivenWarriorAndEquipment_whenGetEquipment_thenOnlyTheEquipmentIsListed() {
+		Warrior warrior = CardBuilder.buildCommonWarrior();
+		this.hand.addCard(warrior);
+		this.hand.addCard(this.testCard);
+
+		assertEquals(List.of(this.testCard), this.hand.getEquipment());
+	}
 }
