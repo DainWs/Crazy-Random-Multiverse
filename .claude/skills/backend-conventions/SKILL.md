@@ -40,6 +40,7 @@ The root package is `com.dainws.games.crm`. The state of games, users and partie
 - Target: fewer than 30 lines. It is a signal, not a hard limit; exceeding it must be justified.
 - Maximum 2 levels of nesting per method or function, and a conditional is never nested in another conditional (`if () { if () { } }`). The two levels are only a loop with a conditional (or another loop) inside, or the other way around: `if () { for }`, `for { if }`. Deeper code is split into methods.
 - Avoid whenever possible the early `return;` (a `return` with no value that cuts a method short), `break` and `continue`: they break the flow. Structure the code with a condition or a local variable instead. The exception is a guard: a `return;` at the start of a method or function that discards a case.
+- A method or function that only works out the value it returns returns it from each branch: a guard `if` that answers a case on its own, the `try` and each `catch`. No variable is declared before, assigned in each branch and returned at the end. Decided by the product owner on 2026-12-07.
 - `switch` is banned (`docs/constitution.md`, section 12): a `Map` of handlers is used instead.
 - Maximum 3 positional parameters. Beyond that, they are grouped into a value object. (For backend constructors the maximum is also 3: `.claude/skills/backend-conventions/SKILL.md`, section 9.)
 - Boolean parameters are forbidden in public signatures: turn it into two functions or an enum. A boolean at the call site forces you to open the definition to know what it means.
