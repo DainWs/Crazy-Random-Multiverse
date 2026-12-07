@@ -4,7 +4,7 @@ Phased work plan. One phase per session. Mark bullets `- [x]` in the same commit
 
 **MVP goal:** a complete game loop: deal -> placement -> combat -> victory/defeat.
 
-**MVP scope:** Phases 1 to 13 (including 2.5, 2.6, 5.5, 11.1 to 11.9 and 12.1 to 12.3). Phases 14 and 15 and the Post-MVP section are out of it.
+**MVP scope:** Phases 1 to 15 (including 2.5, 2.6, 5.5, 11.1 to 11.9 and 12.1 to 12.3). The Post-MVP section are out of it.
 
 ## Phase 14 — AI
 
