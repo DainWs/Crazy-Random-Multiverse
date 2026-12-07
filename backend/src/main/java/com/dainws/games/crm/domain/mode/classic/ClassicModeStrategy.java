@@ -14,6 +14,7 @@ import com.dainws.games.crm.domain.core.Turn;
 import com.dainws.games.crm.domain.core.board.Board;
 import com.dainws.games.crm.domain.core.board.Zone;
 import com.dainws.games.crm.domain.core.board.ZoneWithLeader;
+import com.dainws.games.crm.domain.core.card.Leader;
 import com.dainws.games.crm.domain.core.dealer.Dealer;
 import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.event.EventPublisher;
@@ -61,8 +62,11 @@ public class ClassicModeStrategy implements GameModeStrategy {
 		Board board = new Board(ZoneWithLeader::new, players);
 
 		for (Player player : players) {
+			Leader leader = this.selectedDeck.drawLeader() //
+					.orElseThrow(NotFoundException::cardNotFound);
+
 			Zone zone = board.getZoneOf(player);
-			zone.putCombatant(ZoneWithLeader.LEADER_COORDINATE, this.selectedDeck.drawLeader().orElseThrow(NotFoundException::cardNotFound));
+			zone.putCombatant(ZoneWithLeader.LEADER_COORDINATE, leader);
 		}
 
 		return board;

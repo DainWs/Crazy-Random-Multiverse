@@ -6,4 +6,9 @@ public class DummyPlayer extends Player {
 		super(code, name);
 	}
 
+	@Override
+	public boolean isAi() {
+		return false;
+	}
+
 }

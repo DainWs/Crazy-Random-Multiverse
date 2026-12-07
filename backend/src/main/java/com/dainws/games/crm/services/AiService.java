@@ -54,17 +54,11 @@ public class AiService {
 		}
 
 		Game game = event.getDetails().getGame();
-		if (!this.isAi(game.getPlayerWithTurn())) {
-			return;
+		if (game.getPlayerWithTurn().isAi()) {
+			Turn turn = game.getTurn();
+			Instant actionTime = this.clock.instant().plus(this.actionDelay);
+			this.scheduler.schedule(() -> this.passTurn(game, turn), actionTime);
 		}
-
-		Turn turn = game.getTurn();
-		Instant actionTime = this.clock.instant().plus(this.actionDelay);
-		this.scheduler.schedule(() -> this.passTurn(game, turn), actionTime);
-	}
-
-	private boolean isAi(Player player) {
-		return player instanceof UserPlayer userPlayer && userPlayer.isAi();
 	}
 
 	private void passTurn(Game game, Turn turn) {

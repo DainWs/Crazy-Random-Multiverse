@@ -33,6 +33,8 @@ public abstract class Player {
 		return !this.isAlive;
 	}
 
+	public abstract boolean isAi();
+
 	public void changeToSpectator() {
 		this.isSpectator = true;
 	}

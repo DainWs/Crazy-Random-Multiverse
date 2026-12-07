@@ -24,6 +24,7 @@ public class UserPlayer extends Player {
 		return this.user.isPlayingFrom(platform);
 	}
 
+	@Override
 	public boolean isAi() {
 		return this.user.isAi();
 	}
