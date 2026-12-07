@@ -102,8 +102,12 @@ public class PartyEventService {
 	}
 
 	private void scheduleRelease(GameCode code) {
-		Instant releaseTime = this.clock.instant().plus(this.resultDuration);
-		this.pendingReleases.put(code, this.scheduler.schedule(() -> this.releaseGameParties(code), releaseTime));
+		Instant releaseTime = this.clock.instant() //
+				.plus(this.resultDuration);
+
+		Runnable runnable = () -> this.releaseGameParties(code);
+		ScheduledFuture<?> future = this.scheduler.schedule(runnable, releaseTime);
+		this.pendingReleases.put(code, future);
 	}
 
 	@Autowired

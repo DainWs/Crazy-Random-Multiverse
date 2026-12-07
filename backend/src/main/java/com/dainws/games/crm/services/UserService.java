@@ -108,7 +108,9 @@ public class UserService {
 
 	public void registerRequestOf(UserCode code) {
 		try {
-			this.userRepository.find(code).registerRequest(this.clock.instant());
+			Instant instant = this.clock.instant();
+
+			this.userRepository.find(code).registerRequest(instant);
 		} catch (NotFoundException e) {
 			// Ignored on purpose: the user was deleted, so its session has nothing to renew
 			this.logger.debug("User {} was deleted before its request was registered", code);
@@ -119,11 +121,15 @@ public class UserService {
 		Instant now = this.clock.instant();
 
 		for (User user : this.userRepository.findAll()) {
-			if (user.hasBeenWithoutSocketLongerThan(this.disconnectGracePeriod, now)
-					|| user.hasBeenWithoutRequestsLongerThan(this.sessionTimeout, now)) {
+			if (this.shouldDeleteForInactivity(user, now)) {
 				this.deleteInactive(user);
 			}
 		}
+	}
+	
+	private boolean shouldDeleteForInactivity(User user, Instant now) {
+		return user.hasBeenWithoutSocketLongerThan(this.disconnectGracePeriod, now)
+			|| user.hasBeenWithoutRequestsLongerThan(this.sessionTimeout, now);
 	}
 
 	private void deleteInactive(User user) {
