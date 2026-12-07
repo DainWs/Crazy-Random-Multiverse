@@ -4,7 +4,7 @@ Phased work plan. One phase per session. Mark bullets `- [x]` in the same commit
 
 **MVP goal:** a complete game loop: deal -> placement -> combat -> victory/defeat.
 
-**MVP scope:** Phases 1 to 15 (including 2.5, 2.6, 5.5, 11.1 to 11.9 and 12.1 to 12.3). The Post-MVP section are out of it.
+**MVP scope:** Phases 1 to 17 (including 2.5, 2.6, 5.5, 11.1 to 11.9, 12.1 to 12.3, 14.1 and 14.2). It ends when the AI plays (Phase 14.2) and there are more cards to play (Phase 17), decided by the product owner on 2026-12-07. Phase 18 and the Post-MVP section are out of it.
 
 ## Phase 14 — AI
 
@@ -56,7 +56,13 @@ Planned with the product owner on 2026-12-07, weighing each change with the long
 - [ ] Move the classes of `services/` (`GameService`, `PartyService`, `PartyOwnerService`, `PartyEventService`, `UserService`, `DisconnectedUserCleaner` and `services/exception`) to `usecase/`, in a commit that only moves them. They keep the suffix `Service` (decided by the product owner on 2026-12-07)
 - [ ] Update the documents of the phase: `docs/constitution.md`, section 4 (`GameModeFactory` in the list of the extension points, and the package `services`), and `.claude/skills/backend-conventions/SKILL.md` (in section 1 the architecture, the table of packages, the new player action and the new game mode; in section 5 the example of `ClassicGameModeFactory`), and any other document that names a removed class
 
-## Phase 17 — Skins
+## Phase 17 — More cards
+
+Added by the product owner on 2026-12-07: the MVP ends when the AI plays and there are more cards to play (`SCOPE-2`). Which cards are added and how many is decided with the product owner when the phase is planned.
+
+- [ ] Decide with the product owner which cards are added to the base content and how many, and write them in `CARD-5` before any code
+
+## Phase 18 — Skins
 
 **[Post-MVP]** Skins of the HUD and of the battlefield (`FX-10` to `FX-21`). It needs Phase 11.1 (the minimum contrasts and text size of `FX-20`), Phase 11.5 (the default look, which is the default skin of `FX-19`) and the settings screen (`UI-13`, `UI-27`).
 
@@ -123,6 +129,6 @@ Out of the MVP (`SCOPE-4`). When an item starts being worked out it becomes an i
 - The two effect layers of the battlefield (`FX-23`), created by `ScenerySystem` with the first effect of the battlefield (`.claude/skills/frontend-conventions/SKILL.md`, section 11). Moved out of Phase 11.9 by the product owner on 2026-11-22
 - Centralized audio and sounds for placement, attack, death, turn and round changes, victory and defeat, and a click refused while attacking (`VIEW-9`), with more variants for rarer cards once `VIEW-22` is resolved (`VIEW-21`)
 - Advanced trolling cards, green/red indicators, center-table behavior
-- Skins of the HUD and of the battlefield, each one chosen on its own by each player, and turning the effects off by group (`FX-10` to `FX-21`, Phase 17). The HUD skins are built from base pieces (`FX-17`). Their last parts, after the turn panel, the buttons and the dialog: the notices, the result, the rejection message and the label of a spectator; the side panel of a card; the names of the zones, the health bars and the marks of the board; and the loading screen if Phaser draws it. Nothing drawn by Vue has a skin (`FX-10`)
+- Skins of the HUD and of the battlefield, each one chosen on its own by each player, and turning the effects off by group (`FX-10` to `FX-21`, Phase 18). The HUD skins are built from base pieces (`FX-17`). Their last parts, after the turn panel, the buttons and the dialog: the notices, the result, the rejection message and the label of a spectator; the side panel of a card; the names of the zones, the health bars and the marks of the board; and the loading screen if Phaser draws it. Nothing drawn by Vue has a skin (`FX-10`)
 - Settings screen, with the graphics quality and reduced motion options (`UI-27` to `UI-29`), audio settings, a color-blind palette chosen in the settings, responsive and touch layouts. The accessibility of the MVP is Phase 11.1
 

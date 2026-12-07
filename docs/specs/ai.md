@@ -1,6 +1,6 @@
 # AI
 
-An AI player is a rival played by a language model, which takes the seat of a player in a game. Built in Phase 14 (`SCOPE-4`, `SCOPE-5`). Decided by the product owner on 2026-12-02.
+An AI player is a rival played by a language model, which takes the seat of a player in a game. Built in Phase 14 (`SCOPE-5`). Decided by the product owner on 2026-12-02.
 
 ## In the party
 

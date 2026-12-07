@@ -27,9 +27,9 @@ A strategic showdown. Each player receives a random leader card, shown publicly.
 ## MVP scope
 
 - **SCOPE-1** The first playable version covers deal, placement, combat and victory or defeat, every player against every other.
-- **SCOPE-2** The base content is at least one Leader, three Warrior types (Common, Uncommon, Rare) and basic equipment.
+- **SCOPE-2** The base content is at least one Leader, three Warrior types (Common, Uncommon, Rare) and basic equipment, and the MVP ends when it has the cards that Phase 17 adds to `CARD-5` (`docs/roadmap/roadmap.md`), decided by the product owner on 2026-12-07.
 - **SCOPE-3** The only game mode is Classic. The party still shows a mode selector.
-- **SCOPE-4** Out of the MVP, besides every rule marked **[Post-MVP]**: spells, abilities, teams, the AI, complex equipment effects, infinite stats, true damage, combat log, translations other than Spanish, spectators from outside the game, premium animations, cursor animations and sounds.
+- **SCOPE-4** Out of the MVP, besides every rule marked **[Post-MVP]**: spells, abilities, teams, complex equipment effects, infinite stats, true damage, combat log, translations other than Spanish, spectators from outside the game, premium animations, cursor animations and sounds.
 - **SCOPE-5** The AI is a rival played by a language model, specified in `docs/specs/ai.md` and built in its own phase (`docs/roadmap/roadmap.md`, Phase 14).
 
 ## Non-functional requirements
