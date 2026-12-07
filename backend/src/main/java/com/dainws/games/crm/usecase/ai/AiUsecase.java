@@ -67,7 +67,7 @@ public class AiUsecase {
 	}
 
 	private Optional<AiPrompt> writePrompt(AiRequest request) {
-		Game game = request.game();
+		Game game = request.getGame();
 		Optional<AiPrompt> prompt = Optional.empty();
 		// One writer at a time per game (docs/constitution.md, section 9)
 		synchronized (game) {
@@ -81,8 +81,8 @@ public class AiUsecase {
 	}
 
 	private void askModel(AiRequest request, AiPrompt prompt) {
-		AiAnswer answer = this.ask(request.game(), prompt);
-		Instant earliest = request.startedAt().plus(this.actionDelay);
+		AiAnswer answer = this.ask(request.getGame(), prompt);
+		Instant earliest = request.getStartedAt().plus(this.actionDelay);
 		Instant applyTime = Collections.max(List.of(this.clock.instant(), earliest));
 		this.scheduler.schedule(() -> this.apply(request, answer), applyTime);
 	}
@@ -100,7 +100,7 @@ public class AiUsecase {
 	}
 
 	private void apply(AiRequest request, AiAnswer answer) {
-		Game game = request.game();
+		Game game = request.getGame();
 		synchronized (game) {
 			if (this.isOpen(request)) {
 				this.applyAnswer(request, answer);
@@ -111,23 +111,23 @@ public class AiUsecase {
 	}
 
 	private boolean isOpen(AiRequest request) {
-		Game game = request.game();
-		return this.gameRepository.exists(game.getCode()) && game.isInProgressWithTurn(request.turn());
+		Game game = request.getGame();
+		return this.gameRepository.exists(game.getCode()) && game.isInProgressWithTurn(request.getTurn());
 	}
 
 	private void applyAnswer(AiRequest request, AiAnswer answer) {
 		if (answer.isReadable()) {
 			this.performAnswer(request, answer);
 		} else {
-			this.passTurn(request.game(), answer.failure().name());
+			this.passTurn(request.getGame(), answer.getFailure().name());
 		}
 	}
 
 	private void performAnswer(AiRequest request, AiAnswer answer) {
-		Game game = request.game();
-		ActionContextTemplate contextTemplate = answer.template();
+		Game game = request.getGame();
+		ActionContextTemplate contextTemplate = answer.getTemplate();
 		this.logger.trace("The AI {} of game {} answers {}: {}", game.getPlayerWithTurn().getPlayerCode(), game.getCode(),
-				contextTemplate.getType(), answer.reasoning());
+				contextTemplate.getType(), answer.getReasoning());
 
 		ActionResult result = this.actionFacade.perform(contextTemplate);
 		if (result.isSuccessful()) {
@@ -138,11 +138,11 @@ public class AiUsecase {
 	}
 
 	private void continueTurn(AiRequest request, ActionContextTemplate contextTemplate) {
-		Game game = request.game();
-		boolean isTurnOver = contextTemplate.getType() == ActionType.PASS_TURN || !game.isInProgressWithTurn(request.turn());
+		Game game = request.getGame();
+		boolean isTurnOver = contextTemplate.getType() == ActionType.PASS_TURN || !game.isInProgressWithTurn(request.getTurn());
 		if (!isTurnOver) {
 			Instant now = this.clock.instant();
-			AiRequest nextRequest = new AiRequest(game, request.turn(), now);
+			AiRequest nextRequest = new AiRequest(game, request.getTurn(), now);
 			this.scheduler.schedule(() -> this.startRequest(nextRequest), now);
 		}
 	}
