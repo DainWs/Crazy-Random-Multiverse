@@ -492,6 +492,18 @@ Cross-cutting tests are in `docs/roadmap/roadmap-test.md`.
 
 - [x] Complete T13 of `docs/roadmap/roadmap-test.md`. It also fixed a bug that the test of a rejected card found: the card did not come back to the hand after the server rejected its `PUT_ACTION` (`UI-6`)
 
+## Phase 14.1 — AI: in the party
+
+Started at: `8de140cc` · Finished at: `cb94a7ca`
+Review 1: changes requested at `b6203981`
+Review 2: changes requested at `e2d0ec4a`. The product owner decided on 2026-12-07 to fix its findings and close the phase without a third round, and accepted the convention of the braces of the arrow functions (`.claude/skills/frontend-conventions/SKILL.md`), which the phase added outside its bullets. Its findings were fixed in `7beaa0c2` and `cb94a7ca`
+
+- [x] Discuss the specifications of the LLM model (`docs/specs/ai.md`, decided by the product owner on 2026-12-02)
+- [x] Decide with the product owner, from an image of the party screen, whether the row of an AI has a mark (the `[OPEN]` of `VIEW-71`). The button "Añadir IA" goes with the configuration controls, decided on 2026-12-04
+- [x] Backend: the AIs as members of a party (`AI-1` to `AI-5`, `PARTY-7`, `PARTY-8`), with `UserDto.ai`, `PartyDto.aiAvailable`, `POST /party/{partyCode}/ai`, `exception.party.ai_unavailable`, `crm.ai.enabled` and `crm.ai.model` (`AI-6`, `CON-35`, `CON-38`). If the code needs a common abstraction of a user and an AI, ask first (`docs/constitution.md`, section 4)
+- [x] Backend: the AI as a player of the game: it confirms the load at once (`AI-13`), and the game and its party are removed when no person is left (`AI-17`). Until Phase 14.2 the AI asks no model: the server passes its turn, as in `AI-15`, `crm.ai.action-delay` after the turn starts (`AI-16`), on a scheduled task that takes the lock of the game and passes only if the AI still has that turn. Decided by the product owner on 2026-12-04: passing in the thread of the event of the turn chains the turns without end when only AIs are alive and a person watches, and overflows the stack
+- [x] Frontend: `UserDto.ai` and `PartyDto.aiAvailable`, the button "Añadir IA" of the party screen and the text of `exception.party.ai_unavailable` (`UI-23`, `VIEW-71`)
+
 ## Pending tasks done
 
 Tasks of the "Pending tasks" section of `docs/roadmap/roadmap.md` that were finished, moved here on 2026-12-02.
