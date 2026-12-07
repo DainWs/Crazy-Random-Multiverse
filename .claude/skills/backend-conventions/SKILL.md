@@ -111,7 +111,7 @@ Domain                     domain.*                         used by every ring; 
 
 Nothing uses the input adapters, and the application layer never imports `controller` (`docs/constitution.md`, section 4). An output client lives in the submodule of the use case that calls it and is used directly, without an interface.
 
-`controller/events` is input (connections, `GameEventController`), except two outputs that Phase 16 moves to `usecase`: `CommunicationClient`, which pushes events to the client, and `SpringEventPublisher`. The domain emits events through `EventPublisher` (a port in `domain.core`); `SpringEventPublisher` adapts them to Spring events and `SpringGameEventDispatcher` distributes them to the clients.
+`controller/events` is input (connections, `GameEventController`), except two outputs that Phase 15 moves to `usecase`: `CommunicationClient`, which pushes events to the client, and `SpringEventPublisher`. The domain emits events through `EventPublisher` (a port in `domain.core`); `SpringEventPublisher` adapts them to Spring events and `SpringGameEventDispatcher` distributes them to the clients.
 
 ### Main packages
 
