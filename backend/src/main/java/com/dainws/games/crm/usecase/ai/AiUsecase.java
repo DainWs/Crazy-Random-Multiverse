@@ -1,4 +1,4 @@
-package com.dainws.games.crm.services;
+package com.dainws.games.crm.usecase.ai;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -8,26 +8,21 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.TaskScheduler;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
-import com.dainws.games.crm.domain.UserPlayer;
 import com.dainws.games.crm.domain.core.Game;
-import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.Turn;
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
 import com.dainws.games.crm.domain.core.action.ActionResult;
 import com.dainws.games.crm.domain.core.action.ActionType;
-import com.dainws.games.crm.domain.core.event.Event;
-import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.repositories.GameRepository;
 import com.dainws.games.crm.usecase.PlayerActionFacade;
 
 /** Plays the turn of the AIs. Until Phase 14.2 the AI asks no model and passes its turn (AI-15). */
-@Service
-public class AiService {
+@Component
+public class AiUsecase {
 	private final Logger logger;
 
 	private GameRepository gameRepository;
@@ -38,7 +33,7 @@ public class AiService {
 	@Value("${crm.ai.action-delay}")
 	private Duration actionDelay;
 
-	public AiService(GameRepository gameRepository, PlayerActionFacade actionFacade, TaskScheduler scheduler) {
+	public AiUsecase(GameRepository gameRepository, PlayerActionFacade actionFacade, TaskScheduler scheduler) {
 		this.gameRepository = gameRepository;
 		this.actionFacade = actionFacade;
 		this.scheduler = scheduler;
@@ -48,13 +43,7 @@ public class AiService {
 	}
 
 	/** AI-16: passes the turn on a task after the delay, so the turns of several AIs never chain in one thread. */
-	@EventListener
-	public void scheduleTurnOfAi(Event event) {
-		if (event.getCode() != EventCode.TURN_CHANGE) {
-			return;
-		}
-
-		Game game = event.getDetails().getGame();
+	public void scheduleTurn(Game game) {
 		if (game.getPlayerWithTurn().isAi()) {
 			Turn turn = game.getTurn();
 			Instant actionTime = this.clock.instant().plus(this.actionDelay);
@@ -65,19 +54,13 @@ public class AiService {
 	private void passTurn(Game game, Turn turn) {
 		// One writer at a time per game (docs/constitution.md, section 9)
 		synchronized (game) {
-			if (this.isStillTheTurn(game, turn)) {
+			if (this.gameRepository.exists(game.getCode()) && game.isInProgressWithTurn(turn)) {
 				Player player = game.getPlayerWithTurn();
 				ActionContextTemplate contextTemplate = this.createPassTurnTemplate(game, player);
 				ActionResult result = this.actionFacade.perform(contextTemplate);
 				this.logRejection(game, player, result);
 			}
 		}
-	}
-
-	private boolean isStillTheTurn(Game game, Turn turn) {
-		return this.gameRepository.exists(game.getCode())
-				&& game.inStatus(Status.IN_PROGRESS)
-				&& game.getTurn().equals(turn);
 	}
 
 	private ActionContextTemplate createPassTurnTemplate(Game game, Player player) {

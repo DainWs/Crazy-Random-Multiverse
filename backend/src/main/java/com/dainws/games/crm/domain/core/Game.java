@@ -51,6 +51,10 @@ public class Game {
 		return this.status.equals(status);
 	}
 
+	public boolean isInProgressWithTurn(Turn turn) {
+		return this.inStatus(Status.IN_PROGRESS) && this.turn.equals(turn);
+	}
+
 	public Status getStatus() {
 		return this.status;
 	}

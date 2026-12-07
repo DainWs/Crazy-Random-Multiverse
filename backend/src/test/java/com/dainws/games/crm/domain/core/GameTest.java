@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import com.dainws.games.crm.domain.builder.CardBuilder;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.builder.PlayerBuilder;
+import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.board.Coordinate;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventPublisherMonitor;
@@ -78,5 +79,30 @@ class GameTest {
 		this.game.eliminate(this.second);
 
 		assertThat(this.second.getHand().isEmpty()).isTrue();
+	}
+
+	// AI-15
+	@Test
+	void testGivenGameInProgressWithTheTurn_whenIsInProgressWithTurn_thenReturnTrue() {
+		Turn turn = this.game.getTurn();
+
+		assertThat(this.game.isInProgressWithTurn(turn)).isTrue();
+	}
+
+	// AI-15
+	@Test
+	void testGivenGameInProgressWithAnotherTurn_whenIsInProgressWithTurn_thenReturnFalse() {
+		Turn anotherTurn = new Turn(this.game.getTurnNumber() + 1, this.game.getRoundNumber());
+
+		assertThat(this.game.isInProgressWithTurn(anotherTurn)).isFalse();
+	}
+
+	// AI-15
+	@Test
+	void testGivenEndedGameWithTheTurn_whenIsInProgressWithTurn_thenReturnFalse() {
+		Turn turn = this.game.getTurn();
+		GameStatusSetter.setStatus(this.game, Status.ENDED);
+
+		assertThat(this.game.isInProgressWithTurn(turn)).isFalse();
 	}
 }

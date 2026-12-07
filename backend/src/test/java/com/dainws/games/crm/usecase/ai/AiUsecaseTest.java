@@ -1,4 +1,4 @@
-package com.dainws.games.crm.services;
+package com.dainws.games.crm.usecase.ai;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -21,14 +21,13 @@ import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.Turn;
 import com.dainws.games.crm.domain.core.TurnManager;
 import com.dainws.games.crm.domain.core.action.ActionType;
-import com.dainws.games.crm.domain.core.event.Event;
-import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
+import com.dainws.games.crm.services.ManualTaskScheduler;
 import com.dainws.games.crm.usecase.LockObservingFacade;
 import com.dainws.games.crm.usecase.PlayerActionFacade;
 import com.dainws.games.crm.usecase.RecordingPlayerActionFacade;
 
-class AiServiceTest {
+class AiUsecaseTest {
 
 	private static final Instant NOW = Instant.parse("2026-01-01T00:00:00Z");
 	private static final Duration ACTION_DELAY = Duration.ofSeconds(1);
@@ -37,7 +36,7 @@ class AiServiceTest {
 	MemoryGameRepository gameRepository;
 	RecordingPlayerActionFacade actionFacade;
 	ManualTaskScheduler scheduler;
-	AiService aiService;
+	AiUsecase aiUsecase;
 	Game game;
 
 	@BeforeEach
@@ -45,7 +44,7 @@ class AiServiceTest {
 		this.gameRepository = new MemoryGameRepository();
 		this.actionFacade = new RecordingPlayerActionFacade();
 		this.scheduler = new ManualTaskScheduler();
-		this.aiService = this.createService(this.actionFacade);
+		this.aiUsecase = this.createUsecase(this.actionFacade);
 
 		UserPlayer ai = new UserPlayer(new User("ai-1", "IA 1", UserPlatform.AI));
 		UserPlayer person = new UserPlayer(new User("user-1", "Name", UserPlatform.WEB));
@@ -55,8 +54,8 @@ class AiServiceTest {
 
 	// AI-16
 	@Test
-	void testGivenTurnOfAnAi_whenTurnChange_thenItsActionIsScheduledAfterTheDelay() {
-		this.aiService.scheduleTurnOfAi(new Event(EventCode.TURN_CHANGE, this.game));
+	void testGivenTurnOfAnAi_whenScheduleTurn_thenItsActionIsScheduledAfterTheDelay() {
+		this.aiUsecase.scheduleTurn(this.game);
 
 		assertEquals(NOW.plus(ACTION_DELAY), this.scheduler.getScheduledTime());
 	}
@@ -64,7 +63,7 @@ class AiServiceTest {
 	// AI-15
 	@Test
 	void testGivenScheduledTurnOfAnAi_whenTheDelayEnds_thenTheAiPassesItsTurn() {
-		this.aiService.scheduleTurnOfAi(new Event(EventCode.TURN_CHANGE, this.game));
+		this.aiUsecase.scheduleTurn(this.game);
 
 		this.scheduler.runScheduledTask();
 
@@ -73,18 +72,10 @@ class AiServiceTest {
 
 	// AI-16
 	@Test
-	void testGivenTurnOfAPerson_whenTurnChange_thenNothingIsScheduled() {
+	void testGivenTurnOfAPerson_whenScheduleTurn_thenNothingIsScheduled() {
 		this.passTurnTo(SEAT_OF_THE_PERSON);
 
-		this.aiService.scheduleTurnOfAi(new Event(EventCode.TURN_CHANGE, this.game));
-
-		assertFalse(this.scheduler.hasScheduledTask());
-	}
-
-	// AI-16
-	@Test
-	void testGivenTurnOfAnAi_whenAnotherEvent_thenNothingIsScheduled() {
-		this.aiService.scheduleTurnOfAi(new Event(EventCode.ROUND_CHANGE, this.game));
+		this.aiUsecase.scheduleTurn(this.game);
 
 		assertFalse(this.scheduler.hasScheduledTask());
 	}
@@ -92,7 +83,7 @@ class AiServiceTest {
 	// AI-15
 	@Test
 	void testGivenTurnThatEndedBeforeTheDelay_whenTheDelayEnds_thenNothingIsPerformed() {
-		this.aiService.scheduleTurnOfAi(new Event(EventCode.TURN_CHANGE, this.game));
+		this.aiUsecase.scheduleTurn(this.game);
 		this.passTurnTo(SEAT_OF_THE_PERSON);
 
 		this.scheduler.runScheduledTask();
@@ -103,7 +94,7 @@ class AiServiceTest {
 	// AI-17
 	@Test
 	void testGivenGameRemovedBeforeTheDelay_whenTheDelayEnds_thenNothingIsPerformed() {
-		this.aiService.scheduleTurnOfAi(new Event(EventCode.TURN_CHANGE, this.game));
+		this.aiUsecase.scheduleTurn(this.game);
 		this.gameRepository.delete(this.game.getCode());
 
 		this.scheduler.runScheduledTask();
@@ -115,19 +106,19 @@ class AiServiceTest {
 	@Test
 	void testGivenScheduledTurnOfAnAi_whenTheDelayEnds_thenTheTurnIsPassedHoldingTheLockOfTheGame() {
 		LockObservingFacade lockObservingFacade = new LockObservingFacade(this.game);
-		AiService service = this.createService(lockObservingFacade);
-		service.scheduleTurnOfAi(new Event(EventCode.TURN_CHANGE, this.game));
+		AiUsecase usecase = this.createUsecase(lockObservingFacade);
+		usecase.scheduleTurn(this.game);
 
 		this.scheduler.runScheduledTask();
 
 		assertEquals(List.of(true), lockObservingFacade.getLockedWhilePerforming());
 	}
 
-	private AiService createService(PlayerActionFacade facade) {
-		AiService service = new AiService(this.gameRepository, facade, this.scheduler);
-		service.setClock(Clock.fixed(NOW, ZoneOffset.UTC));
-		service.setActionDelay(ACTION_DELAY);
-		return service;
+	private AiUsecase createUsecase(PlayerActionFacade facade) {
+		AiUsecase usecase = new AiUsecase(this.gameRepository, facade, this.scheduler);
+		usecase.setClock(Clock.fixed(NOW, ZoneOffset.UTC));
+		usecase.setActionDelay(ACTION_DELAY);
+		return usecase;
 	}
 
 	private void passTurnTo(int seat) {
