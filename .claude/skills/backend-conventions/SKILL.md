@@ -127,7 +127,7 @@ Nothing uses the input adapters, and the application layer never imports `contro
 
 ### Where each new thing goes
 
-- **New player action**: class in `domain/core/action` following `Action` / `ActionContextTemplate`; registered in `ActionType` and `PlayerUsecase`; DTO and `ActionMapper` if the contract changes.
+- **New player action**: class in `domain/core/action` following `Action` / `ActionContextTemplate`; registered in `ActionType`, in the table of required fields of `RequiredActionFieldsValidator` (the check of `ActionDto`), in `ActionMapper` (`controller.dto`, called by the controller) and in `PlayerActionFacade` (`usecase`); a new DTO field if the contract changes.
 - **New game mode**: subpackage in `domain/mode/<mode>` with its `GameModeFactory`, `GameFlow`, `GameModeStrategy` and `GameModeEventDispatcher`, registered in `GameModeConfiguration`. Follow `classic`.
 - **New card or effect type**: in `domain/core/card` / `domain/core/effect`.
 - **New endpoint**: interface + `Web` implementation in `controller`, with a use case or service behind it.

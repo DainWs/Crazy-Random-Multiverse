@@ -105,6 +105,20 @@ class WebPlayerControllerTest {
 				.andExpect(jsonPath("$.key").value("exception.request.malformed"));
 	}
 
+	// CON-37
+	@Test
+	void testGivenPutActionWithoutSourceCard_whenDispatchAction_thenBodyCarriesTheMalformedKey() throws Exception {
+		GameCode gameCode = new GameCode();
+		String body = "{\"game\":\"%s\",\"sourcePlayer\":\"%s\",\"type\":\"PUT_ACTION\",\"targetPosition\":{\"row\":1,\"column\":0}}"
+				.formatted(gameCode.text(), USER_CODE);
+
+		this.mockMvc.perform(post(ACTION_URL, this.encode(gameCode)) //
+				.contentType(MediaType.APPLICATION_JSON) //
+				.content(body)) //
+				.andExpect(status().isBadRequest()) //
+				.andExpect(jsonPath("$.key").value("exception.request.malformed"));
+	}
+
 	@Test
 	void testGivenActionOfAnotherPlayer_whenDispatchAction_thenBodyCarriesTheIdentityMismatchKey() throws Exception {
 		GameCode gameCode = new GameCode();
@@ -127,6 +141,18 @@ class WebPlayerControllerTest {
 				.content(body)) //
 				.andExpect(status().isBadRequest()) //
 				.andExpect(jsonPath("$.key").value("exception.request.malformed"));
+	}
+
+	@Test
+	void testGivenActionOfAnotherGame_whenDispatchAction_thenNothingIsPerformed() throws Exception {
+		GameCode otherGameCode = new GameCode();
+		String body = "{\"game\":\"%s\",\"sourcePlayer\":\"%s\",\"type\":\"PASS_TURN\"}".formatted(otherGameCode.text(), USER_CODE);
+
+		this.mockMvc.perform(post(ACTION_URL, this.encode(new GameCode())) //
+				.contentType(MediaType.APPLICATION_JSON) //
+				.content(body));
+
+		assertTrue(this.facade.getPerformedActions().isEmpty());
 	}
 
 	@Test

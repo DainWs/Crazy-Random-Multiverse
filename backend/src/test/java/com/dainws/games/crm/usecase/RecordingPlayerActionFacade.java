@@ -5,7 +5,6 @@ import java.util.List;
 
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
 import com.dainws.games.crm.domain.core.action.ActionResult;
-import com.dainws.games.crm.domain.core.player.PlayerActionFacade;
 import com.dainws.games.crm.usecase.dto.ActionType;
 
 public class RecordingPlayerActionFacade extends PlayerActionFacade {
@@ -19,20 +18,8 @@ public class RecordingPlayerActionFacade extends PlayerActionFacade {
 	}
 
 	@Override
-	public ActionResult playerEquipCard(ActionContextTemplate contextTemplate) {
-		this.performedActions.add(ActionType.EQUIP_ACTION);
-		return this.result;
-	}
-
-	@Override
-	public ActionResult playerSurrender(ActionContextTemplate contextTemplate) {
-		this.performedActions.add(ActionType.SURRENDER_ACTION);
-		return this.result;
-	}
-
-	@Override
-	public ActionResult playerPassTurn(ActionContextTemplate contextTemplate) {
-		this.performedActions.add(ActionType.PASS_TURN);
+	public ActionResult perform(ActionType type, ActionContextTemplate contextTemplate) {
+		this.performedActions.add(type);
 		return this.result;
 	}
 

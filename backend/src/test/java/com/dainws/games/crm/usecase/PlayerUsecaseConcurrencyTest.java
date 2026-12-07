@@ -20,9 +20,9 @@ import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.builder.PlayerBuilder;
 import com.dainws.games.crm.domain.core.Game;
-import com.dainws.games.crm.domain.core.GameCode;
+import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
+import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
-import com.dainws.games.crm.usecase.dto.ActionDto;
 import com.dainws.games.crm.usecase.dto.ActionType;
 
 class PlayerUsecaseConcurrencyTest {
@@ -55,15 +55,13 @@ class PlayerUsecaseConcurrencyTest {
 		LockObservingFacade facade = new LockObservingFacade(game);
 		PlayerUsecase playerUsecase = new PlayerUsecase(facade, gameRepository);
 		User user = new User(USER_CODE, "name", UserPlatform.WEB);
-		ActionDto actionDto = new ActionDto();
-		actionDto.setGameCode(game.getCode().text());
-		actionDto.setType(ActionType.PASS_TURN);
-		actionDto.setSourcePlayerCode(USER_CODE);
-		GameCode gameCode = game.getCode();
+		ActionContextTemplate contextTemplate = new ActionContextTemplate();
+		contextTemplate.setGameCode(game.getCode());
+		contextTemplate.setSourcePlayerCode(PlayerCode.from(USER_CODE));
 		CountDownLatch start = new CountDownLatch(1);
 		Callable<Object> passTurn = () -> {
 			start.await();
-			return playerUsecase.performAction(gameCode, user, actionDto);
+			return playerUsecase.performAction(user, ActionType.PASS_TURN, contextTemplate);
 		};
 		List<Callable<Object>> actions = Collections.nCopies(ACTIONS, passTurn);
 

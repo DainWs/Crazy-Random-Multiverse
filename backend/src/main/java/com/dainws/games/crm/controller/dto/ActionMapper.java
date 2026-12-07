@@ -1,15 +1,18 @@
-package com.dainws.games.crm.usecase.dto;
+package com.dainws.games.crm.controller.dto;
 
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
 import com.dainws.games.crm.domain.core.board.Coordinate;
 import com.dainws.games.crm.domain.core.card.CardCode;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
+import com.dainws.games.crm.usecase.dto.ActionDto;
+import com.dainws.games.crm.usecase.dto.CardCodeDto;
+import com.dainws.games.crm.usecase.dto.PositionDto;
 
 public final class ActionMapper {
 
 	private ActionMapper() {}
-	
+
 	public static ActionContextTemplate mapPutActionDto(ActionDto actionDto) {
 		PlayerCode playerCode = toPlayerCode(actionDto.getSourcePlayerCode());
 

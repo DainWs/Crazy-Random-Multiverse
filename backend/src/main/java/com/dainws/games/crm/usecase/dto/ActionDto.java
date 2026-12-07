@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.validation.constraints.NotNull;
 
+@RequiredActionFields
 public class ActionDto {
 	@NotNull
 	@JsonProperty(value = "game", defaultValue = "")

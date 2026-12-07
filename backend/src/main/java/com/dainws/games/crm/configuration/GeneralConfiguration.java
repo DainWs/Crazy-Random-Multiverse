@@ -13,8 +13,6 @@ import org.springframework.context.event.SimpleApplicationEventMulticaster;
 import com.dainws.games.crm.controller.events.GameEventMulticaster;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.GameMode;
-import com.dainws.games.crm.domain.core.action.ActionContextFactory;
-import com.dainws.games.crm.domain.core.player.PlayerActionFacade;
 import com.dainws.games.crm.domain.mode.GameModeFactory;
 
 @Configuration
@@ -33,11 +31,6 @@ public class GeneralConfiguration {
 		}
 
 		return availableGameModes;
-	}
-
-	@Bean
-	PlayerActionFacade playerActionFacade(ActionContextFactory actionContextFactory) {
-		return new PlayerActionFacade(actionContextFactory);
 	}
 
 	@Bean

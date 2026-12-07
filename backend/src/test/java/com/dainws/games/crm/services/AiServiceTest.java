@@ -22,9 +22,9 @@ import com.dainws.games.crm.domain.core.Turn;
 import com.dainws.games.crm.domain.core.TurnManager;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
-import com.dainws.games.crm.domain.core.player.PlayerActionFacade;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.usecase.LockObservingFacade;
+import com.dainws.games.crm.usecase.PlayerActionFacade;
 import com.dainws.games.crm.usecase.RecordingPlayerActionFacade;
 import com.dainws.games.crm.usecase.dto.ActionType;
 
