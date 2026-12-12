@@ -45,6 +45,7 @@ class AiUsecaseTest {
 	private static final Duration ACTION_DELAY = Duration.ofSeconds(1);
 	private static final int SEAT_OF_THE_PERSON = 1;
 	private static final String AI_CODE = "ai-1";
+	private static final String PUT_ANSWER_LOG = "answers {\"kind\":\"PUT_ACTION\"}: reasoning";
 
 	MemoryGameRepository gameRepository;
 	RecordingPlayerActionFacade actionFacade;
@@ -107,6 +108,7 @@ class AiUsecaseTest {
 	// One writer at a time per game (docs/constitution.md, section 9)
 	@Test
 	void testGivenScheduledRequest_whenRun_thenThePromptIsWrittenHoldingTheLockOfTheGame() {
+		this.aiClient.addAnswer(this.answerWith(ActionType.PUT_ACTION));
 		this.aiUsecase.scheduleTurn(this.game);
 
 		this.runScheduledTasks(1);
@@ -275,13 +277,26 @@ class AiUsecaseTest {
 
 	// AI-12
 	@Test
-	void testGivenAnswerWithAnAction_whenTheDelayEnds_thenItsReasoningIsLogged() {
+	void testGivenAnswerWithAnAction_whenTheDelayEnds_thenItsActionAndItsReasoningAreLogged() {
 		this.aiClient.addAnswer(this.answerWith(ActionType.PUT_ACTION));
 		this.aiUsecase.scheduleTurn(this.game);
 
 		this.runScheduledTasks(2);
 
-		assertTrue(this.loggedMessages().stream().anyMatch(message -> message.contains("PUT_ACTION: reasoning")));
+		assertTrue(this.loggedMessages().stream().anyMatch(message -> message.contains(PUT_ANSWER_LOG)));
+	}
+
+	// AI-12, AI-15
+	@Test
+	void testGivenTurnThatEndedBeforeTheAnswer_whenTheDelayEnds_thenTheDiscardedAnswerIsLogged() {
+		this.aiClient.addAnswer(this.answerWith(ActionType.PUT_ACTION));
+		this.aiUsecase.scheduleTurn(this.game);
+		this.runScheduledTasks(1);
+		this.passTurnTo(SEAT_OF_THE_PERSON);
+
+		this.runScheduledTasks(1);
+
+		assertTrue(this.loggedMessages().stream().anyMatch(message -> message.contains(PUT_ANSWER_LOG)));
 	}
 
 	// AI-12
@@ -332,7 +347,7 @@ class AiUsecaseTest {
 		ActionContextTemplate contextTemplate = new ActionContextTemplate();
 		contextTemplate.setType(type);
 		contextTemplate.setGameCode(this.game.getCode());
-		return AiAnswer.of("reasoning", contextTemplate);
+		return AiAnswer.of("reasoning", "{\"kind\":\"%s\"}".formatted(type), contextTemplate);
 	}
 
 	private List<String> loggedMessages() {

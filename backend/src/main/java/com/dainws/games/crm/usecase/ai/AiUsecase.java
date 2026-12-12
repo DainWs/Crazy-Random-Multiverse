@@ -76,6 +76,7 @@ public class AiUsecase {
 
 	private void askModel(AiRequest request, AiPrompt prompt) {
 		AiAnswer answer = this.ask(request.getGame(), prompt);
+		this.logAnswer(prompt, answer);
 		Instant earliest = request.getStartedAt()
 				.plus(this.settings.getActionDelay());
 	
@@ -89,6 +90,15 @@ public class AiUsecase {
 		catch (RuntimeException exception) {
 			this.logger.error("The model of game {} failed unexpectedly", game.getCode(), exception);
 			return AiAnswer.failed(AiFailure.FAILED);
+		}
+	}
+
+	private void logAnswer(AiPrompt prompt, AiAnswer answer) {
+		if (answer.isReadable()) {
+			ActionContextTemplate playerTemplate = prompt.getPlayerTemplate();
+			// At trace: the action can name the cards of the hand (docs/constitution.md, section 8)
+			this.logger.trace("The AI {} of game {} answers {}: {}", playerTemplate.getSourcePlayerCode(),
+					playerTemplate.getGameCode(), answer.getAction(), answer.getReasoning());
 		}
 	}
 
@@ -121,12 +131,7 @@ public class AiUsecase {
 
 	private void performAnswer(AiRequest request, AiAnswer answer) {
 		Game game = request.getGame();
-		GameCode gameCode = game.getCode();
-		PlayerCode playerCode = game.getPlayerWithTurn().getPlayerCode();
 		ActionContextTemplate contextTemplate = answer.getTemplate();
-		this.logger.trace("The AI {} of game {} answers {}: {}", playerCode, gameCode,
-				contextTemplate.getType(), answer.getReasoning());
-
 		ActionResult result = this.actionFacade.perform(contextTemplate);
 		if (result.isSuccessful()) {
 			this.continueTurn(request, contextTemplate);

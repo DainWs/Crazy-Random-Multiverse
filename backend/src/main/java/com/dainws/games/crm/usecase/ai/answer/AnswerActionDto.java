@@ -1,8 +1,10 @@
 package com.dainws.games.crm.usecase.ai.answer;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /** The action the model chose: its kind and, for each kind, the fields of its branch of the schema (AI-10). */
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class AnswerActionDto {
 	@JsonProperty("kind")
 	private String kind;

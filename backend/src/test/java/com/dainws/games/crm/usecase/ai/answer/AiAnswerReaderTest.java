@@ -43,6 +43,16 @@ class AiAnswerReaderTest {
 		assertEquals("why", answer.getReasoning());
 	}
 
+	// AI-12
+	@Test
+	void testGivenAnswerWithAnAction_whenRead_thenTheActionIsKeptAsTheModelWroteIt() {
+		String action = "{\"kind\":\"PUT_ACTION\",\"card\":\"WARRIOR:5\",\"slot\":\"2-1\"}";
+
+		AiAnswer answer = this.read(action);
+
+		assertEquals(action, answer.getAction());
+	}
+
 	// AI-10
 	@Test
 	void testGivenPutAnswer_whenRead_thenTheTemplateHasTheCardAndTheSlotOfItsOwnZone() {

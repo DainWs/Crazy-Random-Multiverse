@@ -38,7 +38,8 @@ public class AiAnswerReader {
 			AnswerDto answerDto = this.require(parsedAnswer, "answer");
 			AnswerActionDto action = this.require(answerDto.getAction(), "action");
 			ActionContextTemplate template = this.readAction(action, playerTemplate);
-			return AiAnswer.of(answerDto.getReasoning(), template);
+			String actionText = this.objectMapper.writeValueAsString(action);
+			return AiAnswer.of(answerDto.getReasoning(), actionText, template);
 		} catch (JsonProcessingException | IllegalArgumentException | InvalidCodeException exception) {
 			return AiAnswer.failed(AiFailure.UNREADABLE);
 		}
