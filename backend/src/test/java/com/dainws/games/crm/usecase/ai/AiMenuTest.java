@@ -3,6 +3,11 @@ package com.dainws.games.crm.usecase.ai;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static com.dainws.games.crm.usecase.ai.AiGameFixture.AI_CODE;
+import static com.dainws.games.crm.usecase.ai.AiGameFixture.ARMED_RIVAL_CODE;
+import static com.dainws.games.crm.usecase.ai.AiGameFixture.EQUIPMENT_IN_HAND;
+import static com.dainws.games.crm.usecase.ai.AiGameFixture.EXPOSED_RIVAL_CODE;
+import static com.dainws.games.crm.usecase.ai.AiGameFixture.WARRIOR_IN_HAND;
 
 import java.util.List;
 import java.util.Map;
@@ -15,22 +20,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.dainws.games.crm.domain.builder.CardBuilder;
-import com.dainws.games.crm.domain.builder.GameBuilder;
-import com.dainws.games.crm.domain.builder.PlayerBuilder;
-import com.dainws.games.crm.domain.builder.WarriorBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
 import com.dainws.games.crm.domain.core.action.ActionResult;
 import com.dainws.games.crm.domain.core.action.ActionType;
 import com.dainws.games.crm.domain.core.board.Coordinate;
-import com.dainws.games.crm.domain.core.board.Zone;
-import com.dainws.games.crm.domain.core.board.ZoneWithLeader;
 import com.dainws.games.crm.domain.core.card.CardCode;
-import com.dainws.games.crm.domain.core.card.CardType;
-import com.dainws.games.crm.domain.core.card.Equipment;
-import com.dainws.games.crm.domain.core.card.Warrior;
-import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.persistence.PersistenceActionContextFactory;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
@@ -39,11 +34,6 @@ import com.dainws.games.crm.usecase.PlayerActionFacade;
 
 class AiMenuTest {
 
-	private static final PlayerCode AI_CODE = PlayerCode.from("ai-1");
-	private static final PlayerCode ARMED_RIVAL_CODE = PlayerCode.from("rival-1");
-	private static final PlayerCode EXPOSED_RIVAL_CODE = PlayerCode.from("rival-2");
-	private static final CardCode WARRIOR_IN_HAND = new CardCode(5, CardType.WARRIOR);
-	private static final CardCode EQUIPMENT_IN_HAND = new CardCode(2, CardType.EQUIPMENT);
 	private static final Coordinate LEADER = new Coordinate(0, 0);
 	private static final Coordinate BACK_LEFT = new Coordinate(1, 0);
 	private static final Coordinate BACK_MIDDLE = new Coordinate(1, 1);
@@ -57,7 +47,7 @@ class AiMenuTest {
 
 	@BeforeEach
 	void beforeEach() {
-		this.game = createGame();
+		this.game = AiGameFixture.createGame();
 		this.menu = new AiMenu(this.game, this.game.getPlayer(AI_CODE));
 	}
 
@@ -110,7 +100,7 @@ class AiMenuTest {
 	// AI-9
 	@Test
 	void testGivenTurnOfAnotherPlayer_whenGetAttackers_thenNothingIsListed() {
-		Game gameOfAnotherTurn = createGame(createArmedRival(), createAi(), createExposedRival());
+		Game gameOfAnotherTurn = AiGameFixture.createGameWithTheArmedRivalFirst();
 		AiMenu menuOutOfTurn = new AiMenu(gameOfAnotherTurn, gameOfAnotherTurn.getPlayer(AI_CODE));
 
 		assertTrue(menuOutOfTurn.getAttackers().isEmpty());
@@ -237,7 +227,7 @@ class AiMenuTest {
 	}
 
 	private static AiMenu createMenu() {
-		Game game = createGame();
+		Game game = AiGameFixture.createGame();
 		return new AiMenu(game, game.getPlayer(AI_CODE));
 	}
 
@@ -245,8 +235,8 @@ class AiMenuTest {
 		MemoryGameRepository gameRepository = new MemoryGameRepository();
 		gameRepository.save(this.game);
 		MemoryCardRepository cardRepository = new MemoryCardRepository();
-		cardRepository.set(createWarriorInHand());
-		cardRepository.set(createEquipmentInHand());
+		cardRepository.set(AiGameFixture.createWarriorInHand());
+		cardRepository.set(AiGameFixture.createEquipmentInHand());
 		PersistenceActionContextFactory contextFactory = new PersistenceActionContextFactory(gameRepository, cardRepository);
 		return new PlayerActionFacade(contextFactory).perform(template);
 	}
@@ -258,53 +248,5 @@ class AiMenuTest {
 		template.setSourcePlayerCode(AI_CODE);
 		template.setTargetPlayerCode(targetPlayerCode);
 		return template;
-	}
-
-	private static Game createGame() {
-		return createGame(createAi(), createArmedRival(), createExposedRival());
-	}
-
-	private static Game createGame(Player first, Player second, Player third) {
-		Game game = new GameBuilder() //
-				.withZoneFactory(ZoneWithLeader::new) //
-				.withPlayers(first, second, third) //
-				.build();
-
-		Zone aiZone = game.getPlayerZone(game.getPlayer(AI_CODE));
-		fillZone(aiZone, BACK_LEFT, BACK_MIDDLE, BACK_RIGHT, FRONT_LEFT);
-		Zone armedRivalZone = game.getPlayerZone(game.getPlayer(ARMED_RIVAL_CODE));
-		fillZone(armedRivalZone, BACK_LEFT);
-		Zone exposedRivalZone = game.getPlayerZone(game.getPlayer(EXPOSED_RIVAL_CODE));
-		fillZone(exposedRivalZone);
-		return game;
-	}
-
-	private static void fillZone(Zone zone, Coordinate... warriorCoordinates) {
-		zone.putCombatant(LEADER, CardBuilder.buildLeader());
-		for (Coordinate coordinate : warriorCoordinates) {
-			zone.putCombatant(coordinate, CardBuilder.buildCommonWarrior());
-		}
-	}
-
-	private static Player createAi() {
-		return new PlayerBuilder().withCode(AI_CODE) //
-				.withCardsInHand(createWarriorInHand(), createEquipmentInHand()) //
-				.build();
-	}
-
-	private static Player createArmedRival() {
-		return new PlayerBuilder().withCode(ARMED_RIVAL_CODE).build();
-	}
-
-	private static Player createExposedRival() {
-		return new PlayerBuilder().withCode(EXPOSED_RIVAL_CODE).build();
-	}
-
-	private static Warrior createWarriorInHand() {
-		return new WarriorBuilder().useCommonWarrior().withCode(WARRIOR_IN_HAND.code()).build();
-	}
-
-	private static Equipment createEquipmentInHand() {
-		return Equipment.builder().withCode(EQUIPMENT_IN_HAND.code()).withDamageBuff(5).build();
 	}
 }

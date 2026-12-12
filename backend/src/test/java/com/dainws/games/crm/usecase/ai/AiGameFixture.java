@@ -36,9 +36,26 @@ public final class AiGameFixture {
 	}
 
 	public static Game createGame() {
+		return createGame(createAi(), createArmedRival(), createExposedRival());
+	}
+
+	/** The same game, with the turn of the armed rival instead of the AI. */
+	public static Game createGameWithTheArmedRivalFirst() {
+		return createGame(createArmedRival(), createAi(), createExposedRival());
+	}
+
+	public static Warrior createWarriorInHand() {
+		return new WarriorBuilder().useCommonWarrior().withCode(WARRIOR_IN_HAND.code()).build();
+	}
+
+	public static Equipment createEquipmentInHand() {
+		return Equipment.builder().withCode(EQUIPMENT_IN_HAND.code()).withDamageBuff(5).build();
+	}
+
+	private static Game createGame(Player first, Player second, Player third) {
 		Game game = new GameBuilder() //
 				.withZoneFactory(ZoneWithLeader::new) //
-				.withPlayers(createAi(), createArmedRival(), createExposedRival()) //
+				.withPlayers(first, second, third) //
 				.build();
 
 		fillZone(game.getPlayerZone(game.getPlayer(AI_CODE)), BACK_LEFT, BACK_MIDDLE, BACK_RIGHT, FRONT_LEFT);
@@ -59,14 +76,6 @@ public final class AiGameFixture {
 
 	private static Player createExposedRival() {
 		return new PlayerBuilder().withCode(EXPOSED_RIVAL_CODE).build();
-	}
-
-	private static Warrior createWarriorInHand() {
-		return new WarriorBuilder().useCommonWarrior().withCode(WARRIOR_IN_HAND.code()).build();
-	}
-
-	private static Equipment createEquipmentInHand() {
-		return Equipment.builder().withCode(EQUIPMENT_IN_HAND.code()).withDamageBuff(5).build();
 	}
 
 	private static void fillZone(Zone zone, Coordinate... warriorCoordinates) {
