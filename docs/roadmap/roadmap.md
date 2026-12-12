@@ -6,42 +6,6 @@ Phased work plan. One phase per session. Mark bullets `- [x]` in the same commit
 
 **MVP scope:** Phases 1 to 17 (including 2.5, 2.6, 5.5, 11.1 to 11.9, 12.1 to 12.3, 14.1 and 14.2). It ends when the AI plays (Phase 14.2) and there are more cards to play (Phase 17), decided by the product owner on 2026-12-07, and when the section "MVP pre-delivery" is done, added by the product owner on 2026-12-12. Phase 18 and the Post-MVP section are out of it.
 
-## Phase 14 — AI
-
-The AI is rethought around an LLM, starting from nothing. The current implementation is removed in Phase 2. Its rules are in `docs/specs/ai.md`. Split in two by the product owner on 2026-12-04: the AI in the party (14.1), and the AI playing (14.2).
-
-## Phase 14.2 — AI: playing
-
-Started at: `00e7d7d1`
-
-Review 1: changes requested at `1b09f57a`
-Review 2: changes requested at `86d7d183`
-
-Outside its bullets, the product owner approved `spring-boot-starter-webflux` for the client of the model (`AiClient`, the bullet of the chat API), and asked for the agent that plays and records a game against the AI (`.claude/agents/game-player.md`), which played the games of 2026-12-12.
-
-- [x] Backend: the trimmed state and the menu of valid values (`AI-8`, `AI-9`), with a test of every kind of action of the menu: each combination it offers is accepted by the server
-- [x] Backend: the AI in the game, against a fake model in the tests: the turn one action at a time without surrendering (`AI-14`), the turn passed on a failure, a timeout, an answer that cannot be read or a rejected action (`AI-15`), the late answer discarded (`AI-15`), the minimum time between actions (`AI-16`) and the log of the answers (`AI-12`). Waiting for the model never holds the lock of the game (`docs/constitution.md`, section 9)
-- [x] Research with the product owner which local model plays (`AI-6`): kinds (a dense model or a mixture of experts), sizes, speed and how well each one keeps to the menu. Done on 2026-12-04 on a Strix Halo with Ollama 0.33.2: the API compatible with OpenAI constrains the answer to the menu (no answer out of it in more than 900), gemma4 12B and qwen3.8 27B chose a good action in 80 of 90 requests, and gemma4 took 6 seconds at most against 16. The product owner chose `gemma4:12b-it-q4_K_M` (`AI-6`), one list of slots per warrior to move (`AI-9`), the settings of the request (`AI-10`) and 120 seconds of timeout (`AI-15`). The first text of the instructions (`AI-11`) is this one:
-
-  ```text
-  You are an AI player of a card game. You hold one seat against the other players.
-  Goal: kill the leaders of the other players and keep your own leader alive. The last player with a living leader wins.
-
-  Board: each player has a zone. Row 0 holds only the leader. Row 1 (back) and row 2 (front) hold up to 3 warriors each.
-  - Place (PUT_ACTION): put a warrior from your hand in a free slot. The back row must be full before the front row. A placed warrior cannot attack until your next turn.
-  - Move (MOVE_ACTION): move a warrior inside your zone, or swap two warriors. Free.
-  - Attack (ATTACK_ACTION): each of your cards attacks at most once per turn. A back-row card is protected while its front row has cards. A leader is protected while its zone has warriors, and it can only attack when your zone has no warriors.
-  - Damage: physical damage hits physical armor first and ignores magic armor; magic damage hits magic armor first and ignores physical armor. An attack hits armor or health, never both. A card dies at 0 health.
-  - Equip (EQUIP_ACTION): add the values of an equipment card from your hand to one of your cards on the board. Free, and it does not use the attack.
-
-  Each message gives: "you" (your player code), "state" (the board; each card has its position, damage, armor and health), "hand" (your cards) and "menu" (the only values you may use).
-  Answer with one action. Write a short reasoning first, then the action. Prefer, in this order: kill an exposed leader, kill a card that can die this turn, protect your leader by filling your rows, make your strongest attacks, and pass (PASS_TURN) only when nothing useful is left.
-  ```
-
-  The menu of the research encoded a slot of the own zone as `"<row>-<column>"`, a card of another player as `"<playerCode>@<row>-<column>"` and a card of the hand as `"<type>:<code>"`, and every model handled it
-- [x] Backend: the client of the chat API compatible with OpenAI, with the answer constrained to the menu (`AI-6`, `AI-10`), and the instructions in English (`AI-11`). A new dependency is asked first. Its tests use a local double, never the network (`docs/constitution.md`, section 11). A person checks that Ollama and llama.cpp constrain the answer the same way through that API, and records it in the "Pending checks" of `docs/roadmap/roadmap-test.md` if it is not done in the phase
-- [x] With the product owner and `gemma4:12b-it-q4_K_M`, served by Ollama, in real games: review the instructions (`AI-11`) and set `crm.ai.action-delay` (`AI-16`). Done on 2026-12-12: the product owner kept the delay at 1 second, and the change the instructions need is a fix of the "MVP pre-delivery"
-
 ## Phase 15 — Sending of the events
 
 Planned with the product owner on 2026-12-07, starting from the removal of `MappedEvent`. Today `SpringEventPublisher` maps each event for each player into a `MappedEvent`, and `GameEventMulticaster` sends it on a cached thread pool, so the events can arrive out of order (`docs/roadmap/decisions.md`, "Event order"; `CON-12`). The classic mode also advances the game by reacting to its own events (`ClassicEventDispatcher`), which forces the order of `EventListenerOrder` (send before react) and the mapping before the reactions (`CON-32`). The phase sends the events in publication order and makes the events only an output of the game. The changes to `docs/constitution.md` and `docs/roadmap/decisions.md` are asked first (`CLAUDE.md`).
