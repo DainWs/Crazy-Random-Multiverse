@@ -19,6 +19,7 @@ The only index of the documentation: where each thing is, when to read it and wh
 | Which system of the frontend creates each part of the interface? | `.claude/skills/frontend-conventions/SKILL.md`, section 11 |
 | How is the code written and tested? | The skill of the application: `.claude/skills/backend-conventions/SKILL.md` or `.claude/skills/frontend-conventions/SKILL.md`, and the tests file next to it |
 | How is a phase reviewed before closing it? | `.claude/skills/reviewer/SKILL.md` (`/reviewer`), with its auditors in `.claude/agents/` |
+| How is a real game against the AI played and recorded? | `.claude/agents/game-player.md`, only when the person asks for it |
 | What do the hooks block, and why? | `.claude/settings.json` and the header of each file of `.claude/hooks/` |
 | Something in the Phaser view looks or behaves wrong | `docs/guides/phaser4-troubleshooting.md` |
 | How is the domain modeled? | `docs/diagrams/` (PlantUML) |
@@ -38,7 +39,7 @@ The only index of the documentation: where each thing is, when to read it and wh
 | `.claude/skills/backend-conventions/` | The conventions of the code of `backend/` in `SKILL.md`, and of its tests in `backend-tests.md`. Mandatory, under `docs/constitution.md` | When a convention changes |
 | `.claude/skills/frontend-conventions/` | The conventions of the code of `frontend/` in `SKILL.md`, and of its tests in `frontend-tests.md`. Mandatory, under `docs/constitution.md` | When a convention changes |
 | `.claude/skills/reviewer/` | The review of a phase: auditors, rule → test table, integration and `VERDICT` | When the review changes |
-| `.claude/agents/` | The read-only auditors of `/reviewer`: `spec-drift-checker` and `constitution-auditor` | With `/reviewer` |
+| `.claude/agents/` | The read-only auditors of `/reviewer`: `spec-drift-checker` and `constitution-auditor`. And `game-player`, which plays and records a game against the AI on the servers a person runs, with its videos in `recordings/` (ignored by git) | The auditors with `/reviewer`; `game-player` when the way of playing or recording changes |
 | `.claude/hooks/` | The hooks that `.claude/settings.json` runs: no network or remote access, no credentials, the conventions loaded, the checks before a commit | When a restriction of `CLAUDE.md` changes |
 | `docs/diagrams/` | Domain model, class diagrams and use cases | Only when the user allows it |
 | `docs/skins/` | Skin proposals with their captures and prototype code | By hand |

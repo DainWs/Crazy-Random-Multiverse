@@ -164,3 +164,8 @@ $RECYCLE.BIN/
 # End of https://www.gitignore.io/api/git,java,maven,eclipse,windows
 /.asciidoctorconfig.adoc
 .codegraphy/*
+
+# Local configuration file (sdkman, maven, spring-boot, etc.)
+*.local.properties
+# Recordings of the games played by the game-player agent
+/recordings/
