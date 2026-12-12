@@ -27,7 +27,7 @@ public abstract class PlayerTurnActionTest implements ActionTest {
 	@Override
 	public void testGivenContext_whenPerform_thenActionIsPerformed() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 				
 		assertTrue(turnAction.perform(actionContext).isSuccessful());
 	}
@@ -35,7 +35,7 @@ public abstract class PlayerTurnActionTest implements ActionTest {
 	@Test
 	void testGivenPlayerWithoutTurn_whenPerform_thenActionIsNotPerformed() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		Player playerWithoutTurn = this.getPlayerWithoutTurn(actionContext);
 		actionContext.setSourcePlayer(playerWithoutTurn);
 		
@@ -45,7 +45,7 @@ public abstract class PlayerTurnActionTest implements ActionTest {
 	@Test
 	void testGivenPlayerWithoutTurn_whenPerform_thenCodeIsAllowedOnlyOnTurn() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		Player playerWithoutTurn = this.getPlayerWithoutTurn(actionContext);
 		actionContext.setSourcePlayer(playerWithoutTurn);
 
@@ -57,7 +57,7 @@ public abstract class PlayerTurnActionTest implements ActionTest {
 	@Test
 	void testGivenPlayerWithTurn_whenPerform_thenActionIsPerformed() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		Player playerWithTurn = this.getPlayerWithTurn(actionContext);
 		actionContext.setSourcePlayer(playerWithTurn);
 
@@ -69,7 +69,7 @@ public abstract class PlayerTurnActionTest implements ActionTest {
 	@EnumSource(value = Status.class, names = { "CREATED", "LOADING", "ENDED" })
 	void testGivenGameNotInProgress_whenPerform_thenCodeIsGameNotInProgress(Status status) throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		GameStatusSetter.setStatus(actionContext.getGame(), status);
 
 		ActionResult result = turnAction.perform(actionContext);
@@ -77,10 +77,10 @@ public abstract class PlayerTurnActionTest implements ActionTest {
 		assertThat(result.getExceptionCode()).isEqualTo(new PlayerActionExceptionCode(Code.GAME_NOT_IN_PROGRESS));
 	}
 
-	protected abstract CustomActionContext createActionContext() throws GameException;
+	protected abstract ActionContext createActionContext() throws GameException;
 	protected abstract PlayerTurnAction createPlayerTurnAction();
 	
-	private Player getPlayerWithTurn(CustomActionContext actionContext) {
+	private Player getPlayerWithTurn(ActionContext actionContext) {
 		return this.getPlayerWithTurn(actionContext.getGame());
 	}
 	
@@ -88,7 +88,7 @@ public abstract class PlayerTurnActionTest implements ActionTest {
 		return game.getPlayerWithTurn();
 	}
 	
-	private Player getPlayerWithoutTurn(CustomActionContext actionContext) {
+	private Player getPlayerWithoutTurn(ActionContext actionContext) {
 		return this.getPlayerWithoutTurn(actionContext.getGame());
 	}
 	

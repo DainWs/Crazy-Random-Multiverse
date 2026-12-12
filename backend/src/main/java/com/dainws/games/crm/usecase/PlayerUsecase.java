@@ -39,7 +39,7 @@ public class PlayerUsecase {
 
 		// One writer at a time per game (docs/constitution.md, section 9)
 		synchronized (game) {
-			return this.actionFacade.perform(contextTemplate);
+			return this.actionFacade.perform(game, contextTemplate);
 		}
 	}
 

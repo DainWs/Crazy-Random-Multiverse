@@ -7,25 +7,84 @@ import com.dainws.games.crm.domain.core.board.Zone;
 import com.dainws.games.crm.domain.core.card.Card;
 import com.dainws.games.crm.domain.core.player.Player;
 
-public interface ActionContext {
+public class ActionContext {
+	private Game game;
 
-	Game getGame();
+	private Player sourcePlayer;
+	private Coordinate sourceCoordinate;
+	private Card sourceCard;
 
-	Board getBoard();
+	private Player targetPlayer;
+	private Coordinate targetCoordinate;
+	private Card targetCard;
 
-	Player getSourcePlayer();
+	public void setGame(Game game) {
+		this.game = game;
+	}
 
-	Zone getSourceZone();
+	public Game getGame() {
+		return game;
+	}
 
-	Coordinate getSourceCoordinate();
+	public Board getBoard() {
+		return this.game.getBoard();
+	}
 
-	Card getSourceCard();
+	public void setSourcePlayer(Player sourcePlayer) {
+		this.sourcePlayer = sourcePlayer;
+	}
 
-	Player getTargetPlayer();
+	public Player getSourcePlayer() {
+		return sourcePlayer;
+	}
 
-	Zone getTargetZone();
+	public Zone getSourceZone() {
+		Board board = this.getBoard();
+		return board.getZoneOf(this.sourcePlayer.getPlayerCode());
+	}
 
-	Coordinate getTargetCoordinate();
+	public void setSourceCard(Card sourceCard) {
+		this.sourceCard = sourceCard;
+	}
 
-	Card getTargetCard();
+	public Card getSourceCard() {
+		return this.sourceCard;
+	}
+
+	public void setSourceCoordinate(Coordinate sourceCoordinate) {
+		this.sourceCoordinate = sourceCoordinate;
+	}
+
+	public Coordinate getSourceCoordinate() {
+		return sourceCoordinate;
+	}
+
+	public void setTargetPlayer(Player targetPlayer) {
+		this.targetPlayer = targetPlayer;
+	}
+
+	public Player getTargetPlayer() {
+		return targetPlayer;
+	}
+
+	public Zone getTargetZone() {
+		Board board = this.getBoard();
+		return board.getZoneOf(this.targetPlayer.getPlayerCode());
+	}
+
+	public void setTargetCard(Card targetCard) {
+		this.targetCard = targetCard;
+	}
+
+	public Card getTargetCard() {
+		return targetCard;
+	}
+
+	public void setTargetCoordinate(Coordinate targetCoordinate) {
+		this.targetCoordinate = targetCoordinate;
+	}
+
+	public Coordinate getTargetCoordinate() {
+		return targetCoordinate;
+	}
 }

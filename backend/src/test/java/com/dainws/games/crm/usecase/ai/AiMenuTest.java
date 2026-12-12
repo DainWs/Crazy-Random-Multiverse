@@ -27,9 +27,7 @@ import com.dainws.games.crm.domain.core.action.ActionType;
 import com.dainws.games.crm.domain.core.board.Coordinate;
 import com.dainws.games.crm.domain.core.card.CardCode;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
-import com.dainws.games.crm.persistence.PersistenceActionContextFactory;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
-import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.usecase.PlayerActionFacade;
 
 class AiMenuTest {
@@ -232,13 +230,10 @@ class AiMenuTest {
 	}
 
 	private ActionResult perform(ActionContextTemplate template) {
-		MemoryGameRepository gameRepository = new MemoryGameRepository();
-		gameRepository.save(this.game);
 		MemoryCardRepository cardRepository = new MemoryCardRepository();
 		cardRepository.set(AiGameFixture.createWarriorInHand());
 		cardRepository.set(AiGameFixture.createEquipmentInHand());
-		PersistenceActionContextFactory contextFactory = new PersistenceActionContextFactory(gameRepository, cardRepository);
-		return new PlayerActionFacade(contextFactory).perform(template);
+		return new PlayerActionFacade(cardRepository).perform(this.game, template);
 	}
 
 	private ActionContextTemplate createTemplate(ActionType type, PlayerCode targetPlayerCode) {

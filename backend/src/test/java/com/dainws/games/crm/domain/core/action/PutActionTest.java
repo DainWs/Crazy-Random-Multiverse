@@ -29,7 +29,7 @@ class PutActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenContext_whenPerform_thenCoordinateNowHasCombatant() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 
 		turnAction.perform(actionContext);
 
@@ -40,7 +40,7 @@ class PutActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenContext_whenPerform_thenPutCardInCoordinate() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 
 		turnAction.perform(actionContext);
 
@@ -52,7 +52,7 @@ class PutActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenContext_whenPerform_thenPlacedCardCannotAttackThisTurn() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 
 		turnAction.perform(actionContext);
 
@@ -63,7 +63,7 @@ class PutActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenContextWithFilledCoordinate_whenPerform_thenDoNotPerformAction() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		Warrior filledWithCard = new CardBuilder().buildFullValidWarrior();
 		Zone targetZone = actionContext.getTargetZone();
 		Coordinate coordinate = actionContext.getTargetCoordinate();
@@ -74,7 +74,7 @@ class PutActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenContextWithFilledCoordinate_whenPerform_thenCodeIsPositionAlreadyHasCombatant() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		Warrior filledWithCard = new CardBuilder().buildFullValidWarrior();
 		Coordinate coordinate = actionContext.getTargetCoordinate();
 		actionContext.getTargetZone().putCombatant(coordinate, filledWithCard);
@@ -86,7 +86,7 @@ class PutActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenCardOutsideTheHand_whenPerform_thenCodeIsCardNotFound() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		actionContext.setSourceCard(new CardBuilder().buildFullValidLeader());
 
 		ExceptionCode code = this.performAndGetCode(actionContext);
@@ -96,7 +96,7 @@ class PutActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenEquipmentCard_whenPerform_thenCodeIsCardIsNotCombatant() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		Card equipment = new CardBuilder().buildFullValidEquipment();
 		actionContext.getSourcePlayer().getHand().addCard(equipment);
 		actionContext.setSourceCard(equipment);
@@ -108,7 +108,7 @@ class PutActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenCoordinateOutsideTheZone_whenPerform_thenCodeIsOutOfBounds() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		actionContext.setTargetCoordinate(new Coordinate(OUTSIDE_INDEX, OUTSIDE_INDEX));
 
 		ExceptionCode code = this.performAndGetCode(actionContext);
@@ -118,7 +118,7 @@ class PutActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenWarriorOnTheLeaderSlot_whenPerform_thenCodeIsRequiresLeader() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		Player player = actionContext.getSourcePlayer();
 		actionContext.getBoard().setZone(player, new ZoneWithLeader());
 		actionContext.setTargetCoordinate(ZoneWithLeader.LEADER_COORDINATE);
@@ -130,7 +130,7 @@ class PutActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenPreviousRowNotFilled_whenPerform_thenCodeIsPreviousRowNeedsToBeFilled() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		actionContext.setTargetCoordinate(new Coordinate(1, 0));
 
 		ExceptionCode code = this.performAndGetCode(actionContext);
@@ -140,7 +140,7 @@ class PutActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenGapInFirstRowAndCardInSecondRow_whenPerformOnSecondRow_thenCodeIsPreviousRowNeedsToBeFilled() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		this.setZoneWithGapInFirstRow(actionContext);
 		actionContext.setTargetCoordinate(new Coordinate(2, 1));
 
@@ -151,7 +151,7 @@ class PutActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenGapInFirstRowAndCardInSecondRow_whenPerformOnTheGap_thenActionIsPerformed() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		this.setZoneWithGapInFirstRow(actionContext);
 		actionContext.setTargetCoordinate(new Coordinate(1, 1));
 
@@ -160,7 +160,7 @@ class PutActionTest extends PlayerTurnActionTest {
 		assertTrue(isSuccessful);
 	}
 
-	private void setZoneWithGapInFirstRow(CustomActionContext actionContext) throws GameException {
+	private void setZoneWithGapInFirstRow(ActionContext actionContext) throws GameException {
 		Zone zone = new ZoneWithLeader();
 		zone.putCombatant(ZoneWithLeader.LEADER_COORDINATE, new CardBuilder().buildFullValidLeader());
 		for (int column = 0; column < zone.getHorizontalDimension(1); column++) {
@@ -172,7 +172,7 @@ class PutActionTest extends PlayerTurnActionTest {
 		actionContext.getBoard().setZone(actionContext.getSourcePlayer(), zone);
 	}
 
-	private ExceptionCode performAndGetCode(CustomActionContext actionContext) {
+	private ExceptionCode performAndGetCode(ActionContext actionContext) {
 		return this.createPlayerTurnAction().perform(actionContext).getExceptionCode();
 	}
 
@@ -182,7 +182,7 @@ class PutActionTest extends PlayerTurnActionTest {
 	}
 
 	@Override
-	protected CustomActionContext createActionContext() {
+	protected ActionContext createActionContext() {
 		Game game = new GameBuilder().withNRandomPlayers(5).build();
 
 		Player playerWithTurn = this.getPlayerWithTurn(game);
@@ -191,7 +191,7 @@ class PutActionTest extends PlayerTurnActionTest {
 		Coordinate targetCoordinate = this.getAvaibleCoordinateOnPlayerZone(game, playerWithTurn);
 		game.getBoard().setZone(playerWithTurn, new DummyZone());
 
-		CustomActionContext actionContext = new CustomActionContext();
+		ActionContext actionContext = new ActionContext();
 		actionContext.setGame(game);
 		actionContext.setSourcePlayer(playerWithTurn);
 		actionContext.setSourceCard(warriorCard);

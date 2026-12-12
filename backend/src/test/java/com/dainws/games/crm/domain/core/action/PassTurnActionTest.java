@@ -14,7 +14,7 @@ class PassTurnActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenOnlyOneAlivePlayer_whenPerform_thenIsNotSuccessful() {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createContextWithOnlyOneAlivePlayer();
+		ActionContext actionContext = this.createContextWithOnlyOneAlivePlayer();
 
 		ActionResult result = turnAction.perform(actionContext);
 
@@ -24,7 +24,7 @@ class PassTurnActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenOnlyOneAlivePlayer_whenPerform_thenCodeIsGameNotInProgress() {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createContextWithOnlyOneAlivePlayer();
+		ActionContext actionContext = this.createContextWithOnlyOneAlivePlayer();
 
 		ActionResult result = turnAction.perform(actionContext);
 
@@ -37,20 +37,20 @@ class PassTurnActionTest extends PlayerTurnActionTest {
 	}
 
 	@Override
-	protected CustomActionContext createActionContext() {
+	protected ActionContext createActionContext() {
 		Game game = new GameBuilder().withNRandomPlayers(3).build();
 		return this.createContextOfPlayerWithTurn(game);
 	}
 
-	private CustomActionContext createContextWithOnlyOneAlivePlayer() {
+	private ActionContext createContextWithOnlyOneAlivePlayer() {
 		Game game = new GameBuilder().withNRandomPlayers(2).build();
 		Player rival = this.getPlayerWithoutTurn(game);
 		rival.die();
 		return this.createContextOfPlayerWithTurn(game);
 	}
 
-	private CustomActionContext createContextOfPlayerWithTurn(Game game) {
-		CustomActionContext actionContext = new CustomActionContext();
+	private ActionContext createContextOfPlayerWithTurn(Game game) {
+		ActionContext actionContext = new ActionContext();
 		actionContext.setGame(game);
 		actionContext.setSourcePlayer(this.getPlayerWithTurn(game));
 		return actionContext;

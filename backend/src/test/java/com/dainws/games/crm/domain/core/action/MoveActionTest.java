@@ -27,7 +27,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenContext_whenPerform_thenTargetCoordinateHasCombatant() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		
 
 		turnAction.perform(actionContext);
@@ -39,7 +39,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenContext_whenPerform_thenSourceCoordinateHasntCombatant() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 
 		turnAction.perform(actionContext);
 
@@ -50,7 +50,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenContext_whenPerform_thenMoveCardToCoordinate() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 
 		turnAction.perform(actionContext);
 
@@ -61,7 +61,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenTargetWithCombatant_whenPerform_thenActionIsPerformed() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		this.fillTargetCoordinate(actionContext);
 
 		assertTrue(turnAction.perform(actionContext).isSuccessful());
@@ -70,7 +70,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenTargetWithCombatant_whenPerform_thenTargetCoordinateHasTheMovedCombatant() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		this.fillTargetCoordinate(actionContext);
 
 		turnAction.perform(actionContext);
@@ -84,7 +84,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenTargetWithCombatant_whenPerform_thenSourceCoordinateHasTheTargetCombatant() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		Warrior targetWarrior = this.fillTargetCoordinate(actionContext);
 
 		turnAction.perform(actionContext);
@@ -97,7 +97,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenSameSourceAndTargetCoordinate_whenPerform_thenDoNotPerformAction() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		actionContext.setTargetCoordinate(actionContext.getSourceCoordinate());
 
 		assertFalse(turnAction.perform(actionContext).isSuccessful());
@@ -107,7 +107,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	void testGivenLeaderAsTarget_whenPerform_thenDoNotPerformAction() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
 		ZoneWithLeader zone = new ZoneWithLeader();
-		CustomActionContext actionContext = this.createWarriorToLeaderContext(zone);
+		ActionContext actionContext = this.createWarriorToLeaderContext(zone);
 
 		assertFalse(turnAction.perform(actionContext).isSuccessful());
 	}
@@ -116,7 +116,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	void testGivenLeaderAsTarget_whenPerform_thenLeaderStaysInItsSlot() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
 		ZoneWithLeader zone = new ZoneWithLeader();
-		CustomActionContext actionContext = this.createWarriorToLeaderContext(zone);
+		ActionContext actionContext = this.createWarriorToLeaderContext(zone);
 
 		turnAction.perform(actionContext);
 
@@ -126,7 +126,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenFullFirstRow_whenMoveToSecondRow_thenActionIsPerformed() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createMoveFromFullFirstRowContext();
+		ActionContext actionContext = this.createMoveFromFullFirstRowContext();
 
 		assertTrue(turnAction.perform(actionContext).isSuccessful());
 	}
@@ -134,7 +134,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenFullFirstRow_whenMoveToSecondRow_thenTargetCoordinateHasTheCombatant() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createMoveFromFullFirstRowContext();
+		ActionContext actionContext = this.createMoveFromFullFirstRowContext();
 
 		turnAction.perform(actionContext);
 
@@ -147,7 +147,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenFullFirstRow_whenMoveToSecondRow_thenNoCombatantIsLost() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createMoveFromFullFirstRowContext();
+		ActionContext actionContext = this.createMoveFromFullFirstRowContext();
 		Zone zone = actionContext.getSourceZone();
 		int combatantsBefore = zone.countCombatants();
 
@@ -159,7 +159,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenTargetPlayerWithAnotherZone_whenPerform_thenDoNotPerformAction() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		Player otherPlayer = this.getPlayerWithoutTurn(actionContext.getGame());
 		actionContext.setTargetPlayer(otherPlayer);
 
@@ -171,7 +171,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenTargetPlayerWithAnotherZone_whenPerform_thenCombatantStaysInSourceCoordinate() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		Player otherPlayer = this.getPlayerWithoutTurn(actionContext.getGame());
 		actionContext.setTargetPlayer(otherPlayer);
 
@@ -187,7 +187,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
 		Leader leader = new CardBuilder().buildFullValidLeader();
 		ZoneWithLeader zone = new ZoneWithLeader();
-		CustomActionContext actionContext =
+		ActionContext actionContext =
 				this.createLeaderMoveContext(zone, leader);
 
 		boolean isPerformed = turnAction.perform(actionContext).isSuccessful();
@@ -200,7 +200,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
 		Leader leader = new CardBuilder().buildFullValidLeader();
 		ZoneWithLeader zone = new ZoneWithLeader();
-		CustomActionContext actionContext =
+		ActionContext actionContext =
 				this.createLeaderMoveContext(zone, leader);
 
 		turnAction.perform(actionContext);
@@ -213,7 +213,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
 		Leader leader = new CardBuilder().buildFullValidLeader();
 		ZoneWithLeader zone = new ZoneWithLeader();
-		CustomActionContext actionContext =
+		ActionContext actionContext =
 				this.createLeaderMoveContext(zone, leader);
 
 		turnAction.perform(actionContext);
@@ -224,7 +224,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenTargetRowWithPreviousRowNotFilled_whenPerform_thenDoNotPerformAction() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		actionContext.setTargetCoordinate(new Coordinate(1, 0));
 
 		boolean isPerformed = turnAction.perform(actionContext).isSuccessful();
@@ -236,7 +236,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	void testGivenTargetRowWithPreviousRowNotFilled_whenPerform_thenCombatantStaysInSourceCoordinate()
 			throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		actionContext.setTargetCoordinate(new Coordinate(1, 0));
 
 		turnAction.perform(actionContext);
@@ -246,7 +246,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 				.isEqualTo(actionContext.getSourceCard());
 	}
 
-	private Warrior fillTargetCoordinate(CustomActionContext actionContext)
+	private Warrior fillTargetCoordinate(ActionContext actionContext)
 			throws NotAllowedException {
 		Warrior warrior = new CardBuilder().buildFullValidWarrior();
 		Zone zone = actionContext.getTargetZone();
@@ -255,9 +255,9 @@ class MoveActionTest extends PlayerTurnActionTest {
 		return warrior;
 	}
 
-	private CustomActionContext createWarriorToLeaderContext(
+	private ActionContext createWarriorToLeaderContext(
 			ZoneWithLeader zone) throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		Warrior warrior = new CardBuilder().buildFullValidWarrior();
 		Leader leader = new CardBuilder().buildFullValidLeader();
 		Coordinate warriorCoordinate = new Coordinate(1, 0);
@@ -271,9 +271,9 @@ class MoveActionTest extends PlayerTurnActionTest {
 		return actionContext;
 	}
 
-	private CustomActionContext createMoveFromFullFirstRowContext()
+	private ActionContext createMoveFromFullFirstRowContext()
 			throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		Zone zone = actionContext.getSourceZone();
 		Warrior secondWarrior = new CardBuilder().buildFullValidWarrior();
 		Warrior thirdWarrior = new CardBuilder().buildFullValidWarrior();
@@ -283,9 +283,9 @@ class MoveActionTest extends PlayerTurnActionTest {
 		return actionContext;
 	}
 
-	private CustomActionContext createLeaderMoveContext(ZoneWithLeader zone,
+	private ActionContext createLeaderMoveContext(ZoneWithLeader zone,
 			Leader leader) throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		zone.putCombatant(ZoneWithLeader.LEADER_COORDINATE, leader);
 		actionContext.getBoard().setZone(actionContext.getSourcePlayer(), zone);
 		actionContext.setSourceCard(leader);
@@ -297,7 +297,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenLeaderAsSource_whenPerform_thenCodeIsSourceIsLeader() throws GameException {
 		Leader leader = new CardBuilder().buildFullValidLeader();
-		CustomActionContext actionContext = this.createLeaderMoveContext(new ZoneWithLeader(), leader);
+		ActionContext actionContext = this.createLeaderMoveContext(new ZoneWithLeader(), leader);
 
 		ExceptionCode code = this.performAndGetCode(actionContext);
 
@@ -306,7 +306,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenTargetPlayerWithAnotherZone_whenPerform_thenCodeIsTargetZoneIsNotSourceZone() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		actionContext.setTargetPlayer(this.getPlayerWithoutTurn(actionContext.getGame()));
 
 		ExceptionCode code = this.performAndGetCode(actionContext);
@@ -316,7 +316,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenEmptySourceCoordinate_whenPerform_thenCodeIsSourcePositionHasNoneCombatant() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		actionContext.setSourceCoordinate(actionContext.getTargetCoordinate());
 
 		ExceptionCode code = this.performAndGetCode(actionContext);
@@ -326,7 +326,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenTargetRowWithPreviousRowNotFilled_whenPerform_thenCodeIsTargetPositionNotAllowed() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		actionContext.setTargetCoordinate(new Coordinate(1, 0));
 
 		ExceptionCode code = this.performAndGetCode(actionContext);
@@ -334,7 +334,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 		assertThat(code).isEqualTo(new PlayerActionExceptionCode(Code.SELECTED_TARGET_POSITION_NOT_ALLOWED));
 	}
 
-	private ExceptionCode performAndGetCode(CustomActionContext actionContext) {
+	private ExceptionCode performAndGetCode(ActionContext actionContext) {
 		return this.createPlayerTurnAction().perform(actionContext).getExceptionCode();
 	}
 
@@ -344,7 +344,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 	}
 
 	@Override
-	protected CustomActionContext createActionContext() throws NotAllowedException {
+	protected ActionContext createActionContext() throws NotAllowedException {
 		Game game = new GameBuilder().withNRandomPlayers(5).build();
 
 		Player playerWithTurn = this.getPlayerWithTurn(game);
@@ -354,7 +354,7 @@ class MoveActionTest extends PlayerTurnActionTest {
 		zone.putCombatant(coordinate, warriorCard);
 
 		Coordinate targetCoordinate = this.getAvaibleCoordinateOnPlayerZone(game, playerWithTurn);
-		CustomActionContext actionContext = new CustomActionContext();
+		ActionContext actionContext = new ActionContext();
 		actionContext.setGame(game);
 		actionContext.setSourcePlayer(playerWithTurn);
 		actionContext.setSourceCard(warriorCard);

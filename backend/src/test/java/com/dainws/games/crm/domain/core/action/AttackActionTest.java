@@ -29,7 +29,7 @@ class AttackActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenTargetWithCombatantInFrontRow_whenPerform_thenDoNotPerformAction() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		this.fillRowAndPutInFrontRow(actionContext.getTargetZone());
 
 		assertFalse(turnAction.perform(actionContext).isSuccessful());
@@ -38,7 +38,7 @@ class AttackActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenTargetWithCombatantInFrontRow_whenPerform_thenCodeIsTargetIsProtected() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		this.fillRowAndPutInFrontRow(actionContext.getTargetZone());
 
 		ActionResult result = turnAction.perform(actionContext);
@@ -48,7 +48,7 @@ class AttackActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenLeaderProtectedByAWarrior_whenPerform_thenCodeIsSourceLeaderIsProtected() throws GameException {
-		CustomActionContext actionContext = this.createLeaderAttackContext();
+		ActionContext actionContext = this.createLeaderAttackContext();
 		Zone sourceZone = actionContext.getSourceZone();
 		sourceZone.putCombatant(FRONT_ROW_COORDINATE, new CardBuilder().buildFullValidWarrior());
 
@@ -59,14 +59,14 @@ class AttackActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenLeaderWithoutWarriors_whenPerform_thenAttackIsPerformed() throws GameException {
-		CustomActionContext actionContext = this.createLeaderAttackContext();
+		ActionContext actionContext = this.createLeaderAttackContext();
 
 		assertTrue(this.createPlayerTurnAction().perform(actionContext).isSuccessful());
 	}
 
 	@Test
 	void testGivenTargetOfTheSamePlayer_whenPerform_thenCodeIsTargetIsOwn() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		actionContext.setTargetPlayer(actionContext.getSourcePlayer());
 
 		ActionResult result = this.createPlayerTurnAction().perform(actionContext);
@@ -76,7 +76,7 @@ class AttackActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenEmptyTargetSlot_whenPerform_thenCodeIsTargetPositionHasNoneCombatant() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		actionContext.getTargetZone().removeCombatant(TARGET_COORDINATE);
 
 		ActionResult result = this.createPlayerTurnAction().perform(actionContext);
@@ -86,7 +86,7 @@ class AttackActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenEmptySourceSlot_whenPerform_thenCodeIsSourcePositionHasNoneCombatant() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		actionContext.getSourceZone().removeCombatant(ATTACKER_COORDINATE);
 
 		ActionResult result = this.createPlayerTurnAction().perform(actionContext);
@@ -100,7 +100,7 @@ class AttackActionTest extends PlayerTurnActionTest {
 	}
 
 	@Override
-	protected CustomActionContext createActionContext()
+	protected ActionContext createActionContext()
 			throws NotAllowedException {
 		Game game = new GameBuilder().withNRandomPlayers(5).build();
 		Player attacker = this.getPlayerWithTurn(game);
@@ -112,7 +112,7 @@ class AttackActionTest extends PlayerTurnActionTest {
 		this.getZoneOfPlayer(game, defender)
 				.putCombatant(TARGET_COORDINATE, defenderCard);
 
-		CustomActionContext actionContext = new CustomActionContext();
+		ActionContext actionContext = new ActionContext();
 		actionContext.setGame(game);
 		actionContext.setSourcePlayer(attacker);
 		actionContext.setSourceCard(attackerCard);
@@ -123,7 +123,7 @@ class AttackActionTest extends PlayerTurnActionTest {
 		return actionContext;
 	}
 
-	private CustomActionContext createLeaderAttackContext() throws NotAllowedException {
+	private ActionContext createLeaderAttackContext() throws NotAllowedException {
 		Game game = new GameBuilder().withNRandomPlayers(2).withZoneFactory(ZoneWithLeader::new).build();
 		Player attacker = this.getPlayerWithTurn(game);
 		Player defender = this.getPlayerWithoutTurn(game);
@@ -132,7 +132,7 @@ class AttackActionTest extends PlayerTurnActionTest {
 		this.getZoneOfPlayer(game, attacker).putCombatant(ZoneWithLeader.LEADER_COORDINATE, attackerLeader);
 		this.getZoneOfPlayer(game, defender).putCombatant(ZoneWithLeader.LEADER_COORDINATE, defenderLeader);
 
-		CustomActionContext actionContext = new CustomActionContext();
+		ActionContext actionContext = new ActionContext();
 		actionContext.setGame(game);
 		actionContext.setSourcePlayer(attacker);
 		actionContext.setSourceCard(attackerLeader);

@@ -3,6 +3,7 @@ package com.dainws.games.crm.usecase;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
 import com.dainws.games.crm.domain.core.action.ActionResult;
 import com.dainws.games.crm.domain.core.action.ActionType;
@@ -18,7 +19,7 @@ public class RecordingPlayerActionFacade extends PlayerActionFacade {
 	}
 
 	@Override
-	public ActionResult perform(ActionContextTemplate contextTemplate) {
+	public ActionResult perform(Game game, ActionContextTemplate contextTemplate) {
 		this.performedActions.add(contextTemplate.getType());
 		return this.result;
 	}

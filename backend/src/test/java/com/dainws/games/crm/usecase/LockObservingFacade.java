@@ -24,7 +24,7 @@ public class LockObservingFacade extends PlayerActionFacade {
 	}
 
 	@Override
-	public ActionResult perform(ActionContextTemplate contextTemplate) {
+	public ActionResult perform(Game game, ActionContextTemplate contextTemplate) {
 		int performingNow = this.performing.incrementAndGet();
 		this.mostPerformingAtOnce.accumulateAndGet(performingNow, Math::max);
 		this.lockedWhilePerforming.add(Thread.holdsLock(this.game));

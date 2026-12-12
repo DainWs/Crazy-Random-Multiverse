@@ -10,7 +10,6 @@ import com.dainws.games.crm.domain.repositories.CardRepository;
 import com.dainws.games.crm.domain.repositories.GameRepository;
 import com.dainws.games.crm.domain.repositories.PartyRepository;
 import com.dainws.games.crm.domain.repositories.UserRepository;
-import com.dainws.games.crm.persistence.PersistenceActionContextFactory;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryEventSequence;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
@@ -51,11 +50,5 @@ public class PersistenceConfiguration {
 	@ConditionalOnMissingBean(MemoryEventSequence.class)
 	MemoryEventSequence eventSequence() {
 		return new MemoryEventSequence();
-	}
-	
-	@Bean
-	PersistenceActionContextFactory persistenceActionContextFactory(
-			GameRepository gameRepository, CardRepository cardRepository) {
-		return new PersistenceActionContextFactory(gameRepository, cardRepository);
 	}
 }

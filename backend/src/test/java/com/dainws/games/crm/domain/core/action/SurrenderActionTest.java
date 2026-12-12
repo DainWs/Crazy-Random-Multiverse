@@ -20,7 +20,7 @@ class SurrenderActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenContext_whenPerform_thenPlayerIsDead() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 
 		turnAction.perform(actionContext);
 
@@ -30,7 +30,7 @@ class SurrenderActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenContext_whenPerform_thenPlayerIsSpectator() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 
 		turnAction.perform(actionContext);
 
@@ -40,7 +40,7 @@ class SurrenderActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenContext_whenPerform_thenPlayerZoneHasNoneCombatant() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 
 		turnAction.perform(actionContext);
 
@@ -51,7 +51,7 @@ class SurrenderActionTest extends PlayerTurnActionTest {
 	@Test
 	void testGivenPlayerWithoutTurn_whenPerform_thenPlayerStaysAlive() throws GameException {
 		PlayerTurnAction turnAction = this.createPlayerTurnAction();
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		Player playerWithoutTurn = this.getPlayerWithoutTurn(actionContext.getGame());
 		actionContext.setSourcePlayer(playerWithoutTurn);
 
@@ -66,7 +66,7 @@ class SurrenderActionTest extends PlayerTurnActionTest {
 	}
 
 	@Override
-	protected CustomActionContext createActionContext() throws GameException {
+	protected ActionContext createActionContext() throws GameException {
 		Game game = new GameBuilder() //
 				.withZoneFactory(ZoneWithLeader::new) //
 				.withNRandomPlayers(5) //
@@ -80,7 +80,7 @@ class SurrenderActionTest extends PlayerTurnActionTest {
 		zone.putCombatant(ZoneWithLeader.LEADER_COORDINATE, leader);
 		zone.putCombatant(warriorCoordinate, warrior);
 
-		CustomActionContext actionContext = new CustomActionContext();
+		ActionContext actionContext = new ActionContext();
 		actionContext.setGame(game);
 		actionContext.setSourcePlayer(player);
 		return actionContext;

@@ -121,7 +121,7 @@ public class AiUsecase {
 	private void performAnswer(AiRequest request, AiAnswer answer) {
 		Game game = request.getGame();
 		ActionContextTemplate contextTemplate = answer.getTemplate();
-		ActionResult result = this.actionFacade.perform(contextTemplate);
+		ActionResult result = this.actionFacade.perform(game, contextTemplate);
 		if (result.isSuccessful()) {
 			this.continueTurn(request, contextTemplate);
 		} else {
@@ -150,7 +150,7 @@ public class AiUsecase {
 		contextTemplate.setGameCode(game.getCode());
 		contextTemplate.setSourcePlayerCode(player.getPlayerCode());
 
-		ActionResult result = this.actionFacade.perform(contextTemplate);
+		ActionResult result = this.actionFacade.perform(game, contextTemplate);
 
 		if (!result.isSuccessful()) {
 			this.logger.warn("The AI {} of game {} could not pass its turn: {}",

@@ -28,7 +28,7 @@ class EquipActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenContext_whenPerform_thenCombatantHasTheEquipment() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 
 		this.createPlayerTurnAction().perform(actionContext);
 
@@ -41,7 +41,7 @@ class EquipActionTest extends PlayerTurnActionTest {
 	// HAND-2
 	@Test
 	void testGivenContext_whenPerform_thenEquipmentLeavesTheHand() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 
 		this.createPlayerTurnAction().perform(actionContext);
 
@@ -53,7 +53,7 @@ class EquipActionTest extends PlayerTurnActionTest {
 	// EQUIP-4
 	@Test
 	void testGivenCombatantWithEquipment_whenPerformWithAnotherPiece_thenCombatantHasBothPieces() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		this.createPlayerTurnAction().perform(actionContext);
 		Equipment anotherPiece = new CardBuilder().buildFullValidEquipment();
 		actionContext.getSourcePlayer().getHand().addCard(anotherPiece);
@@ -69,7 +69,7 @@ class EquipActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenCardOutsideTheHand_whenPerform_thenCodeIsCardNotFound() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		actionContext.getSourcePlayer().getHand().remove(actionContext.getSourceCard());
 
 		ExceptionCode code = this.performAndGetCode(actionContext);
@@ -79,7 +79,7 @@ class EquipActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenWarriorCard_whenPerform_thenCodeIsCardIsNotEquipment() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		Card warrior = new CardBuilder().buildFullValidWarrior();
 		actionContext.getSourcePlayer().getHand().addCard(warrior);
 		actionContext.setSourceCard(warrior);
@@ -92,7 +92,7 @@ class EquipActionTest extends PlayerTurnActionTest {
 	// EQUIP-3
 	@Test
 	void testGivenCombatantOfAnotherPlayer_whenPerform_thenCodeIsEquipTargetNotOwned() throws GameException {
-		CustomActionContext actionContext = this.createActionContextOnCombatantOfAnotherPlayer();
+		ActionContext actionContext = this.createActionContextOnCombatantOfAnotherPlayer();
 
 		ExceptionCode code = this.performAndGetCode(actionContext);
 
@@ -101,7 +101,7 @@ class EquipActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenCombatantOfAnotherPlayer_whenPerform_thenEquipmentStaysInTheHand() throws GameException {
-		CustomActionContext actionContext = this.createActionContextOnCombatantOfAnotherPlayer();
+		ActionContext actionContext = this.createActionContextOnCombatantOfAnotherPlayer();
 
 		this.createPlayerTurnAction().perform(actionContext);
 
@@ -112,7 +112,7 @@ class EquipActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenEmptySlot_whenPerform_thenCodeIsTargetPositionHasNoneCombatant() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		Game game = actionContext.getGame();
 		Player sourcePlayer = actionContext.getSourcePlayer();
 		Coordinate emptyCoordinate = this.getAvaibleCoordinateOnPlayerZone(game, sourcePlayer);
@@ -125,7 +125,7 @@ class EquipActionTest extends PlayerTurnActionTest {
 
 	@Test
 	void testGivenCoordinateOutsideTheZone_whenPerform_thenCodeIsOutOfBounds() throws GameException {
-		CustomActionContext actionContext = this.createActionContext();
+		ActionContext actionContext = this.createActionContext();
 		actionContext.setTargetCoordinate(new Coordinate(OUTSIDE_INDEX, OUTSIDE_INDEX));
 
 		ExceptionCode code = this.performAndGetCode(actionContext);
@@ -133,12 +133,12 @@ class EquipActionTest extends PlayerTurnActionTest {
 		assertThat(code).isEqualTo(new ZoneExceptionCode(ZoneExceptionCode.Code.COORDINATE_OUT_OF_BOUNDS));
 	}
 
-	private ExceptionCode performAndGetCode(CustomActionContext actionContext) {
+	private ExceptionCode performAndGetCode(ActionContext actionContext) {
 		return this.createPlayerTurnAction().perform(actionContext).getExceptionCode();
 	}
 
-	private CustomActionContext createActionContextOnCombatantOfAnotherPlayer() throws NotAllowedException {
-		CustomActionContext actionContext = this.createActionContext();
+	private ActionContext createActionContextOnCombatantOfAnotherPlayer() throws NotAllowedException {
+		ActionContext actionContext = this.createActionContext();
 		Game game = actionContext.getGame();
 		Player otherPlayer = this.getPlayerWithoutTurn(game);
 		Coordinate coordinate = this.getAvaibleCoordinateOnPlayerZone(game, otherPlayer);
@@ -161,7 +161,7 @@ class EquipActionTest extends PlayerTurnActionTest {
 	}
 
 	@Override
-	protected CustomActionContext createActionContext() throws NotAllowedException {
+	protected ActionContext createActionContext() throws NotAllowedException {
 		Game game = new GameBuilder().withNRandomPlayers(5).build();
 		Player playerWithTurn = this.getPlayerWithTurn(game);
 		Coordinate coordinate = this.getAvaibleCoordinateOnPlayerZone(game, playerWithTurn);
@@ -170,7 +170,7 @@ class EquipActionTest extends PlayerTurnActionTest {
 		Equipment equipment = new CardBuilder().buildFullValidEquipment();
 		playerWithTurn.getHand().addCard(equipment);
 
-		CustomActionContext actionContext = new CustomActionContext();
+		ActionContext actionContext = new ActionContext();
 		actionContext.setGame(game);
 		actionContext.setSourcePlayer(playerWithTurn);
 		actionContext.setSourceCard(equipment);
