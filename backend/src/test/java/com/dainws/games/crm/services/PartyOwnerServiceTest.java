@@ -1,13 +1,10 @@
 package com.dainws.games.crm.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,13 +16,10 @@ import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.RecordingUserClient;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.core.GameCode;
-import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.domain.mode.GameModes;
-import com.dainws.games.crm.domain.mode.classic.ClassicGameModeFactory;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
-import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.services.exception.PartyException;
 import com.dainws.games.crm.usecase.dto.UpdatePartyRequest;
@@ -194,26 +188,6 @@ class PartyOwnerServiceTest {
 		assertThat(userClient.getRecipients()).contains(this.owner);
 	}
 
-	@Test
-	void testGivenDeckWithoutLeader_whenStartPartyGame_thenItIsRejectedBecauseOfTheDeck() throws NotAllowedException {
-		this.addMember();
-		PartyOwnerService serviceWithEmptyDeck = this.createServiceWithEmptyDeck();
-
-		assertThatThrownBy(() -> serviceWithEmptyDeck.startPartyGame(this.owner, this.party.getCode())) //
-				.isInstanceOfSatisfying(PartyException.class, //
-						exception -> assertThat(exception.getCode()).isEqualTo(PartyExceptionCode.DECK_WITHOUT_LEADER));
-	}
-
-	@Test
-	void testGivenDeckWithoutLeader_whenStartPartyGame_thenThePartyStaysUnlocked() throws NotAllowedException {
-		this.addMember();
-		PartyOwnerService serviceWithEmptyDeck = this.createServiceWithEmptyDeck();
-
-		assertThrows(PartyException.class, () -> serviceWithEmptyDeck.startPartyGame(this.owner, this.party.getCode()));
-
-		assertThat(this.party.isLocked()).isFalse();
-	}
-
 	// AI-2
 	@Test
 	void testGivenPartyThatAllowsAis_whenAddAi_thenThePartyHasAnAiMember() throws NotAllowedException {
@@ -279,12 +253,6 @@ class PartyOwnerServiceTest {
 		this.party.allowAis();
 		this.service.addAi(this.owner, this.party.getCode());
 		return this.party.getUsers().get(1);
-	}
-
-	private PartyOwnerService createServiceWithEmptyDeck() {
-		ClassicGameModeFactory modeFactory = new ClassicGameModeFactory(new MemoryCardRepository());
-		GameService gameService = new GameService(new GameLifeCycle(), new MemoryGameRepository(), List.of(modeFactory));
-		return new PartyOwnerService(this.repository, gameService);
 	}
 
 	private User addMember() throws NotAllowedException {

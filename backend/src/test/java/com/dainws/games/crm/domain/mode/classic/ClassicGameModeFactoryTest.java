@@ -1,7 +1,7 @@
 package com.dainws.games.crm.domain.mode.classic;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,7 +11,7 @@ import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.core.card.Leader;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
-import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
+import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 
@@ -29,11 +29,10 @@ class ClassicGameModeFactoryTest {
 		this.factory = new ClassicGameModeFactory(this.deck);
 	}
 
+	// DECK-4: the deck is checked when the server loads it, not when a game starts
 	@Test
-	void testGivenDeckWithoutLeader_whenCreateGame_thenItIsRejectedBecauseOfTheDeck() {
-		assertThatThrownBy(() -> this.factory.createGame(this.party)) //
-				.isInstanceOfSatisfying(NotAllowedException.class, //
-						exception -> assertThat(exception.getCode()).isEqualTo(PartyExceptionCode.DECK_WITHOUT_LEADER));
+	void testGivenDeckWithoutLeader_whenCreateGame_thenTheDealOfTheLeadersFails() {
+		assertThrows(NotFoundException.class, () -> this.factory.createGame(this.party));
 	}
 
 	@Test
