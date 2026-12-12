@@ -3,6 +3,7 @@ package com.dainws.games.crm.usecase.ai;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.HttpURLConnection;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -133,6 +134,18 @@ class AiClientIntegrationTest {
 		AiAnswer answer = this.client.ask(this.prompt);
 
 		assertEquals(AiFailure.TIMED_OUT, answer.getFailure());
+	}
+
+	// AI-15 (docs/constitution.md, section 7)
+	@Test
+	void testGivenRequestThatCannotBeWritten_whenAsk_thenTheModelFailedInsteadOfTimingOut() {
+		RecordingAiMapper aiMapper = new RecordingAiMapper();
+		aiMapper.setRequestFailure(new UncheckedIOException("cannot write", new IOException()));
+		this.client.setAiMapper(aiMapper);
+
+		AiAnswer answer = this.client.ask(this.prompt);
+
+		assertEquals(AiFailure.FAILED, answer.getFailure());
 	}
 
 	// AI-15

@@ -8,8 +8,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ClassPathResource;
 
 import com.dainws.games.crm.domain.core.Game;
@@ -26,6 +28,11 @@ import com.dainws.games.crm.usecase.ai.prompt.ChatRequestDto;
 import com.dainws.games.crm.usecase.ai.prompt.UserMessageDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+
 class AiMapperTest {
 
 	private static final String INSTRUCTIONS_FILE = "ai/instructions.txt";
@@ -38,6 +45,8 @@ class AiMapperTest {
 	Game game;
 	Player ai;
 	AiPrompt prompt;
+	Logger mapperLogger;
+	ListAppender<ILoggingEvent> logAppender;
 
 	@BeforeEach
 	void beforeEach() {
@@ -53,6 +62,17 @@ class AiMapperTest {
 		this.game = AiGameFixture.createGame();
 		this.ai = this.game.getPlayer(AiGameFixture.AI_CODE);
 		this.prompt = this.aiMapper.toPrompt(this.game, this.ai, new AiMenu(this.game, this.ai));
+
+		this.mapperLogger = (Logger) LoggerFactory.getLogger(AiMapper.class);
+		this.mapperLogger.setLevel(Level.TRACE);
+		this.logAppender = new ListAppender<>();
+		this.logAppender.start();
+		this.mapperLogger.addAppender(this.logAppender);
+	}
+
+	@AfterEach
+	void afterEach() {
+		this.mapperLogger.detachAppender(this.logAppender);
 	}
 
 	// AI-7
@@ -155,6 +175,17 @@ class AiMapperTest {
 		AiAnswer answer = this.aiMapper.toAnswer("<html>gateway</html>", this.prompt);
 
 		assertEquals(AiFailure.UNREADABLE, answer.getFailure());
+	}
+
+	// AI-12 (docs/constitution.md, section 8)
+	@Test
+	void testGivenResponseThatIsNotJson_whenToAnswer_thenItsCauseIsLoggedOnlyAtTrace() {
+		this.aiMapper.toAnswer("<html>gateway</html>", this.prompt);
+
+		List<ILoggingEvent> eventsWithCause = this.logAppender.list.stream() //
+				.filter(event -> event.getThrowableProxy() != null) //
+				.toList();
+		assertEquals(List.of(Level.TRACE), eventsWithCause.stream().map(ILoggingEvent::getLevel).toList());
 	}
 
 	private String chatResponse(String finishReason, String content) throws IOException {

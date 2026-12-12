@@ -1,5 +1,6 @@
 package com.dainws.games.crm.usecase.ai;
 
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -92,7 +93,7 @@ public class AiMapper {
 			String message = "The message for %s of game %s cannot be written"
 					.formatted(playerCode, gameCode);
 
-			throw new IllegalStateException(message, exception);
+			throw new UncheckedIOException(message, exception);
 		}
 	}
 
@@ -113,7 +114,11 @@ public class AiMapper {
 			ChatResponseDto response = this.objectMapper.readValue(responseBody, ChatResponseDto.class);
 			return this.toAnswer(response, prompt);
 		} catch (JsonProcessingException exception) {
-			this.logUnreadable(prompt.getPlayerTemplate(), "the response of the model is not the agreed JSON", exception);
+			ActionContextTemplate playerTemplate = prompt.getPlayerTemplate();
+			this.logUnreadable(playerTemplate, "the response of the model is not the agreed JSON");
+			// At trace: the cause can quote the answer, which can name the cards of the hand (docs/constitution.md, section 8)
+			this.logger.trace("The response of the model for the AI {} of game {} cannot be read",
+					playerTemplate.getSourcePlayerCode(), playerTemplate.getGameCode(), exception);
 			return AiAnswer.failed(AiFailure.UNREADABLE);
 		}
 	}
@@ -122,12 +127,12 @@ public class AiMapper {
 		ActionContextTemplate playerTemplate = prompt.getPlayerTemplate();
 		ChoiceDto choice = this.findFirstChoice(response);
 		if (choice == null) {
-			this.logUnreadable(playerTemplate, "the response of the model has no answer", null);
+			this.logUnreadable(playerTemplate, "the response of the model has no answer");
 			return AiAnswer.failed(AiFailure.UNREADABLE);
 		}
 
 		if ("length".equals(choice.getFinishReason())) {
-			this.logUnreadable(playerTemplate, "the answer was cut by the limit of tokens", null);
+			this.logUnreadable(playerTemplate, "the answer was cut by the limit of tokens");
 			return AiAnswer.failed(AiFailure.UNREADABLE);
 		}
 
@@ -153,10 +158,10 @@ public class AiMapper {
 		return message.getContent();
 	}
 
-	private void logUnreadable(ActionContextTemplate playerTemplate, String reason, Exception cause) {
+	private void logUnreadable(ActionContextTemplate playerTemplate, String reason) {
 		PlayerCode playerCode = playerTemplate.getSourcePlayerCode();
 		GameCode gameCode = playerTemplate.getGameCode();
 
-		this.logger.warn("The AI {} of game {} got no action: {}", playerCode, gameCode, reason, cause);
+		this.logger.warn("The AI {} of game {} got no action: {}", playerCode, gameCode, reason);
 	}
 }

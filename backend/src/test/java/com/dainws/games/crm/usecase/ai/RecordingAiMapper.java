@@ -7,11 +7,13 @@ import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.usecase.ai.answer.AiAnswer;
 import com.dainws.games.crm.usecase.ai.prompt.AiPrompt;
+import com.dainws.games.crm.usecase.ai.prompt.ChatRequestDto;
 
-/** Writes the real prompt noting whether it held the lock of the game, and fails reading the answer when told to. */
+/** Writes the real prompt noting whether it held the lock of the game, and fails the request or the answer when told to. */
 public class RecordingAiMapper extends AiMapper {
 	private final List<Boolean> lockedWhileWriting;
 	private Game game;
+	private RuntimeException requestFailure;
 	private RuntimeException answerFailure;
 
 	public RecordingAiMapper() {
@@ -25,6 +27,15 @@ public class RecordingAiMapper extends AiMapper {
 	}
 
 	@Override
+	public ChatRequestDto toRequest(AiPrompt prompt, AiSettings settings) {
+		if (this.requestFailure != null) {
+			throw this.requestFailure;
+		}
+
+		return super.toRequest(prompt, settings);
+	}
+
+	@Override
 	public AiAnswer toAnswer(String responseBody, AiPrompt prompt) {
 		if (this.answerFailure != null) {
 			throw this.answerFailure;
@@ -35,6 +46,10 @@ public class RecordingAiMapper extends AiMapper {
 
 	public void setGame(Game game) {
 		this.game = game;
+	}
+
+	public void setRequestFailure(RuntimeException requestFailure) {
+		this.requestFailure = requestFailure;
 	}
 
 	public void setAnswerFailure(RuntimeException answerFailure) {
