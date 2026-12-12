@@ -44,7 +44,7 @@ class PartyOwnerServiceTest {
 		this.repository = new MemoryPartyRepository();
 		this.service = new PartyOwnerService(this.repository, null);
 		this.owner = new User("user-1", "Name", UserPlatform.WEB);
-		this.party = new Party(this.owner, GameModes.CLASSIC);
+		this.party = new Party(this.owner, GameModes.CLASSIC, new MemoryCardRepository());
 		this.repository.save(this.party);
 	}
 

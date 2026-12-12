@@ -7,6 +7,7 @@ import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.core.GameMode;
 import com.dainws.games.crm.domain.repositories.PartyRepository;
+import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 
 @TestComponent
 public class PartyPopulator {
@@ -35,7 +36,7 @@ public class PartyPopulator {
 	private Party createBasic(GameMode gameMode) {
 		try {
 			User owner = this.userPopulator.populate();
-			Party party = new Party(owner, gameMode);
+			Party party = new Party(owner, gameMode, new MemoryCardRepository());
 			party.add(this.userPopulator.populate());
 			return party;
 		} catch (Exception e) {

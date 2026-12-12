@@ -24,7 +24,7 @@ class ClassicGameModeFactoryTest {
 	@BeforeEach
 	void beforeEach() {
 		User owner = new User("user-1", "Name", UserPlatform.WEB);
-		this.party = new Party(owner, GameModes.CLASSIC);
+		this.party = new Party(owner, GameModes.CLASSIC, new MemoryCardRepository());
 		this.deck = new MemoryCardRepository();
 		this.factory = new ClassicGameModeFactory(this.deck);
 	}

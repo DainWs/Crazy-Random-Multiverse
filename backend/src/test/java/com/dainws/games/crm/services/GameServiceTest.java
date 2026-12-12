@@ -61,7 +61,7 @@ class GameServiceTest {
 
 	@Test
 	void testGivenPartyWithoutGame_whenFindActiveGame_thenReturnsEmpty() {
-		this.partyRepository.save(new Party(this.user, GameModes.CLASSIC));
+		this.partyRepository.save(new Party(this.user, GameModes.CLASSIC, new MemoryCardRepository()));
 
 		assertThat(this.gameService.findActiveGameOf(this.user)).isEmpty();
 	}
@@ -171,7 +171,7 @@ class GameServiceTest {
 	}
 
 	private Party createPartyOfTheUserAndAnAi() throws NotAllowedException {
-		Party party = new Party(this.user, GameModes.CLASSIC);
+		Party party = new Party(this.user, GameModes.CLASSIC, new MemoryCardRepository());
 		party.allowAis();
 		party.addAi();
 		this.partyRepository.save(party);
@@ -188,7 +188,7 @@ class GameServiceTest {
 		this.gameLifeCycle.startLoading(game);
 		this.gameRepository.save(game);
 
-		Party party = new Party(this.user, GameModes.CLASSIC);
+		Party party = new Party(this.user, GameModes.CLASSIC, new MemoryCardRepository());
 		party.setCurrentGame(game.getCode());
 		this.partyRepository.save(party);
 		return game;
@@ -207,7 +207,7 @@ class GameServiceTest {
 		GameStatusSetter.setStatus(game, status);
 		this.gameRepository.save(game);
 
-		Party party = new Party(this.user, GameModes.CLASSIC);
+		Party party = new Party(this.user, GameModes.CLASSIC, new MemoryCardRepository());
 		party.setCurrentGame(game.getCode());
 		this.partyRepository.save(party);
 		return game;

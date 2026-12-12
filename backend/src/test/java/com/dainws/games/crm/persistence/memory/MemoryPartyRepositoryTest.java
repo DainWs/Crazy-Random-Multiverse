@@ -11,6 +11,7 @@ import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.mode.GameModes;
+import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 
 class MemoryPartyRepositoryTest {
 
@@ -32,6 +33,6 @@ class MemoryPartyRepositoryTest {
 
 	private Party createParty(int number) {
 		User owner = new User("user-" + number, "Name", UserPlatform.WEB);
-		return new Party(owner, GameModes.CLASSIC);
+		return new Party(owner, GameModes.CLASSIC, new MemoryCardRepository());
 	}
 }

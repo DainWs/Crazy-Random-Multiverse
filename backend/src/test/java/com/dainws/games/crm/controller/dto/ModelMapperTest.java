@@ -38,6 +38,7 @@ import com.dainws.games.crm.domain.core.card.statistics.ArmorType;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.domain.core.player.Player;
+import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 
 class ModelMapperTest {
 
@@ -539,7 +540,7 @@ class ModelMapperTest {
 
 	private Party createParty() {
 		User owner = new User("user-1", "Owner", UserPlatform.WEB);
-		return new Party(owner, GameModes.CLASSIC);
+		return new Party(owner, GameModes.CLASSIC, new MemoryCardRepository());
 	}
 
 	private Player createOwner() {

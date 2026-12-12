@@ -18,6 +18,7 @@ import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserClient;
 import com.dainws.games.crm.domain.UserCode;
 import com.dainws.games.crm.domain.core.GameMode;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.repositories.UserRepository;
@@ -30,6 +31,7 @@ public class UserService {
 	private PartyService partyService;
 	private GameService gameService;
 	private UserClient userClient;
+	private Deck deck;
 	private Clock clock;
 
 	@Value("${crm.user.disconnect-grace-period}")
@@ -59,7 +61,7 @@ public class UserService {
 		GameMode gameMode = request.getGameMode().getDomainGameMode();
 
 		User user = this.userRepository.find(partyOwner.getCode());
-		Party party = new Party(user, gameMode);
+		Party party = new Party(user, gameMode, this.deck);
 		party.setMaxUsers(request.getMaxUsers());
 		if (this.isAiEnabled) {
 			party.allowAis();
@@ -165,6 +167,11 @@ public class UserService {
 	@Autowired
 	public void setUserClient(UserClient userClient) {
 		this.userClient = userClient;
+	}
+
+	@Autowired
+	public void setDeck(Deck deck) {
+		this.deck = deck;
 	}
 
 	public void setDisconnectGracePeriod(Duration disconnectGracePeriod) {

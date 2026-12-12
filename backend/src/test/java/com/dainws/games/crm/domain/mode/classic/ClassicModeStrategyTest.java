@@ -112,7 +112,7 @@ class ClassicModeStrategyTest {
 
 	private Party createParty() throws NotAllowedException {
 		User owner = new User("user-0", "user-0", UserPlatform.WEB);
-		Party newParty = new Party(owner, GameModes.CLASSIC);
+		Party newParty = new Party(owner, GameModes.CLASSIC, new MemoryCardRepository());
 		newParty.setMaxUsers(USERS);
 		for (int index = 1; index < USERS; index++) {
 			newParty.add(new User("user-" + index, "user-" + index, UserPlatform.WEB));

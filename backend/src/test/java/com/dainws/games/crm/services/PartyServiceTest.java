@@ -22,6 +22,7 @@ import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.domain.mode.GameModes;
+import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.services.exception.PartyException;
@@ -290,6 +291,6 @@ class PartyServiceTest {
 	}
 
 	private Party createPartyOwnedBy(String userCode) {
-		return new Party(new User(userCode, "Name", UserPlatform.WEB), GameModes.CLASSIC);
+		return new Party(new User(userCode, "Name", UserPlatform.WEB), GameModes.CLASSIC, new MemoryCardRepository());
 	}
 }

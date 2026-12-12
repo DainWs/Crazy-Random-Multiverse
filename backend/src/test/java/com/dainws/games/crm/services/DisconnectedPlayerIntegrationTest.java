@@ -29,6 +29,7 @@ import com.dainws.games.crm.domain.mode.GameEventDispatcher;
 import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.domain.mode.classic.ClassicEventDispatcher;
 import com.dainws.games.crm.domain.mode.classic.ClassicGameModeFactory;
+import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
@@ -134,7 +135,7 @@ class DisconnectedPlayerIntegrationTest {
 	}
 
 	private Party createPartyOfThree(MemoryPartyRepository partyRepository) throws NotAllowedException {
-		Party createdParty = new Party(this.createUser("user-1"), GameModes.CLASSIC);
+		Party createdParty = new Party(this.createUser("user-1"), GameModes.CLASSIC, new MemoryCardRepository());
 		createdParty.add(this.createUser("user-2"));
 		createdParty.add(this.createUser("user-3"));
 		partyRepository.save(createdParty);

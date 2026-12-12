@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Timeout;
 
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.mode.GameModes;
+import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 
 class PartyConcurrencyTest {
 
@@ -28,7 +29,7 @@ class PartyConcurrencyTest {
 	@BeforeEach
 	void beforeEach() {
 		User owner = new User("owner", "Owner", UserPlatform.WEB);
-		this.party = new Party(owner, GameModes.CLASSIC);
+		this.party = new Party(owner, GameModes.CLASSIC, new MemoryCardRepository());
 	}
 
 	// PARTY-2, PARTY-5

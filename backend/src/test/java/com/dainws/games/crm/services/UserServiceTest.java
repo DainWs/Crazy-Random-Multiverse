@@ -37,6 +37,7 @@ import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.mode.GameModes;
+import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
@@ -133,7 +134,7 @@ class UserServiceTest {
 	@Test
 	void testGivenDisconnectedUserInParty_whenDeleteDisconnectedUsers_thenUserLeavesTheParty() {
 		User user = this.saveUserWithoutSocketSince(NOW);
-		Party party = new Party(user, GameModes.CLASSIC);
+		Party party = new Party(user, GameModes.CLASSIC, new MemoryCardRepository());
 		this.partyRepository.save(party);
 		this.userService.setClock(this.clockAt(AFTER_GRACE_PERIOD));
 
@@ -316,7 +317,7 @@ class UserServiceTest {
 	@Test
 	void testGivenUserInParty_whenRename_thenInParty() {
 		User user = this.saveUser();
-		this.partyRepository.save(new Party(user, GameModes.CLASSIC));
+		this.partyRepository.save(new Party(user, GameModes.CLASSIC, new MemoryCardRepository()));
 
 		UserException exception = assertThrows(UserException.class, () -> this.userService.rename(user.getCode(), "Gamer"));
 
@@ -339,7 +340,7 @@ class UserServiceTest {
 	@Test
 	void testGivenUserInParty_whenRename_thenNameIsKept() {
 		User user = this.saveUser();
-		this.partyRepository.save(new Party(user, GameModes.CLASSIC));
+		this.partyRepository.save(new Party(user, GameModes.CLASSIC, new MemoryCardRepository()));
 
 		assertThrows(UserException.class, () -> this.userService.rename(user.getCode(), "Gamer"));
 
@@ -350,7 +351,7 @@ class UserServiceTest {
 	@Test
 	void testGivenUserInParty_whenRename_thenNothingIsSent() {
 		User user = this.saveUser();
-		this.partyRepository.save(new Party(user, GameModes.CLASSIC));
+		this.partyRepository.save(new Party(user, GameModes.CLASSIC, new MemoryCardRepository()));
 
 		assertThrows(UserException.class, () -> this.userService.rename(user.getCode(), "Gamer"));
 
@@ -361,7 +362,7 @@ class UserServiceTest {
 	@Test
 	void testGivenUserWhoLeftTheirParty_whenRename_thenNameIsChanged() throws NotAllowedException {
 		User user = this.saveUser();
-		Party party = new Party(user, GameModes.CLASSIC);
+		Party party = new Party(user, GameModes.CLASSIC, new MemoryCardRepository());
 		party.add(new User("user-2", "Other", UserPlatform.WEB));
 		party.remove(user);
 		this.partyRepository.save(party);
@@ -420,7 +421,7 @@ class UserServiceTest {
 	}
 
 	private Party createPartyGameWithAnAi(User user, Player player) throws NotAllowedException {
-		Party party = new Party(user, GameModes.CLASSIC);
+		Party party = new Party(user, GameModes.CLASSIC, new MemoryCardRepository());
 		party.allowAis();
 		party.addAi();
 		User ai = party.getUsers().get(1);
@@ -442,7 +443,7 @@ class UserServiceTest {
 		GameStatusSetter.setStatus(game, status);
 		this.gameRepository.save(game);
 
-		Party party = new Party(user, GameModes.CLASSIC);
+		Party party = new Party(user, GameModes.CLASSIC, new MemoryCardRepository());
 		party.add(other);
 		party.setCurrentGame(game.getCode());
 		this.partyRepository.save(party);
@@ -474,6 +475,18 @@ class UserServiceTest {
 		Party party = this.userService.createParty(stored.clone(), new CreatePartyRequest());
 
 		assertSame(stored, party.getOwner());
+	}
+
+	// DECK-1
+	@Test
+	void testGivenServerDeck_whenCreateParty_thenThePartyHoldsTheServerDeck() throws NotAllowedException {
+		MemoryCardRepository serverDeck = new MemoryCardRepository();
+		this.userService.setDeck(serverDeck);
+		User owner = this.saveUser();
+
+		Party party = this.userService.createParty(owner, new CreatePartyRequest());
+
+		assertSame(serverDeck, party.getDeck());
 	}
 
 	// AI-6

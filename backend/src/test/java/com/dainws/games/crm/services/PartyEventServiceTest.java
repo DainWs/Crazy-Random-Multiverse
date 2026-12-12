@@ -26,6 +26,7 @@ import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.persistence.memory.LockObservingGameRepository;
+import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 
@@ -56,7 +57,7 @@ class PartyEventServiceTest {
 
 		this.game = new GameBuilder().withNRandomPlayers(PLAYERS).build();
 		this.gameRepository.save(this.game);
-		this.party = new Party(new User("user-1", "Name", UserPlatform.WEB), GameModes.CLASSIC);
+		this.party = new Party(new User("user-1", "Name", UserPlatform.WEB), GameModes.CLASSIC, new MemoryCardRepository());
 		this.party.setCurrentGame(this.game.getCode());
 		this.partyRepository.save(this.party);
 	}

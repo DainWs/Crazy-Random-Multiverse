@@ -20,6 +20,7 @@ import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.domain.mode.GameModes;
+import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 
 class PartyTest {
 
@@ -31,7 +32,7 @@ class PartyTest {
 	void beforeEach() {
 		this.owner = new User("user-1", "Owner", UserPlatform.WEB);
 		this.newcomer = new User("user-2", "Newcomer", UserPlatform.WEB);
-		this.party = new Party(this.owner, GameModes.CLASSIC);
+		this.party = new Party(this.owner, GameModes.CLASSIC, new MemoryCardRepository());
 		this.party.allowAis();
 	}
 
@@ -264,7 +265,7 @@ class PartyTest {
 	// AI-2, AI-6
 	@Test
 	void testGivenPartyThatDoesNotAllowAis_whenAddAi_thenCodeIsAiUnavailable() {
-		Party partyWithoutAis = new Party(this.owner, GameModes.CLASSIC);
+		Party partyWithoutAis = new Party(this.owner, GameModes.CLASSIC, new MemoryCardRepository());
 
 		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> partyWithoutAis.addAi());
 
@@ -274,7 +275,7 @@ class PartyTest {
 	// AI-2, AI-6
 	@Test
 	void testGivenNewParty_whenIsAiAvailable_thenIsFalse() {
-		Party partyWithoutAis = new Party(this.owner, GameModes.CLASSIC);
+		Party partyWithoutAis = new Party(this.owner, GameModes.CLASSIC, new MemoryCardRepository());
 
 		assertFalse(partyWithoutAis.isAiAvailable());
 	}

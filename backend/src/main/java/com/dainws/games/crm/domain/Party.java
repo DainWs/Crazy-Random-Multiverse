@@ -10,6 +10,7 @@ import java.util.function.Predicate;
 
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.GameMode;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 
@@ -22,20 +23,18 @@ public class Party {
 	private UserCode ownerCode;
 	private GameCode currentGame;
 	private GameMode gameMode;
+	private Deck deck;
 	private int maxUsers;
 	private Map<UserCode, User> users;
 	private Set<UserCode> pendingRemoval;
 	private boolean isAiAvailable;
 
-	public Party(User partyOwner, GameMode gameMode) {
-		this(new PartyCode(), partyOwner, gameMode);
-	}
-
-	public Party(PartyCode code, User partyOwner, GameMode gameMode) {
-		this.partyCode = code;
+	public Party(User partyOwner, GameMode gameMode, Deck deck) {
+		this.partyCode = new PartyCode();
 		this.ownerCode = partyOwner.getCode();
 		this.currentGame = GameCode.NONE;
 		this.gameMode = gameMode;
+		this.deck = deck;
 		this.users = new LinkedHashMap<>();
 		this.pendingRemoval = new HashSet<>();
 		this.users.put(partyOwner.getCode(), partyOwner);
@@ -187,6 +186,11 @@ public class Party {
 
 	public synchronized GameMode getGameMode() {
 		return gameMode;
+	}
+
+	/** DECK-1 */
+	public synchronized Deck getDeck() {
+		return this.deck;
 	}
 
 	/** PARTY-8, AI-17: only AIs, or users deleted while the party is locked, are left. */
