@@ -1,6 +1,7 @@
 package com.dainws.games.crm.domain.mode.classic;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +20,9 @@ import com.dainws.games.crm.domain.core.board.Board;
 import com.dainws.games.crm.domain.core.board.ZoneWithLeader;
 import com.dainws.games.crm.domain.core.card.CardType;
 import com.dainws.games.crm.domain.core.card.Leader;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
+import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.core.player.PlayerStorage;
 import com.dainws.games.crm.domain.mode.GameModes;
@@ -37,11 +40,11 @@ class ClassicModeStrategyTest {
 
 	@BeforeEach
 	void beforeEach() throws NotAllowedException {
-		this.party = this.createParty();
 		this.deck = new MemoryCardRepository();
 		this.deck.set(new Leader(0));
 		this.deck.set(new Leader(1));
-		this.strategy = new ClassicModeStrategy(this.party, this.deck);
+		this.party = this.createParty(this.deck);
+		this.strategy = new ClassicModeStrategy(this.party);
 		this.strategy.setRandom(new Random(SEED));
 	}
 
@@ -87,6 +90,15 @@ class ClassicModeStrategyTest {
 				.isTrue();
 	}
 
+	// DECK-4: the deck is checked when the server loads it, not when a game starts
+	@Test
+	void testGivenDeckWithoutLeader_whenCreateBoard_thenTheDealOfTheLeadersFails() throws NotAllowedException {
+		ClassicModeStrategy strategy = new ClassicModeStrategy(this.createParty(new MemoryCardRepository()));
+		PlayerStorage players = strategy.createPlayerStorage();
+
+		assertThrows(NotFoundException.class, () -> strategy.createBoard(players));
+	}
+
 	@Test
 	void testGivenAGame_whenCreateIt_thenEveryZoneHasItsLeader() {
 		Game game = new Game(this.strategy);
@@ -110,9 +122,9 @@ class ClassicModeStrategyTest {
 				new PlayerBuilder().build(), new PlayerBuilder().build()));
 	}
 
-	private Party createParty() throws NotAllowedException {
+	private Party createParty(Deck deck) throws NotAllowedException {
 		User owner = new User("user-0", "user-0", UserPlatform.WEB);
-		Party newParty = new Party(owner, GameModes.CLASSIC, new MemoryCardRepository());
+		Party newParty = new Party(owner, GameModes.CLASSIC, deck);
 		newParty.setMaxUsers(USERS);
 		for (int index = 1; index < USERS; index++) {
 			newParty.add(new User("user-" + index, "user-" + index, UserPlatform.WEB));

@@ -1,6 +1,5 @@
 package com.dainws.games.crm.services;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -18,11 +17,9 @@ import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
-import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.domain.mode.GameFactory;
-import com.dainws.games.crm.domain.mode.GameModeFactory;
 import com.dainws.games.crm.domain.repositories.GameRepository;
 import com.dainws.games.crm.domain.repositories.PartyRepository;
 import com.dainws.games.crm.services.exception.AccessDeniedException;
@@ -37,19 +34,14 @@ public class GameService {
 	private GameRepository gameRepository;
 	private PartyRepository partyRepository;
 
-	public GameService(GameLifeCycle gameLifeCycle, GameRepository gameRepository,
-			List<GameModeFactory> gameModeFactories) {
+	public GameService(GameLifeCycle gameLifeCycle, GameRepository gameRepository, GameFactory gameFactory) {
 		this.logger = LoggerFactory.getLogger(getClass());
 		this.gameLifeCycle = gameLifeCycle;
 		this.gameRepository = gameRepository;
-		this.gameFactory = new GameFactory(gameRepository);
-
-		for (GameModeFactory gameModeFactory : gameModeFactories) {
-			this.gameFactory.registre(gameModeFactory);
-		}
+		this.gameFactory = gameFactory;
 	}
 
-	public Game loadPartyGame(Party party) throws NotAllowedException {
+	public Game loadPartyGame(Party party) {
 		this.logger.trace("Creating game for party {}", party.getCode());
 
 		Game game = this.gameFactory.createGame(party);

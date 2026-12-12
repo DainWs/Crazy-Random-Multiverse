@@ -55,7 +55,7 @@ public class DummyGameStrategy implements GameModeStrategy {
 	}
 
 	@Override
-	public EventPublisher createEventPublisher(Game game) {
+	public EventPublisher createEventPublisher() {
 		return this.eventPublisher;
 	}
 

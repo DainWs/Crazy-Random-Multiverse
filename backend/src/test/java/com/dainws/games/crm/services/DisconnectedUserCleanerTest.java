@@ -7,7 +7,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -15,6 +14,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
+import com.dainws.games.crm.domain.mode.GameFactory;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
@@ -45,7 +45,8 @@ class DisconnectedUserCleanerTest {
 		MemoryPartyRepository partyRepository = new MemoryPartyRepository();
 		PartyService partyService = new PartyService(partyRepository);
 		UserService userService = new UserService(userRepository, partyService);
-		GameService gameService = new GameService(new GameLifeCycle(), new MemoryGameRepository(), List.of());
+		MemoryGameRepository gameRepository = new MemoryGameRepository();
+		GameService gameService = new GameService(new GameLifeCycle(), gameRepository, new GameFactory(gameRepository));
 		gameService.setPartyRepository(partyRepository);
 		userService.setGameService(gameService);
 		userService.setDisconnectGracePeriod(GRACE_PERIOD);

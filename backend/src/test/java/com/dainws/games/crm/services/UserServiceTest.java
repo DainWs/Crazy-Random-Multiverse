@@ -36,6 +36,7 @@ import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.domain.core.player.Player;
+import com.dainws.games.crm.domain.mode.GameFactory;
 import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
@@ -75,7 +76,7 @@ class UserServiceTest {
 		this.userService = new UserService(this.userRepository, partyService);
 		this.userService.setUserClient(this.userClient);
 		this.userService.setSessionTimeout(SESSION_TIMEOUT);
-		GameService gameService = new GameService(new GameLifeCycle(), this.gameRepository, List.of());
+		GameService gameService = new GameService(new GameLifeCycle(), this.gameRepository, new GameFactory(this.gameRepository));
 		gameService.setPartyRepository(this.partyRepository);
 		this.userService.setGameService(gameService);
 		this.userService.setDisconnectGracePeriod(GRACE_PERIOD);

@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +20,7 @@ import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.card.Leader;
 import com.dainws.games.crm.domain.core.card.Warrior;
+import com.dainws.games.crm.domain.mode.GameFactory;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.services.GameService;
@@ -101,7 +101,8 @@ class WebLoadControllerTest {
 	private MockMvc mockMvc(MemoryGameRepository gameRepository, MemoryCardRepository cardRepository) {
 		LoadUsecase loadUsecase = new LoadUsecase(gameRepository, cardRepository);
 		loadUsecase.setResourcesUrlPrefix("/resources/");
-		WebLoadController controller = new WebLoadController(new GameService(null, gameRepository, List.of()), loadUsecase);
+		GameService gameService = new GameService(null, gameRepository, new GameFactory(gameRepository));
+		WebLoadController controller = new WebLoadController(gameService, loadUsecase);
 		controller.setUserSession(new User(USER_CODE, "name", UserPlatform.WEB));
 		return MockMvcBuilders.standaloneSetup(controller) //
 				.setControllerAdvice(new RestExceptionAdvice()) //

@@ -16,6 +16,6 @@ public interface GameModeStrategy {
 
 	PlayerStorage createPlayerStorage();
 
-	EventPublisher createEventPublisher(Game game);
+	EventPublisher createEventPublisher();
 
 }

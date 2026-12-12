@@ -7,7 +7,6 @@ import java.util.random.RandomGenerator;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlayer;
-import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameMode;
 import com.dainws.games.crm.domain.core.GameModeStrategy;
 import com.dainws.games.crm.domain.core.Turn;
@@ -30,14 +29,13 @@ public class ClassicModeStrategy implements GameModeStrategy {
 	private static final int STARTING_SEAT = 0;
 
 	private Party party;
-	private Deck selectedDeck;
 	private RandomGenerator random;
 	private EventPublisher eventPublisher;
 
-	public ClassicModeStrategy(Party party, Deck deck) {
+	public ClassicModeStrategy(Party party) {
 		this.party = party;
-		this.selectedDeck = deck;
 		this.random = RandomGenerator.getDefault();
+		this.eventPublisher = EventPublisher.NONE;
 	}
 
 	@Override
@@ -47,7 +45,7 @@ public class ClassicModeStrategy implements GameModeStrategy {
 
 	@Override
 	public Dealer createDealer() {
-		Dealer dealer = new Dealer(this.selectedDeck);
+		Dealer dealer = new Dealer(this.party.getDeck());
 		dealer.setDealStrategyFactory(new ClassicDealStrategyFactory());
 		return dealer;
 	}
@@ -60,9 +58,10 @@ public class ClassicModeStrategy implements GameModeStrategy {
 	@Override
 	public Board createBoard(PlayerStorage players) {
 		Board board = new Board(ZoneWithLeader::new, players);
+		Deck deck = this.party.getDeck();
 
 		for (Player player : players) {
-			Leader leader = this.selectedDeck.drawLeader() //
+			Leader leader = deck.drawLeader() //
 					.orElseThrow(NotFoundException::cardNotFound);
 
 			Zone zone = board.getZoneOf(player);
@@ -94,7 +93,7 @@ public class ClassicModeStrategy implements GameModeStrategy {
 	}
 
 	@Override
-	public EventPublisher createEventPublisher(Game game) {
+	public EventPublisher createEventPublisher() {
 		return this.eventPublisher;
 	}
 

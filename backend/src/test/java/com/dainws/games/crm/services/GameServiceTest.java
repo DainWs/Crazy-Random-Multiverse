@@ -28,9 +28,9 @@ import com.dainws.games.crm.domain.core.event.LockRecordingPublisher;
 import com.dainws.games.crm.domain.core.card.Leader;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
-import com.dainws.games.crm.domain.mode.GameModeFactory;
+import com.dainws.games.crm.domain.mode.GameFactory;
 import com.dainws.games.crm.domain.mode.GameModes;
-import com.dainws.games.crm.domain.mode.classic.ClassicGameModeFactory;
+import com.dainws.games.crm.domain.mode.classic.ClassicModeStrategy;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
@@ -49,7 +49,7 @@ class GameServiceTest {
 		this.partyRepository = new MemoryPartyRepository();
 		this.gameRepository = new MemoryGameRepository();
 		this.gameLifeCycle = new GameLifeCycle();
-		this.gameService = new GameService(this.gameLifeCycle, this.gameRepository, List.of());
+		this.gameService = new GameService(this.gameLifeCycle, this.gameRepository, new GameFactory(this.gameRepository));
 		this.gameService.setPartyRepository(this.partyRepository);
 		this.user = new User("user-1", "Name", UserPlatform.WEB);
 	}
@@ -163,15 +163,16 @@ class GameServiceTest {
 	}
 
 	private void useClassicMode() {
-		MemoryCardRepository deck = new MemoryCardRepository();
-		deck.set(new Leader(0));
-		List<GameModeFactory> modeFactories = List.of(new ClassicGameModeFactory(deck));
-		this.gameService = new GameService(this.gameLifeCycle, this.gameRepository, modeFactories);
+		GameFactory gameFactory = new GameFactory(this.gameRepository);
+		gameFactory.register(GameModes.CLASSIC, ClassicModeStrategy::new);
+		this.gameService = new GameService(this.gameLifeCycle, this.gameRepository, gameFactory);
 		this.gameService.setPartyRepository(this.partyRepository);
 	}
 
 	private Party createPartyOfTheUserAndAnAi() throws NotAllowedException {
-		Party party = new Party(this.user, GameModes.CLASSIC, new MemoryCardRepository());
+		MemoryCardRepository deck = new MemoryCardRepository();
+		deck.set(new Leader(0));
+		Party party = new Party(this.user, GameModes.CLASSIC, deck);
 		party.allowAis();
 		party.addAi();
 		this.partyRepository.save(party);

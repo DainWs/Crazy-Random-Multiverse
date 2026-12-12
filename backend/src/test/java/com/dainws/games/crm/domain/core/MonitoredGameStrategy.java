@@ -41,8 +41,7 @@ public class MonitoredGameStrategy implements GameModeStrategy {
 	}
 
 	@Override
-	public EventPublisher createEventPublisher(Game game) {
-		this.eventPublisherMonitor.setGame(game);
+	public EventPublisher createEventPublisher() {
 		return this.eventPublisherMonitor;
 	}
 

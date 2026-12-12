@@ -35,7 +35,7 @@ import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.GameStatusSetter;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.player.Player;
-import com.dainws.games.crm.domain.mode.GameModeFactory;
+import com.dainws.games.crm.domain.mode.GameFactory;
 import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryEventSequence;
@@ -81,9 +81,8 @@ class SocketIOConnectionManagerTest {
 		PartyService partyService = new PartyService(this.partyRepository);
 		UserService userService =
 				new UserService(this.userRepository, partyService);
-		List<GameModeFactory> gameModeFactories = List.of();
-		GameService gameService =
-				new GameService(null, this.gameRepository, gameModeFactories);
+		GameFactory gameFactory = new GameFactory(this.gameRepository);
+		GameService gameService = new GameService(null, this.gameRepository, gameFactory);
 		gameService.setPartyRepository(this.partyRepository);
 
 		SocketIOServer server = new SocketIOServer(new Configuration());

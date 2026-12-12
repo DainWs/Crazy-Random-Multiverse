@@ -26,7 +26,6 @@ public class Game {
 	private Dealer dealer;
 	private PlayerStorage players;
 	private EventPublisher eventPublisher;
-	private final GameModeStrategy strategy;
 
 	public Game(GameModeStrategy strategy) {
 		this(new GameCode(), strategy);
@@ -34,7 +33,6 @@ public class Game {
 
 	public Game(GameCode code, GameModeStrategy strategy) {
 		this.code = code;
-		this.strategy = strategy;
 		this.status = Status.NONE;
 		this.gameMode = strategy.getGameMode();
 		this.isRunning = true;
@@ -44,7 +42,7 @@ public class Game {
 		this.board = strategy.createBoard(this.players);
 		this.turn = strategy.createTurn(this.players);
 
-		this.eventPublisher = strategy.createEventPublisher(this);
+		this.eventPublisher = strategy.createEventPublisher();
 	}
 
 	public boolean inStatus(Status status) {

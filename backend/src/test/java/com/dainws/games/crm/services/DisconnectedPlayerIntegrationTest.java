@@ -19,6 +19,8 @@ import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
+import com.dainws.games.crm.domain.core.GameModeStrategy;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.dealer.MemoryDeckPopulator;
 import com.dainws.games.crm.domain.core.event.SynchronousEventPublisher;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
@@ -26,10 +28,10 @@ import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.domain.core.player.PlayerStorage;
 import com.dainws.games.crm.domain.mode.GameEventDispatcher;
+import com.dainws.games.crm.domain.mode.GameFactory;
 import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.domain.mode.classic.ClassicEventDispatcher;
-import com.dainws.games.crm.domain.mode.classic.ClassicGameModeFactory;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
+import com.dainws.games.crm.domain.mode.classic.ClassicModeStrategy;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
@@ -72,9 +74,9 @@ class DisconnectedPlayerIntegrationTest {
 		partyService.setUserClient(userClient);
 
 		SynchronousEventPublisher publisher = new SynchronousEventPublisher();
-		ClassicGameModeFactory gameModeFactory = new ClassicGameModeFactory(new MemoryDeckPopulator().populate());
-		gameModeFactory.setEventPublisher(publisher);
-		this.gameService = new GameService(new GameLifeCycle(), gameRepository, List.of(gameModeFactory));
+		GameFactory gameFactory = new GameFactory(gameRepository);
+		gameFactory.register(GameModes.CLASSIC, party -> this.createClassicStrategy(party, publisher));
+		this.gameService = new GameService(new GameLifeCycle(), gameRepository, gameFactory);
 		this.gameService.setPartyRepository(partyRepository);
 
 		GameEventDispatcher dispatcher = new GameEventDispatcher(List.of(new ClassicEventDispatcher()));
@@ -134,8 +136,15 @@ class DisconnectedPlayerIntegrationTest {
 		assertFalse(this.party.has(this.absentUser));
 	}
 
+	private GameModeStrategy createClassicStrategy(Party party, SynchronousEventPublisher publisher) {
+		ClassicModeStrategy strategy = new ClassicModeStrategy(party);
+		strategy.setEventPublisher(publisher);
+		return strategy;
+	}
+
 	private Party createPartyOfThree(MemoryPartyRepository partyRepository) throws NotAllowedException {
-		Party createdParty = new Party(this.createUser("user-1"), GameModes.CLASSIC, new MemoryCardRepository());
+		Deck deck = new MemoryDeckPopulator().populate();
+		Party createdParty = new Party(this.createUser("user-1"), GameModes.CLASSIC, deck);
 		createdParty.add(this.createUser("user-2"));
 		createdParty.add(this.createUser("user-3"));
 		partyRepository.save(createdParty);
