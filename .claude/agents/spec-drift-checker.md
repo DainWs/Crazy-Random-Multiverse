@@ -30,7 +30,7 @@ For each rule cited by the bullets of the phase or by a comment in the changed c
 
 When the diff touches a DTO, an event, an action, an endpoint or an exception code:
 
-- Both sides change and match: `backend/src/main/java/com/dainws/games/crm/domain/core/event/EventCode.java` ↔ `frontend/src/api/models/GameEventCode.ts`, `backend/src/main/java/com/dainws/games/crm/usecase/dto/ActionType.java` and `ActionDto.java` ↔ `frontend/src/api/dtos/ActionDto.ts`, the exception codes of `backend/src/main/java/com/dainws/games/crm/domain/core/exception/` ↔ their handling in `frontend/src/api/`.
+- Both sides change and match: `backend/src/main/java/com/dainws/games/crm/domain/core/event/EventCode.java` ↔ `frontend/src/api/models/GameEventCode.ts`, `backend/src/main/java/com/dainws/games/crm/domain/core/action/ActionType.java` and `ActionDto.java` ↔ `frontend/src/api/dtos/ActionDto.ts`, the exception codes of `backend/src/main/java/com/dainws/games/crm/domain/core/exception/` ↔ their handling in `frontend/src/api/`.
 - What is sent matches `docs/specs/contract.md`: a field, an event or a key that the contract does not define is a finding, also when both sides agree.
 - Each side has a test that pins the change down (`docs/constitution.md`, section 6).
 
