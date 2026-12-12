@@ -6,6 +6,9 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
 import com.dainws.games.crm.domain.core.action.ActionType;
 import com.dainws.games.crm.domain.core.board.Coordinate;
@@ -21,6 +24,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 /** Reads the answer of the model (AI-10) into an action; anything else, or out of its menu, cannot be read (AI-15). */
 public class AiAnswerReader {
+	private final Logger logger;
 	private final ObjectMapper objectMapper;
 	private final AiNotation notation;
 	private final Map<ActionType, BiConsumer<AnswerActionDto, ActionContextTemplate>> fieldReaders;
@@ -43,6 +47,8 @@ public class AiAnswerReader {
 		this.menuChecks.put(ActionType.ATTACK_ACTION, this::isAttackInMenu);
 		this.menuChecks.put(ActionType.EQUIP_ACTION, this::isEquipInMenu);
 		this.menuChecks.put(ActionType.PASS_TURN, this::isPassInMenu);
+
+		this.logger = LoggerFactory.getLogger(getClass());
 	}
 
 	/** The player template has the game and the source player of the action; the answer never changes them. */
@@ -55,6 +61,9 @@ public class AiAnswerReader {
 			String actionText = this.objectMapper.writeValueAsString(action);
 			return AiAnswer.of(answerDto.getReasoning(), actionText, template);
 		} catch (JsonProcessingException | IllegalArgumentException | InvalidCodeException exception) {
+			// At trace: the cause can quote the cards of the hand (docs/constitution.md, section 8)
+			this.logger.trace("The answer of the AI {} of game {} cannot be read", playerTemplate.getSourcePlayerCode(),
+					playerTemplate.getGameCode(), exception);
 			return AiAnswer.failed(AiFailure.UNREADABLE);
 		}
 	}

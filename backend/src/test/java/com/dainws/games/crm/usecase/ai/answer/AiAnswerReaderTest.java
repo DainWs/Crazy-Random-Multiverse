@@ -1,14 +1,17 @@
 package com.dainws.games.crm.usecase.ai.answer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.slf4j.LoggerFactory;
 
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
@@ -24,6 +27,11 @@ import com.dainws.games.crm.usecase.ai.prompt.MenuDto;
 import com.dainws.games.crm.usecase.ai.prompt.PlaceMenuDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+
 class AiAnswerReaderTest {
 
 	private static final PlayerCode AI_CODE = PlayerCode.from("ai-1");
@@ -33,6 +41,8 @@ class AiAnswerReaderTest {
 	ActionContextTemplate playerTemplate;
 	MenuDto menu;
 	AiAnswerReader reader;
+	Logger readerLogger;
+	ListAppender<ILoggingEvent> logAppender;
 
 	@BeforeEach
 	void beforeEach() {
@@ -42,6 +52,17 @@ class AiAnswerReaderTest {
 		this.playerTemplate.setSourcePlayerCode(AI_CODE);
 		this.menu = this.createMenu();
 		this.reader = new AiAnswerReader(new ObjectMapper(), new AiNotation());
+
+		this.readerLogger = (Logger) LoggerFactory.getLogger(AiAnswerReader.class);
+		this.readerLogger.setLevel(Level.TRACE);
+		this.logAppender = new ListAppender<>();
+		this.logAppender.start();
+		this.readerLogger.addAppender(this.logAppender);
+	}
+
+	@AfterEach
+	void afterEach() {
+		this.readerLogger.detachAppender(this.logAppender);
 	}
 
 	// AI-10
@@ -141,6 +162,14 @@ class AiAnswerReaderTest {
 		AiAnswer answer = this.reader.read(content, this.playerTemplate, this.menu);
 
 		assertEquals(AiFailure.UNREADABLE, answer.getFailure());
+	}
+
+	// AI-15 (docs/constitution.md, section 7)
+	@Test
+	void testGivenContentThatIsNotTheAgreedJson_whenRead_thenTheCauseIsLogged() {
+		this.reader.read("not json", this.playerTemplate, this.menu);
+
+		assertNotNull(this.logAppender.list.get(0).getThrowableProxy());
 	}
 
 	// AI-10, AI-15
