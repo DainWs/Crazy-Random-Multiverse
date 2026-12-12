@@ -46,10 +46,10 @@ public class AiClient {
 					.orElse("");
 
 			return this.aiMapper.toAnswer(answer, prompt);
-		} 
+		}
 		catch (WebClientResponseException e) {
 			return this.fail(playerTemplate, AiFailure.FAILED, "the model answered the status " + e.getStatusCode());
-		} 
+		}
 		catch (WebClientRequestException e) {
 			return this.fail(playerTemplate, AiFailure.FAILED, "the model could not be reached: " + e.getMessage());
 		}

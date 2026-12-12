@@ -25,9 +25,9 @@ import com.dainws.games.crm.usecase.ai.prompt.AiPrompt;
 public class AiUsecase {
 	private final Logger logger;
 
-	private GameRepository gameRepository;
-	private PlayerActionFacade actionFacade;
-	private AiSettings settings;
+	private final GameRepository gameRepository;
+	private final PlayerActionFacade actionFacade;
+	private final AiSettings settings;
 	private AiClient aiClient;
 	private AiMapper aiMapper;
 	private AiTurnScheduler turnScheduler;
@@ -78,7 +78,7 @@ public class AiUsecase {
 		this.logAnswer(prompt, answer);
 		Instant earliest = request.getStartedAt()
 				.plus(this.settings.getActionDelay());
-	
+
 		this.turnScheduler.runNotBefore(() -> this.apply(request, answer), earliest);
 	}
 
@@ -105,7 +105,7 @@ public class AiUsecase {
 
 	private boolean isOpen(AiRequest request) {
 		Game game = request.getGame();
-		boolean exists = this.gameRepository.exists(game.getCode()); 
+		boolean exists = this.gameRepository.exists(game.getCode());
 		boolean isTurn = game.isInProgressWithTurn(request.getTurn());
 		return exists && isTurn;
 	}
@@ -153,7 +153,7 @@ public class AiUsecase {
 		ActionResult result = this.actionFacade.perform(contextTemplate);
 
 		if (!result.isSuccessful()) {
-			this.logger.warn("The AI {} of game {} could not pass its turn: {}", 
+			this.logger.warn("The AI {} of game {} could not pass its turn: {}",
 					playerCode, gameCode, result.getExceptionCode());
 		}
 	}

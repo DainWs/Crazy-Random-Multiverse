@@ -22,9 +22,9 @@ import com.dainws.games.crm.domain.core.action.SurrenderAction;
 /** The only door through which an action of a player reaches the game, for a person and for an AI. */
 @Component
 public class PlayerActionFacade {
-	private ActionContextFactory contextFactory;
+	private final ActionContextFactory contextFactory;
 	// An action keeps the track of its own run, so each run gets a new one
-	private Map<ActionType, Supplier<Action>> actionFactories;
+	private final Map<ActionType, Supplier<Action>> actionFactories;
 
 	public PlayerActionFacade(ActionContextFactory actionContextFactory) {
 		this.contextFactory = actionContextFactory;

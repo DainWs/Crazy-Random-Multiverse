@@ -10,7 +10,7 @@ import com.dainws.games.crm.usecase.ai.AiUsecase;
 @Controller
 public class AiEventController {
 
-	private AiUsecase aiUsecase;
+	private final AiUsecase aiUsecase;
 
 	public AiEventController(AiUsecase aiUsecase) {
 		this.aiUsecase = aiUsecase;

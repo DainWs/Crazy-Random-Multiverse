@@ -20,8 +20,8 @@ import com.dainws.games.crm.domain.core.player.PlayerCode;
  * and never kept. Passing the turn is always offered and surrendering never is: the kinds are not listed here.
  */
 public class AiMenu {
-	private Game game;
-	private Player player;
+	private final Game game;
+	private final Player player;
 
 	public AiMenu(Game game, Player player) {
 		this.game = game;

@@ -84,7 +84,7 @@ public class AiMapper {
 	private String toCompactJson(AiPrompt prompt) {
 		try {
 			return this.objectMapper.writeValueAsString(prompt.getUserMessage());
-		} 
+		}
 		catch (JsonProcessingException exception) {
 			ActionContextTemplate playerTemplate = prompt.getPlayerTemplate();
 			PlayerCode playerCode = playerTemplate.getSourcePlayerCode();
@@ -137,22 +137,20 @@ public class AiMapper {
 	}
 
 	private ChoiceDto findFirstChoice(ChatResponseDto response) {
-		ChoiceDto choice = null;
-		if (response != null && response.getChoices() != null && !response.getChoices().isEmpty()) {
-			choice = response.getChoices().get(0);
+		if (response == null || response.getChoices() == null || response.getChoices().isEmpty()) {
+			return null;
 		}
 
-		return choice;
+		return response.getChoices().get(0);
 	}
 
 	private String readContent(ChoiceDto choice) {
-		String content = "";
 		ChoiceMessageDto message = choice.getMessage();
-		if (message != null && message.getContent() != null) {
-			content = message.getContent();
+		if (message == null || message.getContent() == null) {
+			return "";
 		}
 
-		return content;
+		return message.getContent();
 	}
 
 	private void logUnreadable(ActionContextTemplate playerTemplate, String reason, Exception cause) {

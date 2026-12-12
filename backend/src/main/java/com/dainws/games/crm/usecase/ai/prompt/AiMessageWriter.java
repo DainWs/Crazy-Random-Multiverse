@@ -123,13 +123,12 @@ public class AiMessageWriter {
 
 	/** A whole value is written without decimals, as the model reads it better. */
 	private Number toNumber(double value) {
-		Number number = value;
 		boolean isWhole = value == Math.rint(value);
 		if (isWhole) {
-			number = (long) value;
+			return (long) value;
 		}
 
-		return number;
+		return value;
 	}
 
 	private MenuDto toMenuDto(AiMenu menu) {

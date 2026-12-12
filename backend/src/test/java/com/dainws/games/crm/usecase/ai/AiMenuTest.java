@@ -1,9 +1,12 @@
 package com.dainws.games.crm.usecase.ai;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -61,13 +64,13 @@ class AiMenuTest {
 	// AI-9
 	@Test
 	void testGivenHandWithAWarriorAndAnEquipment_whenGetPlaceCards_thenOnlyTheWarriorIsListed() {
-		assertThat(this.menu.getPlaceCards()).containsExactly(WARRIOR_IN_HAND);
+		assertEquals(List.of(WARRIOR_IN_HAND), this.menu.getPlaceCards());
 	}
 
 	// AI-9, BOARD-5
 	@Test
 	void testGivenFullBackRowAndOneFrontCard_whenGetPlaceSlots_thenTheTwoFreeFrontSlotsAreListed() {
-		assertThat(this.menu.getPlaceSlots()).containsExactly(FRONT_MIDDLE, FRONT_RIGHT);
+		assertEquals(List.of(FRONT_MIDDLE, FRONT_RIGHT), this.menu.getPlaceSlots());
 	}
 
 	// AI-9
@@ -75,14 +78,15 @@ class AiMenuTest {
 	void testGivenHandWithoutWarriors_whenHasPlace_thenReturnFalse() {
 		this.game.getPlayer(AI_CODE).getHand().remove(WARRIOR_IN_HAND);
 
-		assertThat(this.menu.hasPlace()).isFalse();
+		assertFalse(this.menu.hasPlace());
 	}
 
 	// AI-9
 	@Test
 	void testGivenFullBackRowAndOneFrontCard_whenGetMoves_thenEveryWarriorHasItsOwnList() {
-		assertThat(this.menu.getMoves().keySet()) //
-				.containsExactlyInAnyOrder(BACK_LEFT, BACK_MIDDLE, BACK_RIGHT, FRONT_LEFT);
+		Set<Coordinate> expected = Set.of(BACK_LEFT, BACK_MIDDLE, BACK_RIGHT, FRONT_LEFT);
+
+		assertEquals(expected, this.menu.getMoves().keySet());
 	}
 
 	// AI-9, BOARD-7
@@ -92,14 +96,15 @@ class AiMenuTest {
 			List<Coordinate> expected) {
 		Map<Coordinate, List<Coordinate>> moves = this.menu.getMoves();
 
-		assertThat(moves.get(from)).containsExactlyInAnyOrderElementsOf(expected);
+		assertEquals(Set.copyOf(expected), Set.copyOf(moves.get(from)));
 	}
 
 	// AI-9
 	@Test
 	void testGivenLeaderProtectedByWarriors_whenGetAttackers_thenOnlyTheWarriorsAreListed() {
-		assertThat(this.menu.getAttackers()) //
-				.containsExactlyInAnyOrder(BACK_LEFT, BACK_MIDDLE, BACK_RIGHT, FRONT_LEFT);
+		Set<Coordinate> expected = Set.of(BACK_LEFT, BACK_MIDDLE, BACK_RIGHT, FRONT_LEFT);
+
+		assertEquals(expected, Set.copyOf(this.menu.getAttackers()));
 	}
 
 	// AI-9
@@ -108,7 +113,7 @@ class AiMenuTest {
 		Game gameOfAnotherTurn = createGame(createArmedRival(), createAi(), createExposedRival());
 		AiMenu menuOutOfTurn = new AiMenu(gameOfAnotherTurn, gameOfAnotherTurn.getPlayer(AI_CODE));
 
-		assertThat(menuOutOfTurn.getAttackers()).isEmpty();
+		assertTrue(menuOutOfTurn.getAttackers().isEmpty());
 	}
 
 	// AI-9, PROT-1
@@ -118,7 +123,7 @@ class AiMenuTest {
 				ARMED_RIVAL_CODE, List.of(BACK_LEFT), //
 				EXPOSED_RIVAL_CODE, List.of(LEADER));
 
-		assertThat(this.menu.getTargets()).isEqualTo(expected);
+		assertEquals(expected, this.menu.getTargets());
 	}
 
 	// AI-9
@@ -126,20 +131,21 @@ class AiMenuTest {
 	void testGivenEliminatedRival_whenGetTargets_thenItIsNotListed() {
 		this.game.eliminate(this.game.getPlayer(EXPOSED_RIVAL_CODE));
 
-		assertThat(this.menu.getTargets().keySet()).containsExactly(ARMED_RIVAL_CODE);
+		assertEquals(Set.of(ARMED_RIVAL_CODE), this.menu.getTargets().keySet());
 	}
 
 	// AI-9, EQUIP-3
 	@Test
 	void testGivenHandWithAWarriorAndAnEquipment_whenGetEquipment_thenOnlyTheEquipmentIsListed() {
-		assertThat(this.menu.getEquipment()).containsExactly(EQUIPMENT_IN_HAND);
+		assertEquals(List.of(EQUIPMENT_IN_HAND), this.menu.getEquipment());
 	}
 
 	// AI-9, EQUIP-3
 	@Test
 	void testGivenLeaderAndWarriors_whenGetEquipSlots_thenEveryCardOfTheZoneIsListed() {
-		assertThat(this.menu.getEquipSlots()) //
-				.containsExactlyInAnyOrder(LEADER, BACK_LEFT, BACK_MIDDLE, BACK_RIGHT, FRONT_LEFT);
+		Set<Coordinate> expected = Set.of(LEADER, BACK_LEFT, BACK_MIDDLE, BACK_RIGHT, FRONT_LEFT);
+
+		assertEquals(expected, Set.copyOf(this.menu.getEquipSlots()));
 	}
 
 	// AI-9
@@ -147,7 +153,7 @@ class AiMenuTest {
 	void testGivenHandWithoutEquipment_whenHasEquip_thenReturnFalse() {
 		this.game.getPlayer(AI_CODE).getHand().remove(EQUIPMENT_IN_HAND);
 
-		assertThat(this.menu.hasEquip()).isFalse();
+		assertFalse(this.menu.hasEquip());
 	}
 
 	// AI-9, AI-14
@@ -158,7 +164,7 @@ class AiMenuTest {
 		template.setSourceCardCode(card);
 		template.setTargetCoordinate(slot);
 
-		assertThat(this.perform(template).isSuccessful()).isTrue();
+		assertTrue(this.perform(template).isSuccessful());
 	}
 
 	// AI-9, AI-14
@@ -169,7 +175,7 @@ class AiMenuTest {
 		template.setSourceCoordinate(from);
 		template.setTargetCoordinate(to);
 
-		assertThat(this.perform(template).isSuccessful()).isTrue();
+		assertTrue(this.perform(template).isSuccessful());
 	}
 
 	// AI-9, AI-14
@@ -181,7 +187,7 @@ class AiMenuTest {
 		template.setSourceCoordinate(attacker);
 		template.setTargetCoordinate(target);
 
-		assertThat(this.perform(template).isSuccessful()).isTrue();
+		assertTrue(this.perform(template).isSuccessful());
 	}
 
 	// AI-9, AI-14
@@ -192,7 +198,7 @@ class AiMenuTest {
 		template.setSourceCardCode(equipment);
 		template.setTargetCoordinate(slot);
 
-		assertThat(this.perform(template).isSuccessful()).isTrue();
+		assertTrue(this.perform(template).isSuccessful());
 	}
 
 	static Stream<Arguments> destinationsOfEachWarrior() {

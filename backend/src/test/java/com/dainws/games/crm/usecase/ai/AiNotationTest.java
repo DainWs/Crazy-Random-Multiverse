@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.dainws.games.crm.domain.core.board.Coordinate;
@@ -15,7 +16,12 @@ import com.dainws.games.crm.domain.core.player.PlayerCode;
 
 class AiNotationTest {
 
-	AiNotation notation = new AiNotation();
+	AiNotation notation;
+
+	@BeforeEach
+	void beforeEach() {
+		this.notation = new AiNotation();
+	}
 
 	// AI-9
 	@Test
