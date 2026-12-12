@@ -9,7 +9,7 @@ import com.dainws.games.crm.domain.resources.Manifest;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
-import com.dainws.games.crm.services.GameService;
+import com.dainws.games.crm.usecase.GameService;
 import com.dainws.games.crm.usecase.LoadUsecase;
 
 @RestController

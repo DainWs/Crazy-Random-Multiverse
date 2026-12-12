@@ -24,9 +24,9 @@ import com.dainws.games.crm.domain.mode.GameFactory;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
-import com.dainws.games.crm.services.GameService;
-import com.dainws.games.crm.services.PartyService;
-import com.dainws.games.crm.services.UserService;
+import com.dainws.games.crm.usecase.GameService;
+import com.dainws.games.crm.usecase.PartyService;
+import com.dainws.games.crm.usecase.UserService;
 
 class SessionActivityFilterTest {
 

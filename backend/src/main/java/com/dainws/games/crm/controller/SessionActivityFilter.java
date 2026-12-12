@@ -7,7 +7,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.dainws.games.crm.configuration.SessionConfiguration;
 import com.dainws.games.crm.domain.UserCode;
-import com.dainws.games.crm.services.UserService;
+import com.dainws.games.crm.usecase.UserService;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

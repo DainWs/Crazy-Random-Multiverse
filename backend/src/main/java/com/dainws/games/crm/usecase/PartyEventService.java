@@ -1,4 +1,4 @@
-package com.dainws.games.crm.services;
+package com.dainws.games.crm.usecase;
 
 import java.time.Clock;
 import java.time.Duration;

@@ -1,4 +1,4 @@
-package com.dainws.games.crm.services;
+package com.dainws.games.crm.usecase;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -10,8 +10,8 @@ import com.dainws.games.crm.domain.UserClient;
 import com.dainws.games.crm.domain.UserCode;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.repositories.PartyRepository;
-import com.dainws.games.crm.services.exception.PartyException;
 import com.dainws.games.crm.usecase.dto.UpdatePartyRequest;
+import com.dainws.games.crm.usecase.exception.PartyException;
 
 @Service
 public class PartyOwnerService {

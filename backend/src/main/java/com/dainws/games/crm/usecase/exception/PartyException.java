@@ -1,4 +1,4 @@
-package com.dainws.games.crm.services.exception;
+package com.dainws.games.crm.usecase.exception;
 
 import com.dainws.games.crm.domain.core.exception.ExceptionCode;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;

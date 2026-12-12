@@ -1,4 +1,4 @@
-package com.dainws.games.crm.services;
+package com.dainws.games.crm.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;

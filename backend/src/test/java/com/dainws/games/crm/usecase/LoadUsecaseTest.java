@@ -26,7 +26,7 @@ import com.dainws.games.crm.domain.resources.Manifest;
 import com.dainws.games.crm.domain.resources.ResourceType;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
-import com.dainws.games.crm.services.exception.AccessDeniedException;
+import com.dainws.games.crm.usecase.exception.AccessDeniedException;
 
 class LoadUsecaseTest {
 

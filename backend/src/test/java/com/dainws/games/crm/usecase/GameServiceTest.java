@@ -1,4 +1,4 @@
-package com.dainws.games.crm.services;
+package com.dainws.games.crm.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -34,7 +34,7 @@ import com.dainws.games.crm.domain.mode.classic.ClassicModeStrategy;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
-import com.dainws.games.crm.services.exception.AccessDeniedException;
+import com.dainws.games.crm.usecase.exception.AccessDeniedException;
 
 class GameServiceTest {
 

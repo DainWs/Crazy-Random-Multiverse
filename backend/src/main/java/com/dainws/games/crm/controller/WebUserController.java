@@ -14,7 +14,7 @@ import com.dainws.games.crm.domain.PartyCode;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.core.GameMode;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
-import com.dainws.games.crm.services.UserService;
+import com.dainws.games.crm.usecase.UserService;
 import com.dainws.games.crm.usecase.dto.CreatePartyRequest;
 
 @RestController

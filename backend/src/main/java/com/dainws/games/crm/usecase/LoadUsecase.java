@@ -12,7 +12,7 @@ import com.dainws.games.crm.domain.repositories.GameRepository;
 import com.dainws.games.crm.domain.resources.CardResource;
 import com.dainws.games.crm.domain.resources.FixedResource;
 import com.dainws.games.crm.domain.resources.Manifest;
-import com.dainws.games.crm.services.exception.AccessDeniedException;
+import com.dainws.games.crm.usecase.exception.AccessDeniedException;
 
 @Component
 public class LoadUsecase {

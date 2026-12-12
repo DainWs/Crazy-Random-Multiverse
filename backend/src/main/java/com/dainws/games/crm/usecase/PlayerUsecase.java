@@ -9,7 +9,7 @@ import com.dainws.games.crm.domain.core.action.ActionResult;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.domain.repositories.GameRepository;
-import com.dainws.games.crm.services.exception.AccessDeniedException;
+import com.dainws.games.crm.usecase.exception.AccessDeniedException;
 
 @Component
 public class PlayerUsecase {

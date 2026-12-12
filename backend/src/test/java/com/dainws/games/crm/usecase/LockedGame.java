@@ -1,4 +1,4 @@
-package com.dainws.games.crm.services;
+package com.dainws.games.crm.usecase;
 
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.RecordingUserClient;

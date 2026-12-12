@@ -1,4 +1,4 @@
-package com.dainws.games.crm.services;
+package com.dainws.games.crm.usecase;
 
 import java.util.Optional;
 
@@ -22,7 +22,7 @@ import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.domain.mode.GameFactory;
 import com.dainws.games.crm.domain.repositories.GameRepository;
 import com.dainws.games.crm.domain.repositories.PartyRepository;
-import com.dainws.games.crm.services.exception.AccessDeniedException;
+import com.dainws.games.crm.usecase.exception.AccessDeniedException;
 
 @Service
 public class GameService {

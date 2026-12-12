@@ -1,4 +1,4 @@
-package com.dainws.games.crm.services;
+package com.dainws.games.crm.usecase;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -22,8 +22,8 @@ import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.repositories.UserRepository;
-import com.dainws.games.crm.services.exception.UserException;
 import com.dainws.games.crm.usecase.dto.CreatePartyRequest;
+import com.dainws.games.crm.usecase.exception.UserException;
 
 @Service
 public class UserService {

@@ -26,8 +26,8 @@ import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
-import com.dainws.games.crm.services.PartyService;
-import com.dainws.games.crm.services.UserService;
+import com.dainws.games.crm.usecase.PartyService;
+import com.dainws.games.crm.usecase.UserService;
 
 class WebUserControllerTest {
 

@@ -18,7 +18,7 @@ import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
-import com.dainws.games.crm.services.ManualTaskScheduler;
+import com.dainws.games.crm.usecase.ManualTaskScheduler;
 import com.dainws.games.crm.usecase.RecordingPlayerActionFacade;
 import com.dainws.games.crm.usecase.ai.AiSettings;
 import com.dainws.games.crm.usecase.ai.AiTurnScheduler;

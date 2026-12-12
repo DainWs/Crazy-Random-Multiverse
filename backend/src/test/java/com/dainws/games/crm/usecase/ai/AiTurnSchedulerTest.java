@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.dainws.games.crm.services.ManualTaskScheduler;
+import com.dainws.games.crm.usecase.ManualTaskScheduler;
 
 class AiTurnSchedulerTest {
 

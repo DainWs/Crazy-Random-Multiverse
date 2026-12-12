@@ -14,7 +14,7 @@ import com.dainws.games.crm.domain.core.exception.ExceptionCode;
 import com.dainws.games.crm.domain.core.exception.GameRuntimeException;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.InvalidCodeException;
-import com.dainws.games.crm.services.exception.UsecaseException;
+import com.dainws.games.crm.usecase.exception.UsecaseException;
 
 @RestControllerAdvice
 public class RestExceptionAdvice {

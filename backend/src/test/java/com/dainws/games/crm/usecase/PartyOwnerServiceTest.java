@@ -1,4 +1,4 @@
-package com.dainws.games.crm.services;
+package com.dainws.games.crm.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,7 +21,7 @@ import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
-import com.dainws.games.crm.services.exception.PartyException;
+import com.dainws.games.crm.usecase.exception.PartyException;
 import com.dainws.games.crm.usecase.dto.UpdatePartyRequest;
 
 class PartyOwnerServiceTest {

@@ -23,7 +23,7 @@ import com.dainws.games.crm.domain.core.card.Warrior;
 import com.dainws.games.crm.domain.mode.GameFactory;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
-import com.dainws.games.crm.services.GameService;
+import com.dainws.games.crm.usecase.GameService;
 import com.dainws.games.crm.usecase.LoadUsecase;
 
 class WebLoadControllerTest {

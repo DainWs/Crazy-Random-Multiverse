@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.dainws.games.crm.domain.PartyCode;
 import com.dainws.games.crm.domain.User;
-import com.dainws.games.crm.services.PartyService;
+import com.dainws.games.crm.usecase.PartyService;
 
 @RestController
 public class WebPartyMemberController implements PartyMemberController {
