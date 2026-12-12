@@ -23,6 +23,7 @@ import com.dainws.games.crm.usecase.ai.prompt.AiSchemaWriter;
 import com.dainws.games.crm.usecase.ai.prompt.ChatMessageDto;
 import com.dainws.games.crm.usecase.ai.prompt.ChatRequestDto;
 import com.dainws.games.crm.usecase.ai.prompt.JsonSchemaDto;
+import com.dainws.games.crm.usecase.ai.prompt.MenuDto;
 import com.dainws.games.crm.usecase.ai.prompt.ObjectSchemaDto;
 import com.dainws.games.crm.usecase.ai.prompt.ResponseFormatDto;
 import com.dainws.games.crm.usecase.ai.prompt.UserMessageDto;
@@ -110,14 +111,15 @@ public class AiMapper {
 	public AiAnswer toAnswer(String responseBody, AiPrompt prompt) {
 		try {
 			ChatResponseDto response = this.objectMapper.readValue(responseBody, ChatResponseDto.class);
-			return this.toAnswer(response, prompt.getPlayerTemplate());
+			return this.toAnswer(response, prompt);
 		} catch (JsonProcessingException exception) {
 			this.logUnreadable(prompt.getPlayerTemplate(), "the response of the model is not the agreed JSON", exception);
 			return AiAnswer.failed(AiFailure.UNREADABLE);
 		}
 	}
 
-	private AiAnswer toAnswer(ChatResponseDto response, ActionContextTemplate playerTemplate) {
+	private AiAnswer toAnswer(ChatResponseDto response, AiPrompt prompt) {
+		ActionContextTemplate playerTemplate = prompt.getPlayerTemplate();
 		ChoiceDto choice = this.findFirstChoice(response);
 		if (choice == null) {
 			this.logUnreadable(playerTemplate, "the response of the model has no answer", null);
@@ -130,7 +132,8 @@ public class AiMapper {
 		}
 
 		String content = this.readContent(choice);
-		return this.answerReader.read(content, playerTemplate);
+		MenuDto menu = prompt.getUserMessage().getMenu();
+		return this.answerReader.read(content, playerTemplate, menu);
 	}
 
 	private ChoiceDto findFirstChoice(ChatResponseDto response) {

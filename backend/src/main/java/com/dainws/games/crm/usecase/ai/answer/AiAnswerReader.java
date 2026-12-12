@@ -1,8 +1,10 @@
 package com.dainws.games.crm.usecase.ai.answer;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
 import com.dainws.games.crm.domain.core.action.ActionType;
@@ -10,14 +12,19 @@ import com.dainws.games.crm.domain.core.board.Coordinate;
 import com.dainws.games.crm.domain.core.card.CardCode;
 import com.dainws.games.crm.domain.core.exception.InvalidCodeException;
 import com.dainws.games.crm.usecase.ai.AiNotation;
+import com.dainws.games.crm.usecase.ai.prompt.AttackMenuDto;
+import com.dainws.games.crm.usecase.ai.prompt.EquipMenuDto;
+import com.dainws.games.crm.usecase.ai.prompt.MenuDto;
+import com.dainws.games.crm.usecase.ai.prompt.PlaceMenuDto;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-/** Reads the answer of the model (AI-10) into an action of the player; anything else cannot be read (AI-15). */
+/** Reads the answer of the model (AI-10) into an action; anything else, or out of its menu, cannot be read (AI-15). */
 public class AiAnswerReader {
 	private final ObjectMapper objectMapper;
 	private final AiNotation notation;
 	private final Map<ActionType, BiConsumer<AnswerActionDto, ActionContextTemplate>> fieldReaders;
+	private final Map<ActionType, BiPredicate<AnswerActionDto, MenuDto>> menuChecks;
 
 	public AiAnswerReader(ObjectMapper objectMapper, AiNotation notation) {
 		this.objectMapper = objectMapper;
@@ -29,15 +36,22 @@ public class AiAnswerReader {
 		this.fieldReaders.put(ActionType.ATTACK_ACTION, this::readAttack);
 		this.fieldReaders.put(ActionType.EQUIP_ACTION, this::readEquip);
 		this.fieldReaders.put(ActionType.PASS_TURN, this::readPass);
+
+		this.menuChecks = new EnumMap<>(ActionType.class);
+		this.menuChecks.put(ActionType.PUT_ACTION, this::isPutInMenu);
+		this.menuChecks.put(ActionType.MOVE_ACTION, this::isMoveInMenu);
+		this.menuChecks.put(ActionType.ATTACK_ACTION, this::isAttackInMenu);
+		this.menuChecks.put(ActionType.EQUIP_ACTION, this::isEquipInMenu);
+		this.menuChecks.put(ActionType.PASS_TURN, this::isPassInMenu);
 	}
 
 	/** The player template has the game and the source player of the action; the answer never changes them. */
-	public AiAnswer read(String content, ActionContextTemplate playerTemplate) {
+	public AiAnswer read(String content, ActionContextTemplate playerTemplate, MenuDto menu) {
 		try {
 			AnswerDto parsedAnswer = this.objectMapper.readValue(content, AnswerDto.class);
 			AnswerDto answerDto = this.require(parsedAnswer, "answer");
 			AnswerActionDto action = this.require(answerDto.getAction(), "action");
-			ActionContextTemplate template = this.readAction(action, playerTemplate);
+			ActionContextTemplate template = this.readAction(action, playerTemplate, menu);
 			String actionText = this.objectMapper.writeValueAsString(action);
 			return AiAnswer.of(answerDto.getReasoning(), actionText, template);
 		} catch (JsonProcessingException | IllegalArgumentException | InvalidCodeException exception) {
@@ -45,7 +59,7 @@ public class AiAnswerReader {
 		}
 	}
 
-	private ActionContextTemplate readAction(AnswerActionDto action, ActionContextTemplate playerTemplate) {
+	private ActionContextTemplate readAction(AnswerActionDto action, ActionContextTemplate playerTemplate, MenuDto menu) {
 		ActionType type = ActionType.valueOf(this.require(action.getKind(), "kind"));
 		BiConsumer<AnswerActionDto, ActionContextTemplate> fieldReader = this.fieldReaders.get(type);
 		if (fieldReader == null) {
@@ -57,6 +71,10 @@ public class AiAnswerReader {
 		template.setGameCode(playerTemplate.getGameCode());
 		template.setSourcePlayerCode(playerTemplate.getSourcePlayerCode());
 		fieldReader.accept(action, template);
+		if (!this.menuChecks.get(type).test(action, menu)) {
+			throw new IllegalArgumentException("The %s of the answer is not in the menu".formatted(type));
+		}
+
 		return template;
 	}
 
@@ -87,6 +105,31 @@ public class AiAnswerReader {
 
 	/** Passing the turn has no field besides its kind (AI-10). */
 	private void readPass(AnswerActionDto action, ActionContextTemplate template) {
+	}
+
+	private boolean isPutInMenu(AnswerActionDto action, MenuDto menu) {
+		PlaceMenuDto place = menu.getPlace();
+		return place != null && place.getCards().contains(action.getCard()) && place.getSlots().contains(action.getSlot());
+	}
+
+	private boolean isMoveInMenu(AnswerActionDto action, MenuDto menu) {
+		Map<String, List<String>> moves = menu.getMove();
+		return moves != null && moves.containsKey(action.getCard()) && moves.get(action.getCard()).contains(action.getSlot());
+	}
+
+	private boolean isAttackInMenu(AnswerActionDto action, MenuDto menu) {
+		AttackMenuDto attack = menu.getAttack();
+		return attack != null && attack.getAttackers().contains(action.getAttacker())
+				&& attack.getTargets().contains(action.getTarget());
+	}
+
+	private boolean isEquipInMenu(AnswerActionDto action, MenuDto menu) {
+		EquipMenuDto equip = menu.getEquip();
+		return equip != null && equip.getEquipment().contains(action.getEquipment()) && equip.getCards().contains(action.getCard());
+	}
+
+	private boolean isPassInMenu(AnswerActionDto action, MenuDto menu) {
+		return Boolean.TRUE.equals(menu.getPass());
 	}
 
 	private CardCode decodeCard(String text, String field) {
