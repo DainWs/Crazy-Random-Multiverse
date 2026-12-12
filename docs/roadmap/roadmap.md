@@ -15,6 +15,7 @@ The AI is rethought around an LLM, starting from nothing. The current implementa
 Started at: `00e7d7d1`
 
 Review 1: changes requested at `1b09f57a`
+Review 2: changes requested at `86d7d183`
 
 Outside its bullets, the product owner approved `spring-boot-starter-webflux` for the client of the model (`AiClient`, the bullet of the chat API), and asked for the agent that plays and records a game against the AI (`.claude/agents/game-player.md`), which played the games of 2026-12-12.
 

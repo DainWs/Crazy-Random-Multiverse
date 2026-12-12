@@ -1,8 +1,10 @@
 package com.dainws.games.crm.usecase.ai.answer;
 
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 
@@ -20,6 +22,7 @@ import com.dainws.games.crm.usecase.ai.prompt.EquipMenuDto;
 import com.dainws.games.crm.usecase.ai.prompt.MenuDto;
 import com.dainws.games.crm.usecase.ai.prompt.PlaceMenuDto;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /** Reads the answer of the model (AI-10) into an action; anything else, or out of its menu, cannot be read (AI-15). */
@@ -27,12 +30,21 @@ public class AiAnswerReader {
 	private final Logger logger;
 	private final ObjectMapper objectMapper;
 	private final AiNotation notation;
+	private final Map<ActionType, Set<String>> branchFields;
 	private final Map<ActionType, BiConsumer<AnswerActionDto, ActionContextTemplate>> fieldReaders;
 	private final Map<ActionType, BiPredicate<AnswerActionDto, MenuDto>> menuChecks;
 
 	public AiAnswerReader(ObjectMapper objectMapper, AiNotation notation) {
 		this.objectMapper = objectMapper;
 		this.notation = notation;
+
+		// Each branch of the schema has these fields and no other (AI-10)
+		this.branchFields = new EnumMap<>(ActionType.class);
+		this.branchFields.put(ActionType.PUT_ACTION, Set.of("kind", "card", "slot"));
+		this.branchFields.put(ActionType.MOVE_ACTION, Set.of("kind", "card", "slot"));
+		this.branchFields.put(ActionType.ATTACK_ACTION, Set.of("kind", "attacker", "target"));
+		this.branchFields.put(ActionType.EQUIP_ACTION, Set.of("kind", "equipment", "card"));
+		this.branchFields.put(ActionType.PASS_TURN, Set.of("kind"));
 
 		this.fieldReaders = new EnumMap<>(ActionType.class);
 		this.fieldReaders.put(ActionType.PUT_ACTION, this::readPut);
@@ -56,10 +68,11 @@ public class AiAnswerReader {
 		try {
 			AnswerDto parsedAnswer = this.objectMapper.readValue(content, AnswerDto.class);
 			AnswerDto answerDto = this.require(parsedAnswer, "answer");
+			String reasoning = this.require(answerDto.getReasoning(), "reasoning");
 			AnswerActionDto action = this.require(answerDto.getAction(), "action");
 			ActionContextTemplate template = this.readAction(action, playerTemplate, menu);
 			String actionText = this.objectMapper.writeValueAsString(action);
-			return AiAnswer.of(answerDto.getReasoning(), actionText, template);
+			return AiAnswer.of(reasoning, actionText, template);
 		} catch (JsonProcessingException | IllegalArgumentException | InvalidCodeException exception) {
 			// At trace: the cause can quote the cards of the hand (docs/constitution.md, section 8)
 			this.logger.trace("The answer of the AI {} of game {} cannot be read", playerTemplate.getSourcePlayerCode(),
@@ -75,6 +88,10 @@ public class AiAnswerReader {
 			throw new IllegalArgumentException("The model cannot answer %s".formatted(type));
 		}
 
+		if (!this.readFieldNames(action).equals(this.branchFields.get(type))) {
+			throw new IllegalArgumentException("The %s of the answer has fields of another kind".formatted(type));
+		}
+
 		ActionContextTemplate template = new ActionContextTemplate();
 		template.setType(type);
 		template.setGameCode(playerTemplate.getGameCode());
@@ -85,6 +102,14 @@ public class AiAnswerReader {
 		}
 
 		return template;
+	}
+
+	private Set<String> readFieldNames(AnswerActionDto action) {
+		// A field the model did not write is null, and AnswerActionDto leaves the null fields out
+		JsonNode actionNode = this.objectMapper.valueToTree(action);
+		Set<String> fieldNames = new HashSet<>();
+		actionNode.fieldNames().forEachRemaining(fieldNames::add);
+		return fieldNames;
 	}
 
 	private void readPut(AnswerActionDto action, ActionContextTemplate template) {

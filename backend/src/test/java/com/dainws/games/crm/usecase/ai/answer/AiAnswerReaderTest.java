@@ -156,7 +156,10 @@ class AiAnswerReaderTest {
 			"{\"reasoning\":\"why\",\"action\":{\"kind\":\"PUT_ACTION\",\"card\":\"WARRIOR:five\",\"slot\":\"2-1\"}}",
 			"{\"reasoning\":\"why\",\"action\":{\"kind\":\"PUT_ACTION\",\"card\":\"WIZARD:5\",\"slot\":\"2-1\"}}",
 			"{\"reasoning\":\"why\",\"action\":{\"kind\":\"PUT_ACTION\",\"card\":\"WARRIOR:5\",\"slot\":\"second\"}}",
-			"{\"reasoning\":\"why\",\"action\":{\"kind\":\"ATTACK_ACTION\",\"attacker\":\"1-0\",\"target\":\"0-0\"}}"
+			"{\"reasoning\":\"why\",\"action\":{\"kind\":\"ATTACK_ACTION\",\"attacker\":\"1-0\",\"target\":\"0-0\"}}",
+			"{\"action\":{\"kind\":\"PASS_TURN\"}}",
+			"{\"reasoning\":\"why\",\"action\":{\"kind\":\"PASS_TURN\",\"card\":\"1-0\"}}",
+			"{\"reasoning\":\"why\",\"action\":{\"kind\":\"PUT_ACTION\",\"card\":\"WARRIOR:5\",\"slot\":\"2-1\",\"attacker\":\"1-0\"}}"
 	})
 	void testGivenContentThatIsNotTheAgreedJson_whenRead_thenItCannotBeRead(String content) {
 		AiAnswer answer = this.reader.read(content, this.playerTemplate, this.menu);
