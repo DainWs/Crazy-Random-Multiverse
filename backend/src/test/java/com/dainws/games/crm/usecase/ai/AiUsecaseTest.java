@@ -216,17 +216,6 @@ class AiUsecaseTest {
 
 	// AI-15
 	@Test
-	void testGivenModelThatThrows_whenTheDelayEnds_thenTheAiPassesItsTurn() {
-		this.aiClient.setFailure(new IllegalStateException("model down"));
-		this.aiUsecase.scheduleTurn(this.game);
-
-		this.runScheduledTasks(2);
-
-		assertEquals(List.of(ActionType.PASS_TURN), this.actionFacade.getPerformedActions());
-	}
-
-	// AI-15
-	@Test
 	void testGivenRejectedAction_whenTheDelayEnds_thenTheAiPassesItsTurn() {
 		this.actionFacade.setResult(ActionResult.playerActionFailed(Code.SELECTED_TARGET_IS_PROTECTED));
 		this.aiClient.addAnswer(this.answerWith(ActionType.ATTACK_ACTION));

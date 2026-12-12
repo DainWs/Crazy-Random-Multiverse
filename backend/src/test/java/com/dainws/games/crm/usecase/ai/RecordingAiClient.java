@@ -17,7 +17,6 @@ public class RecordingAiClient extends AiClient {
 	private final List<Boolean> lockedWhileAsking;
 	private Game game;
 	private Duration modelTime;
-	private RuntimeException failure;
 
 	public RecordingAiClient(AdjustableClock clock) {
 		super(new AiSettings());
@@ -31,10 +30,6 @@ public class RecordingAiClient extends AiClient {
 	public AiAnswer ask(AiPrompt prompt) {
 		this.lockedWhileAsking.add(Thread.holdsLock(this.game));
 		this.clock.advance(this.modelTime);
-		if (this.failure != null) {
-			throw this.failure;
-		}
-
 		return this.answers.poll();
 	}
 
@@ -48,10 +43,6 @@ public class RecordingAiClient extends AiClient {
 
 	public void setModelTime(Duration modelTime) {
 		this.modelTime = modelTime;
-	}
-
-	public void setFailure(RuntimeException failure) {
-		this.failure = failure;
 	}
 
 	public List<Boolean> getLockedWhileAsking() {

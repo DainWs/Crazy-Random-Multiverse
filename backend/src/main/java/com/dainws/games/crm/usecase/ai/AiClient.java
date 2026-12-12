@@ -21,7 +21,7 @@ public class AiClient {
 	private final Logger logger;
 	private final AiSettings settings;
 	private final WebClient webClient;
-	private final AiMapper aiMapper;
+	private AiMapper aiMapper;
 
 	public AiClient(AiSettings settings) {
 		this.settings = settings;
@@ -32,12 +32,13 @@ public class AiClient {
 	}
 
 	public AiAnswer ask(AiPrompt prompt) {
+		String chatPath = "/chat/completions";
 		ActionContextTemplate playerTemplate = prompt.getPlayerTemplate();
-		ChatRequestDto request = this.aiMapper.toRequest(prompt, this.settings);
 
 		try {
+			ChatRequestDto request = this.aiMapper.toRequest(prompt, this.settings);
 			String answer = this.webClient.post() //
-					.uri(this.settings.getUrl() + "/chat/completions") //
+					.uri(this.settings.getUrl() + chatPath) //
 					.bodyValue(request) //
 					.retrieve() //
 					.bodyToMono(String.class) //
@@ -56,6 +57,11 @@ public class AiClient {
 			Duration timeout = this.settings.getResponseTimeout();
 			return this.fail(playerTemplate, AiFailure.TIMED_OUT, "the model did not answer in " + timeout);
 		}
+		// Last net: the turn of the AI runs on a task with no caller to catch it, and it must pass (AI-15)
+		catch (RuntimeException exception) {
+			this.logger.error("The model of game {} failed unexpectedly", playerTemplate.getGameCode(), exception);
+			return AiAnswer.failed(AiFailure.FAILED);
+		}
 	}
 
 	private AiAnswer fail(ActionContextTemplate playerTemplate, AiFailure failure, String reason) {
@@ -64,5 +70,9 @@ public class AiClient {
 
 		this.logger.warn("The AI {} of game {} got no action: {}", playerCode, gameCode, reason);
 		return AiAnswer.failed(failure);
+	}
+
+	public void setAiMapper(AiMapper aiMapper) {
+		this.aiMapper = aiMapper;
 	}
 }

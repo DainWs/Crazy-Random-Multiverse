@@ -5,12 +5,14 @@ import java.util.List;
 
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.player.Player;
+import com.dainws.games.crm.usecase.ai.answer.AiAnswer;
 import com.dainws.games.crm.usecase.ai.prompt.AiPrompt;
 
-/** Writes the real prompt and notes whether it held the lock of the game while writing it. */
+/** Writes the real prompt noting whether it held the lock of the game, and fails reading the answer when told to. */
 public class RecordingAiMapper extends AiMapper {
 	private final List<Boolean> lockedWhileWriting;
 	private Game game;
+	private RuntimeException answerFailure;
 
 	public RecordingAiMapper() {
 		this.lockedWhileWriting = new ArrayList<>();
@@ -22,8 +24,21 @@ public class RecordingAiMapper extends AiMapper {
 		return super.toPrompt(game, player, menu);
 	}
 
+	@Override
+	public AiAnswer toAnswer(String responseBody, AiPrompt prompt) {
+		if (this.answerFailure != null) {
+			throw this.answerFailure;
+		}
+
+		return super.toAnswer(responseBody, prompt);
+	}
+
 	public void setGame(Game game) {
 		this.game = game;
+	}
+
+	public void setAnswerFailure(RuntimeException answerFailure) {
+		this.answerFailure = answerFailure;
 	}
 
 	public List<Boolean> getLockedWhileWriting() {

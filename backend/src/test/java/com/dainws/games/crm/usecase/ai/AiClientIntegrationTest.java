@@ -10,12 +10,12 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
+
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.action.ActionType;
 import com.dainws.games.crm.domain.core.player.Player;
@@ -127,12 +127,24 @@ class AiClientIntegrationTest {
 	// AI-15
 	@Test
 	void testGivenModelThatDoesNotAnswerInTime_whenAsk_thenItTimedOut() {
-		this.settings.setResponseTimeout(Duration.ofMillis(200));
+		this.settings.setResponseTimeout(Duration.ZERO);
 		this.isModelSlow = true;
 
 		AiAnswer answer = this.client.ask(this.prompt);
 
 		assertEquals(AiFailure.TIMED_OUT, answer.getFailure());
+	}
+
+	// AI-15
+	@Test
+	void testGivenAnswerThatFailsUnexpectedly_whenAsk_thenTheModelFailed() {
+		RecordingAiMapper aiMapper = new RecordingAiMapper();
+		aiMapper.setAnswerFailure(new IllegalArgumentException("unexpected"));
+		this.client.setAiMapper(aiMapper);
+
+		AiAnswer answer = this.client.ask(this.prompt);
+
+		assertEquals(AiFailure.FAILED, answer.getFailure());
 	}
 
 	private void handle(HttpExchange exchange) throws IOException {
@@ -151,7 +163,7 @@ class AiClientIntegrationTest {
 	private void waitIfTheModelIsSlow() {
 		if (this.isModelSlow) {
 			try {
-				this.releaseServer.await(5, TimeUnit.SECONDS);
+				this.releaseServer.await();
 			} catch (InterruptedException exception) {
 				Thread.currentThread().interrupt();
 			}

@@ -18,7 +18,6 @@ import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.domain.repositories.GameRepository;
 import com.dainws.games.crm.usecase.PlayerActionFacade;
 import com.dainws.games.crm.usecase.ai.answer.AiAnswer;
-import com.dainws.games.crm.usecase.ai.answer.AiFailure;
 import com.dainws.games.crm.usecase.ai.prompt.AiPrompt;
 
 /** Plays the turn of the AIs: one action at a time, asked to the model without holding the lock of the game (AI-14). */
@@ -75,22 +74,12 @@ public class AiUsecase {
 	}
 
 	private void askModel(AiRequest request, AiPrompt prompt) {
-		AiAnswer answer = this.ask(request.getGame(), prompt);
+		AiAnswer answer = this.aiClient.ask(prompt);
 		this.logAnswer(prompt, answer);
 		Instant earliest = request.getStartedAt()
 				.plus(this.settings.getActionDelay());
 	
 		this.turnScheduler.runNotBefore(() -> this.apply(request, answer), earliest);
-	}
-
-	private AiAnswer ask(Game game, AiPrompt prompt) {
-		try {
-			return this.aiClient.ask(prompt);
-		} 
-		catch (RuntimeException exception) {
-			this.logger.error("The model of game {} failed unexpectedly", game.getCode(), exception);
-			return AiAnswer.failed(AiFailure.FAILED);
-		}
 	}
 
 	private void logAnswer(AiPrompt prompt, AiAnswer answer) {
