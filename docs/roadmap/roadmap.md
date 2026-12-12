@@ -81,6 +81,14 @@ Added by the product owner on 2026-12-07: the MVP ends when the AI plays and the
 - [ ] Write in `.claude/skills/frontend-conventions/SKILL.md` how to add a skin (`FX-19`), with one skin of the repository as the example
 - [ ] Port the skins of `docs/skins/`, one skin per commit, with a reference image of each. Which ones are ported first is decided with the product owner
 
+## MVP pre-delivery
+
+Asked by the product owner on 2026-12-12 from what a tester asked after playing. Each item is an option of the tab "Gráficos" of the settings screen (`UI-33`): "No" or "Sí", "No" the first time, which is the look the tester asked for, with the storage of `UI-27` and applied at once like the other options of the tab. The product owner chose to go straight to the code: the rules named in each item are updated in the same commit as the code that changes them.
+
+- [ ] "Mostrar la vida máxima en las cartas": with "No", a card of the board shows only its current health ("85" instead of "85/100"); with "Sí", its current and maximum health, as today. Update `UI-33`
+- [ ] "Girar las cartas rivales con su zona": with "No", the cards of the zones of the other players are drawn upright for the local player, so they are read facing them and not upside down or sideways, while their zones and slots keep turning towards their sides; with "Sí", the cards turn with their slots, as `VIEW-1` says today. Update `VIEW-1` and `UI-33`
+- [ ] "Mostrar el icono en las casillas vacías": with "No", an empty slot of the board has no icon (today, the axe); with "Sí", it shows it, as today. Update `UI-33` and the rule of the look of a slot, if one is written by then
+
 ## Pending tasks
 
 Not tied to a phase.
