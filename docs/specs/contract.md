@@ -261,7 +261,7 @@ A request to an endpoint of the owner from any other user is rejected with `exce
 | `exception.party.user_not_in_party` | The user who leaves, or the one kicked, is not a member (`PARTY-6`) |
 | `exception.party.max_users_out_of_range` | The capacity is outside 2 to 10 or below the current members (`PARTY-2`) |
 | `exception.party.not_enough_players` | `PARTY-9` |
-| `exception.party.deck_without_leader` | `DECK-4` |
+| `exception.party.deck_without_leader` | **[Post-MVP]** The deck chosen or uploaded has no leader (`DECK-4`) |
 | `exception.user.invalid_username` | `USER-4` |
 | `exception.user.in_party` | `USER-3`: the user is in a party, with or without a game |
 | `exception.player-action.allowed_only_on_turn` | It is not the player's turn |

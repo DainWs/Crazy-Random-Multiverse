@@ -238,7 +238,7 @@ Controllers are tested with `MockMvc` in standalone mode: `MockMvcBuilders.stand
 - They use local doubles, never real services (`docs/constitution.md`, section 11).
 - Named `*IntegrationTest`; they do not run with `mvn test`. They are launched with `mvn verify -P integration-tests`, the command of the backend job of `.github/workflows/maven.yml`. That the job runs `DisconnectedPlayerIntegrationTest` on GitHub is not checked yet (`docs/roadmap/roadmap-test.md`, Pending checks).
 - An integration test builds its data with the domain and the services themselves, and replaces the clients, the scheduler and the publisher with fakes (`RecordingUserClient`, `ManualTaskScheduler`, `SynchronousEventPublisher`) and the clock with a fixed `Clock`, as `DisconnectedPlayerIntegrationTest` does.
-- The Spring test infrastructure (`application-test.properties`, `PersistenceTestConfiguration`, `PartyPopulator`, `UserPopulator`, `GameEventWatcher`, `GameEventDebuger`) is not used by any test: those classes are only referenced among themselves (`docs/roadmap/roadmap.md`, Pending tasks). New tests do not use it. So the test populators that `CLAUDE.md` allows as doubles are the deck ones (`MemoryDeckPopulator`, section 4).
+- The Spring test infrastructure (`application-test.properties`, `PersistenceTestConfiguration`, `PartyPopulator`, `UserPopulator`, `GameEventWatcher`, `GameEventDebuger`) is not used by any test: those classes are only referenced among themselves (`docs/roadmap/roadmap-archive.md`, Pending tasks done). New tests do not use it. So the test populators that `CLAUDE.md` allows as doubles are the deck ones (`MemoryDeckPopulator`, section 4).
 - Test methods may declare `throws Exception` when the scenario requires it.
 
 ---
@@ -255,6 +255,6 @@ Controllers are tested with `MockMvc` in standalone mode: `MockMvcBuilders.stand
 
 They are listed so they are not copied. The golden rule (`docs/constitution.md`, section 1) says when they are fixed.
 
-- `GameBehaviorIntegrationTest` is abstract and has no subclass, so it does not run (`docs/roadmap/roadmap.md`, Pending tasks).
+- `GameBehaviorIntegrationTest` is abstract and has no subclass, so it does not run (`docs/roadmap/roadmap-archive.md`, Pending tasks done).
 - `GameBehaviorIntegrationTest` may depend on chance: that pattern is not copied into unit tests.
 - The action tests declare `throws GameException`, although `perform` returns an `ActionResult` and throws nothing.

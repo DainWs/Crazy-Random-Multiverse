@@ -174,7 +174,7 @@ Nested classes are not used: a class, record, enum or interface that another cla
 ### Injection
 
 - Main dependencies arrive through the constructor, up to 3 parameters (section 9). Those that do not fit or are optional are injected with a public setter annotated with `@Autowired` (`WebPlayerController.setUserSession`).
-- Collaborators that tests may replace are exposed with a public setter (`GameService.setGameFactory`).
+- Collaborators that tests may replace are exposed with a public setter (`ClassicModeStrategy.setRandom`).
 - `@Autowired` is not tolerated unless it is on a setter or in a `@Configuration`.
 - `@Value` goes on a field. It may go on a setter only when that is justified, and never on a parameter: it adds too much noise to the signature. In a `@Configuration` the field has no access modifier (package-private) so that tests can set it; elsewhere it is private. The expression is always written inline, `@Value("${crm.some.property}")`, never held in a constant. Classes that read a property keep a plain setter for tests.
 
