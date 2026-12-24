@@ -107,7 +107,7 @@ Exceptions already established in the repository, which are respected:
 
 - The repository ports in `domain/repositories` (the in-memory implementation lives in `persistence/memory`).
 - The `*Controller` interfaces carrying the HTTP annotations (`.claude/skills/backend-conventions/SKILL.md`, section 1).
-- The domain extension points that already exist: `Action`, `GameFlow`, `GameModeStrategy`, `DealStrategy`, `GameModeFactory`, `GameModeEventDispatcher`, `BattlefieldViewStrategy`, etc.
+- The domain extension points that already exist: `Action`, `GameFlow`, `GameModeStrategy`, `DealStrategy`, `GameModeEventDispatcher`, `BattlefieldViewStrategy`, etc.
 
 ### Composition over inheritance
 

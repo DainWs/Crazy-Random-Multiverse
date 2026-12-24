@@ -1,7 +1,7 @@
 @startuml
 title "Class diagram - Actions"
 
-interface ActionContext {
+class ActionContext {
  +getGame(): Game
  +getBoard(): Board
  +getSourcePlayer(): Player
@@ -26,20 +26,12 @@ class ActionResult {
  +{static} playerActionFailed(PlayerActionExceptionCode.Code): ActionResult
 }
 
-interface ActionContextFactory {
- +createContextFromTemplate(ActionContextTemplate): ActionContext
-}
-
 abstract class PlayerTurnAction {
  +<b>perform(ActionContext): final ActionResult</b>
  #{abstract} performPlayerAction(ActionContext): ActionResult
 }
 
 abstract class UseCardAction
-
-ActionContextFactory ..> ActionContextTemplate
-ActionContextFactory ..> ActionContext
-ActionContext <|.. MutableActionContext
 
 Action --> ActionContext
 Action --> ActionResult

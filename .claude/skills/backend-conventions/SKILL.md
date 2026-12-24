@@ -100,7 +100,7 @@ The format of the commits is in `CLAUDE.md`. Refactoring is not mixed with funct
 Input adapters             controller.*Controller · controller.Web*Controller · controller.events.*
         │                  parse the request or the event, decide nothing
         ▼
-Use cases and services     usecase.*Usecase · usecase.<module>.* · services.*Service
+Use cases and services     usecase.*Usecase · usecase.*Service · usecase.<module>.*
   with their output        orchestrate; call the domain, their output clients and the repository ports
   clients                  usecase.ai.AiClient (the model of the AI)
         │
@@ -121,15 +121,14 @@ Nothing uses the input adapters, and the application layer never imports `contro
 | `configuration` | Spring `@Configuration`: security, session, sockets, game modes, repositories. `configuration/persistence` contains the card populators. No business logic. |
 | `controller` | HTTP input. Each controller is an `XController` interface carrying the Spring annotations and one or more implementations. |
 | `controller/events` | Socket.IO connections, publishing and dispatching of game events. |
-| `usecase` | Use cases (`PlayerUsecase`). `usecase/dto` contains the action input DTOs (`ActionDto`, with its check `RequiredActionFieldsValidator`); their `ActionMapper` is in `controller/dto`. A use case with an output client of its own is a submodule: `usecase/ai` holds `AiUsecase`, `AiClient` (the HTTP call to the model, a plain class that `AiUsecase` creates with `new` from `AiSettings`), `AiMapper` (the game into the prompt, the prompt into the request and the response into the answer; a plain class that `AiUsecase` and `AiClient` create with `new`), `AiTurnScheduler` (when and on which thread each step of the turn runs), `AiSettings` (the `@ConfigurationProperties` of `crm.ai`) and `AiMenu`; its subpackage `prompt` has what is sent (`AiPrompt`, its writers and DTOs) and `answer` what comes back (`AiAnswer`, its reader and DTOs). |
-| `services` | Application services that coordinate the domain and repositories. |
+| `usecase` | Use cases (`PlayerUsecase`) and the application services that coordinate the domain and the repositories, with the suffix `Service` (`GameService`). `usecase/exception` contains the application exceptions (`UsecaseException`). `usecase/dto` contains the action input DTOs (`ActionDto`, with its check `RequiredActionFieldsValidator`); their `ActionMapper` is in `controller/dto`. A use case with an output client of its own is a submodule: `usecase/ai` holds `AiUsecase`, `AiClient` (the HTTP call to the model, a plain class that `AiUsecase` creates with `new` from `AiSettings`), `AiMapper` (the game into the prompt, the prompt into the request and the response into the answer; a plain class that `AiUsecase` and `AiClient` create with `new`), `AiTurnScheduler` (when and on which thread each step of the turn runs), `AiSettings` (the `@ConfigurationProperties` of `crm.ai`) and `AiMenu`; its subpackage `prompt` has what is sent (`AiPrompt`, its writers and DTOs) and `answer` what comes back (`AiAnswer`, its reader and DTOs). |
 | `domain` | Model and rules: `core` (game, board, cards, actions, turns, events, exceptions), `mode` (game modes), `repositories` (ports). Imports nothing from outside `domain`. |
 | `persistence` | Implementations of the `domain/repositories` ports: `persistence/memory`. |
 
 ### Where each new thing goes
 
-- **New player action**: class in `domain/core/action` following `Action` / `ActionContextTemplate`; registered in `ActionType`, in the table of required fields of `RequiredActionFieldsValidator` (the check of `ActionDto`), in the table of mappers of `WebPlayerController` (with its `ActionMapper` method, which sets the type of the template) and in `PlayerActionFacade` (`usecase`); a new DTO field if the contract changes.
-- **New game mode**: subpackage in `domain/mode/<mode>` with its `GameModeFactory`, `GameFlow`, `GameModeStrategy` and `GameModeEventDispatcher`, registered in `GameModeConfiguration`. Follow `classic`.
+- **New player action**: class in `domain/core/action` following `Action` / `ActionContextTemplate`; registered in `ActionType`, in the table of required fields of `RequiredActionFieldsValidator` (the check of `ActionDto`), in the table of mappers of `WebPlayerController` (with its `ActionMapper` method, which sets the type of the template) and in `PlayerActionFacade` (`usecase`), whose `perform(Game, ActionContextTemplate)` runs the action on the game that the caller loaded and locked; a new DTO field if the contract changes.
+- **New game mode**: subpackage in `domain/mode/<mode>` with its `GameFlow`, `GameModeStrategy` and `GameModeEventDispatcher`. `GameModeConfiguration` declares the dispatcher and registers in `GameFactory` the function that creates the strategy from the party (`register(GameMode, Function<Party, GameModeStrategy>)`). Follow `classic`.
 - **New card or effect type**: in `domain/core/card` / `domain/core/effect`.
 - **New endpoint**: interface + `Web` implementation in `controller`, with a use case or service behind it.
 - **New query or rule about a domain object**: a method of that object or of its hierarchy, even when it means changing the domain class and its test doubles. A service or use case does not decide by inspecting a domain object from outside: no `instanceof`, no casts, no chains of getters. A private method of a service that takes a domain object and only reads it is the signal that it belongs to the domain. Moving it there is not a "future-proofing" layer: KISS does not argue against it. Decided by the product owner on 2026-12-07.
@@ -260,17 +259,17 @@ The rule is in `docs/constitution.md`, section 4.
 
 ```java
 // BAD — inheritance as a reuse mechanism
-abstract class BaseGameModeFactory {
+abstract class BaseModeStrategy {
 	void registerPublishers() {}
 }
 
 // GOOD — composed collaborator
-class ClassicGameModeFactory implements GameModeFactory {
-	private final Deck deck;
+class ClassicModeStrategy implements GameModeStrategy {
+	private final Party party;
 	private EventPublisher eventPublisher;
 
-	ClassicGameModeFactory(Deck deck) {
-		this.deck = deck;
+	ClassicModeStrategy(Party party) {
+		this.party = party;
 	}
 
 	public void setEventPublisher(EventPublisher eventPublisher) {

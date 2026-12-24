@@ -129,7 +129,7 @@ The three steps are separated by a blank line and go in that order. Each step is
 @Test
 void testGivenContext_whenPerform_thenPutCardInCoordinate() {
 	PlayerTurnAction turnAction = this.createPlayerTurnAction();
-	CustomActionContext actionContext = this.createActionContext();
+	ActionContext actionContext = this.createActionContext();
 
 	turnAction.perform(actionContext);
 
