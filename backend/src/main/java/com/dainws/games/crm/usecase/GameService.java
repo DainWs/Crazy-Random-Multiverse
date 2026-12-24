@@ -121,8 +121,4 @@ public class GameService {
 	public void setPartyRepository(PartyRepository partyRepository) {
 		this.partyRepository = partyRepository;
 	}
-
-	public void setGameFactory(GameFactory gameFactory) {
-		this.gameFactory = gameFactory;
-	}
 }

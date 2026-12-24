@@ -1,7 +1,6 @@
 package com.dainws.games.crm.domain.mode.classic;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +21,6 @@ import com.dainws.games.crm.domain.core.card.CardType;
 import com.dainws.games.crm.domain.core.card.Leader;
 import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
-import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.core.player.PlayerStorage;
 import com.dainws.games.crm.domain.mode.GameModes;
@@ -88,15 +86,6 @@ class ClassicModeStrategyTest {
 
 		assertThat(board.getZoneOf(players.first()).getCombatant(ZoneWithLeader.LEADER_COORDINATE).isType(CardType.LEADER)) //
 				.isTrue();
-	}
-
-	// DECK-4: the deck is checked when the server loads it, not when a game starts
-	@Test
-	void testGivenDeckWithoutLeader_whenCreateBoard_thenTheDealOfTheLeadersFails() throws NotAllowedException {
-		ClassicModeStrategy strategy = new ClassicModeStrategy(this.createParty(new MemoryCardRepository()));
-		PlayerStorage players = strategy.createPlayerStorage();
-
-		assertThrows(NotFoundException.class, () -> strategy.createBoard(players));
 	}
 
 	@Test
