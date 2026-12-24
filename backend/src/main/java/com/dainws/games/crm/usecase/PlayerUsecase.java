@@ -39,6 +39,11 @@ public class PlayerUsecase {
 
 		// One writer at a time per game (docs/constitution.md, section 9)
 		synchronized (game) {
+			// The game may have been removed while the action waited for the lock (AI-17)
+			if (!this.gameRepository.exists(game.getCode())) {
+				throw NotFoundException.gameNotFound();
+			}
+
 			return this.actionFacade.perform(game, contextTemplate);
 		}
 	}

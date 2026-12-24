@@ -24,6 +24,7 @@ import com.dainws.games.crm.domain.core.action.ActionType;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
+import com.dainws.games.crm.persistence.memory.RemovedOnFindGameRepository;
 import com.dainws.games.crm.usecase.exception.AccessDeniedException;
 
 class PlayerUsecaseTest {
@@ -32,7 +33,7 @@ class PlayerUsecaseTest {
 	private static final String OTHER_USER_CODE = "user-2";
 	private static final String UNKNOWN_PLAYER_CODE = "unknown";
 
-	private final MemoryGameRepository gameRepository = new MemoryGameRepository();
+	private MemoryGameRepository gameRepository = new MemoryGameRepository();
 
 	@Test
 	void testGivenEquipAction_whenPerformAction_thenEquipIsPerformed() {
@@ -105,14 +106,25 @@ class PlayerUsecaseTest {
 	@Test
 	void testGivenAction_whenPerformAction_thenItRunsWithTheGameLocked() {
 		GameCode gameCode = this.registerGame();
-		Game game = this.gameRepository.find(gameCode);
-		LockObservingFacade facade = new LockObservingFacade(game);
+		LockObservingFacade facade = new LockObservingFacade();
 		PlayerUsecase playerUsecase = new PlayerUsecase(facade, this.gameRepository);
 		ActionContextTemplate contextTemplate = this.createTemplate(ActionType.PASS_TURN, gameCode, USER_CODE);
 
 		playerUsecase.performAction(this.createUser(USER_CODE), contextTemplate);
 
 		assertEquals(List.of(true), facade.getLockedWhilePerforming());
+	}
+
+	// AI-17
+	@Test
+	void testGivenGameRemovedBeforeItsLock_whenPerformAction_thenThrowsNotFound() {
+		this.gameRepository = new RemovedOnFindGameRepository();
+		GameCode gameCode = this.registerGame();
+		PlayerUsecase playerUsecase = new PlayerUsecase(new RecordingPlayerActionFacade(), this.gameRepository);
+		ActionContextTemplate contextTemplate = this.createTemplate(ActionType.PASS_TURN, gameCode, USER_CODE);
+		User user = this.createUser(USER_CODE);
+
+		assertThrows(NotFoundException.class, () -> playerUsecase.performAction(user, contextTemplate));
 	}
 
 	@Test

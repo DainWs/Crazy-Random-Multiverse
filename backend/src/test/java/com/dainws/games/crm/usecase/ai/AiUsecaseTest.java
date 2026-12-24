@@ -302,7 +302,7 @@ class AiUsecaseTest {
 	// One writer at a time per game (docs/constitution.md, section 9)
 	@Test
 	void testGivenAnswerWithAnAction_whenTheDelayEnds_thenTheActionIsPerformedHoldingTheLockOfTheGame() {
-		LockObservingFacade lockObservingFacade = new LockObservingFacade(this.game);
+		LockObservingFacade lockObservingFacade = new LockObservingFacade();
 		AiUsecase usecase = this.createUsecase(lockObservingFacade);
 		this.aiClient.addAnswer(this.answerWith(ActionType.PASS_TURN));
 		usecase.scheduleTurn(this.game);

@@ -24,6 +24,7 @@ Planned with the product owner on 2026-12-07, starting from the removal of `Mapp
 Planned with the product owner on 2026-12-07, weighing each change with the long-term maintainability of `docs/constitution.md`, section 2. It starts after Phase 14.2 is closed, because its refactor commit moves `PlayerActionFacade` to `usecase` with one door, `perform(ActionContextTemplate)`, with the `ActionType` inside the template, and the action bullet of this phase builds on it. The bullet of the creation of games goes before the bullet of Phase 15 that makes the events only an output. The changes to `docs/constitution.md` are asked first (`CLAUDE.md`).
 
 Started at: `22a9ac5c`
+Review 1: approved with observations at `e1c9ef76`
 
 - [x] The party holds its deck (`Party.getDeck()`). In the MVP it is the single deck of the server (`DECK-1`), given to the party where it is created (`UserService`, `new Party(user, gameMode)`)
 - [x] The server checks its deck when it loads it (`DECK-4`): `MemoryCardRepositoryPopulator` (or `AbstractCardRepositoryPopulator`, whichever loads the cards) fails the start of the server when the loaded deck has no leader, logging the reason. The check of `ClassicGameModeFactory.createGame` goes away, so starting a game no longer returns `exception.party.deck_without_leader`. The key and its text in `frontend/src/core/Texts.ts` stay until choosing or uploading a deck is specified (`VAR-3`). Tests: loading a deck without leaders fails; creating a game with any deck does not check it

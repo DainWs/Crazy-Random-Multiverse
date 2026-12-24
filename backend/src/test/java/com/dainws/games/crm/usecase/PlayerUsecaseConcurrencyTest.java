@@ -52,7 +52,7 @@ class PlayerUsecaseConcurrencyTest {
 				.withPlayers(new PlayerBuilder().withCode(USER_CODE).build()) //
 				.build();
 		gameRepository.save(game);
-		LockObservingFacade facade = new LockObservingFacade(game);
+		LockObservingFacade facade = new LockObservingFacade();
 		PlayerUsecase playerUsecase = new PlayerUsecase(facade, gameRepository);
 		User user = new User(USER_CODE, "name", UserPlatform.WEB);
 		ActionContextTemplate contextTemplate = new ActionContextTemplate();
