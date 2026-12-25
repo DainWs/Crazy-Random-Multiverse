@@ -43,10 +43,15 @@ public class MoveActionFormat implements ActionFormat {
 	public List<ObjectSchemaDto> writeBranches(AiMenu menu) {
 		List<ObjectSchemaDto> branches = new ArrayList<>();
 		for (Map.Entry<Coordinate, List<Coordinate>> move : menu.getMoves().entrySet()) {
+			String warriorSlot = this.notation.encodeSlot(move.getKey());
+			List<String> destinations = this.notation.encodeSlots(move.getValue());
+
 			Map<String, FieldSchemaDto> fields = new LinkedHashMap<>();
-			fields.put(CARD_FIELD, this.partWriter.writeConstant(this.notation.encodeSlot(move.getKey())));
-			fields.put(SLOT_FIELD, this.partWriter.writeValues(this.notation.encodeSlots(move.getValue())));
-			branches.add(this.partWriter.writeBranch(this.getType(), fields));
+			fields.put(CARD_FIELD, this.partWriter.writeConstant(warriorSlot));
+			fields.put(SLOT_FIELD, this.partWriter.writeValues(destinations));
+
+			ObjectSchemaDto branch = this.partWriter.writeBranch(this.getType(), fields);
+			branches.add(branch);
 		}
 
 		return branches;
@@ -54,9 +59,12 @@ public class MoveActionFormat implements ActionFormat {
 
 	@Override
 	public void read(AnswerActionDto action, ActionContextTemplate template) {
-		template.setSourceCoordinate(this.notation.decodeSlot(action.getCard()));
+		Coordinate warriorSlot = this.notation.decodeSlot(action.getCard());
+		Coordinate destination = this.notation.decodeSlot(action.getSlot());
+
+		template.setSourceCoordinate(warriorSlot);
 		template.setTargetPlayerCode(template.getSourcePlayerCode());
-		template.setTargetCoordinate(this.notation.decodeSlot(action.getSlot()));
+		template.setTargetCoordinate(destination);
 	}
 
 	@Override

@@ -518,7 +518,7 @@ class UserServiceTest {
 
 		assertThrows(NotAllowedException.class, () -> this.userService.createParty(owner, new CreatePartyRequest()));
 
-		assertThat(this.userService.getParties()).isEmpty();
+		assertTrue(this.userService.getParties().isEmpty());
 	}
 
 	// AI-6

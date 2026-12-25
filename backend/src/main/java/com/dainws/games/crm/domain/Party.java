@@ -41,7 +41,7 @@ public class Party {
 		this.maxUsers = DEFAULT_MAX_USERS;
 	}
 	
-	/** DECK-4 */
+	// DECK-4
 	private void ensureDeckHasLeader() throws NotAllowedException {
 		if (this.deck.drawLeader().isEmpty()) {
 			throw new NotAllowedException(PartyExceptionCode.DECK_WITHOUT_LEADER);

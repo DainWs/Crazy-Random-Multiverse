@@ -32,7 +32,8 @@ public class PassTurnFormat implements ActionFormat {
 	/** Passing the turn is always offered (AI-9). */
 	@Override
 	public List<ObjectSchemaDto> writeBranches(AiMenu menu) {
-		return List.of(this.partWriter.writeBranch(this.getType(), Map.of()));
+		ObjectSchemaDto branch = this.partWriter.writeBranch(this.getType(), Map.of());
+		return List.of(branch);
 	}
 
 	/** Passing the turn has no field besides its kind (AI-10). */

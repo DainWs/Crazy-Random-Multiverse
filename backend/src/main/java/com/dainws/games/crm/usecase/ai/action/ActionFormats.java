@@ -1,11 +1,9 @@
 package com.dainws.games.crm.usecase.ai.action;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import com.dainws.games.crm.domain.core.action.ActionType;
 import com.dainws.games.crm.usecase.ai.AiNotation;
@@ -24,14 +22,21 @@ public class ActionFormats {
 		formats.add(new PassTurnFormat(partWriter));
 
 		this.formatsByType = new EnumMap<>(ActionType.class);
-		formats.forEach(format -> this.formatsByType.put(format.getType(), format));
+		for (ActionFormat format : formats) {
+			this.formatsByType.put(format.getType(), format);
+		}
 	}
 
-	public Optional<ActionFormat> find(ActionType type) {
-		return Optional.ofNullable(this.formatsByType.get(type));
+	public ActionFormat get(ActionType type) {
+		ActionFormat format = this.formatsByType.get(type);
+		if (format == null) {
+			throw new IllegalArgumentException("The model cannot answer %s".formatted(type));
+		}
+
+		return format;
 	}
 
-	public Collection<ActionFormat> getAll() {
+	public List<ActionFormat> getAll() {
 		return List.copyOf(this.formatsByType.values());
 	}
 }

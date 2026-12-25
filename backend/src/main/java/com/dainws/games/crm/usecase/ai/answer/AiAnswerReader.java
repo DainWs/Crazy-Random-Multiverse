@@ -25,8 +25,10 @@ public class AiAnswerReader {
 	private final ActionFormats actionFormats;
 
 	public AiAnswerReader(ObjectMapper objectMapper, AiNotation notation) {
+		SchemaPartWriter partWriter = new SchemaPartWriter();
 		this.objectMapper = objectMapper;
-		this.actionFormats = new ActionFormats(notation, new SchemaPartWriter());
+		this.actionFormats = new ActionFormats(notation, partWriter);
+
 		this.logger = LoggerFactory.getLogger(getClass());
 	}
 
@@ -49,10 +51,9 @@ public class AiAnswerReader {
 	}
 
 	private ActionContextTemplate readAction(AnswerActionDto action, ActionContextTemplate playerTemplate, MenuDto menu) {
-		ActionType type = ActionType.valueOf(this.require(action.getKind(), SchemaPartWriter.KIND_FIELD));
-		ActionFormat format = this.actionFormats.find(type) //
-				.orElseThrow(() -> new IllegalArgumentException("The model cannot answer %s".formatted(type)));
-
+		String kind = this.require(action.getKind(), SchemaPartWriter.KIND_FIELD);
+		ActionType type = ActionType.valueOf(kind);
+		ActionFormat format = this.actionFormats.get(type);
 		if (!this.readFieldNames(action).equals(format.getFields())) {
 			throw new IllegalArgumentException("The %s of the answer has fields of another kind".formatted(type));
 		}
@@ -69,7 +70,6 @@ public class AiAnswerReader {
 		return template;
 	}
 
-	/** The names of the fields the model wrote, besides the kind. */
 	private Set<String> readFieldNames(AnswerActionDto action) {
 		// A field the model did not write is null, and AnswerActionDto leaves the null fields out
 		JsonNode actionNode = this.objectMapper.valueToTree(action);

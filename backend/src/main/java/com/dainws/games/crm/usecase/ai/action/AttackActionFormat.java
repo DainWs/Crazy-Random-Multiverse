@@ -7,6 +7,8 @@ import java.util.Set;
 
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
 import com.dainws.games.crm.domain.core.action.ActionType;
+import com.dainws.games.crm.domain.core.board.Coordinate;
+import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.usecase.ai.AiMenu;
 import com.dainws.games.crm.usecase.ai.AiNotation;
 import com.dainws.games.crm.usecase.ai.answer.AnswerActionDto;
@@ -44,17 +46,26 @@ public class AttackActionFormat implements ActionFormat {
 			return List.of();
 		}
 
+		List<String> attackers = this.notation.encodeSlots(menu.getAttackers());
+		List<String> targets = this.notation.encodeTargets(menu.getTargets());
+
 		Map<String, FieldSchemaDto> fields = new LinkedHashMap<>();
-		fields.put(ATTACKER_FIELD, this.partWriter.writeValues(this.notation.encodeSlots(menu.getAttackers())));
-		fields.put(TARGET_FIELD, this.partWriter.writeValues(this.notation.encodeTargets(menu.getTargets())));
-		return List.of(this.partWriter.writeBranch(this.getType(), fields));
+		fields.put(ATTACKER_FIELD, this.partWriter.writeValues(attackers));
+		fields.put(TARGET_FIELD, this.partWriter.writeValues(targets));
+
+		ObjectSchemaDto branch = this.partWriter.writeBranch(this.getType(), fields);
+		return List.of(branch);
 	}
 
 	@Override
 	public void read(AnswerActionDto action, ActionContextTemplate template) {
-		template.setSourceCoordinate(this.notation.decodeSlot(action.getAttacker()));
-		template.setTargetPlayerCode(this.notation.decodeTargetPlayer(action.getTarget()));
-		template.setTargetCoordinate(this.notation.decodeTargetSlot(action.getTarget()));
+		Coordinate attackerSlot = this.notation.decodeSlot(action.getAttacker());
+		PlayerCode rivalCode = this.notation.decodeTargetPlayer(action.getTarget());
+		Coordinate targetSlot = this.notation.decodeTargetSlot(action.getTarget());
+
+		template.setSourceCoordinate(attackerSlot);
+		template.setTargetPlayerCode(rivalCode);
+		template.setTargetCoordinate(targetSlot);
 	}
 
 	@Override

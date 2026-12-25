@@ -11,18 +11,22 @@ public class SchemaPartWriter {
 	public static final String KIND_FIELD = "kind";
 
 	public ObjectSchemaDto writeBranch(ActionType kind, Map<String, FieldSchemaDto> fields) {
+		FieldSchemaDto kindField = this.writeConstant(kind.name());
+
 		Map<String, FieldSchemaDto> properties = new LinkedHashMap<>();
-		properties.put(KIND_FIELD, this.writeConstant(kind.name()));
+		properties.put(KIND_FIELD, kindField);
 		properties.putAll(fields);
 		return this.writeObject(properties);
 	}
 
 	/** Every property is required and no other is admitted, so the service holds the model to the menu (AI-10). */
 	public ObjectSchemaDto writeObject(Map<String, FieldSchemaDto> properties) {
+		List<String> required = List.copyOf(properties.keySet());
+
 		ObjectSchemaDto object = new ObjectSchemaDto();
 		object.setType("object");
 		object.setProperties(properties);
-		object.setRequired(List.copyOf(properties.keySet()));
+		object.setRequired(required);
 		object.setAdditionalProperties(false);
 		return object;
 	}

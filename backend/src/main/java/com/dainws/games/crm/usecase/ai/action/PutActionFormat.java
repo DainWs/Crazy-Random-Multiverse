@@ -7,6 +7,8 @@ import java.util.Set;
 
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
 import com.dainws.games.crm.domain.core.action.ActionType;
+import com.dainws.games.crm.domain.core.board.Coordinate;
+import com.dainws.games.crm.domain.core.card.CardCode;
 import com.dainws.games.crm.usecase.ai.AiMenu;
 import com.dainws.games.crm.usecase.ai.AiNotation;
 import com.dainws.games.crm.usecase.ai.answer.AnswerActionDto;
@@ -44,17 +46,25 @@ public class PutActionFormat implements ActionFormat {
 			return List.of();
 		}
 
+		List<String> cards = this.notation.encodeCards(menu.getPlaceCards());
+		List<String> slots = this.notation.encodeSlots(menu.getPlaceSlots());
+
 		Map<String, FieldSchemaDto> fields = new LinkedHashMap<>();
-		fields.put(CARD_FIELD, this.partWriter.writeValues(this.notation.encodeCards(menu.getPlaceCards())));
-		fields.put(SLOT_FIELD, this.partWriter.writeValues(this.notation.encodeSlots(menu.getPlaceSlots())));
-		return List.of(this.partWriter.writeBranch(this.getType(), fields));
+		fields.put(CARD_FIELD, this.partWriter.writeValues(cards));
+		fields.put(SLOT_FIELD, this.partWriter.writeValues(slots));
+
+		ObjectSchemaDto branch = this.partWriter.writeBranch(this.getType(), fields);
+		return List.of(branch);
 	}
 
 	@Override
 	public void read(AnswerActionDto action, ActionContextTemplate template) {
-		template.setSourceCardCode(this.notation.decodeCard(action.getCard()));
+		CardCode warriorCode = this.notation.decodeCard(action.getCard());
+		Coordinate slot = this.notation.decodeSlot(action.getSlot());
+
+		template.setSourceCardCode(warriorCode);
 		template.setTargetPlayerCode(template.getSourcePlayerCode());
-		template.setTargetCoordinate(this.notation.decodeSlot(action.getSlot()));
+		template.setTargetCoordinate(slot);
 	}
 
 	@Override
