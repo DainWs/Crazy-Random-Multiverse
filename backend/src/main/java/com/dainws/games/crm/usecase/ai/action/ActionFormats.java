@@ -1,5 +1,6 @@
 package com.dainws.games.crm.usecase.ai.action;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.List;
@@ -15,12 +16,12 @@ public class ActionFormats {
 	private final Map<ActionType, ActionFormat> formatsByType;
 
 	public ActionFormats(AiNotation notation, SchemaPartWriter partWriter) {
-		List<ActionFormat> formats = List.of(
-				new PutActionFormat(notation, partWriter),
-				new MoveActionFormat(notation, partWriter),
-				new AttackActionFormat(notation, partWriter),
-				new EquipActionFormat(notation, partWriter),
-				new PassTurnFormat(partWriter));
+		List<ActionFormat> formats = new ArrayList<>();
+		formats.add(new PutActionFormat(notation, partWriter));
+		formats.add(new MoveActionFormat(notation, partWriter));
+		formats.add(new AttackActionFormat(notation, partWriter));
+		formats.add(new EquipActionFormat(notation, partWriter));
+		formats.add(new PassTurnFormat(partWriter));
 
 		this.formatsByType = new EnumMap<>(ActionType.class);
 		formats.forEach(format -> this.formatsByType.put(format.getType(), format));
