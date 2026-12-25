@@ -87,6 +87,10 @@ public class GameService {
 		return this.gameRepository.find(gameCode);
 	}
 
+	public boolean exists(GameCode gameCode) {
+		return this.gameRepository.exists(gameCode);
+	}
+
 	public Optional<Game> findActiveGameOf(User user) {
 		if (!this.partyRepository.hasPartyWhereUserIsMember(user)) {
 			return Optional.empty();

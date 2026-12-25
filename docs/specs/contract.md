@@ -183,7 +183,7 @@ Types of the fields:
 | Turn passed | `PLAYER_PASS_TURN`, then `TURN_CHANGE`, or the start of a round if a new one starts |
 | Elimination | The cause (`PLAYER_ATTACK_CARD` or `PLAYER_SURRENDER`; none when the user is deleted), `PLAYER_DIE`, and then the cancelled loading if it happens during the load and fewer than 2 players are left (`LOAD-4`), the start of the game if it happens during the load and every player left has confirmed (`LOAD-2`), the end of the game if only one player is left alive (`WIN-1`), or the same as a passed turn if the player had the turn (without `PLAYER_PASS_TURN`). A user deleted after `GAME_END` is not eliminated and publishes nothing (`ABSENT-3`) |
 | End of a game | `GAME_END`, `GAME_END_WITH_WINNER` |
-| Cancelled loading | `GAME_CANCELLED`, `party:info`. They travel on different channels, so they can arrive in either order (`LOAD-5`) |
+| Cancelled loading | `GAME_CANCELLED`, `party:info`. They travel on different channels, and the client does not depend on their order (`LOAD-5`) |
 
 - **CON-32** `playerWithTurn` only changes with `TURN_CHANGE`: the events before it still name the previous player, even if eliminated. The end of the game is the exception: from `GAME_END` on it is not sent. The `game` of `TURN_CHANGE` already has the attacks and cooldowns of the new turn reset, because no other event refreshes `attackAvailable` before the player acts.
 

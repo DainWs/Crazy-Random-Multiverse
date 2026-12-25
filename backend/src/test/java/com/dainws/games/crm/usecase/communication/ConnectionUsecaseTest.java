@@ -12,9 +12,14 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.springframework.session.MapSession;
 import org.springframework.session.MapSessionRepository;
 import org.springframework.session.Session;
@@ -29,6 +34,7 @@ import com.dainws.games.crm.domain.builder.PlayerBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.GameStatusSetter;
+import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.mode.GameFactory;
@@ -39,6 +45,7 @@ import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
 import com.dainws.games.crm.usecase.EndingGameService;
 import com.dainws.games.crm.usecase.GameService;
 import com.dainws.games.crm.usecase.PartyService;
+import com.dainws.games.crm.usecase.RemovingGameService;
 import com.dainws.games.crm.usecase.UserService;
 
 class ConnectionUsecaseTest {
@@ -49,6 +56,8 @@ class ConnectionUsecaseTest {
 	private static final String USER_CODE = "user-1";
 	private static final Instant NOW = Instant.parse("2026-01-01T00:00:00Z");
 	private static final Duration GRACE_PERIOD = Duration.ofMinutes(5);
+	private static final int THREADS = 2;
+	private static final int EVENTS = 500;
 
 	MapSessionRepository sessionRepository;
 	MemoryUserRepository userRepository;
@@ -193,6 +202,60 @@ class ConnectionUsecaseTest {
 		this.connectionUsecase.connect(SOCKET_ID, this.sessionCookie());
 
 		assertEquals(List.of(), this.communicationClient.getSentEvents());
+	}
+
+	// CON-23
+	@Test
+	void testGivenGameRemovedWhileConnecting_whenConnect_thenNoGameEventIsSent() {
+		this.createGameInProgressWithTheUser();
+		RemovingGameService removingGameService = new RemovingGameService(this.gameRepository);
+		removingGameService.setPartyRepository(this.partyRepository);
+		this.connectionUsecase = this.createConnectionUsecase(removingGameService);
+
+		this.connectionUsecase.connect(SOCKET_ID, this.sessionCookie());
+
+		assertEquals(List.of(), this.communicationClient.getSentEvents());
+	}
+
+	// CON-12
+	@Test
+	@Timeout(30)
+	void testGivenEventsPublishedWhileConnecting_whenConnect_thenNoEventCrossesTheState() throws Exception {
+		Game game = this.createGameInProgressWithTheUser();
+		SpringEventPublisher publisher =
+				new SpringEventPublisher(event -> {
+				}, this.eventSequence, this.communicationClient);
+		ExecutorService executor = Executors.newFixedThreadPool(THREADS);
+		CountDownLatch start = new CountDownLatch(1);
+		Future<?> publications = executor.submit(() -> {
+			start.await();
+			for (int i = 0; i < EVENTS; i++) {
+				synchronized (game) {
+					publisher.publish(new Event(EventCode.TURN_CHANGE, game));
+				}
+			}
+			return null;
+		});
+		Future<?> connections = executor.submit(() -> {
+			start.await();
+			for (int i = 0; i < EVENTS; i++) {
+				this.connectionUsecase.connect(SOCKET_ID, this.sessionCookie());
+			}
+			return null;
+		});
+
+		start.countDown();
+		publications.get();
+		connections.get();
+		executor.shutdownNow();
+
+		List<Integer> sequences = this.communicationClient.getSentEvents().stream() //
+				.map(sentEvent -> sentEvent.eventDto().getSequence()) //
+				.toList();
+		List<Integer> publicationOrder = sequences.stream() //
+				.sorted() //
+				.toList();
+		assertEquals(publicationOrder, sequences);
 	}
 
 	@Test

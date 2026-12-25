@@ -10,6 +10,7 @@ import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
@@ -136,6 +137,20 @@ class SpringEventPublisherTest {
 				.boxed() //
 				.toList();
 		assertEquals(publicationOrder, sequences);
+	}
+
+	// CON-22: party:info is sent by a listener of GAME_CANCELLED
+	@Test
+	void testGivenCancelledLoading_whenPublish_thenThePlayersReceiveItBeforeTheListenersHearIt() {
+		List<Integer> sentWhenHeard = new ArrayList<>();
+		ApplicationEventPublisher listener =
+				event -> sentWhenHeard.add(this.communicationClient.getSentEvents().size());
+		SpringEventPublisher heardPublisher =
+				new SpringEventPublisher(listener, new MemoryEventSequence(), this.communicationClient);
+
+		heardPublisher.publish(new Event(EventCode.GAME_CANCELLED, this.game));
+
+		assertEquals(List.of(PLAYERS), sentWhenHeard);
 	}
 
 	// CON-22

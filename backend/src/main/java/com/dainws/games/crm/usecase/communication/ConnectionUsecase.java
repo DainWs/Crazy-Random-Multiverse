@@ -18,11 +18,11 @@ import com.dainws.games.crm.domain.repositories.EventSequence;
 @Component
 @ConditionalOnProperty(value = "crm.communication.socket-io.enabled", havingValue = "true", matchIfMissing = true)
 public class ConnectionUsecase {
+	private final Logger logger;
+
 	private final ConnectionService connectionService;
 	private final CommunicationClient communicationClient;
 	private final EventSequence eventSequence;
-
-	private final Logger logger;
 
 	public ConnectionUsecase(ConnectionService connectionService, CommunicationClient communicationClient,
 			EventSequence eventSequence) {
@@ -63,8 +63,8 @@ public class ConnectionUsecase {
 	private void sendGameState(User user, Game game, String socketId) {
 		Player player = game.getPlayer(user.getCode().toPlayerCode());
 		Optional<StateEvent> stateEvent = StateEvent.from(game.getStatus());
-		// The game may have ended while the connection waited for the lock (CON-23)
-		if (player == null || stateEvent.isEmpty()) {
+		// The game may have ended or been removed while the connection waited for the lock (CON-23)
+		if (player == null || stateEvent.isEmpty() || !this.connectionService.exists(game)) {
 			return;
 		}
 

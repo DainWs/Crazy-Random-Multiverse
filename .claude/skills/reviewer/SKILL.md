@@ -50,7 +50,7 @@ They are read-only: ask for the report **in their final answer**, with `file:lin
 
 ### Step 3 — Closed decisions
 
-For each row of `docs/roadmap/decisions.md` that the phase touches, check that the code keeps it: for example the realtime transport (Socket.IO), the commands by REST, rejected requests answered by HTTP (`CON-18`) and the order of the events by `sequence` (`CON-12`). A new dependency that was not asked for (`CLAUDE.md`, "Ask before doing anything if") is a finding.
+For each row of `docs/roadmap/decisions.md` that the phase touches, check that the code keeps it: for example the realtime transport (Socket.IO), the commands by REST, rejected requests answered by HTTP (`CON-18`) and the events sent in publication order and applied as they arrive (`CON-12`). A new dependency that was not asked for (`CLAUDE.md`, "Ask before doing anything if") is a finding.
 
 ### Step 4 — Rule → test table
 

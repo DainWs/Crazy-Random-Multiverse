@@ -69,6 +69,10 @@ public class ConnectionService {
 		return this.gameService.findActiveGameOf(user);
 	}
 
+	public boolean exists(Game game) {
+		return this.gameService.exists(game.getCode());
+	}
+
 	public Optional<Party> findPartyOf(User user) {
 		return this.userService.findPartyOf(user);
 	}

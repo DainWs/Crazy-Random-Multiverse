@@ -58,8 +58,9 @@ public class CommunicationClient implements UserClient {
 		try {
 			this.sendEvent(client, player, eventDto);
 		} catch (RuntimeException exception) {
-			this.logger.error("Event {} with sequence {} could not be sent to player {}", eventDto.getCode(),
-					eventDto.getSequence(), player.getPlayerCode(), exception);
+			String gameCode = eventDto.getDetails().getGameDto().getCode();
+			this.logger.error("Event {} with sequence {} of game {} could not be sent to player {}", eventDto.getCode(),
+					eventDto.getSequence(), gameCode, player.getPlayerCode(), exception);
 		}
 	}
 

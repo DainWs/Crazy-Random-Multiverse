@@ -10,6 +10,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
@@ -121,9 +123,11 @@ class GameServiceTest {
 	}
 
 	// CON-9: a player can confirm while the creation is still being sent
-	@Test
-	void testGivenParty_whenLoadPartyGame_thenTheLoadingIsPublishedWithTheGameLocked() throws NotAllowedException {
-		LockRecordingPublisher publisher = new LockRecordingPublisher(EventCode.GAME_LOADING);
+	@ParameterizedTest
+	@EnumSource(value = EventCode.class, names = { "GAME_CREATED", "GAME_LOADING" })
+	void testGivenParty_whenLoadPartyGame_thenItsEventsArePublishedWithTheGameLocked(EventCode code)
+			throws NotAllowedException {
+		LockRecordingPublisher publisher = new LockRecordingPublisher(code);
 		this.useClassicModeWith(publisher);
 		Party party = this.createPartyOfTheUserAndAnAi();
 

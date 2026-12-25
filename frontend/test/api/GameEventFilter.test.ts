@@ -4,17 +4,19 @@ import type { GameEventCode } from '@/api/models/GameEventCode';
 import GameEventFilter from '@/api/GameEventFilter';
 
 describe('GameEventFilter', () => {
-  const createEvent = (sequence: number | undefined, code: GameEventCode = 'TURN_CHANGE', gameCode = 'game-1'): EventDto => ({
-    code,
-    sequence,
-    details: { game: { code: gameCode, zones: [] } }
-  });
+  const createEvent = (sequence: number | undefined, code: GameEventCode = 'TURN_CHANGE', gameCode = 'game-1'): EventDto => {
+    return { code, sequence, details: { game: { code: gameCode, zones: [] } } };
+  };
 
   let applied: EventDto[];
   let filter: GameEventFilter;
 
-  const appliedSequences = () => applied.map((event) => event.sequence);
-  const appliedGames = () => applied.map((event) => event.details.game.code);
+  const appliedSequences = () => {
+    return applied.map((event) => event.sequence);
+  };
+  const appliedGames = () => {
+    return applied.map((event) => event.details.game.code);
+  };
 
   beforeEach(() => {
     applied = [];
@@ -144,14 +146,15 @@ describe('GameEventFilter', () => {
       expect(appliedSequences()).toEqual([1]);
     });
 
-    it('applies the first event of a game again', () => {
+    // CON-9
+    it('applies the first event of the next game', () => {
       filter.receive(createEvent(1));
       filter.receive(createEvent(2));
 
       filter.reset();
-      filter.receive(createEvent(1));
+      filter.receive(createEvent(1, 'GAME_CREATED', 'game-2'));
 
-      expect(appliedSequences()).toEqual([1, 2, 1]);
+      expect(appliedGames()).toEqual(['game-1', 'game-1', 'game-2']);
     });
   });
 });
