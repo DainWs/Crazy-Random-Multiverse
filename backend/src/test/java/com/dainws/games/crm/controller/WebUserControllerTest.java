@@ -23,6 +23,8 @@ import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.builder.PartyBuilder;
+import com.dainws.games.crm.domain.core.dealer.MemoryDeckPopulator;
+import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
 import com.dainws.games.crm.usecase.PartyService;
@@ -51,6 +53,7 @@ class WebUserControllerTest {
 		PartyService partyService = new PartyService(this.partyRepository);
 		this.userService = new UserService(this.userRepository, partyService);
 		this.userService.setAiEnabled(false);
+		this.userService.setDeck(new MemoryDeckPopulator().populate());
 		WebUserController controller = new WebUserController(this.userService);
 		controller.setUserSession(this.sessionUser);
 		this.mockMvc = MockMvcBuilders.standaloneSetup(controller) //
@@ -211,6 +214,17 @@ class WebUserControllerTest {
 		this.mockMvc.perform(put(USER_URL).contentType(MediaType.APPLICATION_JSON).content(ACCOUNT_BODY)) //
 				.andExpect(status().isBadRequest()) //
 				.andExpect(jsonPath("$.key").value("exception.user.not_found"));
+	}
+
+	// DECK-4, CON-18
+	@Test
+	void testGivenServerDeckWithoutLeader_whenCreateParty_thenBodyCarriesTheDeckWithoutLeaderKey() throws Exception {
+		this.registerStoredUser();
+		this.userService.setDeck(new MemoryCardRepository());
+
+		this.mockMvc.perform(this.createPartyRequest()) //
+				.andExpect(status().isBadRequest()) //
+				.andExpect(jsonPath("$.key").value("exception.party.deck_without_leader"));
 	}
 
 	@Test

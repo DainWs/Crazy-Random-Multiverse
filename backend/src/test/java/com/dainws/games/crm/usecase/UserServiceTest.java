@@ -33,6 +33,8 @@ import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.GameStatusSetter;
+import com.dainws.games.crm.domain.core.dealer.Deck;
+import com.dainws.games.crm.domain.core.dealer.MemoryDeckPopulator;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
@@ -82,6 +84,7 @@ class UserServiceTest {
 		this.userService.setDisconnectGracePeriod(GRACE_PERIOD);
 		this.userService.setClock(this.clockAt(NOW));
 		this.userService.setAiEnabled(false);
+		this.userService.setDeck(new MemoryDeckPopulator().populate());
 	}
 
 	@Test
@@ -498,13 +501,24 @@ class UserServiceTest {
 	// DECK-1
 	@Test
 	void testGivenServerDeck_whenCreateParty_thenThePartyHoldsTheServerDeck() throws NotAllowedException {
-		MemoryCardRepository serverDeck = new MemoryCardRepository();
+		Deck serverDeck = new MemoryDeckPopulator().populate();
 		this.userService.setDeck(serverDeck);
 		User owner = this.saveUser();
 
 		Party party = this.userService.createParty(owner, new CreatePartyRequest());
 
 		assertSame(serverDeck, party.getDeck());
+	}
+
+	// DECK-4
+	@Test
+	void testGivenServerDeckWithoutLeader_whenCreateParty_thenThePartyIsNotStored() {
+		this.userService.setDeck(new MemoryCardRepository());
+		User owner = this.saveUser();
+
+		assertThrows(NotAllowedException.class, () -> this.userService.createParty(owner, new CreatePartyRequest()));
+
+		assertThat(this.userService.getParties()).isEmpty();
 	}
 
 	// AI-6

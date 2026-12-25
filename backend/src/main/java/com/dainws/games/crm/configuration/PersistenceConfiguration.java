@@ -30,7 +30,7 @@ public class PersistenceConfiguration {
 	@ConditionalOnMissingBean({ CardRepository.class, Deck.class })
 	MemoryCardRepository cardRepository() {
 		MemoryCardRepository cardRepository = new MemoryCardRepository();
-		new MemoryCardRepositoryPopulator().load(cardRepository);
+		new MemoryCardRepositoryPopulator().populate(cardRepository);
 		return cardRepository;
 	}
 	

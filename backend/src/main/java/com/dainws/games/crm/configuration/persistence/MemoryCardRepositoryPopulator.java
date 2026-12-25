@@ -16,7 +16,7 @@ import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 @Deprecated
 public class MemoryCardRepositoryPopulator extends AbstractCardRepositoryPopulator<MemoryCardRepository> {
 	@Override
-	protected void populate(MemoryCardRepository cardRepository) {
+	public void populate(MemoryCardRepository cardRepository) {
 		this.addLeaders(cardRepository);
 		this.addEquipments(cardRepository);
 		this.addWarriors(cardRepository);

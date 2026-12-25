@@ -561,6 +561,7 @@ Planned with the product owner on 2026-12-07, weighing each change with the long
 
 Started at: `22a9ac5c` · Finished at: `d4a00948`
 Review 1: approved with observations at `e1c9ef76`. Its observations were fixed in `0ea05ed1` and the two commits after it
+Corrected on 2026-12-25, after its closing: the product owner had asked to check the deck (`DECK-4`) when a party is created, and the second bullet did it when the server starts. `Party.createWithDeck` checks it now, and the server starts with any deck
 
 - [x] The party holds its deck (`Party.getDeck()`). In the MVP it is the single deck of the server (`DECK-1`), given to the party where it is created (`UserService`, `new Party(user, gameMode)`)
 - [x] The server checks its deck when it loads it (`DECK-4`): `MemoryCardRepositoryPopulator` (or `AbstractCardRepositoryPopulator`, whichever loads the cards) fails the start of the server when the loaded deck has no leader, logging the reason. The check of `ClassicGameModeFactory.createGame` goes away, so starting a game no longer returns `exception.party.deck_without_leader`. The key and its text in `frontend/src/core/Texts.ts` stay until choosing or uploading a deck is specified (`VAR-3`). Tests: loading a deck without leaders fails; creating a game with any deck does not check it

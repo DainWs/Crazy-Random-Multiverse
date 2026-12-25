@@ -61,7 +61,7 @@ public class UserService {
 		GameMode gameMode = request.getGameMode().getDomainGameMode();
 
 		User user = this.userRepository.find(partyOwner.getCode());
-		Party party = new Party(user, gameMode, this.deck);
+		Party party = Party.createWithDeck(user, gameMode, this.deck);
 		party.setMaxUsers(request.getMaxUsers());
 		if (this.isAiEnabled) {
 			party.allowAis();

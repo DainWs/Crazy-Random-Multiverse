@@ -29,7 +29,7 @@ public class Party {
 	private Set<UserCode> pendingRemoval;
 	private boolean isAiAvailable;
 
-	public Party(User partyOwner, GameMode gameMode, Deck deck) {
+	private Party(User partyOwner, GameMode gameMode, Deck deck) {
 		this.partyCode = new PartyCode();
 		this.ownerCode = partyOwner.getCode();
 		this.currentGame = GameCode.NONE;
@@ -39,6 +39,13 @@ public class Party {
 		this.pendingRemoval = new HashSet<>();
 		this.users.put(partyOwner.getCode(), partyOwner);
 		this.maxUsers = DEFAULT_MAX_USERS;
+	}
+	
+	/** DECK-4 */
+	private void ensureDeckHasLeader() throws NotAllowedException {
+		if (this.deck.drawLeader().isEmpty()) {
+			throw new NotAllowedException(PartyExceptionCode.DECK_WITHOUT_LEADER);
+		}
 	}
 
 	public synchronized boolean isCurrentGame(GameCode code) {
@@ -255,4 +262,9 @@ public class Party {
 		this.maxUsers = maxUsers;
 	}
 
+	public static Party createWithDeck(User partyOwner, GameMode gameMode, Deck deck) throws NotAllowedException {
+		Party party = new Party(partyOwner, gameMode, deck);
+		party.ensureDeckHasLeader();
+		return party;
+	}
 }
