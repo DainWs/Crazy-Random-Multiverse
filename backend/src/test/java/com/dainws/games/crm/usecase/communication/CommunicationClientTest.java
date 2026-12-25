@@ -1,4 +1,4 @@
-package com.dainws.games.crm.controller.events;
+package com.dainws.games.crm.usecase.communication;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;

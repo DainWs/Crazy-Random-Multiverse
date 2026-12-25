@@ -46,6 +46,10 @@ import com.dainws.games.crm.usecase.EndingGameService;
 import com.dainws.games.crm.usecase.GameService;
 import com.dainws.games.crm.usecase.PartyService;
 import com.dainws.games.crm.usecase.UserService;
+import com.dainws.games.crm.usecase.communication.CommunicationClient;
+import com.dainws.games.crm.usecase.communication.RecordingCommunicationClient;
+import com.dainws.games.crm.usecase.communication.RecordingSocketIOClient;
+import com.dainws.games.crm.usecase.communication.SentEvent;
 
 import io.netty.handler.codec.http.DefaultHttpHeaders;
 import io.netty.handler.codec.http.HttpHeaderNames;

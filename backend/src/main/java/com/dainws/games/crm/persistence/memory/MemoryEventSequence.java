@@ -5,14 +5,16 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.dainws.games.crm.domain.core.GameCode;
+import com.dainws.games.crm.domain.repositories.EventSequence;
 
-public class MemoryEventSequence {
+public class MemoryEventSequence implements EventSequence {
 	private Map<GameCode, AtomicInteger> sequences;
 
 	public MemoryEventSequence() {
 		this.sequences = new ConcurrentHashMap<>();
 	}
 
+	@Override
 	public int next(GameCode gameCode) {
 		return this.counterOf(gameCode).incrementAndGet();
 	}
@@ -21,6 +23,7 @@ public class MemoryEventSequence {
 		this.sequences.remove(gameCode);
 	}
 
+	@Override
 	public int current(GameCode gameCode) {
 		return this.counterOf(gameCode).get();
 	}

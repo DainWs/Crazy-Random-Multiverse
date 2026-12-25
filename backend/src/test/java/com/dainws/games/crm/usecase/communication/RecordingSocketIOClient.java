@@ -1,4 +1,4 @@
-package com.dainws.games.crm.controller.events;
+package com.dainws.games.crm.usecase.communication;
 
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;

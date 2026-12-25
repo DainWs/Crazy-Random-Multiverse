@@ -24,6 +24,7 @@ import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.persistence.memory.MemoryEventSequence;
 import com.dainws.games.crm.usecase.GameService;
 import com.dainws.games.crm.usecase.UserService;
+import com.dainws.games.crm.usecase.communication.CommunicationClient;
 
 import io.netty.handler.codec.http.HttpHeaderNames;
 import jakarta.annotation.PostConstruct;

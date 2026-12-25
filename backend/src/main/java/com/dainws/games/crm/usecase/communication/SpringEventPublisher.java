@@ -1,4 +1,4 @@
-package com.dainws.games.crm.controller.events;
+package com.dainws.games.crm.usecase.communication;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
@@ -8,7 +8,7 @@ import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventDetails;
 import com.dainws.games.crm.domain.core.event.EventPublisher;
 import com.dainws.games.crm.domain.core.player.Player;
-import com.dainws.games.crm.persistence.memory.MemoryEventSequence;
+import com.dainws.games.crm.domain.repositories.EventSequence;
 import com.dainws.games.crm.usecase.dto.CommunicationMapper;
 import com.dainws.games.crm.usecase.dto.response.EventDto;
 
@@ -16,10 +16,10 @@ import com.dainws.games.crm.usecase.dto.response.EventDto;
 public class SpringEventPublisher implements EventPublisher {
 
 	private ApplicationEventPublisher applicationEventPublisher;
-	private MemoryEventSequence eventSequence;
+	private EventSequence eventSequence;
 	private CommunicationClient communicationClient;
 
-	public SpringEventPublisher(ApplicationEventPublisher applicationEventPublisher, MemoryEventSequence eventSequence,
+	public SpringEventPublisher(ApplicationEventPublisher applicationEventPublisher, EventSequence eventSequence,
 			CommunicationClient communicationClient) {
 		this.applicationEventPublisher = applicationEventPublisher;
 		this.eventSequence = eventSequence;
