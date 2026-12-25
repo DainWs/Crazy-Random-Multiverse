@@ -4,13 +4,36 @@ Phased work plan. One phase per session. Mark bullets `- [x]` in the same commit
 
 **MVP goal:** a complete game loop: deal -> placement -> combat -> victory/defeat.
 
-**MVP scope:** Phases 1 to 17 (including 2.5, 2.6, 5.5, 11.1 to 11.9, 12.1 to 12.3, 14.1 and 14.2). It ends when the AI plays (Phase 14.2) and there are more cards to play (Phase 17), decided by the product owner on 2026-12-07, and when the section "MVP pre-delivery" is done, added by the product owner on 2026-12-12. Phase 18 and the Post-MVP section are out of it.
+**MVP scope:** Phases 1 to 17.3 (including 2.5, 2.6, 5.5, 11.1 to 11.9, 12.1 to 12.3, 14.1 and 14.2). It ends when the AI plays (Phase 14.2) and there are more cards to play (Phases 17.1 to 17.3), decided by the product owner on 2026-12-07 and 2026-12-25, and when the section "MVP pre-delivery" is done, added by the product owner on 2026-12-12. Phase 18 and the Post-MVP section are out of it.
 
-## Phase 17 — More cards
+## Phase 17 — More cards: uploaded decks
 
-Added by the product owner on 2026-12-07: the MVP ends when the AI plays and there are more cards to play (`SCOPE-2`). Which cards are added and how many is decided with the product owner when the phase is planned.
+Added by the product owner on 2026-12-07 as "more cards to play" (`SCOPE-2`). On 2026-12-25 the product owner decided that they come from uploaded decks (`docs/specs/uploaded-decks.md`) instead of `CARD-5`, and that the first part deals only the cards without ability (`UPLOAD-9`). Three phases, in this order.
 
-- [ ] Decide with the product owner which cards are added to the base content and how many, and write them in `CARD-5` before any code
+## Phase 17.1 — Uploaded decks: decimals and several attacks
+
+- [ ] Backend: the values of a card admit 2 decimals, computed exactly (`CARD-8`), in combat (`COMBAT-2` to `COMBAT-7`), in equipment (`EQUIP-5`, `EQUIP-6`) and in the events (`CON-21`)
+- [ ] Backend: a card can have several attacks per turn (`BOARD-9`), and `CardDto` carries `attacks` and `attacksLeft`
+- [ ] AI: the instructions say that a card can have more than one attack per turn, and the menu offers it while it has attacks left (`UPLOAD-11`, `AI-9`, `AI-11`)
+- [ ] Decide with the product owner, with images, whether the number of attacks is seen on the card and where (`VIEW-14`), before the next bullet
+- [ ] Frontend: show the decimals (`CARD-8`) and the attacks of a card (`VIEW-14`)
+
+## Phase 17.2 — Uploaded decks: server
+
+- [ ] Read and check a `.deck` (`FORMAT-1` to `FORMAT-9`), with every problem of `CON-40`. Tests with files made by the test: each `reason`, a zip that unpacks to more than it declares, a name that tries to leave the folder, a repeated key and too much nesting
+- [ ] Keep the decks and their files until the restart, with the storage limit and the secret code (`UPLOAD-5` to `UPLOAD-8`)
+- [ ] The endpoints of the deck of a party (`CON-35`) and `PartyDto.deck`, with their checks (`UPLOAD-1` to `UPLOAD-4`, `UPLOAD-7`)
+- [ ] Play a game with the deck of its party: only the cards that can be dealt (`UPLOAD-9`), the deal without equipment (`DECK-6`), the texts of `CON-41` and the finding of a card of an action in that deck
+- [ ] The manifest and the images of a game with an uploaded deck, only for its players (`CON-39`)
+
+## Phase 17.3 — Uploaded decks: screens
+
+- [ ] Decide with the product owner, with images, the look of the progress of an upload and of the dialog with the problems of a deck (`VIEW-71`), before the next bullets
+- [ ] The selector, the upload with its progress and its cancel, and the name of the deck for every member (`UI-38`)
+- [ ] Remember the uploaded decks in the browser, and forget the ones the server no longer has (`UPLOAD-5`, `UPLOAD-7`)
+- [ ] The dialog with the problems of a rejected deck, with the text of each key of `CON-36` and `CON-40`
+- [ ] Show the cards of an uploaded deck with their own texts and images (`CON-39`, `CON-41`)
+- [ ] The person plays a whole game with a deck made with the card generator, and what comes out is recorded in "Pending tasks"
 
 ## Phase 18 — Skins
 
@@ -82,13 +105,12 @@ Out of the MVP (`SCOPE-4`). When an item starts being worked out it becomes an i
 - Spells (including exposing `UseCardAction` and `UseSpellAction` in the API), autotrigger (`R`) spells and complex equipment effects
 - Teams: a team model in the backend (from the game configuration and from spells) and its exposure to the frontend (for example a `team` in each `ZoneDto`), and in the interface: display, team victory and dead teammates
 - Vote to kick a player in the middle of a game (the MVP has no turn time limit, so a disconnected player blocks the game until their user is deleted, and one who stays connected without acting blocks it until a session of the game expires, `TURN-4`, `USER-7`)
-- Several decks instead of a single one per server: today one `Deck` bean, which is also the `CardRepository`, is given by `UserService` to every party when it is created, and `PersistenceConfiguration` backs off if the application provides its own `Deck`; decide how a deck is chosen (per party, per game mode, uploaded as a zip, `VAR-3`), who uploads it, its format, validation and lifetime before designing it
+- The rest of the uploaded decks (`docs/specs/uploaded-decks.md`), in this order: abilities, spells, sounds, special borders (`FORMAT-11`) and the encryption of the file (`FORMAT-10`). Phases 17.1 to 17.3 deal only the cards without ability (`UPLOAD-9`)
 - Leaders do not repeat when the deck has enough for every player
 - Names and descriptions for the leaders (`CARD-5`)
 - Balance of the base content: higher rarities do not stand out (Alien, Epic, has 5 damage and 15 health, worse than Perro, Uncommon, with 10 and 10; Policía reaches 20 damage with Pistolón), and Argoth and Odin are not dealt, because the schedule has no slots for their rarities
 - Equipment on enemy cards
 - Losing equipment (`EQUIP-7`), and equipment that disappears when its card permanently changes owner (`EQUIP-8`)
-- Cards that can attack more than once per turn (`BOARD-9`)
 - Excess damage carried over to health from 100 physical damage (`COMBAT-10`), once its meaning is resolved
 - Rival hands shown as backs, one for each type and warrior rarity, through `PlayerDto.handBacks` and their keys in `fixed`, with the back a rival receives animated (`CON-13`, `VIEW-3`, `VIEW-8`)
 - Spectators from outside the game

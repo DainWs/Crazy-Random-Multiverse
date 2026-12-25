@@ -37,7 +37,7 @@ Order from the center of the table: center → front row → back row → leader
 ## Attack limits
 
 - **BOARD-8** A placed card has a one-turn cooldown before it can attack: it can attack from its owner's next turn. Moving or swapping a card does not change its cooldown. The leader has none: it can attack from its owner's first turn if it is unprotected.
-- **BOARD-9** Each card may attack once per turn, and can attack again when its owner's next turn starts. **[Post-MVP]** A card can say otherwise.
+- **BOARD-9** Each card may attack once per turn, and can attack again when its owner's next turn starts. A card of an uploaded deck can have more attacks per turn (`FORMAT-5`). It uses them one by one, each as an action of its own, on the same target or on others, and with other actions in between. The ones not used are lost when the turn ends.
 
 ## Protection
 

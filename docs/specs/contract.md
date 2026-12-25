@@ -116,6 +116,8 @@ Types of the details:
 | `name`, `description` | text | Translation keys (`CARD-7`). `description` is absent for a card without one, such as a leader (`CARD-5`) |
 | `type` | text | `LEADER`, `WARRIOR`, `EQUIPMENT`, `SPELL` |
 | `rarity` | text | Warriors only: `COMMON`, `UNCOMMON`, `RARE`, `EPIC`, `LEGENDARY`, `MYTHIC` |
+| `texts` | `CardTextsDto` | Only in the cards of an uploaded deck (`CON-41`), which have no `name` nor `description` |
+| `attacks`, `attacksLeft` | number | Combatants only: the attacks per turn of the card and the ones it has left this turn (`BOARD-9`) |
 | `damage`, `damageType` | number, text | `PHYSICAL`, `MAGIC`, `TRUE`. The type only in combatants (`EQUIP-1`) |
 | `armor`, `armorType` | number, text | `PHYSICAL`, `MAGIC`. The type only in combatants (`EQUIP-1`) |
 | `health`, `maxHealth` | number | |
@@ -126,6 +128,7 @@ Types of the details:
 
 - **CON-33** `damage`, `armor` and `health` are always sent, also with a value of 0, and `maxHealth` on combatants. The damage and armor types are sent too, because they apply to the equipment attached later (`EQUIP-1`).
 
+- **CON-42** **[Post-MVP]** An infinite value (`CARD-3`) travels as the text `INFINITE` in `damage`, `armor`, `health` and `maxHealth`, and in `armorDamage` and `healthDamage` when that is what the target lost. A finite damage on an infinite value gives 0 in them, because nothing was lost (`CON-21`).
 - **CON-34** In an `EQUIPMENT` card, `damage`, `armor` and `health` are the values it adds, negative when it subtracts, and it has no types, `maxHealth` or `rarity` (`EQUIP-1`).
 - **CON-27** `damage`, `armor`, `health` and `maxHealth` are effective values, with the equipment included. `equipment` only lists what the card holds.
 - **CON-15** The three flags are computed by the server for the player who receives the event. They are only meaningful in `game.zones` and are always `false` in `sourceCard`, `targetCard`, `hand` and the cards of `equipment`. For a spectator, `attackAvailable` and `targetable` are always `false`.
@@ -138,10 +141,14 @@ Types of the details:
 - `PositionDto`: `{ row, column }`.
 - `UserDto`: `{ id, username, ai }`. See `CON-24`. `ai` is `true` for an AI member of a party (`AI-1`), whose `username` is its name (`AI-3`), and `false` for a user, always in `POST /register` and `GET /user`.
 - `PartyDto`: `{ code, name, gameMode, userCount, maxUsers, owner, users, locked, aiAvailable }`. `name` is computed by the server (`PARTY-11`), `owner` is a `UserDto`, `users` a `UserDto[]` with the members, AIs included, in the order they joined the party (`PARTY-7`, `UI-19`), `userCount` counts the AIs too, `locked` says whether the party is locked (`LOAD-1`, `LOAD-4`, `WIN-5`), and `aiAvailable` whether the AIs are enabled on the server (`AI-6`).
+- `PartyDto.deck`: `{ name, cardCount }`, the uploaded deck of the party (`UPLOAD-4`). It has no value when the party plays with the deck of the server.
+- `UploadedDeckDto`: `{ code, name, cardCount }`. `code` is the secret of `UPLOAD-5` and `cardCount` the cards that can be dealt (`UPLOAD-9`), as in `PartyDto.deck`.
 - `PartyListDto`: `{ parties }`, a `PartyDto[]` whose `users` are empty: the list shows `userCount` (`UI-14`).
 - `gameMode`: `CLASSIC` is the only value in the MVP.
 - `ResourceManifestDto`: `{ fixed, dynamic }`, both `ResourceDto[]`. See `CON-28`.
 - `ResourceDto`: `{ key, type, url }`. `type` is `IMAGE` or `AUDIO`. See `CON-29` and `CON-30`.
+
+- **CON-41** `CardTextsDto` is `{ name, description? }`, the texts of a card of an uploaded deck, already in the language of the deck. The client shows them as they are, without translating them (`FORMAT-7`).
 
 ## Commands
 
@@ -219,6 +226,8 @@ Types of the fields:
 
 - **CON-31** `dynamic` always lists the whole catalog, even if a file does not exist yet: the client finds out when the download fails (`UI-21`). Every entry of `fixed` must exist, because a failure blocks the load (`UI-12`). In the MVP the client does not download the audios, because sounds are **[Post-MVP]** (`VIEW-9`). Until `VIEW-22` is resolved, every combatant lists 1 variant of `put` and `die` and 3 of `attack`, whatever its rarity, so the manifest does not follow `VIEW-21` yet. **[OPEN]** The keys of the sounds of `VIEW-9` that do not belong to a combatant (turn and round changes, victory and defeat), and whether equipping has an `<action>` of its own.
 
+- **CON-39** In a game played with an uploaded deck, `dynamic` lists the images of the cards of that deck that can be dealt (`UPLOAD-9`), with the keys of `CON-30`, and no audios. **[Post-MVP]** It also lists `frame.card.<code>` for each card with a special border, whatever its type, because a code is unique in an uploaded deck (`FORMAT-5`), and the client draws the card with it, or with the frame of its rarity or type while it downloads or if it fails (`FORMAT-11`). The `url` of these resources is under the game, with the permissions and the errors of `CON-28`, instead of under `/resources` (`UPLOAD-8`). `fixed` does not change.
+
 ## REST API
 
 - **CON-35** The endpoints are the following. `Who` is who may call each one: any session, a member of the party, its owner or a player of the game.
@@ -236,6 +245,8 @@ Types of the fields:
 | `POST /party/{partyCode}/kick/{userCode}` | Owner | | |
 | `POST /party/{partyCode}/ai` | Owner | | (`AI-2`) |
 | `POST /party/{partyCode}/start` | Owner | | |
+| `POST /party/{partyCode}/deck` | Owner | The file, as `multipart/form-data`, in the part `deck` | `UploadedDeckDto`. The party plays with it (`UPLOAD-1`) |
+| `PUT /party/{partyCode}/deck` | Owner | `{ deckCode }`; without `deckCode`, the deck of the server | (`UPLOAD-2`, `UPLOAD-5`) |
 | `GET /game/{gameCode}/resources` | Player | | `ResourceManifestDto` |
 | `POST /game/{gameCode}/ready` | Player | | |
 | `POST /game/{gameCode}/action` | Player | `ActionDto` | See `CON-18` |
@@ -243,6 +254,21 @@ Types of the fields:
 A request to an endpoint of the owner from any other user is rejected with `exception.party.user_is_not_party_owner`, and one to an endpoint of a player from a user who is not a player of that game with `exception.access_denied.wrong_game`.
 
 ## Errors
+
+- **CON-40** `exception.deck.invalid` carries what is wrong besides the `key`: `{ key, problems, problemCount }`. `problems` is a list of `{ cardCode?, cardName?, reason }`, with the 20 first ones, and `problemCount` how many there are in all. A problem of the whole file has no card. `reason` is one of these keys, which the client translates:
+
+| `reason` | Meaning |
+|---|---|
+| `exception.deck.problem.unreadable` | The file is not a zip, or `deck.json` is missing or cannot be read (`FORMAT-9`) |
+| `exception.deck.problem.unknown_version` | The `formatVersion` is not known (`FORMAT-4`) |
+| `exception.deck.problem.unexpected_file` | The zip has a file that is not of the format (`FORMAT-1`) |
+| `exception.deck.problem.missing_image` | The card has no image, or no border although it says it has one (`FORMAT-1`) |
+| `exception.deck.problem.wrong_image` | An image or a border is not a WebP of its measures, or is over its maximum (`FORMAT-2`, `FORMAT-3`) |
+| `exception.deck.problem.unknown_field` | A field that is not of the format, or not of that type of card (`FORMAT-4`, `FORMAT-5`) |
+| `exception.deck.problem.missing_field` | A required field is missing |
+| `exception.deck.problem.wrong_value` | A value is outside what its field admits (`FORMAT-4` to `FORMAT-6`) |
+| `exception.deck.problem.repeated_code` | Two cards have the same code |
+| `exception.deck.problem.sounds_not_supported` | The deck has sounds (`FORMAT-1`) |
 
 - **CON-36** The keys of `CON-18` are the following. `exception.unexpected` and `exception.server_unreachable` are not among them: they are the client's own (`UI-6`, `UI-24`).
 
@@ -262,6 +288,11 @@ A request to an endpoint of the owner from any other user is rejected with `exce
 | `exception.party.max_users_out_of_range` | The capacity is outside 2 to 10 or below the current members (`PARTY-2`) |
 | `exception.party.not_enough_players` | `PARTY-9` |
 | `exception.party.deck_without_leader` | The deck of the party being created has no leader (`DECK-4`) |
+| `exception.deck.invalid` | The uploaded file does not follow the format (`UPLOAD-3`, `CON-40`) |
+| `exception.deck.too_large` | The uploaded file is over the maximum (`FORMAT-2`) |
+| `exception.deck.upload_in_progress` | The user is already uploading a deck (`UPLOAD-3`) |
+| `exception.deck.storage_full` | There is no room for the deck (`UPLOAD-6`) |
+| `exception.deck.not_found` | The server does not have that deck (`UPLOAD-7`) |
 | `exception.user.invalid_username` | `USER-4` |
 | `exception.user.in_party` | `USER-3`: the user is in a party, with or without a game |
 | `exception.player-action.allowed_only_on_turn` | It is not the player's turn |

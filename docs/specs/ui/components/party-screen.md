@@ -13,6 +13,8 @@ The look of the party screen (`UI-16`, `UI-19`, `UI-20`, `UI-23`), where a user 
 
     - "Añadir IA" (`UI-23`, `AI-2`), only when the party has `aiAvailable`: a button of `VIEW-61` as wide as the panel and 46 px tall, with the text in white at the body level, 24 px under "Modo de juego", with no label. Decided by the product owner on 2026-12-04, who placed it with the configuration controls.
 
+    - "Mazo" (`UI-38`): a selector with the look of "Modo de juego", under it. For the other members, the name of the deck is in the party panel, after "<n> / <capacity> jugadores", with the same look. **[OPEN]** The look of the progress of an upload and of the dialog with the problems of a deck.
+
     The controls are disabled while the party is locked (`UI-16`). A rejection (`UI-23`) is shown under the controls in red on dark `#ff6b6b` at the label level.
   - **Bar of buttons.** At the bottom of the window, `HUD_MARGIN` from the left, right and bottom edges: the button "Salir de la party" at the left, always enabled (`UI-16`), and, only for the owner, "Empezar partida" at the right, in the blue of the end turn button (`#1a5fa8`, `#2674c4` under the pointer, `VIEW-43`), disabled as `UI-20` says. Under each button there is a strip of one line of the label level, always reserved, so the buttons do not move when a message appears: the rejection of leaving (`UI-16`) is shown in it at the left, and the rejection of starting (`UI-20`) at the right, in red on dark.
   - **Confirmations.** Leaving and kicking (`UI-15`) open the confirmation dialog of `UI-32`, over a veil, with the look it has with no skin (`VIEW-42`).

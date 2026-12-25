@@ -67,6 +67,7 @@ A rule is cited by its identifier (`docs/specs/readme.md`, Conventions), and thi
 | `docs/specs/lobby.md` | Users, parties and game loading | `USER`, `PARTY`, `LOAD` |
 | `docs/specs/interface.md` | Interface behavior | `UI` |
 | `docs/specs/ai.md` | AI players: in the party, the local model (what it receives, its menu and its answer) and in the game | `AI` |
+| `docs/specs/uploaded-decks.md` | Decks uploaded to a party: who, how long they are kept, their privacy, and the format of the file and what is checked in it | `UPLOAD`, `FORMAT` |
 | `docs/specs/visual-effects.md` | Effects by rarity (heartbeat, border glow) and interface skins, all Post-MVP or open | `FX` |
 | `docs/specs/post-mvp.md` | Teams, spells and variants | `TEAM`, `SPELL`, `VAR` |
 
