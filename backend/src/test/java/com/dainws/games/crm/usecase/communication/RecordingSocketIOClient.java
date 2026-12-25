@@ -4,7 +4,9 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.corundumstudio.socketio.HandshakeData;
@@ -24,12 +26,21 @@ public class RecordingSocketIOClient implements InvocationHandler {
 	private boolean isDisconnected;
 	private boolean isBroken;
 	private List<String> sentChannels;
+	private Map<String, InvocationHandler> handlers;
 
 	public RecordingSocketIOClient(UUID sessionId, HandshakeData handshakeData) {
 		this.sessionId = sessionId;
 		this.handshakeData = handshakeData;
 		this.isDisconnected = false;
 		this.sentChannels = new ArrayList<>();
+		this.handlers = new HashMap<>();
+		this.handlers.put(GET_SESSION_ID, (proxy, method, arguments) -> this.sessionId);
+		this.handlers.put(GET_HANDSHAKE_DATA, (proxy, method, arguments) -> this.handshakeData);
+		this.handlers.put(DISCONNECT, (proxy, method, arguments) -> this.disconnect());
+		this.handlers.put(SEND_EVENT, (proxy, method, arguments) -> this.recordSend((String) arguments[0]));
+		this.handlers.put(HASH_CODE, (proxy, method, arguments) -> System.identityHashCode(proxy));
+		this.handlers.put(EQUALS, (proxy, method, arguments) -> proxy == arguments[0]);
+		this.handlers.put(TO_STRING, (proxy, method, arguments) -> "RecordingSocketIOClient[" + this.sessionId + "]");
 	}
 
 	public SocketIOClient asClient() {
@@ -51,34 +62,26 @@ public class RecordingSocketIOClient implements InvocationHandler {
 	}
 
 	@Override
-	public Object invoke(Object proxy, Method method, Object[] arguments) {
-		switch (method.getName()) {
-		case GET_SESSION_ID:
-			return this.sessionId;
-		case GET_HANDSHAKE_DATA:
-			return this.handshakeData;
-		case DISCONNECT:
-			this.isDisconnected = true;
-			return null;
-		case SEND_EVENT:
-			this.recordSend((String) arguments[0]);
-			return null;
-		case HASH_CODE:
-			return System.identityHashCode(proxy);
-		case EQUALS:
-			return proxy == arguments[0];
-		case TO_STRING:
-			return "RecordingSocketIOClient[" + this.sessionId + "]";
-		default:
+	public Object invoke(Object proxy, Method method, Object[] arguments) throws Throwable {
+		InvocationHandler handler = this.handlers.get(method.getName());
+		if (handler == null) {
 			throw new UnsupportedOperationException(method.getName());
 		}
+
+		return handler.invoke(proxy, method, arguments);
 	}
 
-	private void recordSend(String channel) {
+	private Object disconnect() {
+		this.isDisconnected = true;
+		return null;
+	}
+
+	private Object recordSend(String channel) {
 		if (this.isBroken) {
 			throw new IllegalStateException("The connection is broken");
 		}
 
 		this.sentChannels.add(channel);
+		return null;
 	}
 }
