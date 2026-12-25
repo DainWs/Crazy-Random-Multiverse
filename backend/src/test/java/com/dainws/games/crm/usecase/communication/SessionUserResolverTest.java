@@ -1,4 +1,4 @@
-package com.dainws.games.crm.controller.events;
+package com.dainws.games.crm.usecase.communication;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.session.MapSession;
 import org.springframework.session.MapSessionRepository;
 
-import com.dainws.games.crm.configuration.SessionConfiguration;
 import com.dainws.games.crm.domain.UserCode;
 
 class SessionUserResolverTest {
@@ -75,7 +74,7 @@ class SessionUserResolverTest {
 
 	private MapSession createSession() {
 		MapSession session = this.sessionRepository.createSession();
-		session.setAttribute(SessionConfiguration.USER_CODE_ATTRIBUTE, USER_CODE);
+		session.setAttribute(SessionUserResolver.USER_CODE_ATTRIBUTE, USER_CODE);
 		this.sessionRepository.save(session);
 		return session;
 	}

@@ -2,6 +2,7 @@ package com.dainws.games.crm.usecase.communication;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -62,9 +63,10 @@ public class CommunicationClient implements UserClient {
 		}
 	}
 
-	public void sendEvent(SocketIOClient client, Player player, Event event) {
-		if (this.canSendTo(player)) {
-			this.sendEvent(client, player, new CommunicationMapper().mapToDto(event, player));
+	public void sendEvent(String socketId, Player player, Event event) {
+		Optional<SocketIOClient> client = this.findClient(socketId);
+		if (client.isPresent() && this.canSendTo(player)) {
+			this.sendEvent(client.get(), player, new CommunicationMapper().mapToDto(event, player));
 		}
 	}
 
@@ -74,16 +76,33 @@ public class CommunicationClient implements UserClient {
 		client.sendEvent(GAME_EVENT_CHANNEL, eventDto);
 	}
 
-	public void sendPartyInfo(SocketIOClient client, Party party) {
+	public void sendPartyInfo(String socketId, Party party) {
+		Optional<SocketIOClient> client = this.findClient(socketId);
+		if (client.isPresent()) {
+			this.sendPartyInfo(client.get(), party);
+		}
+	}
+
+	private void sendPartyInfo(SocketIOClient client, Party party) {
 		this.logger.trace("Sending party {} information to client {}", party.getCode(), client.getSessionId());
 
 		client.sendEvent(PARTY_INFO_CHANNEL, ModelMapper.toPartyDto(party));
 	}
 
-	public void sendUserSynced(SocketIOClient client) {
-		this.logger.trace("Sending the synced signal to client {}", client.getSessionId());
+	public void sendUserSynced(String socketId) {
+		this.logger.trace("Sending the synced signal to client {}", socketId);
 
-		client.sendEvent(USER_SYNCED_CHANNEL);
+		Optional<SocketIOClient> client = this.findClient(socketId);
+		if (client.isPresent()) {
+			client.get().sendEvent(USER_SYNCED_CHANNEL);
+		}
+	}
+
+	public void disconnect(String socketId) {
+		Optional<SocketIOClient> client = this.findClient(socketId);
+		if (client.isPresent()) {
+			client.get().disconnect();
+		}
 	}
 
 	private boolean canSendTo(Player player) {
@@ -105,9 +124,9 @@ public class CommunicationClient implements UserClient {
 	private List<SocketIOClient> findClientsOf(UserCode code) {
 		List<SocketIOClient> clients = new ArrayList<>();
 		for (String socketId : this.findSocketIdsOf(code)) {
-			SocketIOClient client = this.server.getClient(UUID.fromString(socketId));
-			if (client != null) {
-				clients.add(client);
+			Optional<SocketIOClient> client = this.findClient(socketId);
+			if (client.isPresent()) {
+				clients.add(client.get());
 			}
 		}
 
@@ -116,6 +135,11 @@ public class CommunicationClient implements UserClient {
 		}
 
 		return clients;
+	}
+
+	/** Empty when the socket has already closed. */
+	private Optional<SocketIOClient> findClient(String socketId) {
+		return Optional.ofNullable(this.server.getClient(UUID.fromString(socketId)));
 	}
 
 	private Set<String> findSocketIdsOf(UserCode code) {

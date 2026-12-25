@@ -3,6 +3,7 @@ package com.dainws.games.crm.usecase.communication;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.UUID;
@@ -27,6 +28,7 @@ class CommunicationClientTest {
 
 	private static final String GAME_EVENT_CHANNEL = "game:event";
 	private static final String PARTY_INFO_CHANNEL = "party:info";
+	private static final String USER_SYNCED_CHANNEL = "user:synced";
 
 	CommunicationClient communicationClient;
 	StubSocketIOServer server;
@@ -132,10 +134,57 @@ class CommunicationClientTest {
 		assertThat(second.getSentChannels()).containsExactly(PARTY_INFO_CHANNEL);
 	}
 
-	private RecordingSocketIOClient bindSocket() {
+	// CON-23
+	@Test
+	void testGivenOpenSocket_whenSendUserSynced_thenItReceivesIt() {
 		UUID socketId = UUID.randomUUID();
+		RecordingSocketIOClient client = this.openSocket(socketId);
+
+		this.communicationClient.sendUserSynced(socketId.toString());
+
+		assertEquals(List.of(USER_SYNCED_CHANNEL), client.getSentChannels());
+	}
+
+	// CON-25
+	@Test
+	void testGivenUserWithAnotherSocket_whenSendPartyInfoToOne_thenTheOtherReceivesNothing() {
+		RecordingSocketIOClient other = this.bindSocket();
+		UUID socketId = UUID.randomUUID();
+		this.openSocket(socketId);
+		Party party = new PartyBuilder() //
+				.withOwner(this.user) //
+				.build();
+
+		this.communicationClient.sendPartyInfo(socketId.toString(), party);
+
+		assertEquals(List.of(), other.getSentChannels());
+	}
+
+	@Test
+	void testGivenOpenSocket_whenDisconnect_thenItIsClosed() {
+		UUID socketId = UUID.randomUUID();
+		RecordingSocketIOClient client = this.openSocket(socketId);
+
+		this.communicationClient.disconnect(socketId.toString());
+
+		assertTrue(client.isDisconnected());
+	}
+
+	@Test
+	void testGivenSocketThatClosed_whenSendUserSynced_thenDoesNotFail() {
+		assertDoesNotThrow(
+				() -> this.communicationClient.sendUserSynced(UUID.randomUUID().toString()));
+	}
+
+	private RecordingSocketIOClient openSocket(UUID socketId) {
 		RecordingSocketIOClient client = new RecordingSocketIOClient(socketId, null);
 		this.server.addClient(socketId, client.asClient());
+		return client;
+	}
+
+	private RecordingSocketIOClient bindSocket() {
+		UUID socketId = UUID.randomUUID();
+		RecordingSocketIOClient client = this.openSocket(socketId);
 		this.user.bindSocket(socketId.toString());
 		return client;
 	}

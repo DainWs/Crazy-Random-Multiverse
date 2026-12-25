@@ -14,6 +14,7 @@ import org.springframework.session.MapSession;
 import org.springframework.session.MapSessionRepository;
 
 import com.dainws.games.crm.domain.User;
+import com.dainws.games.crm.usecase.communication.SessionUserResolver;
 
 class SessionConfigurationTest {
 
@@ -53,7 +54,7 @@ class SessionConfigurationTest {
 
 		User user = new SessionConfiguration().webUser(session, this.randomPicking(0));
 
-		assertEquals(user.getCode().text(), session.getAttribute(SessionConfiguration.USER_CODE_ATTRIBUTE));
+		assertEquals(user.getCode().text(), session.getAttribute(SessionUserResolver.USER_CODE_ATTRIBUTE));
 	}
 
 	private RandomGenerator randomPicking(int value) {

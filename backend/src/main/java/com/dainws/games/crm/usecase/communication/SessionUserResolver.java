@@ -1,4 +1,4 @@
-package com.dainws.games.crm.controller.events;
+package com.dainws.games.crm.usecase.communication;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -11,7 +11,6 @@ import org.springframework.session.MapSessionRepository;
 import org.springframework.session.Session;
 import org.springframework.stereotype.Component;
 
-import com.dainws.games.crm.configuration.SessionConfiguration;
 import com.dainws.games.crm.domain.UserCode;
 
 import io.netty.handler.codec.http.cookie.Cookie;
@@ -20,6 +19,8 @@ import io.netty.handler.codec.http.cookie.ServerCookieDecoder;
 @Component
 @ConditionalOnProperty(value = "crm.communication.socket-io.enabled", havingValue = "true", matchIfMissing = true)
 public class SessionUserResolver {
+	public static final String USER_CODE_ATTRIBUTE = "userCode";
+
 	private static final String SESSION_COOKIE_NAME = "SESSION";
 
 	private MapSessionRepository sessionRepository;
@@ -66,7 +67,7 @@ public class SessionUserResolver {
 			return Optional.empty();
 		}
 
-		String userCode = session.getAttribute(SessionConfiguration.USER_CODE_ATTRIBUTE);
+		String userCode = session.getAttribute(USER_CODE_ATTRIBUTE);
 		if (userCode == null) {
 			return Optional.empty();
 		}

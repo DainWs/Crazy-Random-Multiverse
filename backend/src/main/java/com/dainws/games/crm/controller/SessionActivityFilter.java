@@ -5,9 +5,9 @@ import java.io.IOException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.dainws.games.crm.configuration.SessionConfiguration;
 import com.dainws.games.crm.domain.UserCode;
 import com.dainws.games.crm.usecase.UserService;
+import com.dainws.games.crm.usecase.communication.SessionUserResolver;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -28,8 +28,8 @@ public class SessionActivityFilter extends OncePerRequestFilter {
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
 			throws ServletException, IOException {
 		HttpSession session = request.getSession(false);
-		if (session != null && session.getAttribute(SessionConfiguration.USER_CODE_ATTRIBUTE) != null) {
-			String userCode = (String) session.getAttribute(SessionConfiguration.USER_CODE_ATTRIBUTE);
+		if (session != null && session.getAttribute(SessionUserResolver.USER_CODE_ATTRIBUTE) != null) {
+			String userCode = (String) session.getAttribute(SessionUserResolver.USER_CODE_ATTRIBUTE);
 			this.userService.registerRequestOf(UserCode.from(userCode));
 		}
 

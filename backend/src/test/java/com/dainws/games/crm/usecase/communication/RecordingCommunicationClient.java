@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.corundumstudio.socketio.Configuration;
-import com.corundumstudio.socketio.SocketIOClient;
 import com.corundumstudio.socketio.SocketIOServer;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
@@ -18,12 +17,14 @@ public class RecordingCommunicationClient extends CommunicationClient {
 	private List<SentEvent> sentEvents;
 	private List<String> sentChannels;
 	private List<Boolean> lockedWhenSent;
+	private List<String> disconnectedSockets;
 
 	public RecordingCommunicationClient() {
 		super(new MemoryUserRepository(), new SocketIOServer(new Configuration()));
 		this.sentEvents = new ArrayList<>();
 		this.sentChannels = new ArrayList<>();
 		this.lockedWhenSent = new ArrayList<>();
+		this.disconnectedSockets = new ArrayList<>();
 	}
 
 	@Override
@@ -32,7 +33,7 @@ public class RecordingCommunicationClient extends CommunicationClient {
 	}
 
 	@Override
-	public void sendEvent(SocketIOClient client, Player player, Event event) {
+	public void sendEvent(String socketId, Player player, Event event) {
 		this.sentEvents.add(new SentEvent(player, new CommunicationMapper().mapToDto(event, player)));
 		this.sentChannels.add(GAME_EVENT_CHANNEL);
 		this.lockedWhenSent.add(Thread.holdsLock(event.getDetails().getGame()));
@@ -43,13 +44,22 @@ public class RecordingCommunicationClient extends CommunicationClient {
 	}
 
 	@Override
-	public void sendPartyInfo(SocketIOClient client, Party party) {
+	public void sendPartyInfo(String socketId, Party party) {
 		this.sentChannels.add(PARTY_INFO_CHANNEL);
 	}
 
 	@Override
-	public void sendUserSynced(SocketIOClient client) {
+	public void sendUserSynced(String socketId) {
 		this.sentChannels.add(USER_SYNCED_CHANNEL);
+	}
+
+	@Override
+	public void disconnect(String socketId) {
+		this.disconnectedSockets.add(socketId);
+	}
+
+	public List<String> getDisconnectedSockets() {
+		return List.copyOf(this.disconnectedSockets);
 	}
 
 	public List<String> getSentChannels() {

@@ -14,14 +14,13 @@ import org.springframework.web.context.annotation.SessionScope;
 
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
+import com.dainws.games.crm.usecase.communication.SessionUserResolver;
 
 import jakarta.servlet.http.HttpSession;
 
 @Configuration
 @EnableSpringHttpSession
 public class SessionConfiguration {
-	public static final String USER_CODE_ATTRIBUTE = "userCode";
-
 	private static final String DEFAULT_NAME_FORMAT = "Jugador %04d";
 	private static final int DEFAULT_NAME_NUMBERS = 10_000;
 
@@ -40,7 +39,7 @@ public class SessionConfiguration {
 	User webUser(HttpSession session, RandomGenerator random) {
 		String userCode = UUID.randomUUID().toString();
 		String username = String.format(DEFAULT_NAME_FORMAT, random.nextInt(DEFAULT_NAME_NUMBERS));
-		session.setAttribute(USER_CODE_ATTRIBUTE, userCode);
+		session.setAttribute(SessionUserResolver.USER_CODE_ATTRIBUTE, userCode);
 		return new User(userCode, username, UserPlatform.WEB);
 	}
 }

@@ -16,7 +16,6 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockHttpSession;
 
-import com.dainws.games.crm.configuration.SessionConfiguration;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
@@ -27,6 +26,7 @@ import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
 import com.dainws.games.crm.usecase.GameService;
 import com.dainws.games.crm.usecase.PartyService;
 import com.dainws.games.crm.usecase.UserService;
+import com.dainws.games.crm.usecase.communication.SessionUserResolver;
 
 class SessionActivityFilterTest {
 
@@ -89,7 +89,7 @@ class SessionActivityFilterTest {
 
 	private MockHttpServletRequest requestWithUserCode(String userCode) {
 		MockHttpSession session = new MockHttpSession();
-		session.setAttribute(SessionConfiguration.USER_CODE_ATTRIBUTE, userCode);
+		session.setAttribute(SessionUserResolver.USER_CODE_ATTRIBUTE, userCode);
 
 		MockHttpServletRequest request = new MockHttpServletRequest();
 		request.setSession(session);
