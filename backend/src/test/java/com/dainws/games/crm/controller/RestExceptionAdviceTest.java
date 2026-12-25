@@ -8,10 +8,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.HttpInputMessage;
 
-import com.dainws.games.crm.controller.dto.response.ExceptionCodeDto;
 import com.dainws.games.crm.domain.core.exception.InvalidCodeException;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
+import com.dainws.games.crm.usecase.dto.response.ExceptionCodeDto;
 import com.dainws.games.crm.usecase.exception.AccessDeniedException;
 import com.dainws.games.crm.usecase.exception.PartyException;
 

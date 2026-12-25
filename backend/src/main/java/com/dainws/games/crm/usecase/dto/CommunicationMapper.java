@@ -1,15 +1,15 @@
-package com.dainws.games.crm.controller.dto;
+package com.dainws.games.crm.usecase.dto;
 
 import java.util.List;
 
-import com.dainws.games.crm.controller.dto.response.CardDto;
-import com.dainws.games.crm.controller.dto.response.EventDetailsDto;
-import com.dainws.games.crm.controller.dto.response.EventDto;
 import com.dainws.games.crm.domain.core.card.AttackResult;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventDetails;
 import com.dainws.games.crm.domain.core.player.Player;
+import com.dainws.games.crm.usecase.dto.response.CardDto;
+import com.dainws.games.crm.usecase.dto.response.EventDetailsDto;
+import com.dainws.games.crm.usecase.dto.response.EventDto;
 
 public class CommunicationMapper {
 

@@ -1,4 +1,4 @@
-package com.dainws.games.crm.controller.dto;
+package com.dainws.games.crm.usecase.dto;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -10,13 +10,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.corundumstudio.socketio.protocol.JacksonJsonSupport;
-import com.dainws.games.crm.controller.dto.response.EventDto;
 import com.dainws.games.crm.domain.builder.CardBuilder;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
-import com.dainws.games.crm.domain.core.TurnManager;
 import com.dainws.games.crm.domain.core.GameStatusSetter;
+import com.dainws.games.crm.domain.core.TurnManager;
 import com.dainws.games.crm.domain.core.board.Coordinate;
 import com.dainws.games.crm.domain.core.board.ZoneWithLeader;
 import com.dainws.games.crm.domain.core.card.AttackResult;
@@ -27,6 +26,7 @@ import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventDetails;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.player.Player;
+import com.dainws.games.crm.usecase.dto.response.EventDto;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 

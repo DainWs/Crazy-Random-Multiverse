@@ -9,11 +9,11 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-import com.dainws.games.crm.controller.dto.response.ExceptionCodeDto;
 import com.dainws.games.crm.domain.core.exception.ExceptionCode;
 import com.dainws.games.crm.domain.core.exception.GameRuntimeException;
-import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.InvalidCodeException;
+import com.dainws.games.crm.domain.core.exception.NotAllowedException;
+import com.dainws.games.crm.usecase.dto.response.ExceptionCodeDto;
 import com.dainws.games.crm.usecase.exception.UsecaseException;
 
 @RestControllerAdvice

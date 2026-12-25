@@ -1,6 +1,6 @@
 package com.dainws.games.crm.usecase.dto;
 
-import com.dainws.games.crm.controller.dto.response.GameModeDto;
+import com.dainws.games.crm.usecase.dto.response.GameModeDto;
 
 import jakarta.validation.constraints.NotNull;
 

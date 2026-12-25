@@ -1,19 +1,8 @@
-package com.dainws.games.crm.controller.dto;
+package com.dainws.games.crm.usecase.dto;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import com.dainws.games.crm.controller.dto.response.CardDto;
-import com.dainws.games.crm.controller.dto.response.GameDto;
-import com.dainws.games.crm.controller.dto.response.GameModeDto;
-import com.dainws.games.crm.controller.dto.response.PartyDto;
-import com.dainws.games.crm.controller.dto.response.PartyListDto;
-import com.dainws.games.crm.controller.dto.response.UserDto;
-import com.dainws.games.crm.controller.dto.response.PlayerDto;
-import com.dainws.games.crm.controller.dto.response.ResourceDto;
-import com.dainws.games.crm.controller.dto.response.ResourceManifestDto;
-import com.dainws.games.crm.controller.dto.response.ZoneDto;
-import com.dainws.games.crm.controller.dto.response.ZoneSlotDto;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.core.Game;
@@ -32,6 +21,17 @@ import com.dainws.games.crm.domain.resources.GameResource;
 import com.dainws.games.crm.domain.resources.Manifest;
 import com.dainws.games.crm.usecase.dto.CardCodeDto;
 import com.dainws.games.crm.usecase.dto.PositionDto;
+import com.dainws.games.crm.usecase.dto.response.CardDto;
+import com.dainws.games.crm.usecase.dto.response.GameDto;
+import com.dainws.games.crm.usecase.dto.response.GameModeDto;
+import com.dainws.games.crm.usecase.dto.response.PartyDto;
+import com.dainws.games.crm.usecase.dto.response.PartyListDto;
+import com.dainws.games.crm.usecase.dto.response.PlayerDto;
+import com.dainws.games.crm.usecase.dto.response.ResourceDto;
+import com.dainws.games.crm.usecase.dto.response.ResourceManifestDto;
+import com.dainws.games.crm.usecase.dto.response.UserDto;
+import com.dainws.games.crm.usecase.dto.response.ZoneDto;
+import com.dainws.games.crm.usecase.dto.response.ZoneSlotDto;
 
 public class ModelMapper {
 

@@ -11,8 +11,6 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.dainws.games.crm.controller.dto.response.EventDto;
-import com.dainws.games.crm.controller.dto.response.PlayerDto;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
@@ -34,6 +32,8 @@ import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.mode.classic.ClassicModeStrategy;
 import com.dainws.games.crm.persistence.memory.MemoryEventSequence;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
+import com.dainws.games.crm.usecase.dto.response.EventDto;
+import com.dainws.games.crm.usecase.dto.response.PlayerDto;
 
 class SpringEventPublisherTest {
 

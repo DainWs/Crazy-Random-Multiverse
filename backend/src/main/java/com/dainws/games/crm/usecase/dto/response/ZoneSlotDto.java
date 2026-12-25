@@ -1,4 +1,4 @@
-package com.dainws.games.crm.controller.dto.response;
+package com.dainws.games.crm.usecase.dto.response;
 
 import com.dainws.games.crm.domain.core.card.CardType;
 import com.fasterxml.jackson.annotation.JsonProperty;

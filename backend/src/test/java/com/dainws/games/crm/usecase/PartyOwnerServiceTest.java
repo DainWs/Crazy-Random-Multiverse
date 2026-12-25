@@ -9,19 +9,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.dainws.games.crm.controller.dto.response.GameModeDto;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.PartyCode;
-import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.RecordingUserClient;
+import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
-import com.dainws.games.crm.usecase.exception.PartyException;
 import com.dainws.games.crm.usecase.dto.UpdatePartyRequest;
+import com.dainws.games.crm.usecase.dto.response.GameModeDto;
+import com.dainws.games.crm.usecase.exception.PartyException;
 
 class PartyOwnerServiceTest {
 

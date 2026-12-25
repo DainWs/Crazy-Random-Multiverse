@@ -1,7 +1,7 @@
 package com.dainws.games.crm.usecase.dto;
 
-import com.dainws.games.crm.controller.dto.response.GameModeDto;
 import com.dainws.games.crm.domain.Party;
+import com.dainws.games.crm.usecase.dto.response.GameModeDto;
 
 public class CreatePartyRequest {
 	private GameModeDto gameMode; 

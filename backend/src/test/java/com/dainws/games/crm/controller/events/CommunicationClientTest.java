@@ -10,8 +10,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.dainws.games.crm.controller.dto.CommunicationMapper;
-import com.dainws.games.crm.controller.dto.response.EventDto;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
@@ -22,6 +20,8 @@ import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
+import com.dainws.games.crm.usecase.dto.CommunicationMapper;
+import com.dainws.games.crm.usecase.dto.response.EventDto;
 
 class CommunicationClientTest {
 

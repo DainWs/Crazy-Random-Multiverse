@@ -6,13 +6,13 @@ import java.util.List;
 import com.corundumstudio.socketio.Configuration;
 import com.corundumstudio.socketio.SocketIOClient;
 import com.corundumstudio.socketio.SocketIOServer;
-import com.dainws.games.crm.controller.dto.CommunicationMapper;
-import com.dainws.games.crm.controller.dto.response.EventDto;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
+import com.dainws.games.crm.usecase.dto.CommunicationMapper;
+import com.dainws.games.crm.usecase.dto.response.EventDto;
 
 public class RecordingCommunicationClient extends CommunicationClient {
 	private List<SentEvent> sentEvents;

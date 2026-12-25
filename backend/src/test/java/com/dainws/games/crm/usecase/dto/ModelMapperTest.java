@@ -1,4 +1,4 @@
-package com.dainws.games.crm.controller.dto;
+package com.dainws.games.crm.usecase.dto;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -6,26 +6,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-import com.dainws.games.crm.controller.dto.response.CardDto;
-import com.dainws.games.crm.controller.dto.response.GameDto;
-import com.dainws.games.crm.controller.dto.response.GameModeDto;
-import com.dainws.games.crm.controller.dto.response.PartyDto;
-import com.dainws.games.crm.controller.dto.response.UserDto;
-import com.dainws.games.crm.controller.dto.response.PlayerDto;
-import com.dainws.games.crm.controller.dto.response.ZoneDto;
-import com.dainws.games.crm.controller.dto.response.ZoneSlotDto;
+import com.dainws.games.crm.domain.Party;
+import com.dainws.games.crm.domain.User;
+import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.builder.CardBuilder;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.builder.PlayerBuilder;
-import com.dainws.games.crm.domain.Party;
-import com.dainws.games.crm.domain.User;
-import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
-import com.dainws.games.crm.domain.core.TurnManager;
 import com.dainws.games.crm.domain.core.GameStatusSetter;
+import com.dainws.games.crm.domain.core.TurnManager;
 import com.dainws.games.crm.domain.core.board.Coordinate;
 import com.dainws.games.crm.domain.core.board.DummyZone;
 import com.dainws.games.crm.domain.core.board.Zone;
@@ -38,6 +30,14 @@ import com.dainws.games.crm.domain.core.card.statistics.Armor;
 import com.dainws.games.crm.domain.core.card.statistics.ArmorType;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.player.Player;
+import com.dainws.games.crm.usecase.dto.response.CardDto;
+import com.dainws.games.crm.usecase.dto.response.GameDto;
+import com.dainws.games.crm.usecase.dto.response.GameModeDto;
+import com.dainws.games.crm.usecase.dto.response.PartyDto;
+import com.dainws.games.crm.usecase.dto.response.PlayerDto;
+import com.dainws.games.crm.usecase.dto.response.UserDto;
+import com.dainws.games.crm.usecase.dto.response.ZoneDto;
+import com.dainws.games.crm.usecase.dto.response.ZoneSlotDto;
 
 class ModelMapperTest {
 

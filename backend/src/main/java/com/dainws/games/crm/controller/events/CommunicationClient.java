@@ -12,9 +12,6 @@ import org.springframework.stereotype.Component;
 
 import com.corundumstudio.socketio.SocketIOClient;
 import com.corundumstudio.socketio.SocketIOServer;
-import com.dainws.games.crm.controller.dto.CommunicationMapper;
-import com.dainws.games.crm.controller.dto.ModelMapper;
-import com.dainws.games.crm.controller.dto.response.EventDto;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserClient;
@@ -25,6 +22,9 @@ import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.repositories.UserRepository;
+import com.dainws.games.crm.usecase.dto.CommunicationMapper;
+import com.dainws.games.crm.usecase.dto.ModelMapper;
+import com.dainws.games.crm.usecase.dto.response.EventDto;
 
 @Component
 @ConditionalOnProperty(value = "crm.communication.socket-io.enabled", havingValue = "true", matchIfMissing = true)

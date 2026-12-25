@@ -3,14 +3,14 @@ package com.dainws.games.crm.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.dainws.games.crm.controller.dto.ModelMapper;
-import com.dainws.games.crm.controller.dto.response.ResourceManifestDto;
-import com.dainws.games.crm.domain.resources.Manifest;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
+import com.dainws.games.crm.domain.resources.Manifest;
 import com.dainws.games.crm.usecase.GameService;
 import com.dainws.games.crm.usecase.LoadUsecase;
+import com.dainws.games.crm.usecase.dto.ModelMapper;
+import com.dainws.games.crm.usecase.dto.response.ResourceManifestDto;
 
 @RestController
 public class WebLoadController implements LoadController {

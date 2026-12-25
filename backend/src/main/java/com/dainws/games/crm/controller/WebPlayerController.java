@@ -9,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.dainws.games.crm.controller.dto.ActionMapper;
-import com.dainws.games.crm.controller.dto.response.ExceptionCodeDto;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
@@ -17,6 +16,7 @@ import com.dainws.games.crm.domain.core.action.ActionResult;
 import com.dainws.games.crm.domain.core.action.ActionType;
 import com.dainws.games.crm.usecase.PlayerUsecase;
 import com.dainws.games.crm.usecase.dto.ActionDto;
+import com.dainws.games.crm.usecase.dto.response.ExceptionCodeDto;
 
 @RestController
 public class WebPlayerController implements PlayerController {

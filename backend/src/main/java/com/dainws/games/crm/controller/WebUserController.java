@@ -5,10 +5,6 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.dainws.games.crm.controller.dto.ModelMapper;
-import com.dainws.games.crm.controller.dto.response.PartyDto;
-import com.dainws.games.crm.controller.dto.response.PartyListDto;
-import com.dainws.games.crm.controller.dto.response.UserDto;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.PartyCode;
 import com.dainws.games.crm.domain.User;
@@ -16,6 +12,10 @@ import com.dainws.games.crm.domain.core.GameMode;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.usecase.UserService;
 import com.dainws.games.crm.usecase.dto.CreatePartyRequest;
+import com.dainws.games.crm.usecase.dto.ModelMapper;
+import com.dainws.games.crm.usecase.dto.response.PartyDto;
+import com.dainws.games.crm.usecase.dto.response.PartyListDto;
+import com.dainws.games.crm.usecase.dto.response.UserDto;
 
 @RestController
 public class WebUserController implements UserController {
