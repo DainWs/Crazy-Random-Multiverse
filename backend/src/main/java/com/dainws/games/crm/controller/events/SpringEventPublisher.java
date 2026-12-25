@@ -39,7 +39,6 @@ public class SpringEventPublisher implements EventPublisher {
 	@Override
 	public void publish(Event event) {
 		event.setSequence(this.eventSequence.next(event.getGameCode()));
-		// Sent before the game reacts, so the events of the reaction reach the clients after their cause (CON-22)
 		this.sendToEachPlayer(event);
 		this.applicationEventPublisher.publishEvent(event);
 	}

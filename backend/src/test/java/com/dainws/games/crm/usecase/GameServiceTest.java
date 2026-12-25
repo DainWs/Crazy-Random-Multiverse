@@ -22,9 +22,7 @@ import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.GameStatusSetter;
-import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
-import com.dainws.games.crm.domain.core.event.EventDetails;
 import com.dainws.games.crm.domain.core.event.EventPublisher;
 import com.dainws.games.crm.domain.core.event.LockRecordingPublisher;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
@@ -122,26 +120,6 @@ class GameServiceTest {
 		assertEquals(List.of(true), publisher.getLockedWhenPublished());
 	}
 
-	// CON-22
-	@Test
-	void testGivenOneLivingPlayer_whenPlayerDie_thenGameEnds() {
-		Game game = this.createGameWithOneLivingPlayer();
-
-		this.gameService.updateEventGame(new Event(EventCode.PLAYER_DIE, new EventDetails(game)));
-
-		assertThat(game.hasEnded()).isTrue();
-	}
-
-	// CON-22
-	@Test
-	void testGivenOneLivingPlayer_whenPlayerSurrender_thenGameKeepsRunning() {
-		Game game = this.createGameWithOneLivingPlayer();
-
-		this.gameService.updateEventGame(new Event(EventCode.PLAYER_SURRENDER, new EventDetails(game)));
-
-		assertThat(game.hasEnded()).isFalse();
-	}
-
 	// CON-9: a player can confirm while the creation is still being sent
 	@Test
 	void testGivenParty_whenLoadPartyGame_thenTheLoadingIsPublishedWithTheGameLocked() throws NotAllowedException {
@@ -216,12 +194,6 @@ class GameServiceTest {
 				.build();
 		party.setCurrentGame(game.getCode());
 		this.partyRepository.save(party);
-		return game;
-	}
-
-	private Game createGameWithOneLivingPlayer() {
-		Game game = new GameBuilder().withNRandomPlayers(2).build();
-		game.getPlayers().get(0).die();
 		return game;
 	}
 

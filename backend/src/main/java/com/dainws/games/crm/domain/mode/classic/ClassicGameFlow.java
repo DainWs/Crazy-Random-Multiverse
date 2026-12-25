@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import com.dainws.games.crm.domain.core.CooldownManager;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameFlow;
+import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.Turn;
 import com.dainws.games.crm.domain.core.TurnManager;
 import com.dainws.games.crm.domain.core.board.Board;
@@ -29,12 +30,14 @@ public class ClassicGameFlow implements GameFlow {
 
 	@Override
 	public void onStartGame(Game game) {
+		this.logger.debug("Game {} has started", game.getCode());
 		this.startRound(game, TurnManager.FIRST_ROUND);
 		this.startTurn(game, game.getTurn());
 	}
 
 	@Override
 	public void onEndGame(Game game) {
+		this.logger.debug("Game {} has ended", game.getCode());
 		PlayerStorage alivePlayers = game.getAlivePlayers();
 
 		EventCode eventCode = EventCode.GAME_END_WITH_TIE;
@@ -78,6 +81,26 @@ public class ClassicGameFlow implements GameFlow {
 		this.turnManager.beginTurn(game, turn);
 		this.cooldownManager.updatePlayerCooldowns(game, game.getPlayerWithTurn());
 		this.turnManager.announceTurn(game);
+	}
+
+	@Override
+	public void onPlayerDie(Game game) {
+		this.updateGame(game);
+
+		// A player can also die while the game loads, before any turn (LOAD-4)
+		if (game.inStatus(Status.IN_PROGRESS)) {
+			this.continueWithoutDeadPlayer(game);
+		}
+	}
+
+	private void continueWithoutDeadPlayer(Game game) {
+		int playersToContinue = 2;
+
+		if (game.countAlivePlayers() < playersToContinue) {
+			game.end();
+		} else if (game.getPlayerWithTurn().isDeath()) {
+			this.onNextTurn(game);
+		}
 	}
 
 	@Override

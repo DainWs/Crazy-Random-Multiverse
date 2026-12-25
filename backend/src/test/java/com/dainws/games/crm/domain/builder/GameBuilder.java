@@ -5,8 +5,10 @@ import java.util.List;
 
 import com.dainws.games.crm.domain.core.DummyGameStrategy;
 import com.dainws.games.crm.domain.core.Game;
+import com.dainws.games.crm.domain.core.GameFlow;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.GameStatusSetter;
+import com.dainws.games.crm.domain.core.NoneGameFlow;
 import com.dainws.games.crm.domain.core.board.DummyZone;
 import com.dainws.games.crm.domain.core.board.ZoneFactory;
 import com.dainws.games.crm.domain.core.dealer.Dealer;
@@ -19,12 +21,14 @@ public class GameBuilder {
 	private List<Player> players;
 	private ZoneFactory zoneFactory;
 	private EventPublisher eventPublisher;
+	private GameFlow gameFlow;
 	
 	public GameBuilder() {
 		this.zoneFactory = DummyZone::new;
 		this.players = new ArrayList<>();
 
 		this.eventPublisher = EventPublisher.NONE;
+		this.gameFlow = new NoneGameFlow();
 	}
 	
 	public GameBuilder withZoneFactory(ZoneFactory zoneFactory) {
@@ -88,12 +92,18 @@ public class GameBuilder {
 		return this;
 	}
 	
+	public GameBuilder withGameFlow(GameFlow gameFlow) {
+		this.gameFlow = gameFlow;
+		return this;
+	}
+	
 	public Game build() {
 		DummyGameStrategy strategy = new DummyGameStrategy();
 		strategy.setDealer(this.dealer);
 		strategy.setZoneFactory(this.zoneFactory);
 		strategy.setPlayers(new PlayerStorage(this.players));
 		strategy.setEventPublisher(this.eventPublisher);
+		strategy.setGameFlow(this.gameFlow);
 		Game game = new Game(strategy);
 		GameStatusSetter.setStatus(game, Status.IN_PROGRESS);
 		return game;

@@ -10,6 +10,7 @@ public class PassTurnAction extends PlayerTurnAction {
 		this.logTrace("The player can pass turn?: {}", this.canPassTurn(context));
 		if (this.canPassTurn(context)) {
 			this.notifyActionEvent(EventCode.PLAYER_PASS_TURN, context);
+			context.getGame().nextTurn();
 			return ActionResult.successful();
 		}
 

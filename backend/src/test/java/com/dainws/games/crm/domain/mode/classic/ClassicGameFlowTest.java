@@ -1,6 +1,9 @@
 package com.dainws.games.crm.domain.mode.classic;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +15,8 @@ import com.dainws.games.crm.domain.builder.CardBuilder;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.builder.PlayerBuilder;
 import com.dainws.games.crm.domain.core.Game;
+import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
+import com.dainws.games.crm.domain.core.GameStatusSetter;
 import com.dainws.games.crm.domain.core.GameTurnSetter;
 import com.dainws.games.crm.domain.core.Turn;
 import com.dainws.games.crm.domain.core.board.Coordinate;
@@ -185,6 +190,51 @@ class ClassicGameFlowTest {
 		assertThat(recorder.getCanAttackAtTurnChange()).isTrue();
 	}
 
+	// ELIM-4
+	@Test
+	void testGivenDeadPlayerWithTheTurn_whenPlayerDie_thenTheTurnGoesToTheNextLivingPlayer() {
+		Game leaderGame = this.createGameWithLeaders(this.first, this.second, this.third);
+		this.first.die();
+
+		this.gameFlow.onPlayerDie(leaderGame);
+
+		assertEquals(this.second, leaderGame.getPlayerWithTurn());
+	}
+
+	// ELIM-4
+	@Test
+	void testGivenDeadPlayerWithoutTheTurn_whenPlayerDie_thenTheTurnIsKept() {
+		Game leaderGame = this.createGameWithLeaders(this.first, this.second, this.third);
+		this.third.die();
+
+		this.gameFlow.onPlayerDie(leaderGame);
+
+		assertEquals(this.first, leaderGame.getPlayerWithTurn());
+	}
+
+	// WIN-1
+	@Test
+	void testGivenOneLivingPlayer_whenPlayerDie_thenTheGameEnds() {
+		Game leaderGame = this.createGameWithLeaders(this.first, this.second);
+		this.second.die();
+
+		this.gameFlow.onPlayerDie(leaderGame);
+
+		assertTrue(leaderGame.hasEnded());
+	}
+
+	// LOAD-4: the load decides what happens then
+	@Test
+	void testGivenLoadingGameWithOneLivingPlayer_whenPlayerDie_thenTheGameDoesNotEnd() {
+		Game leaderGame = this.createGameWithLeaders(this.first, this.second);
+		GameStatusSetter.setStatus(leaderGame, Status.LOADING);
+		this.second.die();
+
+		this.gameFlow.onPlayerDie(leaderGame);
+
+		assertFalse(leaderGame.hasEnded());
+	}
+
 	// ELIM-3
 	@Test
 	void testGivenLeaderKilledWithWarriorsLeft_whenUpdateGame_thenTheWarriorsLeaveTheBoard() {
@@ -202,6 +252,18 @@ class ClassicGameFlowTest {
 
 		assertThat(zone.hasCombatants()).isFalse();
 		assertThat(this.second.isAlive()).isFalse();
+	}
+
+	private Game createGameWithLeaders(Player... players) {
+		Game leaderGame = new GameBuilder() //
+				.withZoneFactory(ZoneWithLeader::new) //
+				.withPlayers(players) //
+				.build();
+		for (Player player : players) {
+			leaderGame.getPlayerZone(player).putCombatant(ZoneWithLeader.LEADER_COORDINATE, CardBuilder.buildLeader());
+		}
+
+		return leaderGame;
 	}
 
 	private void killLeader(Leader leader) {

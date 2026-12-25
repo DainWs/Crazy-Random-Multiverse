@@ -31,7 +31,6 @@ import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventDetails;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.player.Player;
-import com.dainws.games.crm.domain.mode.classic.ClassicEventDispatcher;
 import com.dainws.games.crm.domain.mode.classic.ClassicModeStrategy;
 import com.dainws.games.crm.persistence.memory.MemoryEventSequence;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
@@ -185,8 +184,8 @@ class SpringEventPublisherTest {
 	}
 
 	private SpringEventPublisher createPublisher(CommunicationClient client) {
-		ClassicEventDispatcher dispatcher = new ClassicEventDispatcher();
-		return new SpringEventPublisher(event -> dispatcher.dispatch((Event) event), new MemoryEventSequence(), client);
+		return new SpringEventPublisher(event -> {
+		}, new MemoryEventSequence(), client);
 	}
 
 	private Game createStartedClassicGame() throws NotAllowedException {

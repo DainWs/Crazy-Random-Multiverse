@@ -26,6 +26,7 @@ public class Game {
 	private Dealer dealer;
 	private PlayerStorage players;
 	private EventPublisher eventPublisher;
+	private GameFlow gameFlow;
 
 	public Game(GameModeStrategy strategy) {
 		this(new GameCode(), strategy);
@@ -43,6 +44,29 @@ public class Game {
 		this.turn = strategy.createTurn(this.players);
 
 		this.eventPublisher = strategy.createEventPublisher();
+		this.gameFlow = strategy.createGameFlow();
+	}
+
+	void start() {
+		this.status = Status.IN_PROGRESS;
+		this.publishEvent(EventCode.GAME_START);
+		this.gameFlow.onStartGame(this);
+	}
+
+	public void nextTurn() {
+		this.gameFlow.onNextTurn(this);
+	}
+
+	/** Applies the consequences of a change of the board, such as the elimination of a player whose leader died. */
+	public void update() {
+		this.gameFlow.updateGame(this);
+	}
+
+	public void end() {
+		this.stopRunning();
+		this.status = Status.ENDED;
+		this.publishEvent(EventCode.GAME_END);
+		this.gameFlow.onEndGame(this);
 	}
 
 	public boolean inStatus(Status status) {
@@ -103,6 +127,7 @@ public class Game {
 		EventDetails details = new EventDetails(this);
 		details.setTargetPlayer(player);
 		this.publishEvent(EventCode.PLAYER_DIE, details);
+		this.gameFlow.onPlayerDie(this);
 	}
 
 	public boolean canAct(Player player) {

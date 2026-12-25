@@ -7,6 +7,7 @@ import java.util.random.RandomGenerator;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlayer;
+import com.dainws.games.crm.domain.core.GameFlow;
 import com.dainws.games.crm.domain.core.GameMode;
 import com.dainws.games.crm.domain.core.GameModeStrategy;
 import com.dainws.games.crm.domain.core.Turn;
@@ -95,6 +96,11 @@ public class ClassicModeStrategy implements GameModeStrategy {
 	@Override
 	public EventPublisher createEventPublisher() {
 		return this.eventPublisher;
+	}
+
+	@Override
+	public GameFlow createGameFlow() {
+		return new ClassicGameFlow();
 	}
 
 	public void setEventPublisher(EventPublisher eventPublisher) {

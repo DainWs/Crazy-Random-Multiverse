@@ -24,6 +24,11 @@ public abstract class CompositeGameFlow implements GameFlow {
 	}
 
 	@Override
+	public void onPlayerDie(Game game) {
+		this.wrapper.onPlayerDie(game);
+	}
+
+	@Override
 	public void updateGame(Game game) {
 		this.wrapper.updateGame(game);
 	}

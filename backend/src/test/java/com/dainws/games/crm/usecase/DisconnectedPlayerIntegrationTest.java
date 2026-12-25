@@ -8,7 +8,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,10 +27,8 @@ import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.domain.core.player.PlayerStorage;
-import com.dainws.games.crm.domain.mode.GameEventDispatcher;
 import com.dainws.games.crm.domain.mode.GameFactory;
 import com.dainws.games.crm.domain.mode.GameModes;
-import com.dainws.games.crm.domain.mode.classic.ClassicEventDispatcher;
 import com.dainws.games.crm.domain.mode.classic.ClassicModeStrategy;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
@@ -80,9 +77,6 @@ class DisconnectedPlayerIntegrationTest {
 		this.gameService = new GameService(new GameLifeCycle(), gameRepository, gameFactory);
 		this.gameService.setPartyRepository(partyRepository);
 
-		GameEventDispatcher dispatcher = new GameEventDispatcher(List.of(new ClassicEventDispatcher()));
-		publisher.subscribe(dispatcher::dispatchEvent);
-		publisher.subscribe(this.gameService::updateEventGame);
 		publisher.subscribe(partyEventService::releasePartiesWhenGameFinishes);
 
 		UserService userService = new UserService(this.userRepository, partyService);

@@ -16,6 +16,11 @@ public class DummyGameStrategy implements GameModeStrategy {
 	private PlayerStorage players;
 
 	private EventPublisher eventPublisher;
+	private GameFlow gameFlow;
+
+	public DummyGameStrategy() {
+		this.gameFlow = new NoneGameFlow();
+	}
 
 	@Override
 	public GameMode getGameMode() {
@@ -61,5 +66,14 @@ public class DummyGameStrategy implements GameModeStrategy {
 
 	public void setEventPublisher(EventPublisher eventPublisher) {
 		this.eventPublisher = eventPublisher;
+	}
+
+	@Override
+	public GameFlow createGameFlow() {
+		return this.gameFlow;
+	}
+
+	public void setGameFlow(GameFlow gameFlow) {
+		this.gameFlow = gameFlow;
 	}
 }

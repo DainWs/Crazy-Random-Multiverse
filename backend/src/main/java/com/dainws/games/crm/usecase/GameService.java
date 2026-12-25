@@ -5,7 +5,6 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 import com.dainws.games.crm.domain.Party;
@@ -15,8 +14,6 @@ import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
-import com.dainws.games.crm.domain.core.event.Event;
-import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.domain.mode.GameFactory;
@@ -68,18 +65,6 @@ public class GameService {
 		}
 		synchronized (game) {
 			this.gameLifeCycle.loadCompleteFor(game, playerCode);
-		}
-	}
-	
-	@EventListener
-	public void updateEventGame(Event event) {
-		if (event.getCode() != EventCode.PLAYER_DIE) {
-			return;
-		}
-
-		Game game = event.getDetails().getGame();
-		if (game.inStatus(Status.IN_PROGRESS)) {
-			this.gameLifeCycle.updateGameProgress(game);
 		}
 	}
 

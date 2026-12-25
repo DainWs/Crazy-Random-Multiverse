@@ -82,8 +82,7 @@ public class GameLifeCycle {
 		this.logger.trace("All players in the game {} are ready to start", game.getCode());
 		this.loadingPlayers.remove(game.getCode());
 
-		game.setStatus(Status.IN_PROGRESS);
-		game.publishEvent(EventCode.GAME_START);
+		game.start();
 	}
 
 	public void eliminate(Game game, Player player) {
@@ -120,14 +119,6 @@ public class GameLifeCycle {
 		game.stopRunning();
 		game.setStatus(Status.ENDED);
 		game.publishEvent(EventCode.GAME_CANCELLED);
-	}
-
-	public void updateGameProgress(Game game) {
-		if (game.countAlivePlayers() <= 1) {
-			game.stopRunning();
-			game.setStatus(Status.ENDED);
-			game.publishEvent(EventCode.GAME_END);
-		}
 	}
 
 	private List<Player> getLoadingPlayersOf(Game game) {

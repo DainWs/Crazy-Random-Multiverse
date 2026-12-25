@@ -8,6 +8,8 @@ public interface GameFlow {
 
 	void onNextTurn(Game game);
 
+	void onPlayerDie(Game game);
+
 	void updateGame(Game game);
 
 }

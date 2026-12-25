@@ -18,4 +18,6 @@ public interface GameModeStrategy {
 
 	EventPublisher createEventPublisher();
 
+	GameFlow createGameFlow();
+
 }

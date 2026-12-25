@@ -15,6 +15,7 @@ public class SurrenderAction extends PlayerTurnAction {
 		sourcePlayer.die();
 
 		this.notifyActionEvent(EventCode.PLAYER_SURRENDER, context);
+		context.getGame().eliminate(sourcePlayer);
 		return ActionResult.successful();
 	}
 }
