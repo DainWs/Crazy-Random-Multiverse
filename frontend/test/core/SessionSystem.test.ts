@@ -655,7 +655,7 @@ describe('SessionSystem', () => {
     });
 
     // CON-12
-    it('drops the events waiting when the game is abandoned', () => {
+    it('stops following the events of the game when it is abandoned', () => {
       partyListener(createParty());
       gameLoadingListener(activeGame);
       vi.mocked(gameStateApi.reset).mockClear();

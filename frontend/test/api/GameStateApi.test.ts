@@ -71,7 +71,7 @@ describe('GameStateApi', () => {
     });
 
     // CON-12
-    it('waits for the previous event before storing one', () => {
+    it('stores nothing from an event of a game it does not follow', () => {
       listener(createEvent(2));
 
       expect(() => StoreSystem.getGameConfiguration()).toThrowError('Game not initialized');
@@ -159,15 +159,13 @@ describe('GameStateApi', () => {
 
   describe('reset', () => {
     // CON-12
-    it('drops the events waiting', () => {
+    it('ignores a late event of the game it followed', () => {
       listener(createEvent(1));
-      listener(createEvent(3));
 
       reset();
-      listener(createEvent(1));
       listener(createEvent(2));
 
-      expect(StoreSystem.getRound()).toBe(2);
+      expect(StoreSystem.getRound()).toBe(1);
     });
   });
 

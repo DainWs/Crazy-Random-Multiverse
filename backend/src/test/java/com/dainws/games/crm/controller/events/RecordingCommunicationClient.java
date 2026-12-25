@@ -17,11 +17,13 @@ import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
 public class RecordingCommunicationClient extends CommunicationClient {
 	private List<SentEvent> sentEvents;
 	private List<String> sentChannels;
+	private List<Boolean> lockedWhenSent;
 
 	public RecordingCommunicationClient() {
 		super(new MemoryUserRepository(), new SocketIOServer(new Configuration()));
 		this.sentEvents = new ArrayList<>();
 		this.sentChannels = new ArrayList<>();
+		this.lockedWhenSent = new ArrayList<>();
 	}
 
 	@Override
@@ -33,6 +35,7 @@ public class RecordingCommunicationClient extends CommunicationClient {
 	public void sendEvent(SocketIOClient client, Player player, Event event) {
 		this.sentEvents.add(new SentEvent(player, new CommunicationMapper().mapToDto(event, player)));
 		this.sentChannels.add(GAME_EVENT_CHANNEL);
+		this.lockedWhenSent.add(Thread.holdsLock(event.getDetails().getGame()));
 	}
 
 	@Override
@@ -51,6 +54,11 @@ public class RecordingCommunicationClient extends CommunicationClient {
 
 	public List<String> getSentChannels() {
 		return List.copyOf(this.sentChannels);
+	}
+
+	/** Whether the sending thread held the lock of the game, for each state sent to one socket. */
+	public List<Boolean> getLockedWhenSent() {
+		return List.copyOf(this.lockedWhenSent);
 	}
 
 	public List<SentEvent> getSentEvents() {

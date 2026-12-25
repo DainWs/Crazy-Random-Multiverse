@@ -104,9 +104,13 @@ public class SocketIOConnectionManager {
 	}
 
 	private void sendStateOf(User user, SocketIOClient client) {
-		Optional<Game> game = this.gameService.findActiveGameOf(user);
-		if (game.isPresent()) {
-			this.sendGameState(user, game.get(), client);
+		Optional<Game> optionalGame = this.gameService.findActiveGameOf(user);
+		if (optionalGame.isPresent()) {
+			Game game = optionalGame.get();
+			// No event is published while the snapshot is built and sent, so the next one arrives after it (CON-12)
+			synchronized (game) {
+				this.sendGameState(user, game, client);
+			}
 		}
 
 		Optional<Party> party = this.userService.findPartyOf(user);
@@ -119,11 +123,13 @@ public class SocketIOConnectionManager {
 
 	private void sendGameState(User user, Game game, SocketIOClient client) {
 		Player player = game.getPlayer(user.getCode().toPlayerCode());
-		if (player == null) {
+		EventCode eventCode = this.stateEventCodes.get(game.getStatus());
+		// The game may have ended while the connection waited for the lock (CON-23)
+		if (player == null || eventCode == null) {
 			return;
 		}
 
-		Event event = new Event(this.stateEventCodes.get(game.getStatus()), game);
+		Event event = new Event(eventCode, game);
 		event.setSequence(this.eventSequence.current(game.getCode()));
 		this.communicationClient.sendEvent(client, player, event);
 	}

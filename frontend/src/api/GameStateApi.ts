@@ -7,23 +7,23 @@ import { toCombatResult } from '@/api/dtos/CombatResultDto';
 import { toGameSnapshot } from '@/api/dtos/GameDto';
 import { toPlacement } from '@/api/dtos/PlacementDto';
 import { toPlayer } from '@/api/dtos/PlayerDto';
-import GameEventQueue from '@/api/GameEventQueue';
+import GameEventFilter from '@/api/GameEventFilter';
 import socketEventHandler from '@/api/SocketEventHandler';
 import StoreSystem from '@/core/StoreSystem';
 
 /** The events whose source card leaves the hand of its owner (CON-13). */
 const PLAYED_CARD_EVENT_CODES: readonly GameEventCode[] = ['PLAYER_PUT_CARD', 'PLAYER_EQUIP_CARD'];
 
-const queue = new GameEventQueue(applyEvent);
+const eventFilter = new GameEventFilter(applyEvent);
 
-/** Keeps the game state of the store equal to the one the server sends in every event, in order (CON-10, CON-12). */
+/** Keeps the game state of the store equal to the one the server sends in every event, as they arrive (CON-10, CON-12). */
 const bind = (): CancelListenerCallback => {
-  return socketEventHandler.onAnyGameEvent((event) => queue.push(event));
+  return socketEventHandler.onAnyGameEvent((event) => eventFilter.receive(event));
 }
 
-/** The events waiting for a missing one belong to a game the user no longer has. */
+/** The user no longer has the game whose events were being applied. */
 const reset = (): void => {
-  queue.reset();
+  eventFilter.reset();
 }
 
 function applyEvent(event: EventDto) {

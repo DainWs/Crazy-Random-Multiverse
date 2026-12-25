@@ -1,6 +1,7 @@
 package com.dainws.games.crm.controller.events;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -41,6 +42,7 @@ import com.dainws.games.crm.persistence.memory.MemoryEventSequence;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
+import com.dainws.games.crm.usecase.EndingGameService;
 import com.dainws.games.crm.usecase.GameService;
 import com.dainws.games.crm.usecase.PartyService;
 import com.dainws.games.crm.usecase.UserService;
@@ -197,6 +199,31 @@ class SocketIOConnectionManagerTest {
 
 		SentEvent sentEvent = this.communicationClient.getSentEvents().get(0);
 		assertThat(sentEvent.eventDto().getSequence()).isEqualTo(2);
+	}
+
+	// CON-12
+	@Test
+	void testGivenUserWithGameInProgress_whenConnect_thenTheStateIsSentWithTheGameLocked() {
+		this.createGameInProgressWithTheUser();
+		RecordingSocketIOClient client = this.createClientOfUser();
+
+		this.connectionManager.onConnected(client.asClient());
+
+		assertEquals(List.of(true), this.communicationClient.getLockedWhenSent());
+	}
+
+	// CON-23
+	@Test
+	void testGivenGameThatEndsWhileConnecting_whenConnect_thenNoGameEventIsSent() {
+		this.createGameInProgressWithTheUser();
+		EndingGameService endingGameService = new EndingGameService(this.gameRepository);
+		endingGameService.setPartyRepository(this.partyRepository);
+		this.connectionManager.setGameService(endingGameService);
+		RecordingSocketIOClient client = this.createClientOfUser();
+
+		this.connectionManager.onConnected(client.asClient());
+
+		assertEquals(List.of(), this.communicationClient.getSentEvents());
 	}
 
 	@Test
