@@ -107,7 +107,7 @@ Exceptions already established in the repository, which are respected:
 
 - The repository ports in `domain/repositories` (the in-memory implementation lives in `persistence/memory`).
 - The `*Controller` interfaces carrying the HTTP annotations (`.claude/skills/backend-conventions/SKILL.md`, section 1).
-- The domain extension points that already exist: `Action`, `GameFlow`, `GameModeStrategy`, `DealStrategy`, `GameModeEventDispatcher`, `BattlefieldViewStrategy`, etc.
+- The domain extension points that already exist: `Action`, `GameFlow`, `GameModeStrategy`, `DealStrategy`, `BattlefieldViewStrategy`, etc.
 
 ### Composition over inheritance
 
@@ -164,7 +164,8 @@ A value cannot live in two places. Event names and exception codes shared betwee
 Several players act on the same game at the same time.
 
 - All the actions on a game are serialized: one writer at a time per game (a lock per `GameCode`). Every player goes through the same path.
-- The game reacts to its events in the thread that published them (`GameEventMulticaster`), so an action ends after its consequences and the next one sees the state they left. Sending to the clients goes to the executor. An exception in a reaction reaches the action, which is answered as an unexpected failure (`CON-18`), so reactions do not throw game exceptions: the action is already applied and must not look rejected (`TURN-6`).
+- The code that publishes an event calls its consequence right after publishing it, in the same thread, so an action ends after its consequences and the next one sees the state they left. An exception in a consequence reaches the action, which is answered as an unexpected failure (`CON-18`), so consequences do not throw game exceptions: the action is already applied and must not look rejected (`TURN-6`).
+- Each event is sent to the clients when it is published, in the thread of the game and with the game locked, so a socket receives the events in publication order (`CON-12`). Sending does not wait for the network. A failed send is logged and reaches neither the action nor the other players.
 - **In-memory repositories must be safe under concurrency**: concurrent collections and atomic operations (`compute`, `computeIfAbsent`, `merge`), never `get` followed by `put`, without exposing the internal collections.
 - Events and value objects are immutable once published.
 - No shared mutable `static` state.

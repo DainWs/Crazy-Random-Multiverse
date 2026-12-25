@@ -103,6 +103,7 @@ Input adapters             controller.*Controller · controller.Web*Controller �
 Use cases and services     usecase.*Usecase · usecase.*Service · usecase.<module>.*
   with their output        orchestrate; call the domain, their output clients and the repository ports
   clients                  usecase.ai.AiClient (the model of the AI)
+                           usecase.communication.CommunicationClient (the sockets of the users)
         │
         ▼
 Persistence                persistence.memory.*             implements the ports of domain.repositories
@@ -112,7 +113,7 @@ Domain                     domain.*                         used by every ring; 
 
 Nothing uses the input adapters, and the application layer never imports `controller` (`docs/constitution.md`, section 4). An output client lives in the submodule of the use case that calls it and is used directly, without an interface.
 
-`controller/events` is input (connections, `GameEventController`), except two outputs that Phase 15 moves to `usecase`: `CommunicationClient`, which pushes events to the client, and `SpringEventPublisher`. The domain emits events through `EventPublisher` (a port in `domain.core`); `SpringEventPublisher` adapts them to Spring events and `SpringGameEventDispatcher` distributes them to the clients.
+`controller/events` is input only: the sockets that open and close, and the events that start the turn of an AI. The domain emits events through `EventPublisher` (a port in `domain.core`), which `SpringEventPublisher` (`usecase/communication`) implements (section 11).
 
 ### Main packages
 
@@ -120,15 +121,15 @@ Nothing uses the input adapters, and the application layer never imports `contro
 |---|---|
 | `configuration` | Spring `@Configuration`: security, session, sockets, game modes, repositories. `configuration/persistence` contains the card populators. No business logic. |
 | `controller` | HTTP input. Each controller is an `XController` interface carrying the Spring annotations and one or more implementations. |
-| `controller/events` | Socket.IO connections, publishing and dispatching of game events. |
-| `usecase` | Use cases (`PlayerUsecase`) and the application services that coordinate the domain and the repositories, with the suffix `Service` (`GameService`). `usecase/exception` contains the application exceptions (`UsecaseException`). `usecase/dto` contains the action input DTOs (`ActionDto`, with its check `RequiredActionFieldsValidator`); their `ActionMapper` is in `controller/dto`. A use case with an output client of its own is a submodule: `usecase/ai` holds `AiUsecase`, `AiClient` (the HTTP call to the model, a plain class that `AiUsecase` creates with `new` from `AiSettings`), `AiMapper` (the game into the prompt, the prompt into the request and the response into the answer; a plain class that `AiUsecase` and `AiClient` create with `new`), `AiTurnScheduler` (when and on which thread each step of the turn runs), `AiSettings` (the `@ConfigurationProperties` of `crm.ai`) and `AiMenu`; its subpackage `prompt` has what is sent (`AiPrompt`, its writers and DTOs), `answer` what comes back (`AiAnswer`, its reader and DTOs) and `action` one `ActionFormat` for each kind of action the model can choose: how it is written in the schema and how it is read from the answer. |
+| `controller/events` | Socket.IO connections (`SocketIOConnectionManager`) and the listener of the turns of the AI (`AiEventController`). They pass plain values or the event to a use case. |
+| `usecase` | Use cases (`PlayerUsecase`) and the application services that coordinate the domain and the repositories, with the suffix `Service` (`GameService`). `usecase/exception` contains the application exceptions (`UsecaseException`). `usecase/dto` contains the action input DTOs (`ActionDto`, with its check `RequiredActionFieldsValidator`), whose `ActionMapper` is in `controller/dto`, and the mappers of the response DTOs (`CommunicationMapper`, `ModelMapper`), which are in `usecase/dto/response`. A use case with an output client of its own is a submodule: `usecase/communication` holds `ConnectionUsecase` (what a socket receives when it opens), `ConnectionService`, `SessionUserResolver` (the session cookie into the user), `StateEvent` (the event that gives the state of a game to a new socket), `CommunicationClient` and `SpringEventPublisher`; `usecase/ai` holds `AiUsecase`, `AiClient` (the HTTP call to the model, a plain class that `AiUsecase` creates with `new` from `AiSettings`), `AiMapper` (the game into the prompt, the prompt into the request and the response into the answer; a plain class that `AiUsecase` and `AiClient` create with `new`), `AiTurnScheduler` (when and on which thread each step of the turn runs), `AiSettings` (the `@ConfigurationProperties` of `crm.ai`) and `AiMenu`; its subpackage `prompt` has what is sent (`AiPrompt`, its writers and DTOs), `answer` what comes back (`AiAnswer`, its reader and DTOs) and `action` one `ActionFormat` for each kind of action the model can choose: how it is written in the schema and how it is read from the answer. |
 | `domain` | Model and rules: `core` (game, board, cards, actions, turns, events, exceptions), `mode` (game modes), `repositories` (ports). Imports nothing from outside `domain`. |
 | `persistence` | Implementations of the `domain/repositories` ports: `persistence/memory`. |
 
 ### Where each new thing goes
 
 - **New player action**: class in `domain/core/action` following `Action` / `ActionContextTemplate`; registered in `ActionType`, in the table of required fields of `RequiredActionFieldsValidator` (the check of `ActionDto`), in the table of mappers of `WebPlayerController` (with its `ActionMapper` method, which sets the type of the template) and in `PlayerActionFacade` (`usecase`), whose `perform(Game, ActionContextTemplate)` runs the action on the game that the caller loaded and locked; a new DTO field if the contract changes. If the AI can choose it (`AI-9`), also its values in `AiMenu`, `MenuDto` and `AiMessageWriter`, and an `ActionFormat` in `usecase/ai/action`, added to `ActionFormats`.
-- **New game mode**: subpackage in `domain/mode/<mode>` with its `GameFlow`, `GameModeStrategy` and `GameModeEventDispatcher`. `GameModeConfiguration` declares the dispatcher and registers in `GameFactory` the function that creates the strategy from the party (`register(GameMode, Function<Party, GameModeStrategy>)`). Follow `classic`.
+- **New game mode**: subpackage in `domain/mode/<mode>` with its `GameFlow` and its `GameModeStrategy`, whose `createGameFlow` gives the flow to each game. `GameModeConfiguration` registers in `GameFactory` the function that creates the strategy from the party (`register(GameMode, Function<Party, GameModeStrategy>)`). Follow `classic`.
 - **New card or effect type**: in `domain/core/card` / `domain/core/effect`.
 - **New endpoint**: interface + `Web` implementation in `controller`, with a use case or service behind it.
 - **New query or rule about a domain object**: a method of that object or of its hierarchy, even when it means changing the domain class and its test doubles. A service or use case does not decide by inspecting a domain object from outside: no `instanceof`, no casts, no chains of getters. A private method of a service that takes a domain object and only reads it is the signal that it belongs to the domain. Moving it there is not a "future-proofing" layer: KISS does not argue against it. Decided by the product owner on 2026-12-07.
@@ -387,9 +388,9 @@ The rules are in `docs/constitution.md`, section 7. How they apply in the backen
 
 ### Events
 
-- The domain publishes an `Event` with an `EventCode` and `EventDetails`. `SpringEventPublisher` → `SpringGameEventDispatcher` → the mode's `GameModeEventDispatcher` → `CommunicationClient`.
+- The domain publishes an `Event` with an `EventCode` and `EventDetails`. `SpringEventPublisher` gives it its `sequence`, maps it for each player, sends it with `CommunicationClient` and then publishes it in Spring for the listeners that only schedule work (`PartyEventService`, `AiEventController`).
+- An event is only an output: the game never advances by listening to one. The code that publishes it calls its consequence on the `Game` right after (`nextTurn`, `update`, `eliminate`, `end`), and `Game` asks the `GameFlow` of its mode, so the events of the consequence reach the clients after their cause (`CON-22`).
 - Socket.IO is the only transport. `CommunicationClient` is a concrete class; tests replace it with a subclass (`RecordingCommunicationClient`).
-- Every event is sent to the clients before the game reacts to it (`EventListenerOrder`), so the events the game publishes in response reach them after their cause.
 - A new event requires: `EventCode`, DTO/mapping in `CommunicationMapper`, and an entry in the frontend (`GameEventCode.ts`, `EventDto.ts`).
 
 ---
