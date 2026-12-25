@@ -3,13 +3,11 @@ package com.dainws.games.crm.controller.events;
 import org.springframework.core.Ordered;
 
 /**
- * An event is sent to the clients before the game reacts to it, so the events the game publishes in response reach
- * them after their cause (CON-22).
+ * The game reacts to an event before the other listeners, which only schedule work.
  */
 public final class EventListenerOrder {
 
-	public static final int SEND = Ordered.HIGHEST_PRECEDENCE;
-	public static final int REACT = SEND + 1;
+	public static final int REACT = Ordered.HIGHEST_PRECEDENCE;
 
 	private EventListenerOrder() {
 	}

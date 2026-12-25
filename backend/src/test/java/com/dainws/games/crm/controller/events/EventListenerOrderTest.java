@@ -30,14 +30,12 @@ class EventListenerOrderTest {
 		this.game = new GameBuilder().withNRandomPlayers(1).build();
 		this.communicationClient = new RecordingCommunicationClient();
 		this.context = new AnnotationConfigApplicationContext();
-		this.publisher = new SpringEventPublisher(this.context, new MemoryEventSequence());
+		this.publisher = new SpringEventPublisher(this.context, new MemoryEventSequence(), this.communicationClient);
 		this.modeDispatcher = new ReactingModeEventDispatcher(DummyGameStrategy.DUMMY_MODE, this.publisher);
 		this.modeDispatcher.setCommunicationClient(this.communicationClient);
 		this.modeDispatcher.reactTo(EventCode.PLAYER_PASS_TURN, EventCode.TURN_CHANGE);
-		this.context.registerBean(RecordingCommunicationClient.class, () -> this.communicationClient);
 		this.context.registerBean(ReactingModeEventDispatcher.class, () -> this.modeDispatcher);
 		this.context.registerBean(SpringGameEventDispatcher.class);
-		this.context.registerBean(GameEventController.class);
 		this.context.refresh();
 	}
 

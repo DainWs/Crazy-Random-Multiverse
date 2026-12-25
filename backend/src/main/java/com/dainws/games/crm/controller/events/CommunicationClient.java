@@ -2,6 +2,7 @@ package com.dainws.games.crm.controller.events;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -21,6 +22,7 @@ import com.dainws.games.crm.domain.UserCode;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.UserPlayer;
 import com.dainws.games.crm.domain.core.event.Event;
+import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.repositories.UserRepository;
 
@@ -45,8 +47,18 @@ public class CommunicationClient implements UserClient {
 	public void sendEvent(Player player, EventDto eventDto) {
 		if (this.canSendTo(player)) {
 			for (SocketIOClient client : this.findClientsOf(player)) {
-				this.sendEvent(client, player, eventDto);
+				this.trySendEvent(client, player, eventDto);
 			}
+		}
+	}
+
+	/** The action is already applied, so a failure to send it stops neither the game nor the other sockets. */
+	private void trySendEvent(SocketIOClient client, Player player, EventDto eventDto) {
+		try {
+			this.sendEvent(client, player, eventDto);
+		} catch (RuntimeException exception) {
+			this.logger.error("Event {} with sequence {} could not be sent to player {}", eventDto.getCode(),
+					eventDto.getSequence(), player.getPlayerCode(), exception);
 		}
 	}
 
@@ -91,13 +103,8 @@ public class CommunicationClient implements UserClient {
 	}
 
 	private List<SocketIOClient> findClientsOf(UserCode code) {
-		if (!this.userRepository.has(code)) {
-			return List.of();
-		}
-
-		User user = this.userRepository.find(code);
 		List<SocketIOClient> clients = new ArrayList<>();
-		for (String socketId : user.getSocketIds()) {
+		for (String socketId : this.findSocketIdsOf(code)) {
 			SocketIOClient client = this.server.getClient(UUID.fromString(socketId));
 			if (client != null) {
 				clients.add(client);
@@ -105,10 +112,20 @@ public class CommunicationClient implements UserClient {
 		}
 
 		if (clients.isEmpty()) {
-			this.logger.debug("User {} has no open connection", user.getName());
+			this.logger.debug("User {} has no open connection", code);
 		}
 
 		return clients;
+	}
+
+	private Set<String> findSocketIdsOf(UserCode code) {
+		try {
+			return this.userRepository.find(code).getSocketIds();
+		} catch (NotFoundException exception) {
+			// Ignored on purpose: the user was deleted while their game goes on, so they have no sockets
+			this.logger.debug("User {} was deleted, so nothing is sent to them", code);
+			return Set.of();
+		}
 	}
 
 	@Override

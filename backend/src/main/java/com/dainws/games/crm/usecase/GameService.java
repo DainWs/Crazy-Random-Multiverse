@@ -47,8 +47,12 @@ public class GameService {
 		Game game = this.gameFactory.createGame(party);
 		party.setCurrentGame(game.getCode());
 
-		this.gameLifeCycle.register(game, this::loadGameForUsers);
-		this.gameLifeCycle.startLoading(game);
+		// One writer at a time per game (docs/constitution.md, section 9): a player can confirm before this ends
+		synchronized (game) {
+			this.gameLifeCycle.register(game, this::loadGameForUsers);
+			this.gameLifeCycle.startLoading(game);
+		}
+
 		return game;
 	}
 

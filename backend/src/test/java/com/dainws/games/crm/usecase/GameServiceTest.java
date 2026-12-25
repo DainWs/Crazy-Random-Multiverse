@@ -25,6 +25,7 @@ import com.dainws.games.crm.domain.core.GameStatusSetter;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventDetails;
+import com.dainws.games.crm.domain.core.event.EventPublisher;
 import com.dainws.games.crm.domain.core.event.LockRecordingPublisher;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
@@ -141,6 +142,18 @@ class GameServiceTest {
 		assertThat(game.hasEnded()).isFalse();
 	}
 
+	// CON-9: a player can confirm while the creation is still being sent
+	@Test
+	void testGivenParty_whenLoadPartyGame_thenTheLoadingIsPublishedWithTheGameLocked() throws NotAllowedException {
+		LockRecordingPublisher publisher = new LockRecordingPublisher(EventCode.GAME_LOADING);
+		this.useClassicModeWith(publisher);
+		Party party = this.createPartyOfTheUserAndAnAi();
+
+		this.gameService.loadPartyGame(party);
+
+		assertEquals(List.of(true), publisher.getLockedWhenPublished());
+	}
+
 	// AI-13
 	@Test
 	void testGivenPartyOfTheUserAndAnAi_whenTheUserLoads_thenTheGameStarts() throws NotAllowedException {
@@ -165,8 +178,16 @@ class GameServiceTest {
 	}
 
 	private void useClassicMode() {
+		this.useClassicModeWith(EventPublisher.NONE);
+	}
+
+	private void useClassicModeWith(EventPublisher publisher) {
 		GameFactory gameFactory = new GameFactory(this.gameRepository);
-		gameFactory.register(GameModes.CLASSIC, ClassicModeStrategy::new);
+		gameFactory.register(GameModes.CLASSIC, party -> {
+			ClassicModeStrategy strategy = new ClassicModeStrategy(party);
+			strategy.setEventPublisher(publisher);
+			return strategy;
+		});
 		this.gameService = new GameService(this.gameLifeCycle, this.gameRepository, gameFactory);
 		this.gameService.setPartyRepository(this.partyRepository);
 	}
@@ -186,7 +207,6 @@ class GameServiceTest {
 				.withPlayers(new UserPlayer(this.user), new PlayerBuilder().build()) //
 				.withEventPublisher(publisher) //
 				.build();
-		publisher.setGame(game);
 		this.gameLifeCycle.register(game, player -> player instanceof UserPlayer);
 		this.gameLifeCycle.startLoading(game);
 		this.gameRepository.save(game);

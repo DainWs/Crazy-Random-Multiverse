@@ -22,6 +22,7 @@ public class RecordingSocketIOClient implements InvocationHandler {
 	private UUID sessionId;
 	private HandshakeData handshakeData;
 	private boolean isDisconnected;
+	private boolean isBroken;
 	private List<String> sentChannels;
 
 	public RecordingSocketIOClient(UUID sessionId, HandshakeData handshakeData) {
@@ -35,6 +36,10 @@ public class RecordingSocketIOClient implements InvocationHandler {
 		ClassLoader classLoader = SocketIOClient.class.getClassLoader();
 		Class<?>[] interfaces = { SocketIOClient.class };
 		return (SocketIOClient) Proxy.newProxyInstance(classLoader, interfaces, this);
+	}
+
+	public void breakConnection() {
+		this.isBroken = true;
 	}
 
 	public boolean isDisconnected() {
@@ -56,7 +61,7 @@ public class RecordingSocketIOClient implements InvocationHandler {
 			this.isDisconnected = true;
 			return null;
 		case SEND_EVENT:
-			this.sentChannels.add((String) arguments[0]);
+			this.recordSend((String) arguments[0]);
 			return null;
 		case HASH_CODE:
 			return System.identityHashCode(proxy);
@@ -67,5 +72,13 @@ public class RecordingSocketIOClient implements InvocationHandler {
 		default:
 			throw new UnsupportedOperationException(method.getName());
 		}
+	}
+
+	private void recordSend(String channel) {
+		if (this.isBroken) {
+			throw new IllegalStateException("The connection is broken");
+		}
+
+		this.sentChannels.add(channel);
 	}
 }

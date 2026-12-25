@@ -9,7 +9,6 @@ import com.dainws.games.crm.domain.core.Game;
 public class LockRecordingPublisher implements EventPublisher {
 	private final EventCode watchedCode;
 	private final List<Boolean> lockedWhenPublished;
-	private Game game;
 
 	public LockRecordingPublisher(EventCode watchedCode) {
 		this.watchedCode = watchedCode;
@@ -18,27 +17,23 @@ public class LockRecordingPublisher implements EventPublisher {
 
 	@Override
 	public void publish(EventCode code) {
-		this.record(code);
+		throw new UnsupportedOperationException();
 	}
 
 	@Override
 	public void publish(EventCode code, EventDetails details) {
-		this.record(code);
+		this.record(code, details.getGame());
 	}
 
 	@Override
 	public void publish(Event event) {
-		this.record(event.getCode());
+		this.record(event.getCode(), event.getDetails().getGame());
 	}
 
-	private void record(EventCode code) {
+	private void record(EventCode code, Game game) {
 		if (code == this.watchedCode) {
-			this.lockedWhenPublished.add(Thread.holdsLock(this.game));
+			this.lockedWhenPublished.add(Thread.holdsLock(game));
 		}
-	}
-
-	public void setGame(Game game) {
-		this.game = game;
 	}
 
 	public List<Boolean> getLockedWhenPublished() {

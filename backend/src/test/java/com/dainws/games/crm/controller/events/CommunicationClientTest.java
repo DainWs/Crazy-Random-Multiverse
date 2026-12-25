@@ -2,7 +2,9 @@ package com.dainws.games.crm.controller.events;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -81,6 +83,27 @@ class CommunicationClientTest {
 
 		assertThat(first.getSentChannels()).containsExactly(GAME_EVENT_CHANNEL);
 		assertThat(second.getSentChannels()).containsExactly(GAME_EVENT_CHANNEL);
+	}
+
+	// CON-25
+	@Test
+	void testGivenUserWithTwoSocketsAndOneBroken_whenSendEvent_thenTheOtherReceivesIt() {
+		RecordingSocketIOClient broken = this.bindSocket();
+		RecordingSocketIOClient open = this.bindSocket();
+		broken.breakConnection();
+
+		this.communicationClient.sendEvent(this.player, this.eventDto);
+
+		assertEquals(List.of(GAME_EVENT_CHANNEL), open.getSentChannels());
+	}
+
+	@Test
+	void testGivenDeletedUser_whenSendEvent_thenDoesNotFail() {
+		User deletedUser = new User("user-2", "Name", UserPlatform.WEB);
+		UserPlayer deletedPlayer = new UserPlayer(deletedUser);
+
+		assertDoesNotThrow(
+				() -> this.communicationClient.sendEvent(deletedPlayer, this.eventDto));
 	}
 
 	// SPEC-3

@@ -1,8 +1,5 @@
 package com.dainws.games.crm.controller.events;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
@@ -20,10 +17,13 @@ public class SpringEventPublisher implements EventPublisher {
 
 	private ApplicationEventPublisher applicationEventPublisher;
 	private MemoryEventSequence eventSequence;
+	private CommunicationClient communicationClient;
 
-	public SpringEventPublisher(ApplicationEventPublisher applicationEventPublisher, MemoryEventSequence eventSequence) {
+	public SpringEventPublisher(ApplicationEventPublisher applicationEventPublisher, MemoryEventSequence eventSequence,
+			CommunicationClient communicationClient) {
 		this.applicationEventPublisher = applicationEventPublisher;
 		this.eventSequence = eventSequence;
+		this.communicationClient = communicationClient;
 	}
 
 	@Override
@@ -39,18 +39,17 @@ public class SpringEventPublisher implements EventPublisher {
 	@Override
 	public void publish(Event event) {
 		event.setSequence(this.eventSequence.next(event.getGameCode()));
-		this.applicationEventPublisher.publishEvent(this.mapForEachPlayer(event));
+		// Sent before the game reacts, so the events of the reaction reach the clients after their cause (CON-22)
+		this.sendToEachPlayer(event);
 		this.applicationEventPublisher.publishEvent(event);
 	}
 
-	private MappedEvent mapForEachPlayer(Event event) {
+	private void sendToEachPlayer(Event event) {
 		CommunicationMapper mapper = new CommunicationMapper();
 
-		Map<Player, EventDto> eventsByPlayer = new LinkedHashMap<>();
 		for (Player player : event.getDetails().getGame().getPlayers()) {
-			eventsByPlayer.put(player, mapper.mapToDto(event, player));
+			EventDto eventDto = mapper.mapToDto(event, player);
+			this.communicationClient.sendEvent(player, eventDto);
 		}
-
-		return new MappedEvent(event, eventsByPlayer);
 	}
 }
