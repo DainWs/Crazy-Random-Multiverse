@@ -16,6 +16,7 @@ import com.dainws.games.crm.controller.dto.response.ZoneDto;
 import com.dainws.games.crm.controller.dto.response.ZoneSlotDto;
 import com.dainws.games.crm.domain.builder.CardBuilder;
 import com.dainws.games.crm.domain.builder.GameBuilder;
+import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.builder.PlayerBuilder;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
@@ -36,9 +37,7 @@ import com.dainws.games.crm.domain.core.card.Warrior;
 import com.dainws.games.crm.domain.core.card.statistics.Armor;
 import com.dainws.games.crm.domain.core.card.statistics.ArmorType;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
-import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.domain.core.player.Player;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 
 class ModelMapperTest {
 
@@ -540,7 +539,9 @@ class ModelMapperTest {
 
 	private Party createParty() {
 		User owner = new User("user-1", "Owner", UserPlatform.WEB);
-		return new Party(owner, GameModes.CLASSIC, new MemoryCardRepository());
+		return new PartyBuilder() //
+				.withOwner(owner) //
+				.build();
 	}
 
 	private Player createOwner() {

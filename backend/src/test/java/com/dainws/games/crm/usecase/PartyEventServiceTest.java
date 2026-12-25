@@ -19,14 +19,13 @@ import com.dainws.games.crm.domain.RecordingUserClient;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.builder.GameBuilder;
+import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
-import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.persistence.memory.LockObservingGameRepository;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 
@@ -57,7 +56,9 @@ class PartyEventServiceTest {
 
 		this.game = new GameBuilder().withNRandomPlayers(PLAYERS).build();
 		this.gameRepository.save(this.game);
-		this.party = new Party(new User("user-1", "Name", UserPlatform.WEB), GameModes.CLASSIC, new MemoryCardRepository());
+		this.party = new PartyBuilder() //
+				.withOwner(new User("user-1", "Name", UserPlatform.WEB)) //
+				.build();
 		this.party.setCurrentGame(this.game.getCode());
 		this.partyRepository.save(this.party);
 	}

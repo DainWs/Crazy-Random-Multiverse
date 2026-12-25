@@ -16,11 +16,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.domain.mode.GameModes;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 
 class PartyTest {
 
@@ -32,7 +32,9 @@ class PartyTest {
 	void beforeEach() {
 		this.owner = new User("user-1", "Owner", UserPlatform.WEB);
 		this.newcomer = new User("user-2", "Newcomer", UserPlatform.WEB);
-		this.party = new Party(this.owner, GameModes.CLASSIC, new MemoryCardRepository());
+		this.party = new PartyBuilder() //
+				.withOwner(this.owner) //
+				.build();
 		this.party.allowAis();
 	}
 
@@ -265,7 +267,9 @@ class PartyTest {
 	// AI-2, AI-6
 	@Test
 	void testGivenPartyThatDoesNotAllowAis_whenAddAi_thenCodeIsAiUnavailable() {
-		Party partyWithoutAis = new Party(this.owner, GameModes.CLASSIC, new MemoryCardRepository());
+		Party partyWithoutAis = new PartyBuilder() //
+				.withOwner(this.owner) //
+				.build();
 
 		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> partyWithoutAis.addAi());
 
@@ -275,7 +279,9 @@ class PartyTest {
 	// AI-2, AI-6
 	@Test
 	void testGivenNewParty_whenIsAiAvailable_thenIsFalse() {
-		Party partyWithoutAis = new Party(this.owner, GameModes.CLASSIC, new MemoryCardRepository());
+		Party partyWithoutAis = new PartyBuilder() //
+				.withOwner(this.owner) //
+				.build();
 
 		assertFalse(partyWithoutAis.isAiAvailable());
 	}

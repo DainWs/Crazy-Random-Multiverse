@@ -21,8 +21,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
-import com.dainws.games.crm.domain.mode.GameModes;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
+import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.usecase.PartyOwnerService;
 
@@ -41,7 +40,9 @@ class WebPartyOwnerControllerTest {
 	void beforeEach() {
 		this.repository = new MemoryPartyRepository();
 		this.owner =new User("user-1", "Owner", UserPlatform.WEB);
-		this.party = new Party(this.owner, GameModes.CLASSIC, new MemoryCardRepository());
+		this.party = new PartyBuilder() //
+				.withOwner(this.owner) //
+				.build();
 		this.repository.save(this.party);
 		this.mockMvc = this.createMockMvcOf(this.owner);
 	}

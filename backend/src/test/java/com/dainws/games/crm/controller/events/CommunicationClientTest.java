@@ -15,11 +15,10 @@ import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.UserPlayer;
 import com.dainws.games.crm.domain.builder.GameBuilder;
+import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
-import com.dainws.games.crm.domain.mode.GameModes;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
 
 class CommunicationClientTest {
@@ -57,7 +56,9 @@ class CommunicationClientTest {
 
 	@Test
 	void testGivenUserWithoutOpenSocket_whenSendPartyInfo_thenDoesNotFail() {
-		Party party = new Party(this.user, GameModes.CLASSIC, new MemoryCardRepository());
+		Party party = new PartyBuilder() //
+				.withOwner(this.user) //
+				.build();
 
 		assertDoesNotThrow(
 				() -> this.communicationClient.sendPartyInfo(this.user, party));
@@ -98,7 +99,9 @@ class CommunicationClientTest {
 	void testGivenUserWithTwoSockets_whenSendPartyInfo_thenBothReceiveIt() {
 		RecordingSocketIOClient first = this.bindSocket();
 		RecordingSocketIOClient second = this.bindSocket();
-		Party party = new Party(this.user, GameModes.CLASSIC, new MemoryCardRepository());
+		Party party = new PartyBuilder() //
+				.withOwner(this.user) //
+				.build();
 
 		this.communicationClient.sendPartyInfo(this.user, party);
 

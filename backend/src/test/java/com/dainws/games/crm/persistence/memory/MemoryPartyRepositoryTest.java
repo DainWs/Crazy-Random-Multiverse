@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
-import com.dainws.games.crm.domain.mode.GameModes;
+import com.dainws.games.crm.domain.builder.PartyBuilder;
 
 class MemoryPartyRepositoryTest {
 
@@ -32,6 +32,8 @@ class MemoryPartyRepositoryTest {
 
 	private Party createParty(int number) {
 		User owner = new User("user-" + number, "Name", UserPlatform.WEB);
-		return new Party(owner, GameModes.CLASSIC, new MemoryCardRepository());
+		return new PartyBuilder() //
+				.withOwner(owner) //
+				.build();
 	}
 }

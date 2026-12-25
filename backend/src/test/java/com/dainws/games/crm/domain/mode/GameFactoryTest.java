@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
+import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameMode;
 import com.dainws.games.crm.domain.core.card.Leader;
@@ -74,6 +75,10 @@ class GameFactoryTest {
 
 	private Party createParty(GameMode gameMode, Deck deck) {
 		User owner = new User("user-1", "Name", UserPlatform.WEB);
-		return new Party(owner, gameMode, deck);
+		return new PartyBuilder() //
+				.withOwner(owner) //
+				.withGameMode(gameMode) //
+				.withDeck(deck) //
+				.build();
 	}
 }

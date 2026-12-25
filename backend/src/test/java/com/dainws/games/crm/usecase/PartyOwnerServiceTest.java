@@ -15,11 +15,10 @@ import com.dainws.games.crm.domain.PartyCode;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.RecordingUserClient;
 import com.dainws.games.crm.domain.UserPlatform;
+import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
-import com.dainws.games.crm.domain.mode.GameModes;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.usecase.exception.PartyException;
 import com.dainws.games.crm.usecase.dto.UpdatePartyRequest;
@@ -38,7 +37,9 @@ class PartyOwnerServiceTest {
 		this.repository = new MemoryPartyRepository();
 		this.service = new PartyOwnerService(this.repository, null);
 		this.owner = new User("user-1", "Name", UserPlatform.WEB);
-		this.party = new Party(this.owner, GameModes.CLASSIC, new MemoryCardRepository());
+		this.party = new PartyBuilder() //
+				.withOwner(this.owner) //
+				.build();
 		this.repository.save(this.party);
 	}
 

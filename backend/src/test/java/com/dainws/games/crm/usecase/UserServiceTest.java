@@ -27,6 +27,7 @@ import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.UserPlayer;
 import com.dainws.games.crm.domain.builder.GameBuilder;
+import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
@@ -37,7 +38,6 @@ import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.mode.GameFactory;
-import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
@@ -135,7 +135,9 @@ class UserServiceTest {
 	@Test
 	void testGivenDisconnectedUserInParty_whenDeleteDisconnectedUsers_thenUserLeavesTheParty() {
 		User user = this.saveUserWithoutSocketSince(NOW);
-		Party party = new Party(user, GameModes.CLASSIC, new MemoryCardRepository());
+		Party party = new PartyBuilder() //
+				.withOwner(user) //
+				.build();
 		this.partyRepository.save(party);
 		this.userService.setClock(this.clockAt(AFTER_GRACE_PERIOD));
 
@@ -318,7 +320,10 @@ class UserServiceTest {
 	@Test
 	void testGivenUserInParty_whenRename_thenInParty() {
 		User user = this.saveUser();
-		this.partyRepository.save(new Party(user, GameModes.CLASSIC, new MemoryCardRepository()));
+		Party party = new PartyBuilder() //
+				.withOwner(user) //
+				.build();
+		this.partyRepository.save(party);
 
 		UserException exception = assertThrows(UserException.class, () -> this.userService.rename(user.getCode(), "Gamer"));
 
@@ -341,7 +346,10 @@ class UserServiceTest {
 	@Test
 	void testGivenUserInParty_whenRename_thenNameIsKept() {
 		User user = this.saveUser();
-		this.partyRepository.save(new Party(user, GameModes.CLASSIC, new MemoryCardRepository()));
+		Party party = new PartyBuilder() //
+				.withOwner(user) //
+				.build();
+		this.partyRepository.save(party);
 
 		assertThrows(UserException.class, () -> this.userService.rename(user.getCode(), "Gamer"));
 
@@ -352,7 +360,10 @@ class UserServiceTest {
 	@Test
 	void testGivenUserInParty_whenRename_thenNothingIsSent() {
 		User user = this.saveUser();
-		this.partyRepository.save(new Party(user, GameModes.CLASSIC, new MemoryCardRepository()));
+		Party party = new PartyBuilder() //
+				.withOwner(user) //
+				.build();
+		this.partyRepository.save(party);
 
 		assertThrows(UserException.class, () -> this.userService.rename(user.getCode(), "Gamer"));
 
@@ -363,7 +374,9 @@ class UserServiceTest {
 	@Test
 	void testGivenUserWhoLeftTheirParty_whenRename_thenNameIsChanged() throws NotAllowedException {
 		User user = this.saveUser();
-		Party party = new Party(user, GameModes.CLASSIC, new MemoryCardRepository());
+		Party party = new PartyBuilder() //
+				.withOwner(user) //
+				.build();
 		party.add(new User("user-2", "Other", UserPlatform.WEB));
 		party.remove(user);
 		this.partyRepository.save(party);
@@ -422,7 +435,9 @@ class UserServiceTest {
 	}
 
 	private Party createPartyGameWithAnAi(User user, Player player) throws NotAllowedException {
-		Party party = new Party(user, GameModes.CLASSIC, new MemoryCardRepository());
+		Party party = new PartyBuilder() //
+				.withOwner(user) //
+				.build();
 		party.allowAis();
 		party.addAi();
 		User ai = party.getUsers().get(1);
@@ -444,7 +459,9 @@ class UserServiceTest {
 		GameStatusSetter.setStatus(game, status);
 		this.gameRepository.save(game);
 
-		Party party = new Party(user, GameModes.CLASSIC, new MemoryCardRepository());
+		Party party = new PartyBuilder() //
+				.withOwner(user) //
+				.build();
 		party.add(other);
 		party.setCurrentGame(game.getCode());
 		this.partyRepository.save(party);

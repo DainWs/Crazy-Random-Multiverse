@@ -17,12 +17,11 @@ import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.UserPlayer;
 import com.dainws.games.crm.domain.builder.GameBuilder;
+import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
-import com.dainws.games.crm.domain.mode.GameModes;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.usecase.exception.PartyException;
@@ -291,6 +290,8 @@ class PartyServiceTest {
 	}
 
 	private Party createPartyOwnedBy(String userCode) {
-		return new Party(new User(userCode, "Name", UserPlatform.WEB), GameModes.CLASSIC, new MemoryCardRepository());
+		return new PartyBuilder() //
+				.withOwner(new User(userCode, "Name", UserPlatform.WEB)) //
+				.build();
 	}
 }

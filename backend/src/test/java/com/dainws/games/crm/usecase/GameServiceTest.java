@@ -16,6 +16,7 @@ import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.UserPlayer;
 import com.dainws.games.crm.domain.builder.GameBuilder;
+import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.builder.PlayerBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
@@ -25,13 +26,11 @@ import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventDetails;
 import com.dainws.games.crm.domain.core.event.LockRecordingPublisher;
-import com.dainws.games.crm.domain.core.card.Leader;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.domain.mode.GameFactory;
 import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.domain.mode.classic.ClassicModeStrategy;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.usecase.exception.AccessDeniedException;
@@ -61,7 +60,10 @@ class GameServiceTest {
 
 	@Test
 	void testGivenPartyWithoutGame_whenFindActiveGame_thenReturnsEmpty() {
-		this.partyRepository.save(new Party(this.user, GameModes.CLASSIC, new MemoryCardRepository()));
+		Party party = new PartyBuilder() //
+				.withOwner(this.user) //
+				.build();
+		this.partyRepository.save(party);
 
 		assertThat(this.gameService.findActiveGameOf(this.user)).isEmpty();
 	}
@@ -170,9 +172,9 @@ class GameServiceTest {
 	}
 
 	private Party createPartyOfTheUserAndAnAi() throws NotAllowedException {
-		MemoryCardRepository deck = new MemoryCardRepository();
-		deck.set(new Leader(0));
-		Party party = new Party(this.user, GameModes.CLASSIC, deck);
+		Party party = new PartyBuilder() //
+				.withOwner(this.user) //
+				.build();
 		party.allowAis();
 		party.addAi();
 		this.partyRepository.save(party);
@@ -189,7 +191,9 @@ class GameServiceTest {
 		this.gameLifeCycle.startLoading(game);
 		this.gameRepository.save(game);
 
-		Party party = new Party(this.user, GameModes.CLASSIC, new MemoryCardRepository());
+		Party party = new PartyBuilder() //
+				.withOwner(this.user) //
+				.build();
 		party.setCurrentGame(game.getCode());
 		this.partyRepository.save(party);
 		return game;
@@ -208,7 +212,9 @@ class GameServiceTest {
 		GameStatusSetter.setStatus(game, status);
 		this.gameRepository.save(game);
 
-		Party party = new Party(this.user, GameModes.CLASSIC, new MemoryCardRepository());
+		Party party = new PartyBuilder() //
+				.withOwner(this.user) //
+				.build();
 		party.setCurrentGame(game.getCode());
 		this.partyRepository.save(party);
 		return game;

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
+import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.builder.PlayerBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.Turn;
@@ -23,7 +24,6 @@ import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.core.player.PlayerStorage;
-import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 
 class ClassicModeStrategyTest {
@@ -113,7 +113,10 @@ class ClassicModeStrategyTest {
 
 	private Party createParty(Deck deck) throws NotAllowedException {
 		User owner = new User("user-0", "user-0", UserPlatform.WEB);
-		Party newParty = new Party(owner, GameModes.CLASSIC, deck);
+		Party newParty = new PartyBuilder() //
+				.withOwner(owner) //
+				.withDeck(deck) //
+				.build();
 		newParty.setMaxUsers(USERS);
 		for (int index = 1; index < USERS; index++) {
 			newParty.add(new User("user-" + index, "user-" + index, UserPlatform.WEB));

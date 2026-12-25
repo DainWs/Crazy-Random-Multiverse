@@ -17,6 +17,7 @@ import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.RecordingUserClient;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
+import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.GameModeStrategy;
@@ -144,7 +145,10 @@ class DisconnectedPlayerIntegrationTest {
 
 	private Party createPartyOfThree(MemoryPartyRepository partyRepository) throws NotAllowedException {
 		Deck deck = new MemoryDeckPopulator().populate();
-		Party createdParty = new Party(this.createUser("user-1"), GameModes.CLASSIC, deck);
+		Party createdParty = new PartyBuilder() //
+				.withOwner(this.createUser("user-1")) //
+				.withDeck(deck) //
+				.build();
 		createdParty.add(this.createUser("user-2"));
 		createdParty.add(this.createUser("user-3"));
 		partyRepository.save(createdParty);

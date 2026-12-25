@@ -22,8 +22,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
-import com.dainws.games.crm.domain.mode.GameModes;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
+import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
 import com.dainws.games.crm.usecase.PartyService;
@@ -135,7 +134,10 @@ class WebUserControllerTest {
 	@Test
 	void testGivenUserInParty_whenSetAccount_thenBodyCarriesTheInPartyKey() throws Exception {
 		User stored = this.registerStoredUser();
-		this.partyRepository.save(new Party(stored, GameModes.CLASSIC, new MemoryCardRepository()));
+		Party party = new PartyBuilder() //
+				.withOwner(stored) //
+				.build();
+		this.partyRepository.save(party);
 
 		this.mockMvc.perform(put(USER_URL).contentType(MediaType.APPLICATION_JSON).content(ACCOUNT_BODY)) //
 				.andExpect(status().isBadRequest()) //

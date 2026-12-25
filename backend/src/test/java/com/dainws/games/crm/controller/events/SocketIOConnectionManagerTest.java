@@ -29,6 +29,7 @@ import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.UserPlayer;
 import com.dainws.games.crm.domain.builder.GameBuilder;
+import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.builder.PlayerBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
@@ -36,8 +37,6 @@ import com.dainws.games.crm.domain.core.GameStatusSetter;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.mode.GameFactory;
-import com.dainws.games.crm.domain.mode.GameModes;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryEventSequence;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
@@ -225,7 +224,10 @@ class SocketIOConnectionManagerTest {
 	@Test
 	void testGivenUserInPartyWithoutGame_whenConnect_thenPartyInfoIsSentBeforeUserSynced() {
 		this.userRepository.save(this.user);
-		this.partyRepository.save(new Party(this.user, GameModes.CLASSIC, new MemoryCardRepository()));
+		Party party = new PartyBuilder() //
+				.withOwner(this.user) //
+				.build();
+		this.partyRepository.save(party);
 		RecordingSocketIOClient client = this.createClientOfUser();
 
 		this.connectionManager.onConnected(client.asClient());
@@ -305,7 +307,9 @@ class SocketIOConnectionManagerTest {
 	@Test
 	void testGivenUserInParty_whenDisconnect_thenUserStaysInTheParty() {
 		this.userRepository.save(this.user);
-		Party party = new Party(this.user, GameModes.CLASSIC, new MemoryCardRepository());
+		Party party = new PartyBuilder() //
+				.withOwner(this.user) //
+				.build();
 		this.partyRepository.save(party);
 		RecordingSocketIOClient client = this.createClientOfUser();
 		this.connectionManager.onConnected(client.asClient());
@@ -343,7 +347,9 @@ class SocketIOConnectionManagerTest {
 		GameStatusSetter.setStatus(game, status);
 		this.gameRepository.save(game);
 
-		Party party = new Party(this.user, GameModes.CLASSIC, new MemoryCardRepository());
+		Party party = new PartyBuilder() //
+				.withOwner(this.user) //
+				.build();
 		party.setCurrentGame(game.getCode());
 		this.partyRepository.save(party);
 		return game;
