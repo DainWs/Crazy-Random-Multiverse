@@ -17,6 +17,7 @@ Leaders and warriors are the *combatants*: the cards that go on the board.
 - **CARD-2** A card has one damage type (Physical, Magic or True) and one armor type (Physical or Magic). True damage is **[Post-MVP]** (`COMBAT-8`): the type exists in the contract and its icon in `fixed` (`CON-30`), but no card of the base content has it (`CARD-5`).
 - **CARD-3** Health is finite. **[Post-MVP]** Damage, armor and health can be infinite. An infinite value does not change when something finite is added to it or taken from it, and it is shown as `∞`.
 - **CARD-8** A value can have up to 2 decimals. The server computes them exactly, without the errors of a binary fraction, and rounds a result with more to 2 decimals, a half away from zero. They are shown with a comma and without zeros at the end: `0,8`.
+- **CARD-9** A combatant can be born with 0 health if its armor is greater than 0. While it has never had health, its armor keeps it alive, and what would take its health takes nothing (`COMBAT-7`). When equipment gives it health it becomes a card like any other, for the rest of the game. Decided by the product owner on 2026-12-26.
 
 ## Base content
 
@@ -63,20 +64,45 @@ Policía comes with Pistolón attached. Argoth and Odin are not dealt, because t
 - **EQUIP-2** Equipping is an action of the player's turn. It has no cooldown and does not use the card's attack.
 - **EQUIP-3** Equipment can only be attached to the player's own cards on the board, including the leader, protected cards and cards in cooldown. **[Post-MVP]** It can also be attached to enemy cards.
 - **EQUIP-4** A card can hold any number of pieces of equipment, and their effects add up.
-- **EQUIP-5** Damage, armor and maximum armor (`EQUIP-6`) do not drop below 0, and current and maximum health do not drop below 1 because of equipment. These limits apply to the total of all the pieces, not piece by piece. Equipment never kills a card. For a card whose own health is less than 1 (`CARD-8`), the limit of health is its own health instead of 1.
-- **EQUIP-6** Equipment changes the maximum armor and health and keeps what the card has already lost: current health is the new maximum minus the health lost, so a health bonus raises both current and maximum health and a penalty lowers both. When `EQUIP-5` stops current health at 1, the health it saved no longer counts as lost. Armor works the same way, with two differences: a card has no maximum armor of its own, so its maximum is the armor it has when it receives its first piece plus the pieces, and `CardDto` does not carry it; and when `EQUIP-5` stops armor at 0, the armor it saved no longer counts as lost.
-- **EQUIP-7** **[Post-MVP]** When a living card loses equipment, its values are removed with the model of `EQUIP-6`: the maximums change, what the card has already lost is kept, and the limits of `EQUIP-5` apply, so losing equipment never kills. For example, a card with 6 of 10 health that has lost 4 and loses a piece of +5 health is left with 1 of 5.
+- **EQUIP-5** Damage, armor, maximum armor (`EQUIP-6`), health and maximum health do not drop below 0. These limits apply to the total of all the pieces, not piece by piece. Equipment can kill: a card that loses its last health with it dies, and so does a card that never had health and loses its last armor (`COMBAT-7`), the own leader included (`ELIM-1`). A piece that does not take health does not change it, also when it is less than 1. The interface does not warn before equipping. Decided by the product owner on 2026-12-26, in place of "Equipment never kills a card" and its limit of 1 health.
+- **EQUIP-6** Equipment changes the maximum armor and health and keeps what the card has already lost: current health is the new maximum minus the health lost, so a health bonus raises both current and maximum health and a penalty lowers both. Armor works the same way, with two differences: a card has no maximum armor of its own, so its maximum is the armor it has when it receives its first piece plus the pieces, and `CardDto` does not carry it; and when `EQUIP-5` stops armor at 0, the armor it saved no longer counts as lost.
+- **EQUIP-7** **[Post-MVP]** When a living card loses equipment, its values are removed with the model of `EQUIP-6`: the maximums change, what the card has already lost is kept, and the limits of `EQUIP-5` apply. **[OPEN]** Whether losing equipment can kill, now that attaching it can (`EQUIP-5`). For example, a card with 6 of 10 health that has lost 4 and loses a piece of +5 health is left with 1 of 5.
 - **EQUIP-8** The equipment disappears when the card dies. **[Post-MVP]** It also disappears when the card permanently changes owner.
 
 ### Scenarios
 
-**Penalty cannot kill**
+**Penalty that kills**
 - Given a warrior with 2 health
 - When its owner attaches equipment with -5 health
-- Then the warrior has 1 health and is alive
+- Then the warrior dies, with the equipment
+
+**Penalty that kills the own leader**
+- Given a game of two players, where the leader of the player with the turn has 4 of 100 health
+- When that player attaches to it equipment with +20 damage and -5 health
+- Then the leader dies, the player is eliminated and the other one wins
+
+**Less than 1 health**
+- Given a warrior with 0.5 of 10 health
+- When its owner attaches equipment with +5 damage
+- Then the warrior still has 0.5 health
+
+**A card without health**
+- Given a warrior born with 0 health and 50 physical armor
+- When its owner attaches equipment with -50 armor
+- Then the warrior dies
+
+**Health for a card without health**
+- Given a warrior born with 0 health and 50 physical armor, with equipment of +5 health
+- When an attack takes its 5 health, or its owner attaches equipment with -5 health
+- Then the warrior dies, with its 50 armor
+
+**Penalty before the health**
+- Given a warrior born with 0 health and 50 physical armor
+- When its owner attaches equipment with -5 health and then equipment with +5 health
+- Then the warrior has 0 health and is alive after both, and it has still never had health
 
 **Penalty on a damaged card, then a bonus**
-- Given a warrior with 2 of 10 health
+- Given a warrior with 6 of 10 health
 - When its owner attaches equipment with -5 health and then equipment with +5 health
 - Then the warrior has 1 of 5 health after the first, and 6 of 10 after the second
 

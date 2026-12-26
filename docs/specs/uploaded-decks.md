@@ -75,7 +75,7 @@ crm-game.deck
 | `abilities` | optional | optional | optional | optional | Its content is ignored for now (`UPLOAD-9`) |
 | `frame` | optional | optional | optional | optional | `true` if the card has a special border |
 
-- **FORMAT-6** A value is a number of at most 1,000,000, with at most 2 decimals, or `"INFINITE"`. In a combatant it is not negative, and its health is greater than 0. In a piece of equipment it is what it adds, and it can be negative (`EQUIP-1`).
+- **FORMAT-6** A value is a number of at most 1,000,000, with at most 2 decimals, or `"INFINITE"`. In a combatant it is not negative, and its health is greater than 0, or 0 if its armor is greater than 0 (`CARD-9`). In a piece of equipment it is what it adds, and it can be negative (`EQUIP-1`).
 - **FORMAT-7** The texts are plain text. The client never interprets them as HTML nor as a translation with parameters.
 - **FORMAT-8** Everything read from the file is data. Nothing written in it chooses which class, function, file or address the server or the client uses.
 - **FORMAT-9** A repeated key inside an object of `deck.json`, a number that is not finite or a nesting of more than 32 levels rejects the deck.

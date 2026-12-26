@@ -22,6 +22,7 @@ The only index of the documentation: where each thing is, when to read it and wh
 | How is a real game against the AI played and recorded? | `.claude/agents/game-player.md`, only when the person asks for it |
 | What do the hooks block, and why? | `.claude/settings.json` and the header of each file of `.claude/hooks/` |
 | Something in the Phaser view looks or behaves wrong | `docs/guides/phaser4-troubleshooting.md` |
+| What makes the game funny, and how is a rule closed with that spirit? | `docs/guides/game-spirit.md` |
 | How is the domain modeled? | `docs/diagrams/` (PlantUML) |
 | What were the skins proposed? | `docs/skins/` — reference material, not rules |
 | What should the menus, the settings and the party screen look like? | `docs/mockups/` — visual references, not rules |
@@ -35,7 +36,7 @@ The only index of the documentation: where each thing is, when to read it and wh
 | `docs/specs/ui/` | The `VIEW` rules: `components/`, `effects/`, and in its root the shared bases and a `readme.md` with the rules not moved yet | Before the code, with the product owner |
 | `docs/roadmap/` | The phases, the pending tasks, the closed decisions, the test phases and the archive | By each phase, in the commits of its work |
 | `docs/ideas/` | One file per proposal, with its status (`idea`, `accepted`, `discarded`, `done`) | With `/add-idea`; its status, when it changes |
-| `docs/guides/` | Known effects of Phaser 4 on the view (`docs/guides/phaser4-troubleshooting.md`) | When one is found |
+| `docs/guides/` | Known effects of Phaser 4 on the view (`docs/guides/phaser4-troubleshooting.md`), and the kind of humor of the game, with examples (`docs/guides/game-spirit.md`) | The effects, when one is found; the humor, when the product owner decides a new example |
 | `.claude/skills/backend-conventions/` | The conventions of the code of `backend/` in `SKILL.md`, and of its tests in `backend-tests.md`. Mandatory, under `docs/constitution.md` | When a convention changes |
 | `.claude/skills/frontend-conventions/` | The conventions of the code of `frontend/` in `SKILL.md`, and of its tests in `frontend-tests.md`. Mandatory, under `docs/constitution.md` | When a convention changes |
 | `.claude/skills/reviewer/` | The review of a phase: auditors, rule → test table, integration and `VERDICT` | When the review changes |

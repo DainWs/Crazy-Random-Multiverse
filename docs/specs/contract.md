@@ -46,7 +46,7 @@ Differences between this document and the code are tracked in `docs/roadmap/road
 | `PLAYER_PUT_CARD` | A card has been placed | `sourcePlayer`, `sourceCard`, `targetPlayer`, `targetPosition` |
 | `PLAYER_MOVE_CARD` | A card has been moved or swapped | `sourcePlayer`, `sourcePosition`, `targetPlayer`, `targetPosition` |
 | `PLAYER_ATTACK_CARD` | An attack has been resolved | `sourcePlayer`, `sourcePosition`, `targetPlayer`, `targetPosition`, `armorDamage`, `healthDamage`, `targetDead` (`CON-21`) |
-| `PLAYER_EQUIP_CARD` | A card has been equipped | `sourcePlayer`, `sourceCard`, `targetPlayer`, `targetPosition` |
+| `PLAYER_EQUIP_CARD` | A card has been equipped | `sourcePlayer`, `sourceCard`, `targetPlayer`, `targetPosition`, `targetDead` (`CON-21`) |
 | `PLAYER_PASS_TURN` | The player has passed the turn | `sourcePlayer` |
 | `PLAYER_SURRENDER` | The player has surrendered | `sourcePlayer` |
 | `PLAYER_DIE` | A player has been eliminated | `targetPlayer` |
@@ -180,7 +180,7 @@ Types of the fields:
 
 ## Event details and order
 
-- **CON-21** In `PLAYER_ATTACK_CARD`, `armorDamage` and `healthDamage` are the armor and health the target actually lost, not the damage of the attack: the damage beyond what the target had is not counted (`COMBAT-4`, `COMBAT-7`). `targetDead` says whether it died. The three are always sent, including a 0 or a `false`.
+- **CON-21** In `PLAYER_ATTACK_CARD`, `armorDamage` and `healthDamage` are the armor and health the target actually lost, not the damage of the attack: the damage beyond what the target had is not counted (`COMBAT-4`, `COMBAT-7`). `targetDead` says whether it died. The three are always sent, including a 0 or a `false`. In `PLAYER_EQUIP_CARD`, `targetDead` says whether the equipment killed the card (`EQUIP-5`), and is always sent too: a dead card is no longer in `game`.
 - **CON-22** Events are published in the following order. The first round and the first turn publish their events like any other.
 
 | Situation | Order |
@@ -188,7 +188,7 @@ Types of the fields:
 | Start of a game | Leaders are dealt (`SETUP-2`), `GAME_CREATED`, `GAME_LOADING`, the players confirm, `GAME_START`, and the start of a round |
 | Start of a round | `ROUND_CHANGE`, one `PLAYER_RECEIVE_CARD` per card dealt, player by player in the order of `zones`, `TURN_CHANGE` |
 | Turn passed | `PLAYER_PASS_TURN`, then `TURN_CHANGE`, or the start of a round if a new one starts |
-| Elimination | The cause (`PLAYER_ATTACK_CARD` or `PLAYER_SURRENDER`; none when the user is deleted), `PLAYER_DIE`, and then the cancelled loading if it happens during the load and fewer than 2 players are left (`LOAD-4`), the start of the game if it happens during the load and every player left has confirmed (`LOAD-2`), the end of the game if only one player is left alive (`WIN-1`), or the same as a passed turn if the player had the turn (without `PLAYER_PASS_TURN`). A user deleted after `GAME_END` is not eliminated and publishes nothing (`ABSENT-3`) |
+| Elimination | The cause (`PLAYER_ATTACK_CARD`, `PLAYER_EQUIP_CARD` or `PLAYER_SURRENDER`; none when the user is deleted), `PLAYER_DIE`, and then the cancelled loading if it happens during the load and fewer than 2 players are left (`LOAD-4`), the start of the game if it happens during the load and every player left has confirmed (`LOAD-2`), the end of the game if only one player is left alive (`WIN-1`), or the same as a passed turn if the player had the turn (without `PLAYER_PASS_TURN`). A user deleted after `GAME_END` is not eliminated and publishes nothing (`ABSENT-3`) |
 | End of a game | `GAME_END`, `GAME_END_WITH_WINNER` |
 | Cancelled loading | `GAME_CANCELLED`, `party:info`. They travel on different channels, and the client does not depend on their order (`LOAD-5`) |
 

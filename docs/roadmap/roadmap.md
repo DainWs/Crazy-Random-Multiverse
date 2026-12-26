@@ -12,11 +12,17 @@ Added by the product owner on 2026-12-07 as "more cards to play" (`SCOPE-2`). On
 
 ## Phase 17.1 — Uploaded decks: decimals and several attacks
 
+Started at: `66f08a63`
+
+On 2026-12-26 the product owner added to it the cards born with 0 health and the equipment that kills, when the limit of 1 health of `EQUIP-5` met the decimals.
+
 - [ ] Backend: the values of a card admit 2 decimals, computed exactly (`CARD-8`), in combat (`COMBAT-2` to `COMBAT-7`), in equipment (`EQUIP-5`, `EQUIP-6`) and in the events (`CON-21`)
+- [ ] Backend: a card can be born with 0 health if it has armor (`CARD-9`, `COMBAT-7`), and the health of a card is sent also when it is 0 (`CON-33`)
+- [ ] Backend: equipment can kill its card, the own leader included (`EQUIP-5`), and `PLAYER_EQUIP_CARD` says it in `targetDead` (`CON-21`)
 - [ ] Backend: a card can have several attacks per turn (`BOARD-9`), and `CardDto` carries `attacks` and `attacksLeft`
-- [ ] AI: the instructions say that a card can have more than one attack per turn, and the menu offers it while it has attacks left (`UPLOAD-11`, `AI-9`, `AI-11`)
-- [ ] Decide with the product owner, with images, whether the number of attacks is seen on the card and where (`VIEW-14`), before the next bullet
-- [ ] Frontend: show the decimals (`CARD-8`) and the attacks of a card (`VIEW-14`)
+- [ ] AI: the instructions say that a card can have more than one attack per turn, and the menu offers it while it has attacks left (`UPLOAD-11`, `AI-9`, `AI-11`). They also say that equipment can kill its own card (`EQUIP-5`)
+- [ ] Decide with the product owner, with images, whether the number of attacks is seen on the card and where (`VIEW-14`), and how the death of a card by equipment looks (`EQUIP-5`, `VIEW-36`), before the next bullet
+- [ ] Frontend: show the decimals (`CARD-8`), the attacks of a card (`VIEW-14`), a card with 0 health (`CARD-9`) and the death of a card by equipment
 
 ## Phase 17.2 — Uploaded decks: server
 
