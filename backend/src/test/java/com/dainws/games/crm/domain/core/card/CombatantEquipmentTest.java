@@ -1,6 +1,7 @@
 package com.dainws.games.crm.domain.core.card;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -34,20 +35,148 @@ class CombatantEquipmentTest {
 		assertEquals(2, warrior.getEquipment().size());
 	}
 
+	// EQUIP-5
 	@Test
-	void testGivenWarriorWithTwoHealth_whenEquipPieceWithHealthPenalty_thenHealthIsOne() {
+	void testGivenWarriorWithTwoHealth_whenEquipPieceWithHealthPenalty_thenHealthIsZero() {
 		Warrior warrior = this.warriorWith(5, 0, 2);
 
-		warrior.equip(Equipment.builder().withCode(CODE).withHealthDebuff(5).build());
+		warrior.equip(this.equipmentWithHealth(-5));
 
-		assertEquals(1, warrior.getHealth().getValue().number());
+		assertEquals(0, warrior.getHealth().getValue().number());
 	}
 
+	// EQUIP-5
 	@Test
-	void testGivenWarriorWithTwoHealth_whenEquipPieceWithHealthPenalty_thenWarriorIsAlive() {
-		Warrior warrior = this.warriorWith(5, 0, 2);
+	void testGivenWarriorWithArmorAndTwoHealth_whenEquipPieceWithHealthPenalty_thenWarriorIsDead() {
+		Warrior warrior = this.warriorWith(5, 10, 2);
 
-		warrior.equip(Equipment.builder().withCode(CODE).withHealthDebuff(5).build());
+		warrior.equip(this.equipmentWithHealth(-5));
+
+		assertFalse(warrior.isAlive());
+	}
+
+	// EQUIP-5
+	@Test
+	void testGivenWarriorWithHalfAPointOfHealth_whenEquipPieceWithoutHealth_thenHealthDoesNotChange() {
+		Warrior warrior = this.warriorWith(5, 0, 10);
+		warrior.receiveDamageFrom(this.warriorWith(9.5, 0, 10));
+
+		warrior.equip(this.equipmentWithDamage(5));
+
+		assertEquals(0.5, warrior.getHealth().getValue().number());
+	}
+
+	// EQUIP-5
+	@Test
+	void testGivenWarriorWithSixOfTenHealth_whenEquipPenaltyThenBonus_thenHealthIsSixAgain() {
+		Warrior warrior = this.warriorWith(5, 0, 10);
+		warrior.receiveDamageFrom(this.warriorWith(4, 0, 10));
+
+		warrior.equip(this.equipmentWithHealth(-5));
+		warrior.equip(this.equipmentWithHealth(5));
+
+		assertEquals(6, warrior.getHealth().getValue().number());
+	}
+
+	// EQUIP-5
+	@Test
+	void testGivenWarriorWithHealth_whenEquipmentTakesItsArmor_thenWarriorIsAlive() {
+		Warrior warrior = this.warriorWith(5, 10, 10);
+
+		warrior.equip(this.equipmentWithArmor(-10));
+
+		assertTrue(warrior.isAlive());
+	}
+
+	// CARD-9
+	@Test
+	void testGivenWarriorWithoutHealth_whenItHasArmor_thenWarriorIsAlive() {
+		Warrior warrior = this.warriorWith(5, 50, 0);
+
+		assertTrue(warrior.isAlive());
+	}
+
+	// CARD-9, COMBAT-7
+	@Test
+	void testGivenWarriorWithoutHealth_whenAnAttackTakesItsArmor_thenWarriorIsDead() {
+		Warrior warrior = this.warriorWith(5, 2, 0);
+
+		warrior.receiveDamageFrom(this.warriorWith(2, 0, 10));
+
+		assertFalse(warrior.isAlive());
+	}
+
+	// CARD-9
+	@Test
+	void testGivenWarriorWithoutHealth_whenDamageIgnoresItsArmor_thenWarriorIsAlive() {
+		Warrior warrior = this.warriorWith(5, 50, 0);
+
+		warrior.receiveDamageFrom(this.magicWarriorWithDamage(100));
+
+		assertTrue(warrior.isAlive());
+	}
+
+	// CARD-9, EQUIP-5
+	@Test
+	void testGivenWarriorWithoutHealth_whenEquipmentTakesItsArmor_thenWarriorIsDead() {
+		Warrior warrior = this.warriorWith(5, 50, 0);
+
+		warrior.equip(this.equipmentWithArmor(-50));
+
+		assertFalse(warrior.isAlive());
+	}
+
+	// CARD-9
+	@Test
+	void testGivenWarriorWithoutHealth_whenEquipHealthAndLoseItsArmor_thenWarriorIsAlive() {
+		Warrior warrior = this.warriorWith(5, 2, 0);
+		warrior.equip(this.equipmentWithHealth(5));
+
+		warrior.receiveDamageFrom(this.warriorWith(2, 0, 10));
+
+		assertTrue(warrior.isAlive());
+	}
+
+	// CARD-9
+	@Test
+	void testGivenWarriorWithoutHealthThatGotSome_whenAnAttackTakesIt_thenWarriorIsDead() {
+		Warrior warrior = this.warriorWith(5, 50, 0);
+		warrior.equip(this.equipmentWithHealth(5));
+
+		warrior.receiveDamageFrom(this.magicWarriorWithDamage(5));
+
+		assertFalse(warrior.isAlive());
+	}
+
+	// CARD-9
+	@Test
+	void testGivenWarriorWithoutHealthThatGotSome_whenEquipmentTakesIt_thenWarriorIsDead() {
+		Warrior warrior = this.warriorWith(5, 50, 0);
+		warrior.equip(this.equipmentWithHealth(5));
+
+		warrior.equip(this.equipmentWithHealth(-5));
+
+		assertFalse(warrior.isAlive());
+	}
+
+	// CARD-9, EQUIP-5
+	@Test
+	void testGivenWarriorWithoutHealth_whenEquipPenaltyThenBonus_thenItStillHasNoHealth() {
+		Warrior warrior = this.warriorWith(5, 50, 0);
+
+		warrior.equip(this.equipmentWithHealth(-5));
+		warrior.equip(this.equipmentWithHealth(5));
+
+		assertEquals(0, warrior.getHealth().getValue().number());
+	}
+
+	// CARD-9, EQUIP-5
+	@Test
+	void testGivenWarriorWithoutHealth_whenEquipPenaltyThenBonus_thenWarriorIsAlive() {
+		Warrior warrior = this.warriorWith(5, 50, 0);
+
+		warrior.equip(this.equipmentWithHealth(-5));
+		warrior.equip(this.equipmentWithHealth(5));
 
 		assertTrue(warrior.isAlive());
 	}
@@ -151,6 +280,23 @@ class CombatantEquipmentTest {
 
 	private Equipment equipmentWithDamage(double amount) {
 		return Equipment.builder().withCode(CODE).withDamageBuff(amount).build();
+	}
+
+	private Equipment equipmentWithArmor(double amount) {
+		return Equipment.builder().withCode(CODE).withArmor(amount).build();
+	}
+
+	private Equipment equipmentWithHealth(double amount) {
+		return Equipment.builder().withCode(CODE).withHealth(amount).build();
+	}
+
+	private Warrior magicWarriorWithDamage(double damage) {
+		return Warrior.commonWarriorBuilder()
+				.withCode(CODE)
+				.withMagicDamage(damage)
+				.withNoneArmor()
+				.withHealth(10)
+				.build();
 	}
 
 	private Warrior warriorWith(double damage, double armor, double health) {

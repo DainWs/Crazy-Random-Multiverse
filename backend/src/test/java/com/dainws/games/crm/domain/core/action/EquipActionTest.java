@@ -1,6 +1,7 @@
 package com.dainws.games.crm.domain.core.action;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.junit.jupiter.api.Test;
 
@@ -25,6 +26,8 @@ import com.dainws.games.crm.domain.core.player.Player;
 class EquipActionTest extends PlayerTurnActionTest {
 
 	private static final int OUTSIDE_INDEX = 100;
+	private static final long DEADLY_PIECE_CODE = 1L;
+	private static final double DEADLY_HEALTH = -1_000_000;
 
 	@Test
 	void testGivenContext_whenPerform_thenCombatantHasTheEquipment() throws GameException {
@@ -65,6 +68,27 @@ class EquipActionTest extends PlayerTurnActionTest {
 		Coordinate targetCoordinate = actionContext.getTargetCoordinate();
 		Combatant combatant = targetZone.getCombatant(targetCoordinate);
 		assertThat(combatant.getEquipment()).hasSize(2);
+	}
+
+	// EQUIP-5, COMBAT-7
+	@Test
+	void testGivenEquipmentThatTakesAllTheHealth_whenPerform_thenTheCardLeavesTheZone() throws GameException {
+		ActionContext actionContext = this.createActionContextWithDeadlyEquipment();
+
+		this.createPlayerTurnAction().perform(actionContext);
+
+		assertFalse(actionContext.getTargetZone().hasCombatant(actionContext.getTargetCoordinate()));
+	}
+
+	// EQUIP-5
+	@Test
+	void testGivenEquipmentThatTakesAllTheHealth_whenPerform_thenEquipmentLeavesTheHand() throws GameException {
+		ActionContext actionContext = this.createActionContextWithDeadlyEquipment();
+
+		this.createPlayerTurnAction().perform(actionContext);
+
+		Hand hand = actionContext.getSourcePlayer().getHand();
+		assertFalse(hand.contains(actionContext.getSourceCard()));
 	}
 
 	@Test
@@ -135,6 +159,14 @@ class EquipActionTest extends PlayerTurnActionTest {
 
 	private ExceptionCode performAndGetCode(ActionContext actionContext) {
 		return this.createPlayerTurnAction().perform(actionContext).getExceptionCode();
+	}
+
+	private ActionContext createActionContextWithDeadlyEquipment() throws NotAllowedException {
+		ActionContext actionContext = this.createActionContext();
+		Equipment deadlyPiece = Equipment.builder().withCode(DEADLY_PIECE_CODE).withHealth(DEADLY_HEALTH).build();
+		actionContext.getSourcePlayer().getHand().addCard(deadlyPiece);
+		actionContext.setSourceCard(deadlyPiece);
+		return actionContext;
 	}
 
 	private ActionContext createActionContextOnCombatantOfAnotherPlayer() throws NotAllowedException {

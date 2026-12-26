@@ -19,6 +19,7 @@ public class EventDetails {
 	private Coordinate targetCoordinate;
 
 	private AttackResult attackResult;
+	private Boolean equipmentDeadly;
 
 	public EventDetails(Game game) {
 		this.game = game;
@@ -118,5 +119,18 @@ public class EventDetails {
 
 	public void setAttackResult(AttackResult attackResult) {
 		this.attackResult = attackResult;
+	}
+
+	public boolean hasEquipmentDeadly() {
+		return this.equipmentDeadly != null;
+	}
+
+	/** Whether the equipment killed the card it was attached to (EQUIP-5). */
+	public boolean isEquipmentDeadly() {
+		return equipmentDeadly;
+	}
+
+	public void setEquipmentDeadly(boolean equipmentDeadly) {
+		this.equipmentDeadly = equipmentDeadly;
 	}
 }

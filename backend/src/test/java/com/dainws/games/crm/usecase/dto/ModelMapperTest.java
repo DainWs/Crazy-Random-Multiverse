@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import com.dainws.games.crm.domain.Party;
@@ -447,6 +449,21 @@ class ModelMapperTest {
 		CardDto cardDto = ModelMapper.mapCardToDto(warrior);
 
 		assertThat(cardDto.getArmorType()).isEqualTo(ArmorType.MAGIC);
+	}
+
+	// CARD-9, CON-33
+	@Test
+	void testGivenWarriorWithoutHealth_whenMapCard_thenDtoHasTheZero() {
+		Warrior warrior = Warrior.commonWarriorBuilder() //
+				.withCode(1L) //
+				.withPhysicalDamage(5) //
+				.withPhysicalArmor(50) //
+				.withHealth(0) //
+				.build();
+
+		CardDto cardDto = ModelMapper.mapCardToDto(warrior);
+
+		assertThat(List.of(cardDto.getHealth(), cardDto.getMaxHealth())).containsOnly(0.0);
 	}
 
 	// CARD-8

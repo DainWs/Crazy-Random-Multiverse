@@ -1,11 +1,14 @@
 package com.dainws.games.crm.usecase.dto;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.dainws.games.crm.domain.builder.CardBuilder;
 import com.dainws.games.crm.domain.builder.GameBuilder;
@@ -88,6 +91,20 @@ class CommunicationMapperTest {
 
 		assertThat(List.of(detailsDto.getArmorDamage(), detailsDto.getHealthDamage(), detailsDto.getTargetDead()))
 				.containsExactly(ARMOR_DAMAGE, HEALTH_DAMAGE, true);
+	}
+
+	// CON-21, EQUIP-5
+	@ParameterizedTest
+	@ValueSource(booleans = { true, false })
+	void testGivenEquipEvent_whenMapToDto_thenDetailsSayWhetherTheCardDied(boolean isDead) {
+		Game game = this.createGame();
+		EventDetails details = new EventDetails(game);
+		details.setEquipmentDeadly(isDead);
+		Event event = new Event(EventCode.PLAYER_EQUIP_CARD, details);
+
+		EventDetailsDto detailsDto = this.mapper.mapToDto(event, game.getPlayers().get(0)).getDetails();
+
+		assertEquals(isDead, detailsDto.getTargetDead());
 	}
 
 	@Test

@@ -17,10 +17,12 @@ import com.dainws.games.crm.domain.core.Turn;
 import com.dainws.games.crm.domain.core.action.Action;
 import com.dainws.games.crm.domain.core.action.ActionContext;
 import com.dainws.games.crm.domain.core.action.AttackAction;
+import com.dainws.games.crm.domain.core.action.EquipAction;
 import com.dainws.games.crm.domain.core.action.PassTurnAction;
 import com.dainws.games.crm.domain.core.action.SurrenderAction;
 import com.dainws.games.crm.domain.core.board.Coordinate;
 import com.dainws.games.crm.domain.core.board.ZoneWithLeader;
+import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.card.Warrior;
 import com.dainws.games.crm.domain.core.dealer.Dealer;
 import com.dainws.games.crm.domain.core.event.Event;
@@ -35,6 +37,7 @@ class ClassicEventOrderTest {
 	private static final int LAST_SEAT = 2;
 	private static final int FIRST_ROUND = 1;
 	private static final int DEADLY_DAMAGE = 1_000_000;
+	private static final long DEADLY_PIECE_CODE = 1L;
 	private static final Coordinate WARRIOR_COORDINATE = new Coordinate(1, 0);
 
 	Player first;
@@ -103,6 +106,33 @@ class ClassicEventOrderTest {
 		this.killLeaderOf(this.second, game);
 
 		assertEquals(List.of(EventCode.PLAYER_ATTACK_CARD, EventCode.PLAYER_DIE), this.publishedCodes());
+	}
+
+	// CON-22, EQUIP-5: elimination of the player with the turn by its own equipment
+	@Test
+	void testGivenThreePlayers_whenEquipmentKillsTheOwnLeader_thenTheTurnChangesAfterTheDeath() {
+		Game game = this.createGame(this.first, this.second, this.third);
+
+		this.killOwnLeaderWithEquipment(game);
+
+		assertEquals(List.of( //
+				EventCode.PLAYER_EQUIP_CARD, //
+				EventCode.PLAYER_DIE, //
+				EventCode.TURN_CHANGE), this.publishedCodes());
+	}
+
+	// CON-22, EQUIP-5, WIN-1: end of a game by the own equipment
+	@Test
+	void testGivenTwoPlayers_whenEquipmentKillsTheOwnLeader_thenTheGameEndsWithItsWinner() {
+		Game game = this.createGame(this.first, this.second);
+
+		this.killOwnLeaderWithEquipment(game);
+
+		assertEquals(List.of( //
+				EventCode.PLAYER_EQUIP_CARD, //
+				EventCode.PLAYER_DIE, //
+				EventCode.GAME_END, //
+				EventCode.GAME_END_WITH_WINNER), this.publishedCodes());
 	}
 
 	// CON-22: elimination of the player with the turn
@@ -229,6 +259,21 @@ class ClassicEventOrderTest {
 		context.setTargetCoordinate(ZoneWithLeader.LEADER_COORDINATE);
 
 		new AttackAction().perform(context);
+	}
+
+	private void killOwnLeaderWithEquipment(Game game) {
+		Player player = game.getPlayerWithTurn();
+		Equipment deadlyPiece = Equipment.builder().withCode(DEADLY_PIECE_CODE).withHealthDebuff(DEADLY_DAMAGE).build();
+		player.getHand().addCard(deadlyPiece);
+
+		ActionContext context = new ActionContext();
+		context.setGame(game);
+		context.setSourcePlayer(player);
+		context.setSourceCard(deadlyPiece);
+		context.setTargetPlayer(player);
+		context.setTargetCoordinate(ZoneWithLeader.LEADER_COORDINATE);
+
+		new EquipAction().perform(context);
 	}
 
 	private List<EventCode> publishedCodes() {

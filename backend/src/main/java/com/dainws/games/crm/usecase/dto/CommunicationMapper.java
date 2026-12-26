@@ -65,6 +65,10 @@ public class CommunicationMapper {
 			detailsDto.setTargetDead(attackResult.targetDead());
 		}
 
+		if (details.hasEquipmentDeadly()) {
+			detailsDto.setTargetDead(details.isEquipmentDeadly());
+		}
+
 		return detailsDto;
 	}
 

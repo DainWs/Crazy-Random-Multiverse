@@ -8,6 +8,7 @@ import com.dainws.games.crm.domain.core.card.CardType;
 import com.dainws.games.crm.domain.core.card.Combatant;
 import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.event.EventCode;
+import com.dainws.games.crm.domain.core.event.EventDetails;
 import com.dainws.games.crm.domain.core.exception.PlayerActionExceptionCode.Code;
 import com.dainws.games.crm.domain.core.exception.ZoneExceptionCode;
 import com.dainws.games.crm.domain.core.player.Hand;
@@ -27,7 +28,16 @@ public class EquipAction extends PlayerTurnAction {
 		combatant.equip(equipment);
 
 		this.logTrace("{} ha sido equipado en el combatiente {}", equipment, combatant);
-		this.notifyActionEvent(EventCode.PLAYER_EQUIP_CARD, context);
+
+		if (!combatant.isAlive()) {
+			this.logTrace("La carta {} ha muerto", combatant.getCode());
+			this.removeDeadTargetFromZone(context);
+		}
+
+		EventDetails eventDetails = this.createEventDetailsFrom(context);
+		eventDetails.setEquipmentDeadly(!combatant.isAlive());
+		this.notifyActionEvent(EventCode.PLAYER_EQUIP_CARD, eventDetails);
+		context.getGame().update();
 		return ActionResult.successful();
 	}
 
@@ -41,6 +51,11 @@ public class EquipAction extends PlayerTurnAction {
 		CardCode equipmentCode = context.getSourceCard().getCode();
 
 		return (Equipment) hand.grab(equipmentCode);
+	}
+
+	private void removeDeadTargetFromZone(ActionContext context) {
+		Zone targetZone = context.getTargetZone();
+		targetZone.removeCombatant(context.getTargetCoordinate());
 	}
 
 	private ActionResult checkContext(ActionContext context) {

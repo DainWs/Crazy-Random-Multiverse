@@ -12,8 +12,6 @@ import com.dainws.games.crm.domain.core.card.statistics.Health;
 import com.dainws.games.crm.domain.core.card.statistics.StatisticValue;
 
 public abstract class Combatant extends Card {
-	private static final StatisticValue MIN_HEALTH_WITH_EQUIPMENT = StatisticValue.from(1);
-
 	protected Damage damage;
 	protected Armor armor;
 	protected Health health;
@@ -21,6 +19,7 @@ public abstract class Combatant extends Card {
 	private Damage baseDamage;
 	private Armor baseArmor;
 	private Health baseHealth;
+	private boolean hadHealthBeforeEquipping;
 	protected Skill skill;
 	
 	protected int attackCount;
@@ -104,6 +103,7 @@ public abstract class Combatant extends Card {
 			this.baseHealth = this.health;
 		}
 
+		this.hadHealthBeforeEquipping = this.hasEverHadHealth();
 		StatisticValue maxArmorValue = this.getMaxArmorValue();
 		StatisticValue armorLost = maxArmorValue.minus(this.armor.getValue());
 		StatisticValue maxHealthValue = this.health.getMaxValue();
@@ -135,18 +135,10 @@ public abstract class Combatant extends Card {
 		if (!this.health.isInfinite()) {
 			StatisticValue equipmentHealth = this.sumOfPieces(Equipment::getHealthValue);
 			StatisticValue unlimitedMaxValue = this.baseHealth.getMaxValue().plus(equipmentHealth);
-			StatisticValue maxValue = this.atLeastMinHealth(unlimitedMaxValue);
-			StatisticValue value = this.atLeastMinHealth(maxValue.minus(healthLost));
+			StatisticValue maxValue = unlimitedMaxValue.atLeastZero();
+			StatisticValue value = maxValue.minus(healthLost);
 			this.health = Health.newInstance(value, maxValue);
 		}
-	}
-
-	private StatisticValue atLeastMinHealth(StatisticValue value) {
-		if (value.isGreaterThan(MIN_HEALTH_WITH_EQUIPMENT)) {
-			return value;
-		}
-
-		return MIN_HEALTH_WITH_EQUIPMENT;
 	}
 
 	private StatisticValue getMaxArmorValue() {
@@ -165,8 +157,17 @@ public abstract class Combatant extends Card {
 				.reduce(StatisticValue.ZERO, StatisticValue::plus);
 	}
 
+	/** A card that has never had health is kept alive by its armor (CARD-9, COMBAT-7). */
 	public boolean isAlive() {
-		return !this.health.isZero();
+		if (this.hasEverHadHealth()) {
+			return !this.health.isZero();
+		}
+
+		return this.armor.getValue().isPositive();
+	}
+
+	private boolean hasEverHadHealth() {
+		return this.hadHealthBeforeEquipping || this.health.getMaxValue().isPositive();
 	}
 
 	public boolean hasSkill() {

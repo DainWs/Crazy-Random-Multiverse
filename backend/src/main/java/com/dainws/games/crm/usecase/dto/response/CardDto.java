@@ -145,9 +145,6 @@ public class CardDto {
 
 	public void setHealth(Double health) {
 		this.health = health;
-		if (health == 0) {
-			this.health = null;
-		}
 	}
 
 	public Double getMaxHealth() {
@@ -156,9 +153,6 @@ public class CardDto {
 
 	public void setMaxHealth(Double maxHealth) {
 		this.maxHealth = maxHealth;
-		if (maxHealth == 0) {
-			this.maxHealth = null;
-		}
 	}
 
 	public List<CardDto> getEquipment() {
