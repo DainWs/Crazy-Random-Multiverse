@@ -20,12 +20,14 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import com.dainws.games.crm.domain.builder.CardBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
 import com.dainws.games.crm.domain.core.action.ActionResult;
 import com.dainws.games.crm.domain.core.action.ActionType;
 import com.dainws.games.crm.domain.core.board.Coordinate;
 import com.dainws.games.crm.domain.core.card.CardCode;
+import com.dainws.games.crm.domain.core.card.Warrior;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.usecase.PlayerActionFacade;
@@ -93,6 +95,22 @@ class AiMenuTest {
 		Set<Coordinate> expected = Set.of(BACK_LEFT, BACK_MIDDLE, BACK_RIGHT, FRONT_LEFT);
 
 		assertEquals(expected, Set.copyOf(this.menu.getAttackers()));
+	}
+
+	// AI-9, UPLOAD-11
+	@Test
+	void testGivenWarriorWithAnAttackLeft_whenGetAttackers_thenItIsStillListed() {
+		this.putFrontWarriorThatAttackedOnce(2);
+
+		assertTrue(this.menu.getAttackers().contains(FRONT_MIDDLE));
+	}
+
+	// AI-9, UPLOAD-11
+	@Test
+	void testGivenWarriorWithoutAttacksLeft_whenGetAttackers_thenItIsNotListed() {
+		this.putFrontWarriorThatAttackedOnce(1);
+
+		assertFalse(this.menu.getAttackers().contains(FRONT_MIDDLE));
 	}
 
 	// AI-9
@@ -222,6 +240,19 @@ class AiMenuTest {
 		AiMenu menu = createMenu();
 		return menu.getEquipment().stream() //
 				.flatMap(equipment -> menu.getEquipSlots().stream().map(slot -> Arguments.of(equipment, slot)));
+	}
+
+	private void putFrontWarriorThatAttackedOnce(int attacksPerTurn) {
+		Warrior warrior = Warrior.commonWarriorBuilder() //
+				.withCode(1L) //
+				.withPhysicalDamage(1) //
+				.withNoneArmor() //
+				.withHealth(10) //
+				.withAttacksPerTurn(attacksPerTurn) //
+				.build();
+		CardBuilder.buildLeader().receiveDamageFrom(warrior);
+
+		this.game.getPlayerZone(this.game.getPlayer(AI_CODE)).putCombatant(FRONT_MIDDLE, warrior);
 	}
 
 	private static AiMenu createMenu() {

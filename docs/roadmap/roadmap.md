@@ -20,7 +20,7 @@ On 2026-12-26 the product owner added to it the cards born with 0 health and the
 - [x] Backend: a card can be born with 0 health if it has armor (`CARD-9`, `COMBAT-7`), and the health of a card is sent also when it is 0 (`CON-33`)
 - [x] Backend: equipment can kill its card, the own leader included (`EQUIP-5`), and `PLAYER_EQUIP_CARD` says it in `targetDead` (`CON-21`)
 - [x] Backend: a card can have several attacks per turn (`BOARD-9`), and `CardDto` carries `attacks` and `attacksLeft`
-- [ ] AI: the instructions say that a card can have more than one attack per turn, and the menu offers it while it has attacks left (`UPLOAD-11`, `AI-9`, `AI-11`). They also say that equipment can kill its own card (`EQUIP-5`)
+- [x] AI: the instructions say that a card can have more than one attack per turn, and the menu offers it while it has attacks left (`UPLOAD-11`, `AI-9`, `AI-11`). They also say that equipment can kill its own card (`EQUIP-5`)
 - [ ] Decide with the product owner, with images, whether the number of attacks is seen on the card and where (`VIEW-14`), and how the death of a card by equipment looks (`EQUIP-5`, `VIEW-36`), before the next bullet
 - [ ] Frontend: show the decimals (`CARD-8`), the attacks of a card (`VIEW-14`), a card with 0 health (`CARD-9`) and the death of a card by equipment
 
