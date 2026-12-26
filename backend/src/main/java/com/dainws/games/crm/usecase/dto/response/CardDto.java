@@ -49,6 +49,12 @@ public class CardDto {
 	@JsonProperty("maxHealth")
 	private Double maxHealth;
 
+	@JsonProperty("attacks")
+	private Integer attacks;
+
+	@JsonProperty("attacksLeft")
+	private Integer attacksLeft;
+
 	@JsonProperty("equipment")
 	private List<CardDto> equipment;
 
@@ -153,6 +159,22 @@ public class CardDto {
 
 	public void setMaxHealth(Double maxHealth) {
 		this.maxHealth = maxHealth;
+	}
+
+	public Integer getAttacks() {
+		return attacks;
+	}
+
+	public void setAttacks(Integer attacks) {
+		this.attacks = attacks;
+	}
+
+	public Integer getAttacksLeft() {
+		return attacksLeft;
+	}
+
+	public void setAttacksLeft(Integer attacksLeft) {
+		this.attacksLeft = attacksLeft;
 	}
 
 	public List<CardDto> getEquipment() {

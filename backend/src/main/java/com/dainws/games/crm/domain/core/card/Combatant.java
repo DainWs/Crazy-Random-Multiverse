@@ -12,6 +12,8 @@ import com.dainws.games.crm.domain.core.card.statistics.Health;
 import com.dainws.games.crm.domain.core.card.statistics.StatisticValue;
 
 public abstract class Combatant extends Card {
+	protected static final int DEFAULT_ATTACKS_PER_TURN = 1;
+
 	protected Damage damage;
 	protected Armor armor;
 	protected Health health;
@@ -22,9 +24,8 @@ public abstract class Combatant extends Card {
 	private boolean hadHealthBeforeEquipping;
 	protected Skill skill;
 	
-	protected int attackCount;
-	protected int maxAttackCount;
-	protected Cooldown attackCooldown;
+	private int attacksPerTurn;
+	private int attacksLeft;
 
 	protected Combatant(long code) {
 		super(code);
@@ -33,16 +34,13 @@ public abstract class Combatant extends Card {
 		this.health = Health.NONE;
 		this.skill = Skill.NONE;
 		this.equipment = new ArrayList<>();
-		this.attackCount = 0;
-		this.maxAttackCount = 1;
-		this.attackCooldown = new Cooldown(1);
+		this.setAttacksPerTurn(DEFAULT_ATTACKS_PER_TURN);
 	}
 	
+	/** The turn of its owner starts: the card has all its attacks again (BOARD-8, BOARD-9). */
 	public void update() {
-		if (!this.canAttack() && this.attackCooldown != null) {
-			this.updateAttackCooldown();
-		}
-		
+		this.attacksLeft = this.attacksPerTurn;
+
 		for (Equipment piece : this.equipment) {
 			piece.update();
 		}
@@ -52,16 +50,8 @@ public abstract class Combatant extends Card {
 		}
 	}
 	
-	private void updateAttackCooldown() {
-		this.attackCooldown.update();
-
-		if (this.attackCooldown.isReady()) {
-			this.attackCount = 0;
-		}
-	}
-
 	public boolean canAttack() {
-		return this.attackCount < this.maxAttackCount;
+		return this.attacksLeft > 0;
 	}
 	
 	public AttackResult receiveDamageFrom(Combatant combatant) {
@@ -75,7 +65,7 @@ public abstract class Combatant extends Card {
 			this.health = this.health.getRemainingHealthAgainst(damage);
 		}
 		
-		combatant.increaseAttackCount();
+		combatant.attacksLeft--;
 
 		StatisticValue armorDamage = armorBefore.minus(this.armor.getValue());
 		StatisticValue healthDamage = healthBefore.minus(this.health.getValue());
@@ -83,16 +73,24 @@ public abstract class Combatant extends Card {
 	}
 	
 	public void startPlacementCooldown() {
-		this.attackCount = this.maxAttackCount;
-		this.attackCooldown.activate();
+		this.attacksLeft = 0;
 	}
 
-	private void increaseAttackCount() {
-		this.attackCount++;
-		
-		if (this.attackCount >= this.maxAttackCount) {
-			this.attackCooldown.activate();
+	protected final void setAttacksPerTurn(int attacksPerTurn) {
+		if (attacksPerTurn < 1) {
+			throw new IllegalArgumentException("A combatant has at least one attack per turn");
 		}
+
+		this.attacksPerTurn = attacksPerTurn;
+		this.attacksLeft = attacksPerTurn;
+	}
+
+	public int getAttacksPerTurn() {
+		return this.attacksPerTurn;
+	}
+
+	public int getAttacksLeft() {
+		return this.attacksLeft;
 	}
 
 	/** The effects of all the pieces add up and the limits apply to the total (EQUIP-4, EQUIP-5). */

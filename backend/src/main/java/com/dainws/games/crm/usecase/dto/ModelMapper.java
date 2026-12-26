@@ -211,6 +211,8 @@ public class ModelMapper {
 			cardDto.setArmorType(warrior.getArmor().getType());
 			cardDto.setHealth(warrior.getHealth().getValue().number());
 			cardDto.setMaxHealth(warrior.getHealth().getMaxValue().number());
+			cardDto.setAttacks(warrior.getAttacksPerTurn());
+			cardDto.setAttacksLeft(warrior.getAttacksLeft());
 		}
 
 		if (card.isType(CardType.LEADER)) {
@@ -221,6 +223,8 @@ public class ModelMapper {
 			cardDto.setArmorType(leader.getArmor().getType());
 			cardDto.setHealth(leader.getHealth().getValue().number());
 			cardDto.setMaxHealth(leader.getHealth().getMaxValue().number());
+			cardDto.setAttacks(leader.getAttacksPerTurn());
+			cardDto.setAttacksLeft(leader.getAttacksLeft());
 		}
 
 		if (card instanceof Combatant combatant && !combatant.getEquipment().isEmpty()) {

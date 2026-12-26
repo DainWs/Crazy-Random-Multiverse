@@ -466,6 +466,42 @@ class ModelMapperTest {
 		assertThat(List.of(cardDto.getHealth(), cardDto.getMaxHealth())).containsOnly(0.0);
 	}
 
+	// BOARD-9
+	@Test
+	void testGivenWarriorThatUsedOneOfThreeAttacks_whenMapCard_thenDtoHasTheAttacksAndTheOnesLeft() {
+		Warrior warrior = Warrior.commonWarriorBuilder() //
+				.withCode(1L) //
+				.withPhysicalDamage(1) //
+				.withNoneArmor() //
+				.withHealth(10) //
+				.withAttacksPerTurn(3) //
+				.build();
+		CardBuilder.buildLeader().receiveDamageFrom(warrior);
+
+		CardDto cardDto = ModelMapper.mapCardToDto(warrior);
+
+		assertThat(List.of(cardDto.getAttacks(), cardDto.getAttacksLeft())).containsExactly(3, 2);
+	}
+
+	// BOARD-9
+	@Test
+	void testGivenLeaderThatUsedItsAttack_whenMapCard_thenDtoHasNoneLeft() {
+		Leader leader = CardBuilder.buildLeader();
+		CardBuilder.buildLeader().receiveDamageFrom(leader);
+
+		CardDto cardDto = ModelMapper.mapCardToDto(leader);
+
+		assertThat(List.of(cardDto.getAttacks(), cardDto.getAttacksLeft())).containsExactly(1, 0);
+	}
+
+	// BOARD-9
+	@Test
+	void testGivenEquipment_whenMapCard_thenDtoHasNoAttacks() {
+		CardDto cardDto = ModelMapper.mapCardToDto(CardBuilder.buildEquipment());
+
+		assertThat(cardDto.getAttacks()).isNull();
+	}
+
 	// CARD-8
 	@Test
 	void testGivenWarriorWithDecimals_whenMapCard_thenDtoHasThem() {

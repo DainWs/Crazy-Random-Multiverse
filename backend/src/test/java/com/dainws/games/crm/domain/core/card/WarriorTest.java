@@ -2,6 +2,7 @@ package com.dainws.games.crm.domain.core.card;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -58,6 +59,65 @@ class WarriorTest extends CombatantCardTest {
 		warrior.update();
 
 		assertTrue(warrior.canAttack());
+	}
+
+	// BOARD-9
+	@Test
+	void testGivenWarriorWithOneAttack_whenItAttacks_thenItCannotAttackAgain() {
+		Warrior attacker = this.warriorWith(1, 10);
+
+		this.warriorWith(1, 10).receiveDamageFrom(attacker);
+
+		assertFalse(attacker.canAttack());
+	}
+
+	// BOARD-9
+	@Test
+	void testGivenWarriorWithThreeAttacks_whenItAttacksOnce_thenItHasTwoLeft() {
+		Warrior attacker = this.warriorWithAttacks(3);
+
+		this.warriorWith(1, 10).receiveDamageFrom(attacker);
+
+		assertEquals(2, attacker.getAttacksLeft());
+	}
+
+	// BOARD-9
+	@Test
+	void testGivenWarriorWithTwoAttacks_whenItAttacksTwice_thenItCannotAttackAgain() {
+		Warrior attacker = this.warriorWithAttacks(2);
+		Warrior target = this.warriorWith(1, 10);
+
+		target.receiveDamageFrom(attacker);
+		target.receiveDamageFrom(attacker);
+
+		assertFalse(attacker.canAttack());
+	}
+
+	// BOARD-9
+	@Test
+	void testGivenWarriorThatUsedOneOfThreeAttacks_whenOwnerTurnStarts_thenItHasThreeAgain() {
+		Warrior attacker = this.warriorWithAttacks(3);
+		this.warriorWith(1, 10).receiveDamageFrom(attacker);
+
+		attacker.update();
+
+		assertEquals(3, attacker.getAttacksLeft());
+	}
+
+	// BOARD-8
+	@Test
+	void testGivenWarriorWithThreeAttacks_whenIsPlaced_thenItHasNoneLeft() {
+		Warrior warrior = this.warriorWithAttacks(3);
+
+		warrior.startPlacementCooldown();
+
+		assertEquals(0, warrior.getAttacksLeft());
+	}
+
+	// BOARD-9
+	@Test
+	void testGivenZeroAttacks_whenBuild_thenThrowIllegalArgumentException() {
+		assertThrows(IllegalArgumentException.class, () -> this.warriorWithAttacks(0));
 	}
 
 	// CARD-8
@@ -134,6 +194,16 @@ class WarriorTest extends CombatantCardTest {
 	Card createDifferentCardTypeWithCode(long code) {
 		return new CardBuilder().useEquipment()
 				.withCode(code)
+				.build();
+	}
+
+	private Warrior warriorWithAttacks(int attacksPerTurn) {
+		return Warrior.commonWarriorBuilder()
+				.withCode(0L)
+				.withPhysicalDamage(1)
+				.withNoneArmor()
+				.withHealth(10)
+				.withAttacksPerTurn(attacksPerTurn)
 				.build();
 	}
 

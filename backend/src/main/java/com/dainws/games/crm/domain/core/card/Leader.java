@@ -14,6 +14,14 @@ public class Leader extends Combatant {
 		this.armor = Armor.NONE;
 	}
 
+	Leader(LeaderBuilder builder) {
+		super(builder.code);
+		this.damage = builder.damage;
+		this.armor = builder.armor;
+		this.health = builder.health;
+		this.setAttacksPerTurn(builder.attacksPerTurn);
+	}
+
 	@Override
 	public void startPlacementCooldown() {
 		// BOARD-8: the leader has no cooldown when it is placed
@@ -22,5 +30,9 @@ public class Leader extends Combatant {
 	@Override
 	public CardType getType() {
 		return CardType.LEADER;
+	}
+
+	public static LeaderBuilder builder(long code) {
+		return new LeaderBuilder(code);
 	}
 }

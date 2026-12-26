@@ -21,6 +21,7 @@ public class Warrior extends Combatant {
 		this.armor = builder.armor;
 		this.health = builder.health;
 		this.skill = builder.skill;
+		this.setAttacksPerTurn(builder.attacksPerTurn);
 	}
 
 	public boolean isRarity(WarriorRarity rarity) {
@@ -72,11 +73,13 @@ public class Warrior extends Combatant {
 		private Armor armor;
 		private Health health;
 		private Skill skill;
+		private int attacksPerTurn;
 		private List<Equipment> equipment = new ArrayList<>();
 
 		private Builder(WarriorRarity rarity) {
 			this.rarity = rarity;
 			this.skill = Skill.NONE;
+			this.attacksPerTurn = DEFAULT_ATTACKS_PER_TURN;
 		}
 
 		public Builder withCode(long id) {
@@ -158,6 +161,11 @@ public class Warrior extends Combatant {
 
 		public Builder withHealth(double value, double maxValue) {
 			this.health = Health.newInstance(value, maxValue);
+			return this;
+		}
+
+		public Builder withAttacksPerTurn(int attacksPerTurn) {
+			this.attacksPerTurn = attacksPerTurn;
 			return this;
 		}
 

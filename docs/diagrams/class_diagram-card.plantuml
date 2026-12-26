@@ -71,9 +71,8 @@ abstract class Combatant {
  #health: Health
  #equipment: List<Equipment>
  #skill: Skill
- #attackCount: int
- #maxAttackCount: int
- #attackCooldown: Cooldown
+ -attacksPerTurn: int
+ -attacksLeft: int
  -baseDamage: Damage
  -baseArmor: Armor
  -baseHealth: Health
@@ -83,6 +82,9 @@ abstract class Combatant {
  +canAttack(): boolean
  +receiveDamageFrom(Combatant): AttackResult
  +startPlacementCooldown(): void
+ #setAttacksPerTurn(int): void
+ +getAttacksPerTurn(): int
+ +getAttacksLeft(): int
  +equip(Equipment): void
  +isAlive(): boolean
  +hasSkill(): boolean
@@ -99,8 +101,18 @@ abstract class Combatant {
 
 class Leader {
  +Leader(long)
+ ~Leader(LeaderBuilder)
  +startPlacementCooldown(): void
  +getType(): CardType
+ +{static} builder(long): LeaderBuilder
+}
+
+class LeaderBuilder {
+ +withDamage(Damage): LeaderBuilder
+ +withArmor(Armor): LeaderBuilder
+ +withHealth(Health): LeaderBuilder
+ +withAttacksPerTurn(int): LeaderBuilder
+ +build(): Leader
 }
 
 class Warrior {
@@ -135,6 +147,7 @@ class WarriorBuilder as "Builder" {
  +withInfiniteHealth(): Builder
  +withHealth(double): Builder
  +withHealth(double, double): Builder
+ +withAttacksPerTurn(int): Builder
  +withEquipment(Equipment): Builder
  +build(): Warrior
 }
@@ -164,13 +177,13 @@ Card <|-- Combatant
 Combatant o--> "0..N" Equipment
 Combatant o--> "0..1" Skill
 Equipment o--> "0..1" Skill
-Combatant *--> Cooldown
 Combatant ..> AttackResult
 Combatant <|-- Leader
 Combatant <|-- Warrior
 
 Equipment --> EquipmentBuilder
 Warrior --> WarriorBuilder
+Leader --> LeaderBuilder
 Warrior *--> WarriorRarity
 
 note as SeeMore
