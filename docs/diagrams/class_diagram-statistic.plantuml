@@ -2,32 +2,52 @@
 title "Class diagram - Statistic"
 
 abstract class Statistic {
- #value: double
- +getValue(): double
+ #value: StatisticValue
+ +getValue(): StatisticValue
+}
+
+class StatisticValue {
+ +{static}<b>ZERO: final StatisticValue</b>
+ +{static}<b>INFINITE: final StatisticValue</b>
+ -number: double
+ -StatisticValue(double)
+ +plus(StatisticValue): StatisticValue
+ +minus(StatisticValue): StatisticValue
+ +atLeastZero(): StatisticValue
+ +isPositive(): boolean
+ +isGreaterThan(StatisticValue): boolean
+ +isInfinite(): boolean
+ +number(): double
+ +equals(Object): boolean
+ +hashCode(): int
+ +toString(): String
+ +{static} from(double): StatisticValue
 }
 
 class Health extends Statistic {
  +{static}<b>INFINITE: final Health</b>
- -maxValue: double
- -Health(double)
- -Health(double, double)
- +getMaxValue(): double
+ -maxValue: StatisticValue
+ -Health(StatisticValue)
+ -Health(StatisticValue, StatisticValue)
+ +getMaxValue(): StatisticValue
  +getRemainingHealthAgainst(Damage): Health
  +isInfinite(): boolean
  +isZero(): boolean
  +{static} newInstance(double): Health
  +{static} newInstance(double, double): Health
+ +{static} newInstance(StatisticValue, StatisticValue): Health
 }
 
 class Damage extends Statistic {
  +{static}<b>NONE: final Damage</b>
  +{static}<b>INFINITE: final Damage</b>
  -type: DamageType
- -Damage(double, DamageType)
+ -Damage(StatisticValue, DamageType)
  +getType(): DamageType
  +isInfinite(): boolean
  +isType(DamageType): boolean
  +{static} newInstance(double, DamageType): Damage
+ +{static} newInstance(StatisticValue, DamageType): Damage
 }
 
 enum DamageType {
@@ -39,12 +59,13 @@ enum DamageType {
 class Armor extends Statistic {
  +{static}<b>NONE: final Armor</b>
  -type: ArmorType
- -Armor(double, ArmorType)
+ -Armor(StatisticValue, ArmorType)
  +canProtectAgainst(DamageType): boolean
  +getRemainingArmorAgainst(Damage): Armor
  +getRemainingDamageAgainst(Damage): Damage
  +getType(): ArmorType
  +{static} newInstance(double, ArmorType): Armor
+ +{static} newInstance(StatisticValue, ArmorType): Armor
 }
 
 enum ArmorType {
@@ -57,6 +78,7 @@ enum ArmorType {
  +canProtectAgainst(DamageType): boolean
 }
 
+Statistic *--> StatisticValue
 Damage *---> DamageType
 Armor *--> ArmorType
 ArmorType *--> DamageType

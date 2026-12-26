@@ -449,16 +449,34 @@ class ModelMapperTest {
 		assertThat(cardDto.getArmorType()).isEqualTo(ArmorType.MAGIC);
 	}
 
+	// CARD-8
 	@Test
-	void testGivenEquippedWarrior_whenMapCard_thenDamageIncludesTheEquipment() {
-		Warrior warrior = CardBuilder.buildCommonWarrior();
-		double baseDamage = warrior.getDamage().getValue();
-		Equipment equipment = CardBuilder.buildEquipment();
-		warrior.equip(equipment);
+	void testGivenWarriorWithDecimals_whenMapCard_thenDtoHasThem() {
+		Warrior warrior = Warrior.commonWarriorBuilder() //
+				.withCode(1L) //
+				.withPhysicalDamage(0.8) //
+				.withNoneArmor() //
+				.withHealth(10) //
+				.build();
 
 		CardDto cardDto = ModelMapper.mapCardToDto(warrior);
 
-		assertThat(cardDto.getDamage()).isEqualTo(baseDamage + equipment.getDamageValue());
+		assertThat(cardDto.getDamage()).isEqualTo(0.8);
+	}
+
+	@Test
+	void testGivenEquippedWarrior_whenMapCard_thenDamageIncludesTheEquipment() {
+		Warrior warrior = Warrior.commonWarriorBuilder() //
+				.withCode(1L) //
+				.withPhysicalDamage(0.1) //
+				.withNoneArmor() //
+				.withHealth(10) //
+				.build();
+		warrior.equip(Equipment.builder().withCode(2L).withDamage(0.2).build());
+
+		CardDto cardDto = ModelMapper.mapCardToDto(warrior);
+
+		assertThat(cardDto.getDamage()).isEqualTo(0.3);
 	}
 
 	@Test

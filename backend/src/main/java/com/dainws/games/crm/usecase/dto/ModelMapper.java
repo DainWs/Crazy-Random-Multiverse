@@ -197,30 +197,30 @@ public class ModelMapper {
 
 		if (card.isType(CardType.EQUIPMENT)) {
 			Equipment equipment = (Equipment) card;
-			cardDto.setDamage(equipment.getDamageValue());
-			cardDto.setHealth(equipment.getHealthValue());
-			cardDto.setArmor(equipment.getArmorValue());
+			cardDto.setDamage(equipment.getDamageValue().number());
+			cardDto.setHealth(equipment.getHealthValue().number());
+			cardDto.setArmor(equipment.getArmorValue().number());
 		}
 
 		if (card.isType(CardType.WARRIOR)) {
 			Warrior warrior = (Warrior) card;
 			cardDto.setRarity(warrior.getRarity());
-			cardDto.setDamage(warrior.getDamage().getValue());
+			cardDto.setDamage(warrior.getDamage().getValue().number());
 			cardDto.setDamageType(warrior.getDamage().getType());
-			cardDto.setArmor(warrior.getArmor().getValue());
+			cardDto.setArmor(warrior.getArmor().getValue().number());
 			cardDto.setArmorType(warrior.getArmor().getType());
-			cardDto.setHealth(warrior.getHealth().getValue());
-			cardDto.setMaxHealth(warrior.getHealth().getMaxValue());
+			cardDto.setHealth(warrior.getHealth().getValue().number());
+			cardDto.setMaxHealth(warrior.getHealth().getMaxValue().number());
 		}
 
 		if (card.isType(CardType.LEADER)) {
 			Leader leader = (Leader) card;
-			cardDto.setDamage(leader.getDamage().getValue());
+			cardDto.setDamage(leader.getDamage().getValue().number());
 			cardDto.setDamageType(leader.getDamage().getType());
-			cardDto.setArmor(leader.getArmor().getValue());
+			cardDto.setArmor(leader.getArmor().getValue().number());
 			cardDto.setArmorType(leader.getArmor().getType());
-			cardDto.setHealth(leader.getHealth().getValue());
-			cardDto.setMaxHealth(leader.getHealth().getMaxValue());
+			cardDto.setHealth(leader.getHealth().getValue().number());
+			cardDto.setMaxHealth(leader.getHealth().getMaxValue().number());
 		}
 
 		if (card instanceof Combatant combatant && !combatant.getEquipment().isEmpty()) {

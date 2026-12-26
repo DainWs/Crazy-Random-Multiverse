@@ -1,11 +1,11 @@
 package com.dainws.games.crm.domain.core.card.statistics;
 
 public class Armor extends Statistic {
-	public static final Armor NONE = new Armor(0, ArmorType.PHYSICAL);
+	public static final Armor NONE = new Armor(StatisticValue.ZERO, ArmorType.PHYSICAL);
 	
 	private ArmorType type;
 
-	private Armor(double baseValue, ArmorType type) {
+	private Armor(StatisticValue baseValue, ArmorType type) {
 		super(baseValue);
 		this.type = type;
 	}
@@ -19,11 +19,7 @@ public class Armor extends Statistic {
 			return damage;
 		}
 
-		double remainingDamage = damage.getValue() - this.value;
-		if (remainingDamage < 0) {
-			remainingDamage = 0;
-		}
-
+		StatisticValue remainingDamage = damage.getValue().minus(this.value);
 		return Damage.newInstance(remainingDamage, damage.getType());
 	}
 
@@ -32,11 +28,7 @@ public class Armor extends Statistic {
 			return this;
 		}
 
-		double remainingArmor = this.value - damage.getValue();
-		if (remainingArmor < 0) {
-			remainingArmor = 0;
-		}
-
+		StatisticValue remainingArmor = this.value.minus(damage.getValue());
 		return newInstance(remainingArmor, this.type);
 	}
 	
@@ -45,7 +37,7 @@ public class Armor extends Statistic {
 			return false;
 		}
 		
-		if (this.value <= 0) {
+		if (!this.value.isPositive()) {
 			return false;
 		}
 
@@ -63,11 +55,15 @@ public class Armor extends Statistic {
 			return NONE;
 		}
 
-		return new Armor(0, type);
+		return new Armor(StatisticValue.ZERO, type);
 	}
 
 	public static Armor newInstance(double baseValue, ArmorType type) {
-		if (baseValue <= 0) {
+		return newInstance(StatisticValue.from(baseValue), type);
+	}
+
+	public static Armor newInstance(StatisticValue baseValue, ArmorType type) {
+		if (!baseValue.isPositive()) {
 			return zero(type);
 		}
 		

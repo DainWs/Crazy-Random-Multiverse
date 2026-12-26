@@ -2,53 +2,47 @@ package com.dainws.games.crm.domain.core.card.statistics;
 
 public class Health extends Statistic {
 
-	private static final double INFINITE_HEALTH = Double.POSITIVE_INFINITY;
+	public static final Health INFINITE = new Health(StatisticValue.INFINITE);
+	public static final Health NONE = new Health(StatisticValue.ZERO);
 
-	public static final Health INFINITE = new Health(INFINITE_HEALTH);
-	public static final Health NONE = new Health(0);
+	private StatisticValue maxValue;
 
-	private double maxValue;
-
-	private Health(double baseValue) {
+	private Health(StatisticValue baseValue) {
 		super(baseValue);
 		this.maxValue = baseValue;
 	}
 
-	private Health(double baseValue, double maxValue) {
+	private Health(StatisticValue baseValue, StatisticValue maxValue) {
 		super(baseValue);
 		this.maxValue = maxValue;
 
-		if (this.value > this.maxValue) {
+		if (this.value.isGreaterThan(this.maxValue)) {
 			this.value = this.maxValue;
 		}
 	}
 
 	public boolean isInfinite() {
-		return this.value == INFINITE_HEALTH;
+		return this.value.isInfinite();
 	}
 
 	public boolean isZero() {
-		return this.value <= 0;
+		return !this.value.isPositive();
 	}
 
 	public Health getRemainingHealthAgainst(Damage damage) {
 		if (damage.isInfinite()) {
-			return new Health(0, this.maxValue);
+			return new Health(StatisticValue.ZERO, this.maxValue);
 		}
 
 		if (this.isInfinite()) {
 			return this;
 		}
 
-		double remainingHealth = this.value - damage.getValue();
-		if (remainingHealth < 0) {
-			remainingHealth = 0;
-		}
-
+		StatisticValue remainingHealth = this.value.minus(damage.getValue()).atLeastZero();
 		return new Health(remainingHealth, this.maxValue);
 	}
 
-	public double getMaxValue() {
+	public StatisticValue getMaxValue() {
 		return maxValue;
 	}
 
@@ -66,17 +60,15 @@ public class Health extends Statistic {
 	}
 
 	public static Health newInstance(double baseValue, double maxValue) {
-		double validBaseValue = baseValue;
-		double validMaxValue = maxValue;
+		return newInstance(StatisticValue.from(baseValue), StatisticValue.from(maxValue));
+	}
 
-		if (baseValue < 0) {
-			validBaseValue = 0;
+	public static Health newInstance(StatisticValue baseValue, StatisticValue maxValue) {
+		StatisticValue validBaseValue = baseValue.atLeastZero();
+		if (validBaseValue.isGreaterThan(maxValue)) {
+			return new Health(validBaseValue);
 		}
 
-		if (maxValue < validBaseValue) {
-			validMaxValue = validBaseValue;
-		}
-
-		return new Health(validBaseValue, validMaxValue);
+		return new Health(validBaseValue, maxValue);
 	}
 }

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.dainws.games.crm.domain.core.Game;
+import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.usecase.ai.AiGameFixture;
 import com.dainws.games.crm.usecase.ai.AiMenu;
@@ -118,6 +119,17 @@ class AiMessageWriterTest {
 		String expected = "{\"catalogCode\":{\"code\":\"2\",\"type\":\"EQUIPMENT\"},\"type\":\"EQUIPMENT\","
 				+ "\"damage\":5,\"armor\":0,\"health\":0}";
 		assertEquals(expected, this.objectMapper.writeValueAsString(equipment));
+	}
+
+	// AI-8, CARD-8
+	@Test
+	void testGivenEquipmentWithDecimals_whenWrite_thenItsValuesKeepThem() {
+		Equipment equipment = Equipment.builder().withCode(3L).withDamage(-0.75).build();
+		this.ai.getHand().addCard(equipment);
+
+		CardDto equipmentDto = this.write().getHand().get(2);
+
+		assertEquals(-0.75, equipmentDto.getDamage());
 	}
 
 	// AI-9

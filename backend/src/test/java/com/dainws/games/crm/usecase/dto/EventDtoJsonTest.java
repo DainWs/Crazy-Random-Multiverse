@@ -21,6 +21,7 @@ import com.dainws.games.crm.domain.core.board.ZoneWithLeader;
 import com.dainws.games.crm.domain.core.card.AttackResult;
 import com.dainws.games.crm.domain.core.card.Leader;
 import com.dainws.games.crm.domain.core.card.Warrior;
+import com.dainws.games.crm.domain.core.card.statistics.StatisticValue;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventDetails;
@@ -154,7 +155,7 @@ class EventDtoJsonTest {
 	void testGivenAttackThatDidNoDamage_whenSerialize_thenTheThreeFiguresAreStillSent() throws IOException {
 		Game game = new GameBuilder().withNRandomPlayers(2).build();
 		EventDetails details = new EventDetails(game);
-		details.setAttackResult(new AttackResult(0, 0, false));
+		details.setAttackResult(new AttackResult(StatisticValue.ZERO, StatisticValue.ZERO, false));
 		Event event = new Event(EventCode.PLAYER_ATTACK_CARD, details);
 
 		JsonNode attack = this.serializeLikeSocketIO(new CommunicationMapper().mapToDto(event, game.getPlayers().get(0)))

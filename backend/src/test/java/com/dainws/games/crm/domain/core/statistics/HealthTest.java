@@ -38,7 +38,7 @@ class HealthTest {
 		Health resultHealth = health.getRemainingHealthAgainst(damage);
 
 		double expectedValue = 50;
-		assertEquals(expectedValue, resultHealth.getValue());
+		assertEquals(expectedValue, resultHealth.getValue().number());
 	}
 	
 	@Test
@@ -59,7 +59,7 @@ class HealthTest {
 		Health resultHealth = health.getRemainingHealthAgainst(damage);
 		
 		double expectedValue = 0;
-		assertEquals(expectedValue, resultHealth.getValue());
+		assertEquals(expectedValue, resultHealth.getValue().number());
 	}
 	
 	@Test
@@ -70,6 +70,6 @@ class HealthTest {
 
 		Health resultHealth = health.getRemainingHealthAgainst(damage);
 
-		assertEquals(expectedMaxHealth, resultHealth.getMaxValue());
+		assertEquals(expectedMaxHealth, resultHealth.getMaxValue().number());
 	}
 }

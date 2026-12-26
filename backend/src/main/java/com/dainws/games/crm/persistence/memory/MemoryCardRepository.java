@@ -132,9 +132,9 @@ public class MemoryCardRepository implements CardRepository, Deck {
 		CardCode cardCode = prototype.getCode();
 		return Equipment.builder()
 				.withCode(cardCode.code())
-				.withDamage(prototype.getDamageValue())
-				.withArmor(prototype.getArmorValue())
-				.withHealth(prototype.getHealthValue())
+				.withDamage(prototype.getDamageValue().number())
+				.withArmor(prototype.getArmorValue().number())
+				.withHealth(prototype.getHealthValue().number())
 				.build();
 	}
 

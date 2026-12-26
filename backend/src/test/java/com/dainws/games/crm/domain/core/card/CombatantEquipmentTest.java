@@ -21,7 +21,7 @@ class CombatantEquipmentTest {
 		warrior.equip(this.equipmentWithDamage(5));
 		warrior.equip(this.equipmentWithDamage(10));
 
-		assertEquals(20, warrior.getDamage().getValue());
+		assertEquals(20, warrior.getDamage().getValue().number());
 	}
 
 	@Test
@@ -40,7 +40,7 @@ class CombatantEquipmentTest {
 
 		warrior.equip(Equipment.builder().withCode(CODE).withHealthDebuff(5).build());
 
-		assertEquals(1, warrior.getHealth().getValue());
+		assertEquals(1, warrior.getHealth().getValue().number());
 	}
 
 	@Test
@@ -59,7 +59,7 @@ class CombatantEquipmentTest {
 		warrior.equip(Equipment.builder().withCode(CODE).withDamageDebuff(5).build());
 		warrior.equip(this.equipmentWithDamage(4));
 
-		assertEquals(2, warrior.getDamage().getValue());
+		assertEquals(2, warrior.getDamage().getValue().number());
 	}
 
 	@Test
@@ -89,7 +89,7 @@ class CombatantEquipmentTest {
 
 		warrior.equip(Equipment.builder().withCode(CODE).withArmor(5).build());
 
-		assertEquals(5, warrior.getArmor().getValue());
+		assertEquals(5, warrior.getArmor().getValue().number());
 	}
 
 	@Test
@@ -113,8 +113,8 @@ class CombatantEquipmentTest {
 
 		warrior.equip(Equipment.builder().withCode(CODE).withHealthBuff(5).build());
 
-		assertEquals(15, warrior.getHealth().getValue());
-		assertEquals(15, warrior.getHealth().getMaxValue());
+		assertEquals(15, warrior.getHealth().getValue().number());
+		assertEquals(15, warrior.getHealth().getMaxValue().number());
 	}
 
 	@Test
@@ -124,8 +124,8 @@ class CombatantEquipmentTest {
 
 		warrior.equip(Equipment.builder().withCode(CODE).withHealthBuff(5).build());
 
-		assertEquals(11, warrior.getHealth().getValue());
-		assertEquals(15, warrior.getHealth().getMaxValue());
+		assertEquals(11, warrior.getHealth().getValue().number());
+		assertEquals(15, warrior.getHealth().getMaxValue().number());
 	}
 
 	@Test
@@ -135,7 +135,18 @@ class CombatantEquipmentTest {
 
 		warrior.equip(Equipment.builder().withCode(CODE).withArmor(5).build());
 
-		assertEquals(11, warrior.getArmor().getValue());
+		assertEquals(11, warrior.getArmor().getValue().number());
+	}
+
+	// CARD-8
+	@Test
+	void testGivenPiecesWithDecimals_whenEquip_thenDamageIsExact() {
+		Warrior warrior = this.warriorWith(0.1, 0, 10);
+
+		warrior.equip(this.equipmentWithDamage(0.2));
+		warrior.equip(this.equipmentWithDamage(0.4));
+
+		assertEquals(0.7, warrior.getDamage().getValue().number());
 	}
 
 	private Equipment equipmentWithDamage(double amount) {

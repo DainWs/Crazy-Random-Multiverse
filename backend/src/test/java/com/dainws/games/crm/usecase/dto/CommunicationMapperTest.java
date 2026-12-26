@@ -13,6 +13,7 @@ import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.board.ZoneWithLeader;
 import com.dainws.games.crm.domain.core.card.AttackResult;
 import com.dainws.games.crm.domain.core.card.Warrior;
+import com.dainws.games.crm.domain.core.card.statistics.StatisticValue;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventDetails;
@@ -80,7 +81,7 @@ class CommunicationMapperTest {
 		Game game = this.createGame();
 		Player receiver = game.getPlayers().get(0);
 		EventDetails details = new EventDetails(game);
-		details.setAttackResult(new AttackResult(ARMOR_DAMAGE, HEALTH_DAMAGE, true));
+		details.setAttackResult(new AttackResult(StatisticValue.from(ARMOR_DAMAGE), StatisticValue.from(HEALTH_DAMAGE), true));
 		Event event = new Event(EventCode.PLAYER_ATTACK_CARD, details);
 
 		EventDetailsDto detailsDto = this.mapper.mapToDto(event, receiver).getDetails();

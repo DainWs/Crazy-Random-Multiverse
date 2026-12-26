@@ -35,15 +35,15 @@ class Spell {
 }
 
 class Equipment {
- -damage: double
- -armor: double
- -health: double
+ -damage: StatisticValue
+ -armor: StatisticValue
+ -health: StatisticValue
  -skill: Skill
  +update(): void
  +getType(): CardType
- +getDamageValue(): double
- +getArmorValue(): double
- +getHealthValue(): double
+ +getDamageValue(): StatisticValue
+ +getArmorValue(): StatisticValue
+ +getHealthValue(): StatisticValue
  +hasSkill(): boolean
  +getSkill(): Skill
  +toString(): String

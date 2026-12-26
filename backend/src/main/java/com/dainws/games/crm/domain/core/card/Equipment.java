@@ -2,17 +2,19 @@ package com.dainws.games.crm.domain.core.card;
 
 import java.util.Objects;
 
+import com.dainws.games.crm.domain.core.card.statistics.StatisticValue;
+
 public class Equipment extends Card {
-	private double damage;
-	private double armor;
-	private double health;
+	private StatisticValue damage;
+	private StatisticValue armor;
+	private StatisticValue health;
 	private Skill skill;
 
 	private Equipment(Builder builder) {
 		super(builder.code);
-		this.damage = builder.damage;
-		this.armor = builder.armor;
-		this.health = builder.health;
+		this.damage = StatisticValue.from(builder.damage);
+		this.armor = StatisticValue.from(builder.armor);
+		this.health = StatisticValue.from(builder.health);
 		this.skill = builder.skill;
 	}
 	
@@ -27,15 +29,15 @@ public class Equipment extends Card {
 		return CardType.EQUIPMENT;
 	}
 
-	public double getDamageValue() {
+	public StatisticValue getDamageValue() {
 		return damage;
 	}
 
-	public double getArmorValue() {
+	public StatisticValue getArmorValue() {
 		return armor;
 	}
 
-	public double getHealthValue() {
+	public StatisticValue getHealthValue() {
 		return health;
 	}
 	

@@ -1,14 +1,12 @@
 package com.dainws.games.crm.domain.core.card.statistics;
 
 public class Damage extends Statistic {
-	private static final double INFINITE_DAMAGE_VALUE = Double.POSITIVE_INFINITY;
-
-	public static final Damage NONE = new Damage(0, DamageType.PHYSICAL);
-	public static final Damage INFINITE = new Damage(INFINITE_DAMAGE_VALUE, DamageType.TRUE);
+	public static final Damage NONE = new Damage(StatisticValue.ZERO, DamageType.PHYSICAL);
+	public static final Damage INFINITE = new Damage(StatisticValue.INFINITE, DamageType.TRUE);
 
 	private DamageType type;
 	
-	private Damage(double baseValue, DamageType type) {
+	private Damage(StatisticValue baseValue, DamageType type) {
 		super(baseValue);
 		this.type = type;
 	}
@@ -18,7 +16,7 @@ public class Damage extends Statistic {
 	}
 	
 	public boolean isInfinite() {
-		return this.value == INFINITE_DAMAGE_VALUE;
+		return this.value.isInfinite();
 	}
 
 	public DamageType getType() {
@@ -40,11 +38,15 @@ public class Damage extends Statistic {
 			return NONE;
 		}
 
-		return new Damage(0, type);
+		return new Damage(StatisticValue.ZERO, type);
 	}
 
 	public static Damage newInstance(double baseValue, DamageType type) {
-		if (baseValue <= 0) {
+		return newInstance(StatisticValue.from(baseValue), type);
+	}
+
+	public static Damage newInstance(StatisticValue baseValue, DamageType type) {
+		if (!baseValue.isPositive()) {
 			return zero(type);
 		}
 		

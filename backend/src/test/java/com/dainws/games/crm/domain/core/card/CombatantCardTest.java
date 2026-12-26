@@ -41,7 +41,7 @@ abstract class CombatantCardTest extends CardTest {
 
 		combatantCard.equip(equipment);
 
-		boolean result = combatantCardDamage.getValue() < combatantCard.getDamage().getValue();
+		boolean result = combatantCardDamage.getValue().number() < combatantCard.getDamage().getValue().number();
 		assertTrue(result);
 	}
 
@@ -53,7 +53,7 @@ abstract class CombatantCardTest extends CardTest {
 
 		combatantCard.equip(equipment);
 
-		boolean result = combatantCardArmor.getValue() < combatantCard.getArmor().getValue();
+		boolean result = combatantCardArmor.getValue().number() < combatantCard.getArmor().getValue().number();
 		assertTrue(result);
 	}
 
@@ -65,7 +65,7 @@ abstract class CombatantCardTest extends CardTest {
 
 		combatantCard.equip(equipment);
 
-		boolean result = combatantCardHealth.getValue() < combatantCard.getHealth().getValue();
+		boolean result = combatantCardHealth.getValue().number() < combatantCard.getHealth().getValue().number();
 		assertTrue(result);
 	}
 
@@ -77,7 +77,7 @@ abstract class CombatantCardTest extends CardTest {
 
 		combatantCard.equip(equipment);
 
-		boolean result = combatantCardDamage.getValue() > combatantCard.getDamage().getValue();
+		boolean result = combatantCardDamage.getValue().number() > combatantCard.getDamage().getValue().number();
 		assertTrue(result);
 	}
 
@@ -89,7 +89,7 @@ abstract class CombatantCardTest extends CardTest {
 
 		combatantCard.receiveDamageFrom(combatant);
 
-		boolean isCombatantCardArmorReduced = combatantCard.getArmor().getValue() < combatantCardArmor.getValue();
+		boolean isCombatantCardArmorReduced = combatantCard.getArmor().getValue().number() < combatantCardArmor.getValue().number();
 		assertTrue(isCombatantCardArmorReduced);
 	}
 
@@ -101,19 +101,19 @@ abstract class CombatantCardTest extends CardTest {
 
 		combatantCard.receiveDamageFrom(combatant);
 
-		assertEquals(0, combatantCard.getArmor().getValue());
+		assertEquals(0, combatantCard.getArmor().getValue().number());
 	}
 
 	@Test
 	final void testGivenCombatantCardWithLowArmorAndCombatant_whenCombatantCardReceiveDamageFromCombatant_thenCombatantCardHealthHasNotChanged() {
 		Armor combatantCardArmor = Armor.newInstance(10, ArmorType.PHYSICAL);
 		Combatant combatantCard = this.createCombatantWithArmor(combatantCardArmor);
-		double expectedCombatantCardHealth = combatantCard.getHealth().getValue();
+		double expectedCombatantCardHealth = combatantCard.getHealth().getValue().number();
 		Combatant combatant = this.createCombatantCard();
 
 		combatantCard.receiveDamageFrom(combatant);
 
-		assertEquals(expectedCombatantCardHealth, combatantCard.getHealth().getValue());
+		assertEquals(expectedCombatantCardHealth, combatantCard.getHealth().getValue().number());
 	}
 
 	@Test
@@ -135,7 +135,7 @@ abstract class CombatantCardTest extends CardTest {
 
 		AttackResult result = combatantCard.receiveDamageFrom(combatant);
 
-		assertEquals(combatantCardArmor.getValue() - combatantCard.getArmor().getValue(), result.armorDamage());
+		assertEquals(combatantCardArmor.getValue().number() - combatantCard.getArmor().getValue().number(), result.armorDamage().number());
 	}
 
 	@Test
@@ -146,7 +146,7 @@ abstract class CombatantCardTest extends CardTest {
 
 		AttackResult result = combatantCard.receiveDamageFrom(combatant);
 
-		assertEquals(0, result.healthDamage());
+		assertEquals(0, result.healthDamage().number());
 	}
 
 	@Test
@@ -157,7 +157,7 @@ abstract class CombatantCardTest extends CardTest {
 
 		AttackResult result = combatantCard.receiveDamageFrom(combatant);
 
-		assertEquals(combatantCardHealth.getValue() - combatantCard.getHealth().getValue(), result.healthDamage());
+		assertEquals(combatantCardHealth.getValue().number() - combatantCard.getHealth().getValue().number(), result.healthDamage().number());
 	}
 
 	@Test

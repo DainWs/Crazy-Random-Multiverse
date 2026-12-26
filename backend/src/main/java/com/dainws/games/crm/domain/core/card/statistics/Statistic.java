@@ -1,13 +1,13 @@
 package com.dainws.games.crm.domain.core.card.statistics;
 
 public abstract class Statistic {
-	protected double value;
+	protected StatisticValue value;
 	
-	protected Statistic(double value) {
+	protected Statistic(StatisticValue value) {
 		this.value = value;
 	}
 	
-	public double getValue() {
+	public StatisticValue getValue() {
 		return this.value;
 	}
 }

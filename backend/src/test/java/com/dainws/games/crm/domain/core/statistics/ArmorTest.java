@@ -40,7 +40,7 @@ class ArmorTest {
 		Damage resultDamage = armor.getRemainingDamageAgainst(damage);
 
 		double expectedValue = 0;
-		assertEquals(expectedValue, resultDamage.getValue());
+		assertEquals(expectedValue, resultDamage.getValue().number());
 	}
 
 	@Test
@@ -51,7 +51,7 @@ class ArmorTest {
 
 		Damage resultDamage = armor.getRemainingDamageAgainst(damage);
 
-		assertEquals(expectedValue, resultDamage.getValue());
+		assertEquals(expectedValue, resultDamage.getValue().number());
 	}
 
 	@Test
@@ -61,8 +61,8 @@ class ArmorTest {
 
 		Damage resultDamage = armor.getRemainingDamageAgainst(damage);
 
-		double expectedValue = damage.getValue();
-		assertEquals(expectedValue, resultDamage.getValue());
+		double expectedValue = damage.getValue().number();
+		assertEquals(expectedValue, resultDamage.getValue().number());
 	}
 
 	@Test
@@ -73,7 +73,7 @@ class ArmorTest {
 		Armor resultArmor = armor.getRemainingArmorAgainst(damage);
 
 		double expectedValue = 50;
-		assertEquals(expectedValue, resultArmor.getValue());
+		assertEquals(expectedValue, resultArmor.getValue().number());
 	}
 
 	@Test
@@ -84,6 +84,6 @@ class ArmorTest {
 
 		Armor resultArmor = armor.getRemainingArmorAgainst(damage);
 
-		assertEquals(expectedValue, resultArmor.getValue());
+		assertEquals(expectedValue, resultArmor.getValue().number());
 	}
 }

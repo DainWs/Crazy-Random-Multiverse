@@ -60,8 +60,8 @@ public class CommunicationMapper {
 
 		if (details.hasAttackResult()) {
 			AttackResult attackResult = details.getAttackResult();
-			detailsDto.setArmorDamage(attackResult.armorDamage());
-			detailsDto.setHealthDamage(attackResult.healthDamage());
+			detailsDto.setArmorDamage(attackResult.armorDamage().number());
+			detailsDto.setHealthDamage(attackResult.healthDamage().number());
 			detailsDto.setTargetDead(attackResult.targetDead());
 		}
 

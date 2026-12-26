@@ -11,6 +11,7 @@ import com.dainws.games.crm.domain.core.board.Zone;
 import com.dainws.games.crm.domain.core.card.CardCode;
 import com.dainws.games.crm.domain.core.card.Combatant;
 import com.dainws.games.crm.domain.core.card.Equipment;
+import com.dainws.games.crm.domain.core.card.statistics.StatisticValue;
 import com.dainws.games.crm.domain.core.player.Hand;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.usecase.ai.AiMenu;
@@ -122,7 +123,8 @@ public class AiMessageWriter {
 	}
 
 	/** A whole value is written without decimals, as the model reads it better. */
-	private Number toNumber(double value) {
+	private Number toNumber(StatisticValue statisticValue) {
+		double value = statisticValue.number();
 		boolean isWhole = value == Math.rint(value);
 		if (isWhole) {
 			return (long) value;

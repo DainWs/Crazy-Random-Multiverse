@@ -2,17 +2,17 @@ package com.dainws.games.crm.domain.core.card;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.ToDoubleFunction;
-import java.util.stream.DoubleStream;
+import java.util.function.Function;
 
 import com.dainws.games.crm.domain.core.card.statistics.Armor;
 import com.dainws.games.crm.domain.core.card.statistics.ArmorType;
 import com.dainws.games.crm.domain.core.card.statistics.Damage;
 import com.dainws.games.crm.domain.core.card.statistics.DamageType;
 import com.dainws.games.crm.domain.core.card.statistics.Health;
+import com.dainws.games.crm.domain.core.card.statistics.StatisticValue;
 
 public abstract class Combatant extends Card {
-	private static final double MIN_HEALTH_WITH_EQUIPMENT = 1;
+	private static final StatisticValue MIN_HEALTH_WITH_EQUIPMENT = StatisticValue.from(1);
 
 	protected Damage damage;
 	protected Armor armor;
@@ -66,8 +66,8 @@ public abstract class Combatant extends Card {
 	}
 	
 	public AttackResult receiveDamageFrom(Combatant combatant) {
-		double armorBefore = this.armor.getValue();
-		double healthBefore = this.health.getValue();
+		StatisticValue armorBefore = this.armor.getValue();
+		StatisticValue healthBefore = this.health.getValue();
 
 		Damage damage = combatant.getDamage();
 		if (this.armor.canProtectAgainst(damage)) {
@@ -78,8 +78,8 @@ public abstract class Combatant extends Card {
 		
 		combatant.increaseAttackCount();
 
-		double armorDamage = armorBefore - this.armor.getValue();
-		double healthDamage = healthBefore - this.health.getValue();
+		StatisticValue armorDamage = armorBefore.minus(this.armor.getValue());
+		StatisticValue healthDamage = healthBefore.minus(this.health.getValue());
 		return new AttackResult(armorDamage, healthDamage, !this.isAlive());
 	}
 	
@@ -104,10 +104,10 @@ public abstract class Combatant extends Card {
 			this.baseHealth = this.health;
 		}
 
-		double maxArmorValue = this.getMaxArmorValue();
-		double armorLost = maxArmorValue - this.armor.getValue();
-		double maxHealthValue = this.health.getMaxValue();
-		double healthLost = maxHealthValue - this.health.getValue();
+		StatisticValue maxArmorValue = this.getMaxArmorValue();
+		StatisticValue armorLost = maxArmorValue.minus(this.armor.getValue());
+		StatisticValue maxHealthValue = this.health.getMaxValue();
+		StatisticValue healthLost = maxHealthValue.minus(this.health.getValue());
 
 		this.equipment.add(piece);
 		this.updateDamage();
@@ -117,44 +117,52 @@ public abstract class Combatant extends Card {
 
 	private void updateDamage() {
 		if (!this.damage.isInfinite()) {
-			double equipmentDamage = this.sumOfPieces(Equipment::getDamageValue);
-			double damageValue = this.baseDamage.getValue() + equipmentDamage;
+			StatisticValue equipmentDamage = this.sumOfPieces(Equipment::getDamageValue);
+			StatisticValue damageValue = this.baseDamage.getValue().plus(equipmentDamage);
 			DamageType damageType = this.baseDamage.getType();
 			this.damage = Damage.newInstance(damageValue, damageType);
 		}
 	}
 
-	private void updateArmor(double armorLost) {
-		double maxArmorValue = this.getMaxArmorValue();
-		double armorValue = maxArmorValue - armorLost;
+	private void updateArmor(StatisticValue armorLost) {
+		StatisticValue maxArmorValue = this.getMaxArmorValue();
+		StatisticValue armorValue = maxArmorValue.minus(armorLost);
 		ArmorType armorType = this.baseArmor.getType();
 		this.armor = Armor.newInstance(armorValue, armorType);
 	}
 
-	private void updateHealth(double healthLost) {
+	private void updateHealth(StatisticValue healthLost) {
 		if (!this.health.isInfinite()) {
-			double equipmentHealth = this.sumOfPieces(Equipment::getHealthValue);
-			double unlimitedMaxValue = this.baseHealth.getMaxValue() + equipmentHealth;
-			double maxValue = Math.max(MIN_HEALTH_WITH_EQUIPMENT, unlimitedMaxValue);
-			double unlimitedValue = maxValue - healthLost;
-			double value = Math.max(MIN_HEALTH_WITH_EQUIPMENT, unlimitedValue);
+			StatisticValue equipmentHealth = this.sumOfPieces(Equipment::getHealthValue);
+			StatisticValue unlimitedMaxValue = this.baseHealth.getMaxValue().plus(equipmentHealth);
+			StatisticValue maxValue = this.atLeastMinHealth(unlimitedMaxValue);
+			StatisticValue value = this.atLeastMinHealth(maxValue.minus(healthLost));
 			this.health = Health.newInstance(value, maxValue);
 		}
 	}
 
-	private double getMaxArmorValue() {
+	private StatisticValue atLeastMinHealth(StatisticValue value) {
+		if (value.isGreaterThan(MIN_HEALTH_WITH_EQUIPMENT)) {
+			return value;
+		}
+
+		return MIN_HEALTH_WITH_EQUIPMENT;
+	}
+
+	private StatisticValue getMaxArmorValue() {
 		if (this.equipment.isEmpty()) {
 			return this.armor.getValue();
 		}
 
-		double equipmentArmor = this.sumOfPieces(Equipment::getArmorValue);
-		double unlimitedArmor = this.baseArmor.getValue() + equipmentArmor;
-		return Math.max(0, unlimitedArmor);
+		StatisticValue equipmentArmor = this.sumOfPieces(Equipment::getArmorValue);
+		StatisticValue unlimitedArmor = this.baseArmor.getValue().plus(equipmentArmor);
+		return unlimitedArmor.atLeastZero();
 	}
 
-	private double sumOfPieces(ToDoubleFunction<Equipment> effect) {
-		DoubleStream effects = this.equipment.stream().mapToDouble(effect);
-		return effects.sum();
+	private StatisticValue sumOfPieces(Function<Equipment, StatisticValue> effect) {
+		return this.equipment.stream() //
+				.map(effect) //
+				.reduce(StatisticValue.ZERO, StatisticValue::plus);
 	}
 
 	public boolean isAlive() {

@@ -1,5 +1,6 @@
 package com.dainws.games.crm.domain.core.card;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -59,6 +60,28 @@ class WarriorTest extends CombatantCardTest {
 		assertTrue(warrior.canAttack());
 	}
 
+	// CARD-8
+	@Test
+	void testGivenDecimals_whenReceiveDamage_thenTheHealthLeftIsExact() {
+		Warrior attacker = this.warriorWith(0.7, 10);
+		Warrior target = this.warriorWith(1, 0.8);
+
+		target.receiveDamageFrom(attacker);
+
+		assertEquals(0.1, target.getHealth().getValue().number());
+	}
+
+	// CARD-8, CON-21
+	@Test
+	void testGivenDecimals_whenReceiveDamage_thenTheDamageOfTheResultIsExact() {
+		Warrior attacker = this.warriorWith(0.1, 10);
+		Warrior target = this.warriorWith(1, 0.8);
+
+		AttackResult result = target.receiveDamageFrom(attacker);
+
+		assertEquals(0.1, result.healthDamage().number());
+	}
+
 	@Override
 	Combatant createCombatantCard() {
 		return new CardBuilder().useWarrior()
@@ -111,6 +134,15 @@ class WarriorTest extends CombatantCardTest {
 	Card createDifferentCardTypeWithCode(long code) {
 		return new CardBuilder().useEquipment()
 				.withCode(code)
+				.build();
+	}
+
+	private Warrior warriorWith(double damage, double health) {
+		return Warrior.commonWarriorBuilder()
+				.withCode(0L)
+				.withPhysicalDamage(damage)
+				.withNoneArmor()
+				.withHealth(health)
 				.build();
 	}
 }

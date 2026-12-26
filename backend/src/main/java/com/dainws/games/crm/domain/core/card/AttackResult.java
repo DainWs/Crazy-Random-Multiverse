@@ -1,4 +1,6 @@
 package com.dainws.games.crm.domain.core.card;
 
-public record AttackResult(double armorDamage, double healthDamage, boolean targetDead) {
+import com.dainws.games.crm.domain.core.card.statistics.StatisticValue;
+
+public record AttackResult(StatisticValue armorDamage, StatisticValue healthDamage, boolean targetDead) {
 }

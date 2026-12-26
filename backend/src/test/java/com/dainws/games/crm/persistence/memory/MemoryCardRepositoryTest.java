@@ -53,7 +53,7 @@ class MemoryCardRepositoryTest {
 
 		Warrior copy = (Warrior) repository.find(new CardCode(WARRIOR_CODE, CardType.WARRIOR));
 
-		assertThat(copy.getDamage().getValue()).isEqualTo(BASE_DAMAGE + PISTOL_DAMAGE);
+		assertThat(copy.getDamage().getValue().number()).isEqualTo(BASE_DAMAGE + PISTOL_DAMAGE);
 	}
 
 	@Test
@@ -76,7 +76,7 @@ class MemoryCardRepositoryTest {
 		first.equip(Equipment.builder().withCode(PISTOL_CODE).withDamageBuff(PISTOL_DAMAGE).build());
 		Warrior second = (Warrior) repository.find(code);
 
-		assertThat(second.getDamage().getValue()).isEqualTo(BASE_DAMAGE + PISTOL_DAMAGE);
+		assertThat(second.getDamage().getValue().number()).isEqualTo(BASE_DAMAGE + PISTOL_DAMAGE);
 	}
 
 	private Warrior warriorWithPistol() {
