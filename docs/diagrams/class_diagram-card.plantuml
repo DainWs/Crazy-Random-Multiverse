@@ -78,6 +78,7 @@ abstract class Combatant {
  -baseHealth: Health
  -hadHealthBeforeEquipping: boolean
  #Combatant(long)
+ +restoreAttacks(): void
  +update(): void
  +canAttack(): boolean
  +receiveDamageFrom(Combatant): AttackResult

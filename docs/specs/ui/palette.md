@@ -9,11 +9,11 @@ The colors of the interface (Phase 11.5): what each one means, so the player lea
 | Color | Hex | Meaning | Where it is drawn |
 |---|---|---|---|
 | Green | `#2ecc71` | Good: allowed, gained, healthy or done | Frame of a valid target (`VIEW-4`) and of a valid slot (`VIEW-32`), "+N" of a value that goes up and values that add (`VIEW-6`, `VIEW-14`, `VIEW-36`), "Victoria" (`VIEW-23`), fill of the health bar (`VIEW-50`), fill of the loading bar (`VIEW-29`) |
-| Green on light | `#00b800` | Green over a white card | Values that add, on the card (`VIEW-36`) |
+| Green on light | `#00b800` | Green over a white card | Values that add, on the card (`VIEW-36`, `VIEW-73`) |
 | Light green | `#aaffaa` | Fill of the valid slot, at 45% opacity | Slot where the dragged card can go (`VIEW-32`) |
 | Red | `#e74c3c` | Bad: harm, refused or lost | Frame and crossed circle of a target that cannot be attacked (`VIEW-4`), flash of a card that lost health (`VIEW-5`), "−N" of health (`VIEW-6`), "Derrota" (`VIEW-23`) |
 | Red on dark | `#ff6b6b` | Red as a text over a dark background | Rejection message (`UI-6`), values that subtract in the side panel (`VIEW-14`), label "Eliminado" (`VIEW-11`) |
-| Red on light | `#e30000` | Red over a white card | Values that subtract, on the card (`VIEW-36`) |
+| Red on light | `#e30000` | Red over a white card | Values that subtract, on the card (`VIEW-36`, `VIEW-73`) |
 | Red button | `#c0392b` | Red as a background that keeps a white text at 4.5:1 | Surrender button under the pointer (`VIEW-43`) |
 | Dark red | `#3b0a0a` | The zone of an eliminated player, at 80% opacity; its border is `#1a0000`, and `#c04545` in the accessible mode | Veil of the slots (`VIEW-11`) |
 | Orange | `#ff9a3c` | Where the dragged card comes from | Frame of the slot of origin, and its fill at 45% opacity (`VIEW-32`) |
