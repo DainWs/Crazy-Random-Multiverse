@@ -26,6 +26,8 @@ The colors of the interface (Phase 11.5): what each one means, so the player lea
 | Dark grey | `#2b2b2b` | A dead leader | Tint of the leader that dies (`VIEW-7`) |
 | White | `#ffffff` | Text and frames over a dark background | Texts of the HUD, notices, dialogs, result, loading screen, side panel and help panel (`VIEW-58`); floating "0" (`VIEW-6`); the frame of the keyboard focus (`VIEW-42`) |
 | Light grey | `#bdc3c7` | Secondary text | Label of a spectator (`VIEW-28`), names of the equipment in the side panel (`VIEW-14`) |
+| Grey on light | `#707070` | Used up, as a text over a white card | "×0" of a card with no attacks left (`VIEW-73`) |
+| Light grey on light | `#b8b8b8` | Lost, as a fill over a white card | The empty part of the heart of a card (`VIEW-73`) |
 | Panel | `#1b2631` | Panels and dialogs | Result, round and turn panel, dialogs, loading screen, help panel (`VIEW-58`) |
 | Chrome | `#34495e`, `#46627f` under the pointer | Borders and resting buttons | Border of the panels, buttons of the HUD and of the dialogs (`VIEW-28`), the menu button (`VIEW-60`) |
 | Black | `#000000` | What is behind: shadows, veils, outlines and the edge of the marks | Veils of the screen (`VIEW-11`, `VIEW-23`), shadows (`VIEW-4`), outline of the texts over the board, fill of the side panel, near black edge of the frames (`VIEW-40`) |
