@@ -10,10 +10,11 @@ interface TextBounds {
   height: number;
 }
 
+/** The size of the text in its own space: `getBounds` gives it with the scale and the rotation of the card and the slot that hold it. */
 const createDefaultMeasure = (text: GameText): Measure => {
   return (size: number) => {
     text.setFontSize(size);
-    return text.getBounds();
+    return { width: text.width, height: text.height };
   }
 }
 

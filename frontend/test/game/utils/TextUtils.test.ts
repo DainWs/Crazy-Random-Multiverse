@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { calculateFittingFontSize } from '@/game/utils/TextUtils';
+import { calculateFittingFontSize, createDefaultMeasure } from '@/game/utils/TextUtils';
 
 describe('TextUtils', () => {
+  describe('createDefaultMeasure', () => {
+    // A card of the board is drawn smaller than its size, and its values are fitted again while they count (VIEW-6)
+    it('measures the text without the scale of what holds it', () => {
+      const text = { width: 40, height: 20, setFontSize: () => {}, getBounds: () => ({ width: 10, height: 5 }) };
+
+      const bounds = createDefaultMeasure(text as unknown as Phaser.GameObjects.Text)(20);
+
+      expect(bounds).toEqual({ width: 40, height: 20 });
+    });
+  });
+
   describe('calculateFittingFontSize', () => {
     it('returns initial font size when text already fits', () => {
       const measure = (size: number) => ({ width: size * 5, height: size });

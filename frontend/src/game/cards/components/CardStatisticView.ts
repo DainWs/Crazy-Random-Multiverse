@@ -38,6 +38,7 @@ class CardStatisticView extends Phaser.GameObjects.Container {
   public update(statistic: Statistic, affectedAmount: number = 0) {
     this.statistic = statistic;
     this.affectedAmount = affectedAmount;
+    this.statisticText.setText(statistic.text());
     this.updateChildren();
   }
 
