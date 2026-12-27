@@ -466,6 +466,21 @@ class ModelMapperTest {
 		assertThat(List.of(cardDto.getHealth(), cardDto.getMaxHealth())).containsOnly(0.0);
 	}
 
+	// CON-33
+	@Test
+	void testGivenWarriorWithoutDamageNorArmor_whenMapCard_thenDtoHasTheZeros() {
+		Warrior warrior = Warrior.commonWarriorBuilder() //
+				.withCode(1L) //
+				.withPhysicalDamage(0) //
+				.withPhysicalArmor(0) //
+				.withHealth(10) //
+				.build();
+
+		CardDto cardDto = ModelMapper.mapCardToDto(warrior);
+
+		assertThat(List.of(cardDto.getDamage(), cardDto.getArmor())).containsOnly(0.0);
+	}
+
 	// BOARD-9
 	@Test
 	void testGivenWarriorThatUsedOneOfThreeAttacks_whenMapCard_thenDtoHasTheAttacksAndTheOnesLeft() {

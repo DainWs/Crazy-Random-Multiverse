@@ -113,9 +113,6 @@ public class CardDto {
 
 	public void setDamage(Double damage) {
 		this.damage = damage;
-		if (damage == 0) {
-			this.damage = null;
-		}
 	}
 
 	public DamageType getDamageType() {
@@ -132,9 +129,6 @@ public class CardDto {
 
 	public void setArmor(Double armor) {
 		this.armor = armor;
-		if (armor == 0) {
-			this.armor = null;
-		}
 	}
 
 	public ArmorType getArmorType() {
