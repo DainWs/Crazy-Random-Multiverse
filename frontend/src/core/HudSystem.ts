@@ -31,7 +31,7 @@ type FocusUnderlinePart = SkinnedPart<HudSkin, Phaser.GameObjects.Rectangle, 'FO
 /** What every part shows of itself to the system, whatever its layer and role. */
 type KeptPart = { restyle: (skin: HudSkin) => void; hide: () => void; show: () => void };
 
-/** The texts of the side panel that exist once: the name, the line that says it can attack, those of a combatant and the description. */
+/** The texts of the side panel that exist once: the name, the line of the attack, those of a combatant and the description. */
 type CardSidePanelParts = { name: TextPart; canAttack: TextPart; details: TextPart; description: TextPart };
 
 /** The pieces of the result: its panel and its three lines. */

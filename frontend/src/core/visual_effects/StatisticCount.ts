@@ -7,6 +7,9 @@ import { playMotion } from '@/core/visual_effects/Motion';
 
 type Count = { from: number; to: number };
 
+/** What a statistic of a combatant was and is, after an attack or a piece of equipment (VIEW-6, VIEW-36). */
+type StatisticChange = Count & { type: StatisticType };
+
 /**
  * What the card shows when the count is at `value`: a whole number strictly between the two ends, or the exact end it is nearer
  * to (VIEW-6).
@@ -29,12 +32,7 @@ function shownCount(value: number, { from, to }: Count): number {
  * and ending exactly at `to`. A damage or an armor that ends at 0 is seen until then, also on a card that is drawn without it.
  * The board drawn next already has the new value (VIEW-6, VIEW-36).
  */
-async function countStatistic(
-  scene: GameScene,
-  view: CombatantView,
-  type: StatisticType,
-  { from, to }: Count
-): Promise<void> {
+async function countStatistic(scene: GameScene, view: CombatantView, { type, from, to }: StatisticChange): Promise<void> {
   const statisticView = view.getByName(type) as CardStatisticView | null;
   const statistic = view.combatant.getStatistic(type);
   if (!statisticView || !statistic || from === to) {
@@ -43,7 +41,10 @@ async function countStatistic(
 
   const equipmentValue = view.combatant.getEquipmentValue(type);
   const counter = { value: from };
-  const showCounter = () => statisticView.update(withValue(statistic, shownCount(counter.value, { from, to })), equipmentValue);
+  const showCounter = () => {
+    const shown = withValue(statistic, shownCount(counter.value, { from, to }));
+    statisticView.update(shown, equipmentValue);
+  };
   statisticView.setVisible(true);
   showCounter();
 
@@ -58,4 +59,5 @@ async function countStatistic(
   statisticView.hideWithoutValue();
 }
 
+export type { StatisticChange };
 export { countStatistic, shownCount };

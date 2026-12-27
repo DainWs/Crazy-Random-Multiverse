@@ -1,5 +1,5 @@
 import 'phaser';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Statistic } from '@/domain/Statistics';
 import type CombatantView from '@/game/cards/CombatantView';
 import type { GameScene } from '@/scenes/Game';
@@ -24,6 +24,10 @@ function createHiddenArmor() {
 
 // VIEW-36, VIEW-73
 describe('countStatistic to 0', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   const countArmorToZero = async (armorView: ReturnType<typeof createHiddenArmor>) => {
     const combatant = { getStatistic: () => Armor('PHYSICAL', 0), getEquipmentValue: () => -50 };
     const view = { combatant, getByName: () => armorView } as unknown as CombatantView;
@@ -34,7 +38,7 @@ describe('countStatistic to 0', () => {
       onUpdate();
     });
 
-    await countStatistic({} as GameScene, view, 'Armor', { from: 50, to: 0 });
+    await countStatistic({} as GameScene, view, { type: 'Armor', from: 50, to: 0 });
 
     return visibleWhileCounting;
   };

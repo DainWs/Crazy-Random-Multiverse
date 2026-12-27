@@ -121,12 +121,17 @@ const update = (_: Phaser.Scene, view: CombatantView, _2: number, _3: number) =>
 
 function updateStatisticView(view: CombatantView, statisticType: StatisticType) {
   const cardStatisticView = view.getByName(statisticType) as CardStatisticView;
-  if (!cardStatisticView) return;
+  if (!cardStatisticView) {
+    return;
+  }
 
   const statistic = view.combatant.getStatistic(statisticType);
   const equipmentValue = view.combatant.getEquipmentValue(statisticType);
 
-  if (!statistic) return;
+  if (!statistic) {
+    return;
+  }
+
   cardStatisticView.update(statistic, equipmentValue);
   cardStatisticView.hideWithoutValue();
 }

@@ -150,7 +150,7 @@ function createFakeText(): FakeText {
   } as unknown as FakeText;
 }
 
-/** A slot of the board; `ready` says whether its card can attack on the turn shown (VIEW-17), and `hasTurn` whether it is the turn of its player. */
+/** A slot of the board; `ready`: its card can attack on the turn shown (VIEW-17); `hasTurn`: it is the turn of its player. */
 function createSlot(ready: boolean, hasTurn = ready): ZoneSlotView {
   const slot = Object.create(ZoneSlotView.prototype) as ZoneSlotView;
   Object.assign(slot, { holdsCardThatCanAttack: () => ready, isInZoneWithTurn: () => hasTurn });
@@ -158,7 +158,8 @@ function createSlot(ready: boolean, hasTurn = ready): ZoneSlotView {
   return slot;
 }
 
-type FakeTooltip = Record<string, unknown> & { sidePanel: { canAttack: { container: FakeText }; details: { container: FakeText } } };
+type FakePart = { container: FakeText };
+type FakeTooltip = Record<string, unknown> & { sidePanel: { canAttack: FakePart; details: FakePart } };
 
 // VIEW-59, VIEW-14
 describe('GlobalCardTooltipView heading', () => {

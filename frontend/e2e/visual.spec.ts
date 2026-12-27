@@ -63,7 +63,7 @@ test.describe('board appearance', () => {
     });
 
     // VIEW-57
-    test('draws the texts of a card sharper after zooming in from above', async ({ page }) => {
+    test('keeps the texts of a card as sharp after zooming in from above', async ({ page }) => {
         const zoomedIn = INITIAL_ZOOM + MAX_ZOOM_IN_STEPS * ZOOM_STEP;
         const before = await edgeStrength(page, cardInterior(OWN_WARRIOR, INITIAL_ZOOM), INITIAL_ZOOM);
 

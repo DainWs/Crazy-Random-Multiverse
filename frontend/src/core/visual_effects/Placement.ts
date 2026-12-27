@@ -5,15 +5,13 @@ import type CombatantView from '@/game/cards/CombatantView';
 import type ZoneSlotView from '@/game/zone/ZoneSlotView';
 import type { GameScene } from '@/scenes/Game';
 import type { FloatingText } from '@/core/visual_effects/FloatingTexts';
+import type { StatisticChange } from '@/core/visual_effects/StatisticCount';
 import { valueText } from '@/domain/Statistics';
 import { playDeath } from '@/core/visual_effects/Death';
 import { showFloatingTexts } from '@/core/visual_effects/FloatingTexts';
 import { playMotion } from '@/core/visual_effects/Motion';
 import { countStatistic } from '@/core/visual_effects/StatisticCount';
 import * as Constants from '@/core/Constants';
-
-/** What a statistic of a combatant was and is, after it received a piece of equipment (VIEW-36). */
-type StatisticChange = { type: StatisticType; from: number; to: number };
 
 /** The order the floating texts are stacked in, from the bottom up: damage, armor and health (VIEW-36). */
 const STATISTIC_ORDER: StatisticType[] = ['Damage', 'Armor', 'Health'];
@@ -99,7 +97,7 @@ async function playEquip(scene: GameScene, slot: ZoneSlotView | undefined, befor
 
   const changes = statisticChanges(before, view.combatant);
   const animations = [settle(scene, view), view.showLatestPiece(scene, Constants.EQUIPMENT_SHOWN_MS)];
-  animations.push(...changes.map((change) => countStatistic(scene, view, change.type, change)));
+  animations.push(...changes.map((change) => countStatistic(scene, view, change)));
   if (changes.length > 0) {
     animations.push(showFloatingTexts(scene, slot, changes.map((change) => toFloatingText(change, view.combatant))));
   }
@@ -112,9 +110,9 @@ async function playEquip(scene: GameScene, slot: ZoneSlotView | undefined, befor
  * without it (VIEW-36).
  */
 async function playDeadlyEquip(scene: GameScene, slot: ZoneSlotView, before: CombatantCard): Promise<void> {
+  const dyingCard = slot.getCombatant()!;
   await playEquip(scene, slot, before);
-  await playDeath(scene, slot.getCombatant()!);
+  await playDeath(scene, dyingCard);
 }
 
-export type { StatisticChange };
 export { playDeadlyEquip, playPlacement, statisticChanges, toFloatingText };
