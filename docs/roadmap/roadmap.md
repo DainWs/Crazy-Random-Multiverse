@@ -10,22 +10,6 @@ Phased work plan. One phase per session. Mark bullets `- [x]` in the same commit
 
 Added by the product owner on 2026-12-07 as "more cards to play" (`SCOPE-2`). On 2026-12-25 the product owner decided that they come from uploaded decks (`docs/specs/uploaded-decks.md`) instead of `CARD-5`, and that the first part deals only the cards without ability (`UPLOAD-9`). Three phases, in this order.
 
-## Phase 17.1 — Uploaded decks: decimals and several attacks
-
-Started at: `66f08a63`
-
-Review 1: changes requested at `6d434c87`
-
-On 2026-12-26 the product owner added to it the cards born with 0 health and the equipment that kills, when the limit of 1 health of `EQUIP-5` met the decimals.
-
-- [x] Backend: the values of a card admit 2 decimals, computed exactly (`CARD-8`), in combat (`COMBAT-2` to `COMBAT-7`), in equipment (`EQUIP-5`, `EQUIP-6`) and in the events (`CON-21`)
-- [x] Backend: a card can be born with 0 health if it has armor (`CARD-9`, `COMBAT-7`), and the health of a card is sent also when it is 0 (`CON-33`)
-- [x] Backend: equipment can kill its card, the own leader included (`EQUIP-5`), and `PLAYER_EQUIP_CARD` says it in `targetDead` (`CON-21`)
-- [x] Backend: a card can have several attacks per turn (`BOARD-9`), and `CardDto` carries `attacks` and `attacksLeft`
-- [x] AI: the instructions say that a card can have more than one attack per turn, and the menu offers it while it has attacks left (`UPLOAD-11`, `AI-9`, `AI-11`). They also say that equipment can kill its own card (`EQUIP-5`)
-- [x] Decide with the product owner, with images, whether the number of attacks is seen on the card and where (`VIEW-14`), and how the death of a card by equipment looks (`EQUIP-5`, `VIEW-36`), before the next bullet
-- [x] Frontend: show the decimals (`CARD-8`), the current health with its heart and the attacks of a card (`VIEW-73`, `VIEW-14`), a card with 0 health (`CARD-9`) and the death of a card by equipment (`VIEW-36`), and the text of the help (`UI-35`)
-
 ## Phase 17.2 — Uploaded decks: server
 
 - [ ] Read and check a `.deck` (`FORMAT-1` to `FORMAT-9`), with every problem of `CON-40`. Tests with files made by the test: each `reason`, a zip that unpacks to more than it declares, a name that tries to leave the folder, a repeated key and too much nesting

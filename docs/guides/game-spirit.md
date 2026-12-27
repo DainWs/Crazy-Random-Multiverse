@@ -17,7 +17,7 @@ The game does not tell jokes: the jokes come out of its rules. Each rule is simp
 
 ## Examples
 
-Decided by the product owner on 2026-12-26. Their rules are written in `docs/specs/` by Phase 17.1 of `docs/roadmap/roadmap.md`.
+Decided by the product owner on 2026-12-26. Their rules are written in `docs/specs/` by Phase 17.1 of `docs/roadmap/roadmap-archive.md`.
 
 ### The equipment that kills
 
