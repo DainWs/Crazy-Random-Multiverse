@@ -34,7 +34,7 @@ function contrast(first: Rgb, second: Rgb): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-// VIEW-40: the colors of the marks are the accessible ones (UI-31)
+// VIEW-40, VIEW-52: the colors of the marks are the accessible ones (UI-31)
 describe('Palette contrast', () => {
   beforeEach(() => {
     window.history.replaceState(null, '', '/?accessible=1');

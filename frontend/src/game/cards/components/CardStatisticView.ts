@@ -1,5 +1,6 @@
 import type { Point2D } from "@/domain/Geometry";
-import { Statistic, healthShare } from "@/domain/Statistics";
+import type { Statistic } from "@/domain/Statistics";
+import { healthShare } from "@/domain/Statistics";
 import HeartLayout from "@/game/cards/HeartLayout";
 import * as TextUtils from "@/game/utils/TextUtils";
 import Phaser from 'phaser';
@@ -40,6 +41,7 @@ class CardStatisticView extends Phaser.GameObjects.Container {
     }
 
     this.updateChildren();
+    this.hideWithoutValue();
     scene.add.existing(this);
   }
 
@@ -48,6 +50,11 @@ class CardStatisticView extends Phaser.GameObjects.Container {
     this.emptyHeart.setTint(paletteFill('CARD_HEART_EMPTY'));
     this.emptyHeart.setTintMode(Phaser.TintModes.FILL);
     this.addAt(this.emptyHeart, 0);
+  }
+
+  /** A damage or an armor of 0 is not drawn, but a health of 0 is (VIEW-73). */
+  public hideWithoutValue() {
+    this.setVisible(this.statistic.type === 'Health' || this.statistic.value !== 0);
   }
 
   public update(statistic: Statistic, affectedAmount: number = 0) {

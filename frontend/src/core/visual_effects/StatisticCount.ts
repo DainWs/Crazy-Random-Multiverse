@@ -7,7 +7,10 @@ import { playMotion } from '@/core/visual_effects/Motion';
 
 type Count = { from: number; to: number };
 
-/** What the card shows when the count is at `value`: a whole number strictly between the two ends, or the exact end it is nearer to (VIEW-6). */
+/**
+ * What the card shows when the count is at `value`: a whole number strictly between the two ends, or the exact end it is nearer
+ * to (VIEW-6).
+ */
 function shownCount(value: number, { from, to }: Count): number {
   if (value === from || value === to) {
     return value;
@@ -23,21 +26,28 @@ function shownCount(value: number, { from, to }: Count): number {
 
 /**
  * A statistic of the card counts from `from` to `to` in 400 ms, slowing down at the end, showing each whole number between them
- * and ending exactly at `to`. The board drawn next already has the new value (VIEW-6, VIEW-36).
+ * and ending exactly at `to`. A damage or an armor that ends at 0 is seen until then, also on a card that is drawn without it.
+ * The board drawn next already has the new value (VIEW-6, VIEW-36).
  */
-function countStatistic(scene: GameScene, view: CombatantView, type: StatisticType, from: number, to: number): Promise<void> {
+async function countStatistic(
+  scene: GameScene,
+  view: CombatantView,
+  type: StatisticType,
+  { from, to }: Count
+): Promise<void> {
   const statisticView = view.getByName(type) as CardStatisticView | null;
   const statistic = view.combatant.getStatistic(type);
   if (!statisticView || !statistic || from === to) {
-    return Promise.resolve();
+    return;
   }
 
   const equipmentValue = view.combatant.getEquipmentValue(type);
   const counter = { value: from };
   const showCounter = () => statisticView.update(withValue(statistic, shownCount(counter.value, { from, to })), equipmentValue);
+  statisticView.setVisible(true);
   showCounter();
 
-  return playMotion(scene, {
+  await playMotion(scene, {
     targets: counter,
     to: { value: to },
     duration: 'SLOW',
@@ -45,6 +55,7 @@ function countStatistic(scene: GameScene, view: CombatantView, type: StatisticTy
     kind: 'ESSENTIAL',
     onUpdate: showCounter
   });
+  statisticView.hideWithoutValue();
 }
 
 export { countStatistic, shownCount };

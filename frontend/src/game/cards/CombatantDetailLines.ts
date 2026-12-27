@@ -5,7 +5,10 @@ import { getText } from '@/core/Texts';
 /** Whether the board being shown is the turn of the player of the zone of the card. */
 type CardTurn = 'ITS_TURN' | 'NOT_ITS_TURN';
 
-/** What the side panel says of a combatant that its card does not show: the maximum of its health and its attacks per turn (VIEW-14). */
+/**
+ * What the side panel says of a combatant that its card does not show: the maximum of its health and its attacks per turn
+ * (VIEW-14).
+ */
 function combatantDetailLines(card: Card, turn: CardTurn): string[] {
   const lines: string[] = [];
 

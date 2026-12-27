@@ -1,4 +1,5 @@
-import { Armor, Damage, Health, Statistic, StatisticType, roundValue, valueAfterBonus, withValue } from "@/domain/Statistics";
+import type { Armor, Damage, Health, Statistic, StatisticType } from "@/domain/Statistics";
+import { roundValue, valueAfterBonus, withValue } from "@/domain/Statistics";
 import Skill from "@/domain/Skills";
 import { ATTACK_AUDIO_VARIANTS, cardAudioKey, cardFrameKey, cardImageKey } from "@/domain/ResourceKeys";
 
@@ -107,7 +108,10 @@ class Card {
     return roundValue(total);
   }
 
-  /** This card with one more piece, which it leaves as it is. Its maximum health does not change: it is for a card that dies with it (VIEW-36). */
+  /**
+   * This card with one more piece, which it leaves as it is. Its maximum health does not change: it is for a card that dies with
+   * it (VIEW-36).
+   */
   public equippedWith(piece: EquipmentCard): Card {
     const equipped = new Card(this);
     equipped.damage = statisticWith(this, 'Damage', piece);

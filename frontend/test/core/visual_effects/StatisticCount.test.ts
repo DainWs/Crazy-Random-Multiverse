@@ -1,6 +1,64 @@
 import 'phaser';
-import { describe, expect, it } from 'vitest';
-import { shownCount } from '@/core/visual_effects/StatisticCount';
+import { describe, expect, it, vi } from 'vitest';
+import type { Statistic } from '@/domain/Statistics';
+import type CombatantView from '@/game/cards/CombatantView';
+import type { GameScene } from '@/scenes/Game';
+import { Armor } from '@/domain/Statistics';
+import { countStatistic, shownCount } from '@/core/visual_effects/StatisticCount';
+
+const motion = vi.hoisted(() => ({ playMotion: vi.fn() }));
+vi.mock('@/core/visual_effects/Motion', () => motion);
+
+type FakeMotion = { targets: { value: number }; to: { value: number }; onUpdate: () => void };
+
+/** An armor of 0 as its card draws it: hidden until something shows it (VIEW-73). */
+function createHiddenArmor() {
+  return {
+    visible: false,
+    shown: [] as number[],
+    setVisible(visible: boolean) { this.visible = visible; },
+    hideWithoutValue() { this.visible = false; },
+    update(statistic: Statistic) { this.shown.push(statistic.value); }
+  };
+}
+
+// VIEW-36, VIEW-73
+describe('countStatistic to 0', () => {
+  const countArmorToZero = async (armorView: ReturnType<typeof createHiddenArmor>) => {
+    const combatant = { getStatistic: () => Armor('PHYSICAL', 0), getEquipmentValue: () => -50 };
+    const view = { combatant, getByName: () => armorView } as unknown as CombatantView;
+    let visibleWhileCounting = false;
+    motion.playMotion.mockImplementation(async (_scene: GameScene, { targets, to, onUpdate }: FakeMotion) => {
+      visibleWhileCounting = armorView.visible;
+      targets.value = to.value;
+      onUpdate();
+    });
+
+    await countStatistic({} as GameScene, view, 'Armor', { from: 50, to: 0 });
+
+    return visibleWhileCounting;
+  };
+
+  it('shows the armor while it counts', async () => {
+    expect(await countArmorToZero(createHiddenArmor())).toBe(true);
+  });
+
+  it('starts at the old value and ends at 0', async () => {
+    const armorView = createHiddenArmor();
+
+    await countArmorToZero(armorView);
+
+    expect(armorView.shown).toEqual([50, 0]);
+  });
+
+  it('hides the armor when it ends', async () => {
+    const armorView = createHiddenArmor();
+
+    await countArmorToZero(armorView);
+
+    expect(armorView.visible).toBe(false);
+  });
+});
 
 // VIEW-6, CARD-8
 describe('shownCount', () => {

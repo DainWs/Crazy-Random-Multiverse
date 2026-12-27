@@ -164,7 +164,7 @@ class ZoneSlotView extends Phaser.GameObjects.Container implements CombatantView
     return heldCard;
   }
 
-  /** Shows a card in place of the one here, without changing the game state, for one that dies with what it received (VIEW-36). */
+  /** Shows a card in place of the one here, without changing the game state, for one that dies with its piece (VIEW-36). */
   public replaceDyingCard(combatantView: CombatantView) {
     this.releaseCard()?.destroy();
     this.setReadyMarkVisible(false);

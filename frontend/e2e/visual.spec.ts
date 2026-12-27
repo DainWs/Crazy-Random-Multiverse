@@ -25,8 +25,8 @@ interface Size {
 }
 
 /**
- * The strokes of the texts stay as crisp when the card grows: measured on 2026-11-21, 399.4 before the zoom and 398.8 after it,
- * out of 765. A text enlarged from a smaller texture would lose far more, so a drop under this share is a blur.
+ * The strokes of the texts stay as crisp when the card grows: measured on 2026-12-27, they keep between 99% and 102% of their
+ * strength, and the same card enlarged from its image at the initial zoom keeps 67%. So a drop over this share is a blur.
  */
 const EDGE_STRENGTH_NOISE = 0.05;
 /** The inside of the own warrior at the initial zoom, without its border against the table: its strongest steps of light are its texts. */
@@ -65,11 +65,11 @@ test.describe('board appearance', () => {
     // VIEW-57
     test('draws the texts of a card sharper after zooming in from above', async ({ page }) => {
         const zoomedIn = INITIAL_ZOOM + MAX_ZOOM_IN_STEPS * ZOOM_STEP;
-        const before = await edgeStrength(page, cardInterior(OWN_WARRIOR, INITIAL_ZOOM));
+        const before = await edgeStrength(page, cardInterior(OWN_WARRIOR, INITIAL_ZOOM), INITIAL_ZOOM);
 
         await zoomIn(page, MAX_ZOOM_IN_STEPS);
 
-        const after = await edgeStrength(page, cardInterior(atZoom(OWN_WARRIOR, zoomedIn), zoomedIn));
+        const after = await edgeStrength(page, cardInterior(atZoom(OWN_WARRIOR, zoomedIn), zoomedIn), zoomedIn);
         expect(after).toBeGreaterThanOrEqual(before * (1 - EDGE_STRENGTH_NOISE));
     });
 

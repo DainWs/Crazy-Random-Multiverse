@@ -135,14 +135,15 @@ describe('GlobalCardTooltipView open and close', () => {
   });
 });
 
-type FakeText = { visible: boolean; y: number; height: number; setText: ReturnType<typeof vi.fn> };
+type FakeText = { visible: boolean; y: number; height: number; text: string | string[] };
 
 function createFakeText(): FakeText {
   return {
     visible: true,
     y: 0,
     height: 20,
-    setText: vi.fn(),
+    text: '',
+    setText: vi.fn(function (this: FakeText, text: string | string[]) { this.text = text; }),
     setWordWrapWidth: vi.fn(),
     setVisible: vi.fn(function (this: FakeText, visible: boolean) { this.visible = visible; }),
     setPosition: vi.fn(function (this: FakeText, _x: number, y: number) { this.y = y; })
@@ -230,12 +231,12 @@ describe('GlobalCardTooltipView heading', () => {
   it('says the attacks left on the turn of a rival', () => {
     describeCard(createSlot(false, true), { attacks: 5, attacksLeft: 2 });
 
-    expect((tooltip.detailsText as FakeText).setText).toHaveBeenCalledWith(['Ataques por turno: 5', 'Ataques en este turno: 2 de 5']);
+    expect((tooltip.detailsText as FakeText).text).toEqual(['Ataques por turno: 5', 'Ataques en este turno: 2 de 5']);
   });
 
   it('says only the attacks per turn for a card of the hand', () => {
     describeCard(undefined, { attacks: 5, attacksLeft: 5 });
 
-    expect((tooltip.detailsText as FakeText).setText).toHaveBeenCalledWith(['Ataques por turno: 5']);
+    expect((tooltip.detailsText as FakeText).text).toEqual(['Ataques por turno: 5']);
   });
 });

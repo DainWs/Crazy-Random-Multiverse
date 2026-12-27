@@ -1,4 +1,4 @@
-/** Where the heart starts and ends in its icon, from its top edge (0) to its bottom one (1): the icon has transparent rows around it. */
+/** Where the heart starts and ends in its icon, from its top edge (0) to its bottom one (1): it has transparent rows around. */
 const HEART_TOP = 2 / 32;
 const HEART_BOTTOM = 31 / 32;
 

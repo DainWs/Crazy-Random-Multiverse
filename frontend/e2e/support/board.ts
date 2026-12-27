@@ -167,17 +167,19 @@ async function compareFrames({ first, second, noise }: { first: string; second: 
     return true;
 }
 
-/** Share of the strongest steps of light between neighbor pixels that `edgeStrength` averages. */
+/** Share of the strongest steps of light between neighbor pixels that `edgeStrength` averages, at the initial zoom. */
 const STRONGEST_EDGES_SHARE = 0.02;
 
 /**
  * How sharp an area is: the mean of the strongest steps of light between neighbor pixels. A text enlarged from a texture
- * smaller than it is blurred, which lowers its strongest steps, while a text drawn at its size keeps them.
+ * smaller than it is blurred, which lowers its strongest steps, while a text drawn at its size keeps them. The strokes grow with
+ * the zoom and the area with its square, so the share that is only strokes shrinks as the zoom grows.
  */
-async function edgeStrength(page: Page, clip: Area): Promise<number> {
+async function edgeStrength(page: Page, clip: Area, zoom: number): Promise<number> {
+    const share = (STRONGEST_EDGES_SHARE * INITIAL_ZOOM) / zoom;
     const frame = await page.screenshot({ clip });
 
-    return page.evaluate(measureEdgeStrength, { base64: frame.toString('base64'), share: STRONGEST_EDGES_SHARE });
+    return page.evaluate(measureEdgeStrength, { base64: frame.toString('base64'), share });
 }
 
 async function measureEdgeStrength({ base64, share }: { base64: string; share: number }): Promise<number> {

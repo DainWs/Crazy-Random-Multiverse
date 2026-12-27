@@ -207,7 +207,7 @@ class GameScene extends Scene {
         this.queuedTurn = next;
     }
 
-    /** The card that died with its equipment is only on the board as it was before the event, which is the one drawn while this plays (VIEW-36). */
+    /** The card that died with its equipment is only on the board as it was before the event, drawn while this plays (VIEW-36). */
     private async playEquipmentDeath({ slot, piece }: DeadlyEquipment) {
         const slotView = this.slotOf(slot);
         const before = slotView?.getCombatant()?.combatant;

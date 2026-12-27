@@ -99,7 +99,7 @@ async function playEquip(scene: GameScene, slot: ZoneSlotView | undefined, befor
 
   const changes = statisticChanges(before, view.combatant);
   const animations = [settle(scene, view), view.showLatestPiece(scene, Constants.EQUIPMENT_SHOWN_MS)];
-  animations.push(...changes.map((change) => countStatistic(scene, view, change.type, change.from, change.to)));
+  animations.push(...changes.map((change) => countStatistic(scene, view, change.type, change)));
   if (changes.length > 0) {
     animations.push(showFloatingTexts(scene, slot, changes.map((change) => toFloatingText(change, view.combatant))));
   }
@@ -107,7 +107,10 @@ async function playEquip(scene: GameScene, slot: ZoneSlotView | undefined, befor
   await Promise.all(animations);
 }
 
-/** The card in the slot, already with its piece, plays its equipment as any other and then dies with it. `before` is the card without it (VIEW-36). */
+/**
+ * The card in the slot, already with its piece, plays its equipment as any other and then dies with it. `before` is the card
+ * without it (VIEW-36).
+ */
 async function playDeadlyEquip(scene: GameScene, slot: ZoneSlotView, before: CombatantCard): Promise<void> {
   await playEquip(scene, slot, before);
   await playDeath(scene, slot.getCombatant()!);

@@ -58,6 +58,19 @@ describe('CardStatisticView', () => {
     expect(view.statisticIcon.setCrop).toHaveBeenLastCalledWith(0, 16, 32, 15);
   });
 
+  // VIEW-73
+  it.each([
+    { statistic: Armor('PHYSICAL', 0), expected: false },
+    { statistic: Armor('PHYSICAL', 0.5), expected: true },
+    { statistic: Health(0, 10), expected: true }
+  ])('has a visibility of $expected for $statistic.type at $statistic.value', ({ statistic, expected }) => {
+    const shown = { statistic, setVisible: vi.fn() };
+
+    CardStatisticView.prototype.hideWithoutValue.call(shown as unknown as CardStatisticView);
+
+    expect(shown.setVisible).toHaveBeenLastCalledWith(expected);
+  });
+
   it('does not cut the icon of another value', () => {
     update(Armor('PHYSICAL', 3));
 

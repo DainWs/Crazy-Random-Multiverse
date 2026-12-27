@@ -101,7 +101,11 @@ describe('Card', () => {
     });
 
     it('holds the piece after the ones it had', () => {
-      expect(equip({ name: 'poison' }).equipment.map((piece) => piece.name)).toEqual(['poison']);
+      const card = toCard(createWarriorDto({ equipment: [createEquipmentDto({ name: 'sword' })] }));
+
+      const equipped = card.equippedWith(toCard(createEquipmentDto({ name: 'poison' })) as EquipmentCard);
+
+      expect(equipped.equipment.map((piece) => piece.name)).toEqual(['sword', 'poison']);
     });
 
     it('keeps the attacks of the card', () => {

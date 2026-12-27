@@ -120,7 +120,8 @@ test.describe('equipment dropped on a warrior', () => {
             sourcePlayer: prepared.game.zones[OWN_ZONE].owner,
             sourceCard: equipment,
             targetPlayer: prepared.game.zones[OWN_ZONE].owner,
-            targetPosition: WARRIOR_POSITION
+            targetPosition: WARRIOR_POSITION,
+            targetDead: false
         });
     }
 

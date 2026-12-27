@@ -157,7 +157,7 @@ function countDown(scene: GameScene, view: CombatantView, type: StatisticType, d
     return Promise.resolve();
   }
 
-  return countStatistic(scene, view, type, statistic.value, valueAfterDamage(statistic, damage));
+  return countStatistic(scene, view, type, { from: statistic.value, to: valueAfterDamage(statistic, damage) });
 }
 
 /** What the target lost rises from its top edge and fades out (VIEW-6). */

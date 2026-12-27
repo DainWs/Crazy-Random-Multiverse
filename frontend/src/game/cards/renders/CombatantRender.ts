@@ -40,10 +40,9 @@ function defineCardName(scene: Phaser.Scene, totalWidth: number, totalHeight: nu
   return gameObjects as Phaser.GameObjects.GameObject[];
 }
 
-/** A damage of 0 is not drawn (VIEW-73). */
 function defineDamageStat(scene: Phaser.Scene, totalWidth: number, totalHeight: number, card: CombatantCard) {
   const damageStat = card.damage;
-  if (!damageStat || damageStat.value === 0) return [];
+  if (!damageStat) return [];
 
   const horizontalPadding = totalWidth * 0.06;
   const verticalPadding = totalHeight * 0.03;
@@ -79,10 +78,9 @@ function defineHealthStat(scene: Phaser.Scene, totalWidth: number, totalHeight: 
   return [health];
 }
 
-/** An armor of 0 is not drawn (VIEW-73). */
 function defineArmorStat(scene: Phaser.Scene, totalWidth: number, totalHeight: number, card: CombatantCard) {
   const armorStat = card.armor;
-  if (!armorStat || armorStat.value === 0) return [];
+  if (!armorStat) return [];
 
   const width = totalWidth * 0.40;
   const height = totalHeight * 0.10;
@@ -99,7 +97,9 @@ function defineArmorStat(scene: Phaser.Scene, totalWidth: number, totalHeight: n
 
 /** Only for a card with more than one attack per turn, in grey when it has none left (VIEW-73). */
 function defineAttacksLeft(scene: Phaser.Scene, totalWidth: number, totalHeight: number, card: CombatantCard) {
-  if (!card.hasSeveralAttacks()) return [];
+  if (!card.hasSeveralAttacks()) {
+    return [];
+  }
 
   const layout = new CombatantCardLayout(totalWidth, totalHeight);
   const { x, y, width, height } = layout.attacksArea();
@@ -128,6 +128,7 @@ function updateStatisticView(view: CombatantView, statisticType: StatisticType) 
 
   if (!statistic) return;
   cardStatisticView.update(statistic, equipmentValue);
+  cardStatisticView.hideWithoutValue();
 }
 
 const combatantRender: CardRender = {
