@@ -192,7 +192,7 @@ Types of the fields:
 | End of a game | `GAME_END`, `GAME_END_WITH_WINNER` |
 | Cancelled loading | `GAME_CANCELLED`, `party:info`. They travel on different channels, and the client does not depend on their order (`LOAD-5`) |
 
-- **CON-32** `playerWithTurn` only changes with `TURN_CHANGE`: the events before it still name the previous player, even if eliminated. The end of the game is the exception: from `GAME_END` on it is not sent. The `game` of `TURN_CHANGE` already has the attacks and cooldowns of the new turn reset, because no other event refreshes `attackAvailable` before the player acts.
+- **CON-32** `playerWithTurn` only changes with `TURN_CHANGE`: the events before it still name the previous player, even if eliminated. The end of the game is the exception: from `GAME_END` on it is not sent. The `game` of `TURN_CHANGE` already has the attacks of the player whose turn ended restored (`BOARD-9`) and the cooldowns of the new turn reset, because no other event refreshes `attackAvailable` before the player acts.
 
 ## State on connection
 

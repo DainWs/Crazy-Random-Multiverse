@@ -159,6 +159,12 @@ public abstract class Zone {
 		return this.isPreviousRowFilled(coordinate.getRow());
 	}
 
+	public void restoreAttacks() {
+		for (Coordinate coordinate : this.getOccupiedCoordinates()) {
+			this.getCombatant(coordinate).restoreAttacks();
+		}
+	}
+
 	public List<Coordinate> getOccupiedCoordinates() {
 		List<Coordinate> coordinates = this.getCoordinates();
 		return coordinates.stream().filter(this::hasCombatant).toList();

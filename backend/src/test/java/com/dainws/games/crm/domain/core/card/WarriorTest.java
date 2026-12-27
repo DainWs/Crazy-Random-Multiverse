@@ -52,11 +52,11 @@ class WarriorTest extends CombatantCardTest {
 	}
 
 	@Test
-	void testGivenPlacedWarrior_whenOwnerTurnStarts_thenItCanAttack() {
+	void testGivenPlacedWarrior_whenRestoreAttacks_thenItCanAttack() {
 		Warrior warrior = new CardBuilder().buildFullValidWarrior();
 		warrior.startPlacementCooldown();
 
-		warrior.update();
+		warrior.restoreAttacks();
 
 		assertTrue(warrior.canAttack());
 	}
@@ -95,11 +95,11 @@ class WarriorTest extends CombatantCardTest {
 
 	// BOARD-9
 	@Test
-	void testGivenWarriorThatUsedOneOfThreeAttacks_whenOwnerTurnStarts_thenItHasThreeAgain() {
+	void testGivenWarriorThatUsedOneOfThreeAttacks_whenRestoreAttacks_thenItHasThreeAgain() {
 		Warrior attacker = this.warriorWithAttacks(3);
 		this.warriorWith(1, 10).receiveDamageFrom(attacker);
 
-		attacker.update();
+		attacker.restoreAttacks();
 
 		assertEquals(3, attacker.getAttacksLeft());
 	}

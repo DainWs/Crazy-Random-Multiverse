@@ -6,6 +6,10 @@ import com.dainws.games.crm.domain.core.player.Player;
 
 public class CooldownManager {
 
+	public void restoreAttacks(Game game, Player player) {
+		game.getPlayerZone(player).restoreAttacks();
+	}
+
 	public void updatePlayerCooldowns(Game game, Player player) {
 		Player playerWithTurn = game.getPlayerWithTurn();
 		Zone zone = game.getPlayerZone(playerWithTurn);

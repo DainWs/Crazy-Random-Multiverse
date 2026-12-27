@@ -32,7 +32,8 @@ public class ClassicGameFlow implements GameFlow {
 	public void onStartGame(Game game) {
 		this.logger.debug("Game {} has started", game.getCode());
 		this.startRound(game, TurnManager.FIRST_ROUND);
-		this.startTurn(game, game.getTurn());
+		this.turnManager.beginTurn(game, game.getTurn());
+		this.startTurn(game);
 	}
 
 	@Override
@@ -62,11 +63,15 @@ public class ClassicGameFlow implements GameFlow {
 	}
 
 	private void changeTurn(Game game, Turn nextTurn) {
+		Player previousPlayer = game.getPlayerWithTurn();
 		if (!nextTurn.isRoundEquals(game.getTurn())) {
 			this.startRound(game, nextTurn.getRoundNumber());
 		}
 
-		this.startTurn(game, nextTurn);
+		this.turnManager.beginTurn(game, nextTurn);
+		// Not before the round is dealt: the previous player would see its cards ready again (CON-32)
+		this.cooldownManager.restoreAttacks(game, previousPlayer);
+		this.startTurn(game);
 	}
 
 	private void startRound(Game game, int round) {
@@ -77,8 +82,7 @@ public class ClassicGameFlow implements GameFlow {
 		dealer.dealCardsToAlivePlayers(game);
 	}
 
-	private void startTurn(Game game, Turn turn) {
-		this.turnManager.beginTurn(game, turn);
+	private void startTurn(Game game) {
 		this.cooldownManager.updatePlayerCooldowns(game, game.getPlayerWithTurn());
 		this.turnManager.announceTurn(game);
 	}

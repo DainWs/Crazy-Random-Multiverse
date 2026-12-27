@@ -37,10 +37,12 @@ public abstract class Combatant extends Card {
 		this.setAttacksPerTurn(DEFAULT_ATTACKS_PER_TURN);
 	}
 	
-	/** The turn of its owner starts: the card has all its attacks again (BOARD-8, BOARD-9). */
-	public void update() {
+	/** The turn of the player of its zone ends: the card has all its attacks again (BOARD-8, BOARD-9). */
+	public void restoreAttacks() {
 		this.attacksLeft = this.attacksPerTurn;
+	}
 
+	public void update() {
 		for (Equipment piece : this.equipment) {
 			piece.update();
 		}

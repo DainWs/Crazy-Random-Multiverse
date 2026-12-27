@@ -177,9 +177,9 @@ class ClassicGameFlowTest {
 	}
 
 	@Test
-	void testGivenCombatantOfTheNextPlayerWithoutAttacks_whenNextTurn_thenItCanAttackWhenTheTurnIsAnnounced() {
+	void testGivenCombatantOfThePreviousPlayerWithoutAttacks_whenNextTurn_thenItCanAttackWhenTheTurnIsAnnounced() {
 		Warrior attacker = new CardBuilder().buildFullValidWarrior();
-		this.game.getPlayerZone(this.second).putCombatant(FIRST_COORDINATE, attacker);
+		this.game.getPlayerZone(this.first).putCombatant(FIRST_COORDINATE, attacker);
 		new CardBuilder().buildFullValidWarrior().receiveDamageFrom(attacker);
 		AttackAvailabilityRecorder recorder = new AttackAvailabilityRecorder(attacker);
 		this.eventMonitor.setWrapper(recorder);
@@ -252,6 +252,33 @@ class ClassicGameFlowTest {
 
 		assertThat(zone.hasCombatants()).isFalse();
 		assertThat(this.second.isAlive()).isFalse();
+	}
+
+	// BOARD-9
+	@Test
+	void testGivenWarriorThatAttacked_whenItsOwnerTurnEnds_thenItHasItsAttacksAgain() {
+		Warrior warrior = this.putWarriorThatAttacked(this.first);
+
+		this.gameFlow.onNextTurn(this.game);
+
+		assertTrue(warrior.canAttack());
+	}
+
+	// BOARD-9
+	@Test
+	void testGivenWarriorInAnotherZoneThatAttacked_whenTurnEnds_thenItHasNoAttacksYet() {
+		Warrior warrior = this.putWarriorThatAttacked(this.third);
+
+		this.gameFlow.onNextTurn(this.game);
+
+		assertFalse(warrior.canAttack());
+	}
+
+	private Warrior putWarriorThatAttacked(Player player) {
+		Warrior warrior = new CardBuilder().buildFullValidWarrior();
+		this.game.getPlayerZone(player).putCombatant(FIRST_COORDINATE, warrior);
+		new CardBuilder().buildFullValidWarrior().receiveDamageFrom(warrior);
+		return warrior;
 	}
 
 	private Game createGameWithLeaders(Player... players) {
