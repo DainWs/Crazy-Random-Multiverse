@@ -8,6 +8,7 @@ import type ZoneSlotView from '@/game/zone/ZoneSlotView';
 import type { GameScene } from '@/scenes/Game';
 import { boxOfSlot, lungeVector, shakeOffset, toSlotSpace } from '@/game/cards/CombatLayout';
 import { toDamageText } from '@/core/visual_effects/DamageTexts';
+import { playDeath } from '@/core/visual_effects/Death';
 import { showFloatingTexts } from '@/core/visual_effects/FloatingTexts';
 import { countStatistic } from '@/core/visual_effects/StatisticCount';
 import { playMotion, waitFor } from '@/core/visual_effects/Motion';
@@ -125,7 +126,7 @@ async function shakeThenDie(scene: GameScene, slot: ZoneSlotView, target: Combat
   await shake(scene, slot, target);
 
   if (isDead) {
-    await die(scene, target, target.combatant.type === 'LEADER');
+    await playDeath(scene, target);
   }
 }
 
@@ -146,22 +147,6 @@ function shake(scene: GameScene, slot: ZoneSlotView, view: CombatantView): Promi
       const offset = toSlotSpace({ x: side, y: 0 }, world);
       view.setPosition(start.x + offset.x, start.y + offset.y);
     }
-  });
-}
-
-/** The card, with its equipment, shrinks towards its center while it fades out; the leader first turns dark grey and waits (VIEW-7, VIEW-18). */
-async function die(scene: GameScene, view: CombatantView, isLeader: boolean): Promise<void> {
-  if (isLeader) {
-    view.coverWith(paletteFill('LEADER_DEATH_TINT'), Constants.LEADER_DEATH_TINT_ALPHA);
-    await waitFor(scene, Constants.LEADER_STILL_MS, 'ESSENTIAL');
-  }
-
-  await playMotion(scene, {
-    targets: view,
-    to: { alpha: 0, scaleX: view.scaleX * Constants.DEATH_END_SCALE, scaleY: view.scaleY * Constants.DEATH_END_SCALE },
-    duration: 'SLOW',
-    curve: 'LEAVE',
-    kind: 'ESSENTIAL'
   });
 }
 
