@@ -469,6 +469,13 @@ describe('HudSystem', () => {
 
       expect(canAttack.fontSize).toBe('18px');
     });
+
+    // VIEW-14
+    it('draws the lines of a combatant at the label level', () => {
+      const details = layerOf<FakeText>(HudSystem.getCardSidePanel(scene).details);
+
+      expect(details.fontSize).toBe('18px');
+    });
   });
 
   describe('createMark', () => {

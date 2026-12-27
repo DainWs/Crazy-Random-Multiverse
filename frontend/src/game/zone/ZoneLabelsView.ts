@@ -3,6 +3,7 @@ import type { Size2D } from '@/domain/Geometry';
 import type { LabelSide, Strip, ZoneBounds } from '@/game/zone/ZoneLabelLayout';
 import type ZoneView from '@/game/zone/ZoneView';
 import Phaser from 'phaser';
+import { healthShare } from '@/domain/Statistics';
 import StoreSystem from '@/core/StoreSystem';
 import * as Constants from '@/core/Constants';
 import { getText } from '@/core/Texts';
@@ -77,7 +78,7 @@ class ZoneLabelsView extends Phaser.GameObjects.Container {
 
     const leader = leaderSlot.zoneSlot.combatant;
     if (showBars && zoneView.zone.owner.isAlive && leader?.health) {
-      entry.bar = this.createBar(leader.health.value / (leader.health.maxValue ?? leader.health.value));
+      entry.bar = this.createBar(healthShare(leader.health));
     }
 
     this.add(label);

@@ -12,7 +12,8 @@ import StoreSystem from '@/core/StoreSystem';
 import ResourceSystem from '@/core/ResourceSystem';
 import ZoneView from '@/game/zone/ZoneView';
 import type ZoneSlotView from '@/game/zone/ZoneSlotView';
-import type { Placement, SlotRef } from '@/domain/Placement';
+import type { CombatantCard } from '@/domain/Card';
+import type { DeadlyEquipment, Placement, SlotRef } from '@/domain/Placement';
 import ZoneViewFactory from '@/game/zone/ZoneViewFactory';
 import ZoneLabelsView from '@/game/zone/ZoneLabelsView';
 import Phaser, { Scene } from 'phaser';
@@ -34,7 +35,7 @@ import GameResultView from '@/game/result/GameResultView';
 import CardClickHandler from '@/core/interactions/CardClickHandler';
 import { playCombat } from '@/core/visual_effects/CombatAnimations';
 import { describeElimination, findNewlyEliminated, playElimination } from '@/core/visual_effects/Elimination';
-import { playPlacement } from '@/core/visual_effects/Placement';
+import { playDeadlyEquip, playPlacement } from '@/core/visual_effects/Placement';
 import { findLeaders, hideLeaders, playLeaderIntro } from '@/core/visual_effects/LeaderIntro';
 import type { BoardTurn } from '@/core/visual_effects/TurnNotices';
 import { describeNotices, playNotice } from '@/core/visual_effects/TurnNotices';
@@ -191,6 +192,11 @@ class GameScene extends Scene {
             AnimationSystem.enqueue(() => playCombat(this, combat));
         }
 
+        const deadlyEquipment = placement?.deadlyEquipment;
+        if (deadlyEquipment) {
+            AnimationSystem.enqueue(() => this.playEquipmentDeath(deadlyEquipment));
+        }
+
         AnimationSystem.enqueue(() => this.drawBoardOfEvent(snapshot.battlefield, snapshot.playerWithTurn, placement));
 
         const next = { round: snapshot.round, playerWithTurn: snapshot.playerWithTurn };
@@ -201,6 +207,19 @@ class GameScene extends Scene {
         this.queuedTurn = next;
     }
 
+    /** The card that died with its equipment is only on the board as it was before the event, which is the one drawn while this plays (VIEW-36). */
+    private async playEquipmentDeath({ slot, piece }: DeadlyEquipment) {
+        const slotView = this.slotOf(slot);
+        const before = slotView?.getCombatant()?.combatant;
+        if (!slotView || !before) {
+            return;
+        }
+
+        CardClickHandler.cancelTargeting();
+        const dyingCard = before.equippedWith(piece) as CombatantCard;
+        slotView.replaceDyingCard(CardViewFactory.createCombatantView(this, dyingCard));
+        await playDeadlyEquip(this, slotView, before);
+    }
 
     /**
      * Draws the board of an event. The cards it put in their slots settle (VIEW-35, VIEW-36), a zone it eliminated fades in its dark red,
@@ -276,9 +295,13 @@ class GameScene extends Scene {
 
     /** The combatant a slot of the board being shown holds, as the state describes it. */
     private combatantOf(ref: SlotRef) {
+        return this.slotOf(ref)?.zoneSlot.combatant ?? undefined;
+    }
+
+    private slotOf(ref: SlotRef): ZoneSlotView | undefined {
         const zoneView = this.zones.find((zone) => zone.zone.owner.code === ref.player);
 
-        return zoneView?.getSlotAt(ref.position)?.zoneSlot.combatant ?? undefined;
+        return zoneView?.getSlotAt(ref.position);
     }
 
     /** Draws the slot above every other slot of the board, but under the labels, so its card is the one on top (VIEW-4). */

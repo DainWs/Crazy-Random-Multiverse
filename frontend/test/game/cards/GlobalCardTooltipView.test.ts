@@ -1,5 +1,7 @@
 import 'phaser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { CardDto } from '@/api/dtos/CardDto';
+import { toCard } from '@/api/dtos/CardDto';
 import GlobalCardTooltipView from '@/game/cards/tooltip/GlobalCardTooltipView';
 import { TOOLTIP_CLOSE_WAIT_MS } from '@/core/Constants';
 import ZoneSlotView from '@/game/zone/ZoneSlotView';
@@ -133,7 +135,7 @@ describe('GlobalCardTooltipView open and close', () => {
   });
 });
 
-type FakeText = { visible: boolean; y: number; height: number };
+type FakeText = { visible: boolean; y: number; height: number; setText: ReturnType<typeof vi.fn> };
 
 function createFakeText(): FakeText {
   return {
@@ -144,23 +146,25 @@ function createFakeText(): FakeText {
     setWordWrapWidth: vi.fn(),
     setVisible: vi.fn(function (this: FakeText, visible: boolean) { this.visible = visible; }),
     setPosition: vi.fn(function (this: FakeText, _x: number, y: number) { this.y = y; })
-  } as FakeText;
+  } as unknown as FakeText;
 }
 
-/** A slot of the board; `ready` says whether its card can attack on the turn shown (VIEW-17). */
-function createSlot(ready: boolean): ZoneSlotView {
+/** A slot of the board; `ready` says whether its card can attack on the turn shown (VIEW-17), and `hasTurn` whether it is the turn of its player. */
+function createSlot(ready: boolean, hasTurn = ready): ZoneSlotView {
   const slot = Object.create(ZoneSlotView.prototype) as ZoneSlotView;
-  Object.assign(slot, { holdsCardThatCanAttack: () => ready });
+  Object.assign(slot, { holdsCardThatCanAttack: () => ready, isInZoneWithTurn: () => hasTurn });
 
   return slot;
 }
 
-// VIEW-59
-describe('GlobalCardTooltipView attack line', () => {
-  let tooltip: Record<string, unknown> & { sidePanel: { canAttack: { container: FakeText } } };
+type FakeTooltip = Record<string, unknown> & { sidePanel: { canAttack: { container: FakeText }; details: { container: FakeText } } };
 
-  const describeCard = (parentContainer: unknown) => {
-    const card = { name: 'card.warrior.0.name', description: 'card.warrior.0.description', equipment: [] };
+// VIEW-59, VIEW-14
+describe('GlobalCardTooltipView heading', () => {
+  let tooltip: FakeTooltip;
+
+  const describeCard = (parentContainer: unknown, statistics: Partial<CardDto> = {}) => {
+    const card = toCard({ catalogCode: { code: '0', type: 'WARRIOR' }, name: 'card.warrior.0.name', type: 'WARRIOR', ...statistics });
     const cardView = { card, parentContainer };
     panel.buildDescription.call(tooltip, cardView);
   };
@@ -169,12 +173,13 @@ describe('GlobalCardTooltipView attack line', () => {
     tooltip = {
       nameText: createFakeText(),
       canAttackText: createFakeText(),
+      detailsText: createFakeText(),
       descriptionText: createFakeText(),
-      sidePanel: { canAttack: { container: createFakeText() } },
+      sidePanel: { canAttack: { container: createFakeText() }, details: { container: createFakeText() } },
       equipmentParts: [],
       currentWidth: 480,
       contentScale: 1
-    } as unknown as Record<string, unknown> & { sidePanel: { canAttack: { container: FakeText } } };
+    } as unknown as FakeTooltip;
     for (const name of ['alignDescriptionText', 'clearEquipmentTexts']) {
       tooltip[name] = (...args: unknown[]) => panel[name].call(tooltip, ...args);
     }
@@ -208,5 +213,29 @@ describe('GlobalCardTooltipView attack line', () => {
     describeCard(createSlot(true));
 
     expect((tooltip.descriptionText as FakeText).y).toBe(80);
+  });
+
+  it('hides the lines of a combatant for a card without them', () => {
+    describeCard(createSlot(false));
+
+    expect(tooltip.sidePanel.details.container.visible).toBe(false);
+  });
+
+  it('puts the description below the lines of a combatant', () => {
+    describeCard(createSlot(true), { health: 5, maxHealth: 10 });
+
+    expect((tooltip.descriptionText as FakeText).y).toBe(110);
+  });
+
+  it('says the attacks left on the turn of a rival', () => {
+    describeCard(createSlot(false, true), { attacks: 5, attacksLeft: 2 });
+
+    expect((tooltip.detailsText as FakeText).setText).toHaveBeenCalledWith(['Ataques por turno: 5', 'Ataques en este turno: 2 de 5']);
+  });
+
+  it('says only the attacks per turn for a card of the hand', () => {
+    describeCard(undefined, { attacks: 5, attacksLeft: 5 });
+
+    expect((tooltip.detailsText as FakeText).setText).toHaveBeenCalledWith(['Ataques por turno: 5']);
   });
 });

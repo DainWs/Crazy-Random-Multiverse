@@ -5,6 +5,8 @@ import type CombatantView from '@/game/cards/CombatantView';
 import type ZoneSlotView from '@/game/zone/ZoneSlotView';
 import type { GameScene } from '@/scenes/Game';
 import type { FloatingText } from '@/core/visual_effects/FloatingTexts';
+import { valueText } from '@/domain/Statistics';
+import { playDeath } from '@/core/visual_effects/Death';
 import { showFloatingTexts } from '@/core/visual_effects/FloatingTexts';
 import { playMotion } from '@/core/visual_effects/Motion';
 import { countStatistic } from '@/core/visual_effects/StatisticCount';
@@ -37,7 +39,7 @@ function statisticChanges(before: CombatantCard | undefined, after: CombatantCar
 /** "+N" in green with the icon of the value, or "−N" in red when it went down (VIEW-36). */
 function toFloatingText(change: StatisticChange, combatant: CombatantCard): FloatingText {
   const difference = change.to - change.from;
-  const text = difference > 0 ? `+${difference}` : `${MINUS_SIGN}${-difference}`;
+  const text = difference > 0 ? `+${valueText(difference)}` : `${MINUS_SIGN}${valueText(-difference)}`;
 
   return { text, icon: iconOf(change.type, combatant), color: difference > 0 ? 'TOOLTIP_POSITIVE' : 'TOOLTIP_NEGATIVE' };
 }
@@ -105,5 +107,11 @@ async function playEquip(scene: GameScene, slot: ZoneSlotView | undefined, befor
   await Promise.all(animations);
 }
 
+/** The card in the slot, already with its piece, plays its equipment as any other and then dies with it. `before` is the card without it (VIEW-36). */
+async function playDeadlyEquip(scene: GameScene, slot: ZoneSlotView, before: CombatantCard): Promise<void> {
+  await playEquip(scene, slot, before);
+  await playDeath(scene, slot.getCombatant()!);
+}
+
 export type { StatisticChange };
-export { playPlacement, statisticChanges, toFloatingText };
+export { playDeadlyEquip, playPlacement, statisticChanges, toFloatingText };

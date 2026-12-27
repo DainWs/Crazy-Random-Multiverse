@@ -34,6 +34,17 @@ describe('EquipmentValueLines', () => {
     expect(texts).toEqual(['Daño: +1', 'Armadura: +3', 'Vida: +2']);
   });
 
+  // CARD-8
+  it('writes the decimals with a comma', () => {
+    const piece = createPiece();
+    piece.damage = Bonus('Damage', 0.8);
+    piece.health = Bonus('Health', -2.5);
+
+    const texts: string[] = equipmentValueLines(piece).map((line) => line.text);
+
+    expect(texts).toEqual(['Daño: +0,8', 'Vida: -2,5']);
+  });
+
   it('lists nothing for a piece without values', () => {
     expect(equipmentValueLines(createPiece())).toEqual([]);
   });

@@ -34,6 +34,29 @@ describe('toPlacement', () => {
     expect(placement).toEqual({ settled: [], equipped: { player: 'p-2', position: { row: 0, column: 1 } } });
   });
 
+  describe('with equipment that killed its card', () => {
+    const deadly = () => toPlacement('PLAYER_EQUIP_CARD', details({
+      sourceCard: { catalogCode: { code: '30', type: 'EQUIPMENT' }, name: 'poison', type: 'EQUIPMENT', health: -5 },
+      targetPlayer: player('p-2'),
+      targetPosition: { row: 2, column: 1 },
+      targetDead: true
+    }), ROW_COUNT);
+
+    // VIEW-36, CON-21
+    it('names the slot of the card that died', () => {
+      expect(deadly()?.deadlyEquipment?.slot).toEqual({ player: 'p-2', position: { row: 0, column: 1 } });
+    });
+
+    // VIEW-36, CON-21
+    it('carries the piece that killed it', () => {
+      expect(deadly()?.deadlyEquipment?.piece.health?.value).toBe(-5);
+    });
+
+    it('names no equipped card, because the board no longer has it', () => {
+      expect(deadly()?.equipped).toBeUndefined();
+    });
+  });
+
   it('is nothing for the events that put no card in a slot', () => {
     expect(toPlacement('TURN_CHANGE', details({}), ROW_COUNT)).toBeUndefined();
   });

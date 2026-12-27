@@ -97,7 +97,7 @@ const TEXTS: Record<string, string> = {
     'Arrastra un guerrero de tu mano a un hueco libre de tu zona. La fila de atrás se llena antes que la de delante. Un guerrero recién colocado ataca a partir de tu siguiente turno. Durante tu turno puedes mover o intercambiar tus guerreros dentro de tu zona, pero el líder no se mueve. Para equipar una carta tuya del tablero, arrastra el equipo sobre ella.',
   'ui.help.rules.attacking.title': 'Atacar.',
   'ui.help.rules.attacking.text':
-    'Haz clic en una carta tuya con marco cian y después en una carta rival que se pueda atacar. Cada carta ataca una vez por turno.',
+    'Haz clic en una carta tuya con marco cian y después en una carta rival que se pueda atacar. Cada carta ataca una vez por turno, salvo las que tienen «×N» sobre la espada: ese es el número de ataques que les quedan.',
   'ui.help.rules.protection.title': 'Protección.',
   'ui.help.rules.protection.text':
     'Mientras la fila delantera de una zona tenga cartas, su fila trasera no puede ser atacada. Mientras el líder tenga guerreros delante, ni puede ser atacado ni puede atacar.',
@@ -131,6 +131,9 @@ const TEXTS: Record<string, string> = {
   'ui.game_load.retry': 'Reintentar',
   'ui.card.equipment': 'Equipo:',
   'ui.card.can_attack': 'Puede atacar este turno',
+  'ui.card.attacks_per_turn': 'Ataques por turno',
+  'ui.card.attacks_this_turn': 'Ataques en este turno',
+  'ui.card.of': 'de',
   'ui.card.damage': 'Daño',
   'ui.card.armor': 'Armadura',
   'ui.card.health': 'Vida',

@@ -139,6 +139,35 @@ describe('API Models and DTO Mappers', () => {
       expect(card.isTargetable).toBe(false);
     });
 
+    // BOARD-9
+    it('toCard maps the attacks of a combatant', () => {
+      const card = toCard({ catalogCode: { code: '1', type: 'WARRIOR' }, name: 'warrior', type: 'WARRIOR', attacks: 3, attacksLeft: 0 });
+
+      expect([card.attacksPerTurn, card.attacksLeft]).toEqual([3, 0]);
+    });
+
+    // CON-33
+    it('toCard keeps a damage and an armor of 0 with their types', () => {
+      const card = toCard({
+        catalogCode: { code: '1', type: 'WARRIOR' },
+        name: 'warrior',
+        type: 'WARRIOR',
+        damage: 0,
+        damageType: 'MAGIC',
+        armor: 0,
+        armorType: 'PHYSICAL'
+      });
+
+      expect([card.damage, card.armor]).toMatchObject([{ value: 0, valueType: 'MAGIC' }, { value: 0, valueType: 'PHYSICAL' }]);
+    });
+
+    // CARD-9, CON-33
+    it('toCard keeps the health of a combatant that has none', () => {
+      const card = toCard({ catalogCode: { code: '1', type: 'WARRIOR' }, name: 'warrior', type: 'WARRIOR', health: 0, maxHealth: 0 });
+
+      expect([card.health?.value, card.health?.maxValue]).toEqual([0, 0]);
+    });
+
     it('toCard defaults the runtime state to false when the server omits it', () => {
       const card = toCard({ catalogCode: { code: '12', type: 'SPELL' }, name: 'Bolt', description: 'Bolt', type: 'SPELL' });
 

@@ -84,6 +84,7 @@ class ZoneView extends Phaser.GameObjects.Container {
     }
 
     if (this.options.hasTurn) {
+      this.slots.flat().forEach((slotView) => slotView.markZoneWithTurn());
       this.showTurnGlow();
 
       if (this.zone.isPlayerOwner(StoreSystem.getPlayer())) {

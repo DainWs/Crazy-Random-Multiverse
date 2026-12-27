@@ -2,11 +2,12 @@ import type { StatisticType } from "@/domain/Statistics";
 import type { CardRender } from "@/game/cards/renders/CardRender";
 import * as TextUtils from "@/game/utils/TextUtils";
 import { CardStatisticView } from "@/game/cards/components/CardStatisticView";
+import CombatantCardLayout from "@/game/cards/CombatantCardLayout";
 import CombatantView from "@/game/cards/CombatantView";
 import { CombatantCard } from "@/domain/Card";
 import { getText } from "@/core/Texts";
 import { paletteText } from "@/game/utils/Palette";
-import { CARD_TEXT_STYLE } from "@/core/Constants";
+import { ATTACKS_LEFT_MARK, CARD_TEXT_STYLE } from "@/core/Constants";
 
 const render = (scene: Phaser.Scene, view: CombatantView, width: number, height: number) => {
   const card = view.combatant;
@@ -14,7 +15,8 @@ const render = (scene: Phaser.Scene, view: CombatantView, width: number, height:
     ...defineCardName(scene, width, height, getText(card.name)),
     ...defineDamageStat(scene, width, height, card),
     ...defineHealthStat(scene, width, height, card),
-    ...defineArmorStat(scene, width, height, card)
+    ...defineArmorStat(scene, width, height, card),
+    ...defineAttacksLeft(scene, width, height, card)
   ];
 }
 
@@ -38,9 +40,10 @@ function defineCardName(scene: Phaser.Scene, totalWidth: number, totalHeight: nu
   return gameObjects as Phaser.GameObjects.GameObject[];
 }
 
+/** A damage of 0 is not drawn (VIEW-73). */
 function defineDamageStat(scene: Phaser.Scene, totalWidth: number, totalHeight: number, card: CombatantCard) {
   const damageStat = card.damage;
-  if (!damageStat) return [];
+  if (!damageStat || damageStat.value === 0) return [];
 
   const horizontalPadding = totalWidth * 0.06;
   const verticalPadding = totalHeight * 0.03;
@@ -76,9 +79,10 @@ function defineHealthStat(scene: Phaser.Scene, totalWidth: number, totalHeight: 
   return [health];
 }
 
+/** An armor of 0 is not drawn (VIEW-73). */
 function defineArmorStat(scene: Phaser.Scene, totalWidth: number, totalHeight: number, card: CombatantCard) {
   const armorStat = card.armor;
-  if (!armorStat) return [];
+  if (!armorStat || armorStat.value === 0) return [];
 
   const width = totalWidth * 0.40;
   const height = totalHeight * 0.10;
@@ -91,6 +95,22 @@ function defineArmorStat(scene: Phaser.Scene, totalWidth: number, totalHeight: n
   armor.setPosition(x, y);
   armor.setSize(width, height);
   return [armor];
+}
+
+/** Only for a card with more than one attack per turn, in grey when it has none left (VIEW-73). */
+function defineAttacksLeft(scene: Phaser.Scene, totalWidth: number, totalHeight: number, card: CombatantCard) {
+  if (!card.hasSeveralAttacks()) return [];
+
+  const layout = new CombatantCardLayout(totalWidth, totalHeight);
+  const { x, y, width, height } = layout.attacksArea();
+  const color = card.attacksLeft > 0 ? 'CARD_TEXT' : 'CARD_NO_ATTACKS_LEFT';
+
+  const attacksText = scene.add.text(x, y, `${ATTACKS_LEFT_MARK}${card.attacksLeft}`, CARD_TEXT_STYLE);
+  attacksText.setOrigin(0.5, 0.5);
+  attacksText.setColor(paletteText(color));
+  attacksText.setFontSize(layout.attacksFontSize());
+  TextUtils.fitText(attacksText, width, height);
+  return [attacksText];
 }
 
 const update = (_: Phaser.Scene, view: CombatantView, _2: number, _3: number) => {

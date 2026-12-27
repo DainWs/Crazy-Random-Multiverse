@@ -1,5 +1,6 @@
 import type Card from "@/domain/Card";
 import type { StatisticType } from "@/domain/Statistics";
+import { valueText } from "@/domain/Statistics";
 import { getText } from "@/core/Texts";
 
 interface EquipmentValueLine {
@@ -33,10 +34,10 @@ function equipmentValueLines(piece: Card): EquipmentValueLine[] {
 
 function formatSigned(value: number): string {
   if (value > 0) {
-    return `+${value}`;
+    return `+${valueText(value)}`;
   }
 
-  return `${value}`;
+  return valueText(value);
 }
 
 export type { EquipmentValueLine };

@@ -47,6 +47,8 @@ type PaletteColor =
   | 'CARD_TEXT'
   | 'CARD_VALUE_POSITIVE'
   | 'CARD_VALUE_NEGATIVE'
+  | 'CARD_NO_ATTACKS_LEFT'
+  | 'CARD_HEART_EMPTY'
   | 'ZONE_BAR_BACK'
   | 'ZONE_BAR_BORDER'
   | 'ZONE_BAR_FILL'
@@ -116,6 +118,8 @@ const PALETTE = new Map<PaletteColor, number>([
   ['CARD_TEXT', 0x000000],
   ['CARD_VALUE_POSITIVE', 0x00b800],
   ['CARD_VALUE_NEGATIVE', 0xe30000],
+  ['CARD_NO_ATTACKS_LEFT', 0x707070],
+  ['CARD_HEART_EMPTY', 0xb8b8b8],
   ['ZONE_BAR_BACK', 0x111111],
   ['ZONE_BAR_BORDER', 0xcccccc],
   ['ZONE_BAR_FILL', 0x2ecc71],

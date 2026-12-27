@@ -10,6 +10,14 @@ describe('toDamageText', () => {
     expect(toDamageText(createCombat(0, 5), 'PHYSICAL')).toEqual({ text: '−5', icon: 'HEART', color: 'HIT_FLASH' });
   });
 
+  // CARD-8
+  it.each([
+    { armorDamage: 0, healthDamage: 0.8, expected: '−0,8' },
+    { armorDamage: 1.25, healthDamage: 0, expected: '−1,25' }
+  ])('writes $expected with a comma', ({ armorDamage, healthDamage, expected }) => {
+    expect(toDamageText(createCombat(armorDamage, healthDamage), 'PHYSICAL').text).toBe(expected);
+  });
+
   it('shows the physical armor lost in steel grey with a shield', () => {
     expect(toDamageText(createCombat(4, 0), 'PHYSICAL')).toEqual({ text: '−4', icon: 'SHIELD', color: 'HIT_FLASH_ARMOR' });
   });

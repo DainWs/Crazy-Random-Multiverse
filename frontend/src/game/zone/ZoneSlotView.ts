@@ -31,6 +31,7 @@ class ZoneSlotView extends Phaser.GameObjects.Container implements CombatantView
   private forbiddenIcon?: MarkPart;
   private turnFramePulses = false;
   private readyMarkIsHeld = false;
+  private zoneHasTurn = false;
   private cardView: CombatantView | null;
 
   private previewedCardView?: CombatantView | null;
@@ -93,6 +94,15 @@ class ZoneSlotView extends Phaser.GameObjects.Container implements CombatantView
     this.restoreBackground();
   }
 
+  /** The board drawn is the turn of the player of this zone. */
+  public markZoneWithTurn() {
+    this.zoneHasTurn = true;
+  }
+
+  public isInZoneWithTurn(): boolean {
+    return this.zoneHasTurn;
+  }
+
   /** The slots of the local player's zone are tinted, so their cards are told apart from the rivals' (VIEW-27). */
   public restoreBackground() {
     if (this.zone.isPlayerOwner(StoreSystem.getPlayer())) {
@@ -152,6 +162,13 @@ class ZoneSlotView extends Phaser.GameObjects.Container implements CombatantView
     }
 
     return heldCard;
+  }
+
+  /** Shows a card in place of the one here, without changing the game state, for one that dies with what it received (VIEW-36). */
+  public replaceDyingCard(combatantView: CombatantView) {
+    this.releaseCard()?.destroy();
+    this.setReadyMarkVisible(false);
+    this.holdCard(combatantView);
   }
 
   public setCard(combatantView: CombatantView) {

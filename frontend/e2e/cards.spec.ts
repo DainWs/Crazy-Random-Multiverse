@@ -71,6 +71,35 @@ test.describe('side panel of an own card on the turn of the local player', () =>
     });
 });
 
+function withOwnWarrior(prepared: PreparedGame, changes: Partial<CardDto>): PreparedGame {
+  const warrior = prepared.game.zones[OWN_ZONE].combatants[WARRIOR_POSITION.row][WARRIOR_POSITION.column].combatant!;
+
+  return { ...prepared, game: withCombatant(prepared.game, OWN_ZONE, WARRIOR_POSITION, { ...warrior, ...changes }) };
+}
+
+// VIEW-14, VIEW-73, CARD-8, BOARD-9
+test.describe('combatant with decimals and several attacks', () => {
+  const wounded = { damage: 2.5, health: 12.75, maxHealth: 20.5, attacks: 5, attacksLeft: 2 };
+
+  test('shows the health and the attacks left on the card and in the panel', async ({ page, backend }) => {
+    await openGame(page, backend, withOwnWarrior(createPreparedGame(2), wounded));
+
+    await hover(page, OWN_WARRIOR);
+
+    await expect(page).toHaveScreenshot('panel-several-attacks.png', { clip: TOOLTIP_AREA, maxDiffPixels: 0 });
+  });
+
+  // CARD-9
+  test('shows an empty heart and no attacks left on a card without them', async ({ page, backend }) => {
+    const spent = { ...wounded, health: 0, maxHealth: 0, armor: 50, attacksLeft: 0, attackAvailable: false };
+    await openGame(page, backend, withOwnWarrior(createPreparedGame(2), spent));
+
+    await hover(page, OWN_WARRIOR);
+
+    await expect(page).toHaveScreenshot('panel-no-health-no-attacks.png', { clip: TOOLTIP_AREA, maxDiffPixels: 0 });
+  });
+});
+
 /**
  * The card of the own warrior with its frame and the table to its left, where the pieces of equipment slide out: measured with
  * the top-down camera, the card goes from 848 to 912 by 724 to 824 at rest, and the pieces out reach 690.

@@ -22,7 +22,7 @@ On 2026-12-26 the product owner added to it the cards born with 0 health and the
 - [x] Backend: a card can have several attacks per turn (`BOARD-9`), and `CardDto` carries `attacks` and `attacksLeft`
 - [x] AI: the instructions say that a card can have more than one attack per turn, and the menu offers it while it has attacks left (`UPLOAD-11`, `AI-9`, `AI-11`). They also say that equipment can kill its own card (`EQUIP-5`)
 - [x] Decide with the product owner, with images, whether the number of attacks is seen on the card and where (`VIEW-14`), and how the death of a card by equipment looks (`EQUIP-5`, `VIEW-36`), before the next bullet
-- [ ] Frontend: show the decimals (`CARD-8`), the current health with its heart and the attacks of a card (`VIEW-73`, `VIEW-14`), a card with 0 health (`CARD-9`) and the death of a card by equipment (`VIEW-36`), and the text of the help (`UI-35`)
+- [x] Frontend: show the decimals (`CARD-8`), the current health with its heart and the attacks of a card (`VIEW-73`, `VIEW-14`), a card with 0 health (`CARD-9`) and the death of a card by equipment (`VIEW-36`), and the text of the help (`UI-35`)
 
 ## Phase 17.2 — Uploaded decks: server
 
@@ -90,7 +90,7 @@ Not tied to a phase.
 - [ ] Define how production serves the frontend and the backend under one origin, routing `/resources` like the REST paths (`CON-29`): `config.prod.mjs` has no proxy and the relative URLs depend on it
 - [ ] Read the Socket.IO port from `crm.communication.socket-io.port`, 9092 by default, instead of hardcoding it in `SocketIOConfiguration` (`CON-1`)
 - [ ] Replace any use of `exception.game.not_in_progress` with `exception.player-action.game_not_in_progress`, the only key of `TURN-7` in the contract. `PassTurnAction` returned the old one on 2026-11-05; the code was not checked when the key was removed from the contract
-- [ ] Send `damage`, `armor` and `health` of `CardDto` also with a value of 0, and `maxHealth` on combatants, and make them required in the frontend types (`CON-33`)
+- [ ] Make `damage`, `armor`, `health` and `maxHealth` of a combatant required in the frontend type `CardDto` (`CON-33`). The server sends them also with a value of 0, and the frontend keeps that 0 since Phase 17.1, but they are still optional in the type, which every kind of card shares
 - [ ] Reject `GET /game/{gameCode}/resources` with `exception.access_denied.wrong_game` for a spectator who left the game (`CON-28`, `SPEC-3`): `LoadUsecase.getManifest` only checks that the user is a player of it, and `Player.hasLeft` is ignored
 - [ ] Find the frontend test that failed once in a full run (1 of 454, `npx vitest run`) and passed in the next runs, so it may be flaky. Its name was not recorded
 - [ ] Make a card of a zone on the left or right side shake from top to bottom on the screen, along its zone, instead of from left to right: seen on 2026-11-14 by the product owner in the recording of the death of a leader in the left zone of a game of three. It contradicts `VIEW-5`, which says that the target moves horizontally on the screen: change `VIEW-5` first, with the direction for each side (`VIEW-1`, `VIEW-13`)

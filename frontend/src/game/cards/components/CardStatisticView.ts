@@ -1,13 +1,18 @@
-import { Statistic } from "@/domain/Statistics";
+import type { Point2D } from "@/domain/Geometry";
+import { Statistic, healthShare } from "@/domain/Statistics";
+import HeartLayout from "@/game/cards/HeartLayout";
 import * as TextUtils from "@/game/utils/TextUtils";
 import Phaser from 'phaser';
-import { paletteText } from '@/game/utils/Palette';
+import { paletteFill, paletteText } from '@/game/utils/Palette';
 import { CARD_TEXT_STYLE } from '@/core/Constants';
 
 type IconPosition = 'left' | 'right' | 'top' | 'bottom';
 
 class CardStatisticView extends Phaser.GameObjects.Container {
+  private readonly heartLayout = new HeartLayout();
   private statisticIcon: Phaser.GameObjects.Image;
+  /** The part of the heart that was lost, behind the icon, which is cut to what is left (VIEW-73). */
+  private emptyHeart?: Phaser.GameObjects.Image;
   private statisticText: Phaser.GameObjects.Text;
 
   private iconPosition: IconPosition;
@@ -30,9 +35,19 @@ class CardStatisticView extends Phaser.GameObjects.Container {
     this.statisticIcon = this.scene.add.image(0, 0, this.statistic.icon());
     this.statisticText = this.scene.add.text(0, 0, this.statistic.text(), CARD_TEXT_STYLE);
     this.add([this.statisticIcon, this.statisticText]);
+    if (this.statistic.type === 'Health') {
+      this.addEmptyHeart();
+    }
 
     this.updateChildren();
     scene.add.existing(this);
+  }
+
+  private addEmptyHeart() {
+    this.emptyHeart = this.scene.add.image(0, 0, this.statistic.icon());
+    this.emptyHeart.setTint(paletteFill('CARD_HEART_EMPTY'));
+    this.emptyHeart.setTintMode(Phaser.TintModes.FILL);
+    this.addAt(this.emptyHeart, 0);
   }
 
   public update(statistic: Statistic, affectedAmount: number = 0) {
@@ -58,9 +73,24 @@ class CardStatisticView extends Phaser.GameObjects.Container {
 
     const iconSize = this.width * 0.5;
     const iconPosition = this.getIconPosition(iconSize, gap);
-    this.statisticIcon.setDisplaySize(iconSize, iconSize);
-    this.statisticIcon.setPosition(iconPosition.x, iconPosition.y);
-    this.statisticIcon.setOrigin(0.5, 0.5);
+    this.placeIcon(this.statisticIcon, iconPosition, iconSize);
+    if (this.emptyHeart) {
+      this.placeIcon(this.emptyHeart, iconPosition, iconSize);
+      this.cutHeart();
+    }
+  }
+
+  private placeIcon(icon: Phaser.GameObjects.Image, position: Point2D, size: number) {
+    icon.setDisplaySize(size, size);
+    icon.setPosition(position.x, position.y);
+    icon.setOrigin(0.5, 0.5);
+  }
+
+  /** What is left of the heart, over the empty one (VIEW-73). */
+  private cutHeart() {
+    const { width, height } = this.statisticIcon.frame;
+    const band = this.heartLayout.redBand(healthShare(this.statistic), height);
+    this.statisticIcon.setCrop(0, band.y, width, band.height);
   }
 
   private getTextColor() {
@@ -131,6 +161,7 @@ class CardStatisticView extends Phaser.GameObjects.Container {
 
   public setIconVisibility(visible: boolean): this {
     this.statisticIcon.setVisible(visible);
+    this.emptyHeart?.setVisible(visible);
     return this;
   }
 

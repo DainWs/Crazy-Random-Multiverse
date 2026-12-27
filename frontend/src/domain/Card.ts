@@ -1,4 +1,4 @@
-import { Armor, Damage, Health, Statistic, StatisticType } from "@/domain/Statistics";
+import { Armor, Damage, Health, Statistic, StatisticType, roundValue, valueAfterBonus, withValue } from "@/domain/Statistics";
 import Skill from "@/domain/Skills";
 import { ATTACK_AUDIO_VARIANTS, cardAudioKey, cardFrameKey, cardImageKey } from "@/domain/ResourceKeys";
 
@@ -6,6 +6,8 @@ type CardType = 'LEADER' | 'WARRIOR' | 'EQUIPMENT' | 'SPELL';
 type CardRarity = 'COMMON' | 'UNCOMMON' | 'RARE' | 'EPIC' | 'LEGENDARY' | 'MYTHIC';
 type CardAudioType = 'put' | 'attack' | 'die';
 type Resource = string;
+
+const DEFAULT_ATTACKS_PER_TURN = 1;
 
 class CardCode {
   public readonly code: string;
@@ -63,6 +65,9 @@ class Card {
   public isProtected: boolean;
   public isTargetable: boolean;
   public isAttackAvailable: boolean;
+  /** The attacks per turn of a combatant, and the ones it has left (BOARD-9). */
+  public attacksPerTurn: number;
+  public attacksLeft: number;
   /** Which copy of its code this card is in the hand (HAND-4). It is internal and never reaches the server. */
   public copyNumber: number;
 
@@ -78,6 +83,8 @@ class Card {
     this.isProtected = false;
     this.isTargetable = false;
     this.isAttackAvailable = false;
+    this.attacksPerTurn = DEFAULT_ATTACKS_PER_TURN;
+    this.attacksLeft = DEFAULT_ATTACKS_PER_TURN;
     this.copyNumber = 1;
   }
 
@@ -97,7 +104,24 @@ class Card {
     }
 
     const total: number = sentValues.reduce((sum, value) => sum + value, 0);
-    return total;
+    return roundValue(total);
+  }
+
+  /** This card with one more piece, which it leaves as it is. Its maximum health does not change: it is for a card that dies with it (VIEW-36). */
+  public equippedWith(piece: EquipmentCard): Card {
+    const equipped = new Card(this);
+    equipped.damage = statisticWith(this, 'Damage', piece);
+    equipped.armor = statisticWith(this, 'Armor', piece);
+    equipped.health = statisticWith(this, 'Health', piece);
+    equipped.attacksPerTurn = this.attacksPerTurn;
+    equipped.attacksLeft = this.attacksLeft;
+    equipped.equipment = [...this.equipment, piece];
+
+    return equipped;
+  }
+
+  public hasSeveralAttacks(): boolean {
+    return this.attacksPerTurn > DEFAULT_ATTACKS_PER_TURN;
   }
 
   public isType(type: CardType, rarity?: CardRarity): boolean {
@@ -124,6 +148,13 @@ class Card {
   public equals(that: Card) {
     return this.uuid === that.uuid && this.code.equals(that.code);
   }
+}
+
+function statisticWith(card: Card, statisticType: StatisticType, piece: EquipmentCard): Statistic | undefined {
+  const statistic = card.getStatistic(statisticType);
+  const bonus = piece.getStatistic(statisticType)?.value ?? 0;
+
+  return statistic && withValue(statistic, valueAfterBonus(statistic, bonus));
 }
 
 export { CardCode };

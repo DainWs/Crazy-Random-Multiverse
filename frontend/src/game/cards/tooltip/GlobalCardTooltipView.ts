@@ -3,6 +3,7 @@ import type { CardSidePanelParts, TextOptions, TextPart } from "@/core/HudSystem
 import type Card from "@/domain/Card";
 import type CardView from "@/game/cards/CardView";
 import type { CardTooltip } from "@/game/cards/tooltip";
+import type { CardTurn } from "@/game/cards/CombatantDetailLines";
 import type { EquipmentValueLine } from "@/game/cards/EquipmentValueLines";
 import Phaser from "phaser";
 import { CARD_WIDTH, CARD_HEIGHT } from "@/game/cards/CardDimensions";
@@ -15,6 +16,7 @@ import TooltipLayout from "@/game/cards/tooltip/TooltipLayout";
 import type { TooltipSide } from "@/game/cards/tooltip/TooltipLayout";
 import { playMotion } from "@/core/visual_effects/Motion";
 import { paletteFill, paletteText } from "@/game/utils/Palette";
+import { combatantDetailLines } from "@/game/cards/CombatantDetailLines";
 import { equipmentValueLines } from "@/game/cards/EquipmentValueLines";
 import ZoneSlotView from "@/game/zone/ZoneSlotView";
 
@@ -26,8 +28,8 @@ const SIDEBAR_WIDTH_RATIO = 0.25;
 const SHADOW_OFFSET = 15;
 const SHADOW_ALPHA = 0.8;
 const PADDING = 20;
-/** Space in px between the name of a card and the line that says it can attack (VIEW-59). */
-const ATTACK_LINE_GAP = PADDING / 2;
+/** Space in px between the name of a card, the line that says it can attack and the lines of a combatant (VIEW-59, VIEW-14). */
+const HEADING_LINE_GAP = PADDING / 2;
 /** Space in px between the last line of the heading and the description of a card (VIEW-59). */
 const DESCRIPTION_GAP = PADDING * 1.5;
 
@@ -43,6 +45,13 @@ function canAttackThisTurn(cardView: CardView): boolean {
   return slot instanceof ZoneSlotView && slot.holdsCardThatCanAttack();
 }
 
+/** A card of the hand has no turn: it is not in a zone (VIEW-14). */
+function turnOf(cardView: CardView): CardTurn {
+  const slot = cardView.parentContainer;
+
+  return slot instanceof ZoneSlotView && slot.isInZoneWithTurn() ? 'ITS_TURN' : 'NOT_ITS_TURN';
+}
+
 class GlobalCardTooltipView extends Phaser.GameObjects.Container implements CardTooltip {
   public static readonly SCALE_FACTOR = SCALE_FACTOR;
   public static readonly WIDTH = WIDTH;
@@ -53,6 +62,7 @@ class GlobalCardTooltipView extends Phaser.GameObjects.Container implements Card
   private cardContainer: Phaser.GameObjects.Container;
   private nameText: Phaser.GameObjects.Text;
   private canAttackText: Phaser.GameObjects.Text;
+  private detailsText: Phaser.GameObjects.Text;
   private descriptionText: Phaser.GameObjects.Text;
   private sidePanel: CardSidePanelParts;
   private equipmentParts: TextPart[] = [];
@@ -110,11 +120,13 @@ class GlobalCardTooltipView extends Phaser.GameObjects.Container implements Card
     this.canAttackText = this.centered(this.sidePanel.canAttack.layer);
     this.canAttackText.setText(getText('ui.card.can_attack'));
 
+    this.detailsText = this.centered(this.sidePanel.details.layer);
+
     this.descriptionText = this.centered(this.sidePanel.description.layer);
     this.descriptionText.setLineSpacing(6);
 
-    const { name, canAttack, description } = this.sidePanel;
-    this.descriptionContainer.add([name.container, canAttack.container, description.container]);
+    const { name, canAttack, details, description } = this.sidePanel;
+    this.descriptionContainer.add([name.container, canAttack.container, details.container, description.container]);
   }
 
   private centered(text: Phaser.GameObjects.Text): Phaser.GameObjects.Text {
@@ -292,6 +304,9 @@ class GlobalCardTooltipView extends Phaser.GameObjects.Container implements Card
 
     this.nameText.setText(getText(card.name));
     this.sidePanel.canAttack.container.setVisible(canAttackThisTurn(cardView));
+    const detailLines = combatantDetailLines(card, turnOf(cardView));
+    this.detailsText.setText(detailLines);
+    this.sidePanel.details.container.setVisible(detailLines.length > 0);
     this.descriptionText.setText(getText(card.description));
     this.descriptionText.setWordWrapWidth((this.currentWidth - PADDING * 4) / this.contentScale);
 
@@ -300,8 +315,10 @@ class GlobalCardTooltipView extends Phaser.GameObjects.Container implements Card
 
   private alignDescriptionText(card: Card) {
     this.nameText.setPosition(0, 0);
-    this.canAttackText.setPosition(0, this.nameText.y + this.nameText.height + ATTACK_LINE_GAP);
-    const textAbove = this.sidePanel.canAttack.container.visible ? this.canAttackText : this.nameText;
+    this.canAttackText.setPosition(0, this.nameText.y + this.nameText.height + HEADING_LINE_GAP);
+    const textAboveDetails = this.sidePanel.canAttack.container.visible ? this.canAttackText : this.nameText;
+    this.detailsText.setPosition(0, textAboveDetails.y + textAboveDetails.height + HEADING_LINE_GAP);
+    const textAbove = this.sidePanel.details.container.visible ? this.detailsText : textAboveDetails;
     this.descriptionText.setPosition(0, textAbove.y + textAbove.height + DESCRIPTION_GAP);
 
     this.clearEquipmentTexts();

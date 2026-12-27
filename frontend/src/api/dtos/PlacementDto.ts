@@ -1,6 +1,8 @@
 import type { EventDetailsDto } from "@/api/dtos/EventDto";
 import type { GameEventCode } from "@/api/models/GameEventCode";
+import type { EquipmentCard } from "@/domain/Card";
 import type { Placement, SlotRef } from "@/domain/Placement";
+import { toCard } from "@/api/dtos/CardDto";
 import { mirrorRow, toZonePosition } from "@/api/dtos/ZonePositionDto";
 
 type PlayerAndPosition = { player?: EventDetailsDto['sourcePlayer']; position?: EventDetailsDto['sourcePosition'] };
@@ -31,10 +33,18 @@ const toPlacement = (code: GameEventCode, details: EventDetailsDto, rowCount: nu
   }
 
   if (code === 'PLAYER_EQUIP_CARD' && target) {
-    return { settled: [], equipped: target };
+    return toEquipment(details, target);
   }
 
   return undefined;
+}
+
+function toEquipment({ sourceCard, targetDead }: EventDetailsDto, slot: SlotRef): Placement {
+  if (targetDead && sourceCard) {
+    return { settled: [], deadlyEquipment: { slot, piece: toCard(sourceCard) as EquipmentCard } };
+  }
+
+  return { settled: [], equipped: slot };
 }
 
 export { toPlacement };

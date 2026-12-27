@@ -1,7 +1,8 @@
 import 'phaser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Statistic } from '@/domain/Statistics';
-import { Armor } from '@/domain/Statistics';
+import { Armor, Health } from '@/domain/Statistics';
+import HeartLayout from '@/game/cards/HeartLayout';
 import { CardStatisticView } from '@/game/cards/components/CardStatisticView';
 
 type FakeText = { text: string; setText: (text: string) => FakeText };
@@ -19,8 +20,12 @@ function createFakeText(text: string): FakeText {
   return fake;
 }
 
+function createFakeIcon() {
+  return { frame: { width: 32, height: 32 }, setDisplaySize: vi.fn(), setPosition: vi.fn(), setOrigin: vi.fn(), setCrop: vi.fn() };
+}
+
 describe('CardStatisticView', () => {
-  let view: Record<string, unknown> & { statisticText: FakeText };
+  let view: Record<string, unknown> & { statisticText: FakeText; statisticIcon: { setCrop: ReturnType<typeof vi.fn> } };
 
   const update = (statistic: Statistic) => methods.update.call(view, statistic);
 
@@ -29,9 +34,10 @@ describe('CardStatisticView', () => {
       width: 40, height: 20, displayWidth: 40, displayHeight: 20,
       iconPosition: 'left',
       statisticText: createFakeText('5'),
-      statisticIcon: { setDisplaySize: vi.fn(), setPosition: vi.fn(), setOrigin: vi.fn() }
+      statisticIcon: createFakeIcon(),
+      heartLayout: new HeartLayout()
     };
-    for (const name of ['updateChildren', 'getTextColor', 'getIconPosition']) {
+    for (const name of ['updateChildren', 'getTextColor', 'getIconPosition', 'placeIcon', 'cutHeart']) {
       view[name] = (...args: unknown[]) => methods[name].call(view, ...args);
     }
   });
@@ -41,5 +47,20 @@ describe('CardStatisticView', () => {
     update(Armor('PHYSICAL', 3));
 
     expect(view.statisticText.text).toBe('3');
+  });
+
+  // VIEW-73
+  it('cuts the heart to the health left', () => {
+    view.emptyHeart = createFakeIcon();
+
+    update(Health(5, 10));
+
+    expect(view.statisticIcon.setCrop).toHaveBeenLastCalledWith(0, 16, 32, 15);
+  });
+
+  it('does not cut the icon of another value', () => {
+    update(Armor('PHYSICAL', 3));
+
+    expect(view.statisticIcon.setCrop).not.toHaveBeenCalled();
   });
 });

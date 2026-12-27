@@ -27,6 +27,8 @@ interface CardDto {
 
   // Combatant 
   equipment?: CardDto[];
+  attacks?: number;
+  attacksLeft?: number;
 
   // Runtime state, only meaningful for cards inside game.zones
   protected?: boolean;
@@ -44,7 +46,7 @@ function toCardCode(dto: CardCodeDto): CardCode {
 }
 
 function toDamage(dto: CardDto): Damage | undefined {
-  if (!dto.damage || !dto.damageType) {
+  if (dto.damage === undefined || !dto.damageType) {
     return undefined;
   }
 
@@ -52,7 +54,7 @@ function toDamage(dto: CardDto): Damage | undefined {
 }
 
 function toArmor(dto: CardDto): Armor | undefined {
-  if (!dto.armor || !dto.armorType) {
+  if (dto.armor === undefined || !dto.armorType) {
     return undefined;
   }
 
@@ -60,7 +62,7 @@ function toArmor(dto: CardDto): Armor | undefined {
 }
 
 function toHealth(dto: CardDto): Health | undefined {
-  if (!dto.health) {
+  if (dto.health === undefined) {
     return undefined;
   }
 
@@ -68,7 +70,7 @@ function toHealth(dto: CardDto): Health | undefined {
   return Health(dto.health, maxVal);
 }
 
-/** A piece of equipment has no types: its values are what it adds or subtracts, and 0 is not sent (CON-8, CON-34). */
+/** A piece of equipment has no types: its values are what it adds or subtracts, and 0 is no value (EQUIP-1, CON-34). */
 function toBonus(type: StatisticType, value: number | undefined): Statistic | undefined {
   if (!value) {
     return undefined;
@@ -103,6 +105,8 @@ const toCard = (dto: CardDto): Card => {
   card.isProtected = dto.protected ?? false;
   card.isAttackAvailable = dto.attackAvailable ?? false;
   card.isTargetable = dto.targetable ?? false;
+  card.attacksPerTurn = dto.attacks ?? card.attacksPerTurn;
+  card.attacksLeft = dto.attacksLeft ?? card.attacksLeft;
 
   const pieceDtos: CardDto[] = dto.equipment ?? [];
   card.equipment = pieceDtos.map((pieceDto) => toCard(pieceDto) as EquipmentCard);

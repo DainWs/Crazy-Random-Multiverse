@@ -85,6 +85,9 @@ export const UI_FONT_FAMILY = '"Atkinson Hyperlegible", sans-serif';
 export const CARD_FONT_FAMILY = 'Consolas, monospace';
 export const CARD_TEXT_STYLE = { fontFamily: CARD_FONT_FAMILY, fontStyle: 'bold' };
 
+/** What goes before the attacks a card has left (VIEW-73). */
+export const ATTACKS_LEFT_MARK = '×';
+
 /** The four sizes of the text of the interface on the screen (VIEW-55). */
 export const TEXT_SIZE_TITLE = '40px';
 export const TEXT_SIZE_BODY = '24px';

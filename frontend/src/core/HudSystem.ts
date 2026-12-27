@@ -32,7 +32,7 @@ type FocusUnderlinePart = SkinnedPart<HudSkin, Phaser.GameObjects.Rectangle, 'FO
 type KeptPart = { restyle: (skin: HudSkin) => void; hide: () => void; show: () => void };
 
 /** The texts of the side panel of a card that exist once: its name, the line that says it can attack, and its description. */
-type CardSidePanelParts = { name: TextPart; canAttack: TextPart; description: TextPart };
+type CardSidePanelParts = { name: TextPart; canAttack: TextPart; details: TextPart; description: TextPart };
 
 /** The pieces of the result: its panel and its three lines. */
 type ResultParts = { panel: PanelPart; title: TextPart; winner: TextPart; countdown: TextPart };
@@ -134,9 +134,10 @@ class HudSystem {
     if (!this.cardSidePanel) {
       const name = this.createText(scene, { level: 'BODY', fontStyle: 'bold', color: 'TOOLTIP_NAME' });
       const canAttack = this.createText(scene, { level: 'LABEL', color: 'TOOLTIP_CAN_ATTACK' });
+      const details = this.createText(scene, { level: 'LABEL', color: 'TOOLTIP_DESCRIPTION' });
       const description = this.createText(scene, { level: 'LABEL', color: 'TOOLTIP_DESCRIPTION' });
 
-      this.cardSidePanel = { name, canAttack, description };
+      this.cardSidePanel = { name, canAttack, details, description };
       name.whenDestroyed(() => { this.cardSidePanel = undefined; });
     }
 

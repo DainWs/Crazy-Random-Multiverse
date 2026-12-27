@@ -9,14 +9,17 @@ import {
     OWN_SLOT_AREA,
     OWN_WARRIOR,
     TOOLTIP_AREA,
+    cardArea,
+    countFramesBeforeEnd,
     dragTo,
     frameOf,
     hover,
     openBoard,
+    openGame,
     sameFrame,
     waitForStillFrame
 } from '@/support/board';
-import { createPreparedGame, withCombatant } from '@/support/preparedGame';
+import { createEquipment, createPreparedGame, withCombatant } from '@/support/preparedGame';
 import { expect, test } from '@/support/test';
 
 const GAME_CODE = 'game-1';
@@ -176,5 +179,51 @@ test.describe('equipment dropped on a warrior', () => {
         await hover(page, OWN_WARRIOR);
 
         expect(await sameFrame(page, await frameOf(page, TOOLTIP_AREA), panelBefore)).toBe(false);
+    });
+});
+
+// EQUIP-5, VIEW-36
+test.describe('equipment that kills the warrior it is attached to', () => {
+    const prepared = createPreparedGame(2);
+    const emptied = withCombatant(prepared.game, OWN_ZONE, WARRIOR_POSITION);
+    const poison = createEquipment('30', { name: 'Veneno de prueba', damage: 5, health: -10 });
+
+    function emitDeadlyEquip(backend: BackendDouble) {
+        backend.emitGameEvent('PLAYER_EQUIP_CARD', {
+            game: emptied,
+            sourcePlayer: prepared.game.zones[OWN_ZONE].owner,
+            sourceCard: poison,
+            targetPlayer: prepared.game.zones[OWN_ZONE].owner,
+            targetPosition: WARRIOR_POSITION,
+            targetDead: true
+        });
+    }
+
+    test('leaves its slot as if the card was never there', async ({ page, backend }) => {
+        await openGame(page, backend, { ...prepared, game: emptied });
+        await hover(page, EMPTY_TABLE);
+        const neverThere = await frameOf(page, cardArea(OWN_WARRIOR));
+        backend.prepare(prepared);
+        await backend.reloadPage();
+        await backend.waitForBoardDrawn();
+        await waitForStillFrame(page);
+
+        emitDeadlyEquip(backend);
+        await hover(page, EMPTY_TABLE);
+
+        expect(await sameFrame(page, await frameOf(page, cardArea(OWN_WARRIOR)), neverThere)).toBe(true);
+    });
+
+    test.describe('with the animations on', () => {
+        test.use({ instantMotion: false });
+
+        test('plays its equipment and its death over several frames', async ({ page, backend }) => {
+            await openBoard(page, backend);
+            await hover(page, EMPTY_TABLE);
+
+            emitDeadlyEquip(backend);
+
+            expect(await countFramesBeforeEnd(page, cardArea(OWN_WARRIOR))).toBeGreaterThan(0);
+        });
     });
 });

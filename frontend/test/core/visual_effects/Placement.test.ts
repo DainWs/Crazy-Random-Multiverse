@@ -62,6 +62,14 @@ describe('toFloatingText', () => {
     expect(text).toEqual({ text: '−1', icon: 'HEART', color: 'TOOLTIP_NEGATIVE' });
   });
 
+  // CARD-8
+  it.each([
+    { from: 0.1, to: 0.3, expected: '+0,2' },
+    { from: 0.8, to: 0.1, expected: '−0,7' }
+  ])('writes the change from $from to $to as $expected', ({ from, to, expected }) => {
+    expect(toFloatingText({ type: 'Damage', from, to }, createCombatant({ Damage: to })).text).toBe(expected);
+  });
+
   it('shows the physical armor with a shield', () => {
     const text = toFloatingText({ type: 'Armor', from: 0, to: 2 }, createCombatant({ Armor: 2 }, 'PHYSICAL'));
 
