@@ -56,7 +56,9 @@ Armor ... ArmorNote
 
 note as HealthNote
 	When Health reaches 0 or less, 
-	then combatant die
+	then combatant die. A combatant that
+	never had Health dies when it loses
+	its last Armor
 
 	It can only be reduced 
 	by damage when there is **no armor**
