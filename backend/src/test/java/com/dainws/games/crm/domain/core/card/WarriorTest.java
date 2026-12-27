@@ -95,6 +95,16 @@ class WarriorTest extends CombatantCardTest {
 
 	// BOARD-9
 	@Test
+	void testGivenWarriorWithoutAttacksLeft_whenItAttacks_thenThrowIllegalStateException() {
+		Warrior warrior = new CardBuilder().buildFullValidWarrior();
+		warrior.startPlacementCooldown();
+		Warrior target = new CardBuilder().buildFullValidWarrior();
+
+		assertThrows(IllegalStateException.class, () -> target.receiveDamageFrom(warrior));
+	}
+
+	// BOARD-9
+	@Test
 	void testGivenWarriorThatUsedOneOfThreeAttacks_whenRestoreAttacks_thenItHasThreeAgain() {
 		Warrior attacker = this.warriorWithAttacks(3);
 		this.warriorWith(1, 10).receiveDamageFrom(attacker);

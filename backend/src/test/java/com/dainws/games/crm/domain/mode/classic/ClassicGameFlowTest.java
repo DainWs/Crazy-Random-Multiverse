@@ -296,6 +296,7 @@ class ClassicGameFlowTest {
 	private void killLeader(Leader leader) {
 		Leader attacker = CardBuilder.buildLeader();
 		while (leader.isAlive()) {
+			attacker.restoreAttacks();
 			leader.receiveDamageFrom(attacker);
 		}
 	}

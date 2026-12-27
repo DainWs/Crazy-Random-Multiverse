@@ -57,6 +57,8 @@ public abstract class Combatant extends Card {
 	}
 	
 	public AttackResult receiveDamageFrom(Combatant combatant) {
+		combatant.spendAttack();
+
 		StatisticValue armorBefore = this.armor.getValue();
 		StatisticValue healthBefore = this.health.getValue();
 
@@ -67,13 +69,19 @@ public abstract class Combatant extends Card {
 			this.health = this.health.getRemainingHealthAgainst(damage);
 		}
 		
-		combatant.attacksLeft--;
-
 		StatisticValue armorDamage = armorBefore.minus(this.armor.getValue());
 		StatisticValue healthDamage = healthBefore.minus(this.health.getValue());
 		return new AttackResult(armorDamage, healthDamage, !this.isAlive());
 	}
 	
+	private void spendAttack() {
+		if (!this.canAttack()) {
+			throw new IllegalStateException("The combatant has no attacks left");
+		}
+
+		this.attacksLeft--;
+	}
+
 	public void startPlacementCooldown() {
 		this.attacksLeft = 0;
 	}

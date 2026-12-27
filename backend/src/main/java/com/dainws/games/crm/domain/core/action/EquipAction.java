@@ -30,7 +30,7 @@ public class EquipAction extends PlayerTurnAction {
 		this.logTrace("{} ha sido equipado en el combatiente {}", equipment, combatant);
 
 		if (!combatant.isAlive()) {
-			this.logTrace("La carta {} ha muerto", combatant.getCode());
+			this.logTrace("Card {} died with its equipment", combatant.getCode());
 			this.removeDeadTargetFromZone(context);
 		}
 

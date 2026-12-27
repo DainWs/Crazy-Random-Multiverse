@@ -116,6 +116,18 @@ class EventDtoJsonTest {
 		assertThat(this.card.has("attackAvailable")).isTrue();
 	}
 
+	// CON-33, BOARD-9
+	@Test
+	void testGivenGameSync_whenSerialize_thenCardHasItsAttacks() {
+		assertThat(this.card.has("attacks")).isTrue();
+	}
+
+	// CON-33, BOARD-9
+	@Test
+	void testGivenGameSync_whenSerialize_thenCardHasTheAttacksLeft() {
+		assertThat(this.card.has("attacksLeft")).isTrue();
+	}
+
 	@Test
 	void testGivenGameSync_whenSerialize_thenCardHasTheTargetableFlag() {
 		assertThat(this.card.has("targetable")).isTrue();

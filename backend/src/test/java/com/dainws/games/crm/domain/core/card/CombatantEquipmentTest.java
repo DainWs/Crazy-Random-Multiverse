@@ -236,6 +236,7 @@ class CombatantEquipmentTest {
 		assertEquals(DamageType.MAGIC, warrior.getDamage().getType());
 	}
 
+	// EQUIP-6
 	@Test
 	void testGivenHealthBonus_whenEquip_thenCurrentAndMaximumHealthRise() {
 		Warrior warrior = this.warriorWith(5, 0, 10);
@@ -246,6 +247,7 @@ class CombatantEquipmentTest {
 		assertEquals(15, warrior.getHealth().getMaxValue().number());
 	}
 
+	// EQUIP-6
 	@Test
 	void testGivenWarriorThatLostHealth_whenEquipHealthBonus_thenTheDamageTakenIsKept() {
 		Warrior warrior = this.warriorWith(5, 0, 10);
@@ -257,6 +259,7 @@ class CombatantEquipmentTest {
 		assertEquals(15, warrior.getHealth().getMaxValue().number());
 	}
 
+	// EQUIP-6
 	@Test
 	void testGivenWarriorThatLostArmor_whenEquipArmorBonus_thenTheArmorTakenIsKept() {
 		Warrior warrior = this.warriorWith(5, 10, 10);

@@ -22,6 +22,7 @@ class ArmorTest {
 		assertTrue(result);
 	}
 
+	// COMBAT-2, COMBAT-3
 	@Test
 	void testGivenArmorAndDamageOfDifferentTypes_whenCanProtectAgainst_thenReturnFalse() {
 		Armor armor = Armor.newInstance(100, ArmorType.PHYSICAL);
