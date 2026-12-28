@@ -22,7 +22,7 @@ A deck of cards made outside the game (`VAR-3`) is uploaded as a file and played
 ## Playing with it
 
 - **UPLOAD-9** The server only deals the cards that it can play whole. A card is accepted, but never dealt, as long as the game lacks something it uses: a card with `abilityText` or `abilities`, a spell, a card with an infinite value (`CARD-3`) and one with true damage (`COMBAT-8`). It applies to leaders and equipment too. A category left without cards follows `DECK-3`. The server ignores the content of `abilities` without checking it: when abilities are built it checks it too, so a deck accepted before can be rejected after.
-- **UPLOAD-10** The rules of the game are the same with any deck. Only an uploaded deck brings decimals (`CARD-8`) and several attacks per turn (`BOARD-9`).
+- **UPLOAD-10** The rules of the game are the same with any deck. Only an uploaded deck brings decimals (`CARD-8`) and several attacks per turn (`BOARD-9`, `EQUIP-9`). Its leaders have the values of every leader (`CARD-10`), so the file does not bring them.
 - **UPLOAD-11** The AIs play with an uploaded deck like with the one of the server. The model receives no text of the deck, because `AI-8` sends neither names nor descriptions. Its menu offers a card as attacker while it has attacks left (`AI-9`), and its instructions say that a card can have more than one (`AI-11`).
 
 ## The file
@@ -56,7 +56,7 @@ crm-game.deck
 | `tags` | Optional. At most 100 tags, each one of 1 to 20 uppercase letters without accents, digits or `_` |
 | `cards` | From 1 to 2,000 cards. At least one is a leader (`DECK-4`) |
 
-- **FORMAT-5** A card has these fields. A field in a type that does not have it rejects the deck.
+- **FORMAT-5** A card has these fields. A field in a type that does not have it rejects the deck, so a leader with values does (`CARD-10`).
 
 | Field | Leader | Warrior | Equipment | Spell | Value |
 |---|---|---|---|---|---|
@@ -66,16 +66,16 @@ crm-game.deck
 | `name` | yes | yes | yes | yes | Text, from 1 to 40 characters |
 | `description` | optional | optional | optional | optional | Text, up to 200 characters |
 | `tags` | optional | optional | | | Tags of the list of the deck |
-| `damage`, `armor`, `health` | yes | yes | yes | | See `FORMAT-6` |
-| `damageType` | yes | yes | | | `PHYSICAL`, `MAGIC` or `TRUE` |
-| `armorType` | yes | yes | | | `PHYSICAL` or `MAGIC` |
-| `attacks` | yes | yes | | | Attacks per turn (`BOARD-9`), a whole number from 1 to 99 |
+| `damage`, `armor`, `health` | | yes | yes | | See `FORMAT-6` |
+| `damageType` | | yes | | | `PHYSICAL`, `MAGIC` or `TRUE` |
+| `armorType` | | yes | | | `PHYSICAL` or `MAGIC` |
+| `attacks` | | yes | optional | | In a warrior, its attacks per turn (`BOARD-9`), a whole number from 1 to 99. In equipment, what it adds to them (`EQUIP-9`), a whole number from -99 to 99, and 0 when the field is not there |
 | `automatic` | | | | yes | Whether the spell is cast on its own (`SPELL-2`) |
 | `abilityText` | optional | optional | optional | yes | Text, up to 600 characters |
 | `abilities` | optional | optional | optional | optional | Its content is ignored for now (`UPLOAD-9`) |
 | `frame` | optional | optional | optional | optional | `true` if the card has a special border |
 
-- **FORMAT-6** A value is a number of at most 1,000,000, with at most 2 decimals, or `"INFINITE"`. In a combatant it is not negative, and its health is greater than 0, or 0 if its armor is greater than 0 (`CARD-9`). In a piece of equipment it is what it adds, and it can be negative (`EQUIP-1`).
+- **FORMAT-6** A value is a number of at most 1,000,000, with at most 2 decimals, or `"INFINITE"`. In a warrior it is not negative, and its health is greater than 0, or 0 if its armor is greater than 0 (`CARD-9`). In a piece of equipment it is what it adds, and it can be negative (`EQUIP-1`).
 - **FORMAT-7** The texts are plain text. The client never interprets them as HTML nor as a translation with parameters.
 - **FORMAT-8** Everything read from the file is data. Nothing written in it chooses which class, function, file or address the server or the client uses.
 - **FORMAT-9** A repeated key inside an object of `deck.json`, a number that is not finite or a nesting of more than 32 levels rejects the deck.

@@ -25,7 +25,7 @@ Added by the product owner on 2026-12-07 as "more cards to play" (`SCOPE-2`). On
 - [ ] Remember the uploaded decks in the browser, and forget the ones the server no longer has (`UPLOAD-5`, `UPLOAD-7`)
 - [ ] The dialog with the problems of a rejected deck, with the text of each key of `CON-36` and `CON-40`
 - [ ] Show the cards of an uploaded deck with their own texts and images (`CON-39`, `CON-41`)
-- [ ] The person plays a whole game with a deck made with the card generator, and what comes out is recorded in "Pending tasks"
+- [ ] The person plays a whole game with a deck made with the card generator, once it writes the leaders without values (`CARD-10`, `FORMAT-5`; its file `docs/cambios-pendientes.md` says what to change), and what comes out is recorded in "Pending tasks"
 
 ## Phase 18 — Skins
 
@@ -65,6 +65,7 @@ Asked by the product owner on 2026-12-12 from what a tester asked after playing.
 
 Not tied to a phase.
 
+- [ ] Decide with the product owner, with images, whether a change of the attacks per turn by equipment gets a floating text, and with which icon (`VIEW-36`, `EQUIP-9`). Today the card only shows its new "×N"
 - [ ] **Urgent.** Read the code and find out exactly what `frontend/src/scenes/GameLoad.ts` is for (`UI-17`, `VIEW-29`). It is a Phaser scene with a status text and a retry button (`ui.game_load.retry`), while `docs/roadmap/roadmap.md` says the loading screen is a Vue panel. Nothing says that the loading must be in Vue: the loader of Phaser only works inside a scene, so a loading scene is expected, and the retry button probably covers a failed load of the resources. The reasonable split would be that Phaser loads and Vue shows the screen, but that is only confirmed by reading the code. Answer in the roadmap, with the file and line of each piece: what `GameLoad.ts` loads and what its retry retries, which part of the loading screen is drawn by Phaser and which by Vue, and whether anything is dead code or duplicated. Then fix the documents (`docs/roadmap/roadmap.md`, `.claude/skills/frontend-conventions/SKILL.md`) if they are out of date. This task only finds out: it does not move anything
 - [ ] Add the option "Atenuar el resto al atacar" to the settings screen, off by default, and dim the cards that are not the attacker nor a valid target while a card is selected (`VIEW-4`, `UI-33`). Show the product owner the 40% opacity before closing it
 - [ ] Fix the order of the state sent when a socket is bound (`CON-23`): with Engine.IO v4, `netty-socketio` 2.0.12 runs the connect listeners on the handshake, so `ConnectionUsecase` sends the state before the namespace connect ack. The client works around it by starting the sync on `connecting`/`reconnecting` (`SessionSystem`), which blanks the screen for the whole reconnection, behind the notice of `UI-9`. The library has no hook after the ack; the options are a client request for the state (a new event, changing `CON-23`) or a delayed send

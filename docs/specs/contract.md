@@ -117,7 +117,7 @@ Types of the details:
 | `type` | text | `LEADER`, `WARRIOR`, `EQUIPMENT`, `SPELL` |
 | `rarity` | text | Warriors only: `COMMON`, `UNCOMMON`, `RARE`, `EPIC`, `LEGENDARY`, `MYTHIC` |
 | `texts` | `CardTextsDto` | Only in the cards of an uploaded deck (`CON-41`), which have no `name` nor `description` |
-| `attacks`, `attacksLeft` | number | Combatants only: the attacks per turn of the card and the ones it has left this turn (`BOARD-9`) |
+| `attacks`, `attacksLeft` | number | The attacks per turn of a combatant and the ones it has left this turn (`BOARD-9`). In equipment, only `attacks`: what it adds to them (`CON-34`) |
 | `damage`, `damageType` | number, text | `PHYSICAL`, `MAGIC`, `TRUE`. The type only in combatants (`EQUIP-1`) |
 | `armor`, `armorType` | number, text | `PHYSICAL`, `MAGIC`. The type only in combatants (`EQUIP-1`) |
 | `health`, `maxHealth` | number | |
@@ -129,8 +129,8 @@ Types of the details:
 - **CON-33** `damage`, `armor` and `health` are always sent, also with a value of 0, and `maxHealth` on combatants. The damage and armor types are sent too, because they apply to the equipment attached later (`EQUIP-1`).
 
 - **CON-42** **[Post-MVP]** An infinite value (`CARD-3`) travels as the text `INFINITE` in `damage`, `armor`, `health` and `maxHealth`, and in `armorDamage` and `healthDamage` when that is what the target lost. A finite damage on an infinite value gives 0 in them, because nothing was lost (`CON-21`).
-- **CON-34** In an `EQUIPMENT` card, `damage`, `armor` and `health` are the values it adds, negative when it subtracts, and it has no types, `maxHealth` or `rarity` (`EQUIP-1`).
-- **CON-27** `damage`, `armor`, `health` and `maxHealth` are effective values, with the equipment included. `equipment` only lists what the card holds.
+- **CON-34** In an `EQUIPMENT` card, `damage`, `armor`, `health` and `attacks` are the values it adds, negative when it subtracts, always sent, also with a value of 0. It has no types, `maxHealth`, `attacksLeft` or `rarity` (`EQUIP-1`, `EQUIP-9`).
+- **CON-27** `damage`, `armor`, `health`, `maxHealth`, `attacks` and `attacksLeft` are effective values, with the equipment included. `equipment` only lists what the card holds.
 - **CON-15** The three flags are computed by the server for the player who receives the event. They are only meaningful in `game.zones` and are always `false` in `sourceCard`, `targetCard`, `hand` and the cards of `equipment`. For a spectator, `attackAvailable` and `targetable` are always `false`.
 
 ### Other

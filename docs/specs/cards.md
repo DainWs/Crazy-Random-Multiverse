@@ -18,6 +18,7 @@ Leaders and warriors are the *combatants*: the cards that go on the board.
 - **CARD-3** Health is finite. **[Post-MVP]** Damage, armor and health can be infinite. An infinite value does not change when something finite is added to it or taken from it, and it is shown as `∞`.
 - **CARD-8** A value can have up to 2 decimals. The server computes them exactly, without the errors of a binary fraction, and rounds a result with more to 2 decimals, a half away from zero. They are shown with a comma and without zeros at the end: `0,8`.
 - **CARD-9** A combatant can be born with 0 health if its armor is greater than 0. While it has never had health, its armor keeps it alive, and what would take its health takes nothing (`COMBAT-7`). When equipment gives it health it becomes a card like any other, for the rest of the game. Decided by the product owner on 2026-12-26.
+- **CARD-10** Every leader starts with the same values, with any deck, so the game is fair: 10 physical damage, 0 physical armor, 100 health and one attack per turn. Only equipment changes them. Decided by the product owner on 2026-12-28.
 
 ## Base content
 
@@ -60,7 +61,7 @@ Policía comes with Pistolón attached. Argoth and Odin are not dealt, because t
 
 ## Equipment
 
-- **EQUIP-1** Basic equipment adds or subtracts fixed values of damage, armor or health. A value has no type of its own: it takes the damage or armor type of the card, also when the card had 0 of it. Equipment with abilities is **[Post-MVP]**.
+- **EQUIP-1** Basic equipment adds or subtracts fixed values of damage, armor, health or attacks per turn (`EQUIP-9`). A value has no type of its own: it takes the damage or armor type of the card, also when the card had 0 of it. Equipment with abilities is **[Post-MVP]**.
 - **EQUIP-2** Equipping is an action of the player's turn. It has no cooldown and does not use the card's attack.
 - **EQUIP-3** Equipment can only be attached to the player's own cards on the board, including the leader, protected cards and cards in cooldown. **[Post-MVP]** It can also be attached to enemy cards.
 - **EQUIP-4** A card can hold any number of pieces of equipment, and their effects add up.
@@ -68,8 +69,19 @@ Policía comes with Pistolón attached. Argoth and Odin are not dealt, because t
 - **EQUIP-6** Equipment changes the maximum armor and health and keeps what the card has already lost: current health is the new maximum minus the health lost, so a health bonus raises both current and maximum health and a penalty lowers both. Armor works the same way, with two differences: a card has no maximum armor of its own, so its maximum is the armor it has when it receives its first piece plus the pieces, and `CardDto` does not carry it; and when `EQUIP-5` stops armor at 0, the armor it saved no longer counts as lost.
 - **EQUIP-7** **[Post-MVP]** When a living card loses equipment, its values are removed with the model of `EQUIP-6`: the maximums change, what the card has already lost is kept, and the limits of `EQUIP-5` apply. **[OPEN]** Whether losing equipment can kill, now that attaching it can (`EQUIP-5`). For example, a card with 6 of 10 health that has lost 4 and loses a piece of +5 health is left with 1 of 5.
 - **EQUIP-8** The equipment disappears when the card dies. **[Post-MVP]** It also disappears when the card permanently changes owner.
+- **EQUIP-9** Equipment can change the attacks per turn of its card (`BOARD-9`), by a whole number. The total of the card and all its pieces does not drop below 0, and a card with 0 cannot attack, the own leader included. The change counts at once: the attacks left are that total minus the ones the card has already used in the turn, never below 0. A card in placement cooldown (`BOARD-8`) still cannot attack in that turn. The base content has no equipment that changes them (`CARD-5`). Decided by the product owner on 2026-12-28.
 
 ### Scenarios
+
+**One more attack**
+- Given an own warrior with one attack per turn, which has already attacked in this turn
+- When its owner attaches to it equipment with +1 attack per turn
+- Then the warrior can attack once more in this turn, and twice in the next ones
+
+**A card that cannot attack**
+- Given an own leader with one attack per turn
+- When its owner attaches to it equipment with -1 attack per turn
+- Then the leader cannot attack, and with another piece of +1 it can attack again
 
 **Penalty that kills**
 - Given a warrior with 2 health

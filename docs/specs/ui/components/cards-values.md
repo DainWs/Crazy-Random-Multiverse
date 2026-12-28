@@ -6,7 +6,7 @@ What the card of a combatant shows of its values, on the board, in the hand and 
   - **Health.** Only the current health, never the maximum, which is in the side panel (`VIEW-14`). A card without health (`CARD-9`) shows 0.
   - **Heart.** It empties from the top down as the card loses health: the part of its height that stays red, from the bottom, is the current health over the maximum, in whole rows of pixels of the icon, and the rest is the light grey of `VIEW-52`. A card with health left shows at least one red row, and one with 0 health, none. It has no option in the settings.
   - **Color of the numbers.** Green when the equipment of the card adds to that value in total, red when it subtracts, and black otherwise (`VIEW-52`). The heart does not change it: a card with 3 of 15 health and equipment of +5 health shows a green 3 with the heart almost empty.
-  - **Attacks.** A combatant with more than one attack per turn (`BOARD-9`) shows "×N" above the sword, at the left edge of the card, where N is the attacks it has left (`attacksLeft`): in black, and in the grey on light of `VIEW-52` when it has none left. A card with one attack per turn shows nothing there.
+  - **Attacks.** A combatant whose attacks per turn are not one (`BOARD-9`) shows "×N" above the sword, at the left edge of the card, where N is the attacks it has left (`attacksLeft`): in black, and in the grey on light of `VIEW-52` when it has none left. A card that its equipment leaves with 0 (`EQUIP-9`) shows "×0" in that grey. A card with one attack per turn shows nothing there.
 
 ## Scenarios
 

@@ -37,7 +37,7 @@ Order from the center of the table: center → front row → back row → leader
 ## Attack limits
 
 - **BOARD-8** A placed card cannot attack in the turn it is placed. Its cooldown ends when that turn ends, as the attacks of `BOARD-9`: its owner can attack with it from their next turn. Decided by the product owner on 2026-12-27. Moving or swapping a card does not change its cooldown. The leader has none: it can attack from its owner's first turn if it is unprotected.
-- **BOARD-9** Each card may attack once per turn. When a player's turn ends, every card of their zone has all its attacks again, so during the turns of the others it shows all the attacks it will have. Decided by the product owner on 2026-12-27. A card of an uploaded deck can have more attacks per turn (`FORMAT-5`). It uses them one by one, each as an action of its own, on the same target or on others, and with other actions in between. The ones not used are lost when the turn ends.
+- **BOARD-9** Each card may attack once per turn. When a player's turn ends, every card of their zone has all its attacks again, so during the turns of the others it shows all the attacks it will have. Decided by the product owner on 2026-12-27. A warrior of an uploaded deck can have more attacks per turn (`FORMAT-5`), and equipment can change those of any card (`EQUIP-9`). A card with several uses them one by one, each as an action of its own, on the same target or on others, and with other actions in between. The ones not used are lost when the turn ends.
 
 ## Protection
 
