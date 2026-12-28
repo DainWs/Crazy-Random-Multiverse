@@ -187,6 +187,17 @@ class DeckUsecaseTest {
 		assertEquals(0, this.countKeptDecks());
 	}
 
+	// CON-35
+	@Test
+	void testGivenOwnerWhoLeavesWhileTheFileIsReceived_whenUpload_thenCodeIsUserIsNotPartyOwner() {
+		InputStreamSource file = this.fileThatWhenReceived(() -> this.party.removeWhenUnlocked(this.owner.getCode()));
+
+		PartyException exception = assertThrows(PartyException.class,
+				() -> this.usecase.upload(this.owner, this.partyCode, file));
+
+		assertEquals("exception.party.user_is_not_party_owner", exception.getCodeValue());
+	}
+
 	// UPLOAD-3
 	@Test
 	void testGivenUploadInProgress_whenTheSameUserUploads_thenCodeIsUploadInProgress() throws Exception {

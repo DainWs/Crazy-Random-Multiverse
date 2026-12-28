@@ -1,5 +1,9 @@
 package com.dainws.games.crm.persistence.memory;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+
 import org.springframework.util.unit.DataSize;
 
 import com.dainws.games.crm.domain.Party;
@@ -22,6 +26,7 @@ public class DeckArrivingPartyRepository extends MemoryPartyRepository {
 
 		this.rival = rival;
 		this.deckService = new DeckService(new MemoryDeckRepository(), this, storage);
+		this.deckService.setClock(Clock.fixed(Instant.EPOCH, ZoneOffset.UTC));
 	}
 
 	@Override

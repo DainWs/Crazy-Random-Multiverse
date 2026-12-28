@@ -276,6 +276,7 @@ class DeckServiceTest {
 
 	private PartyCode remove(Party partyToRemove) {
 		PartyService partyService = new PartyService(this.partyRepository);
+		partyService.setClock(Clock.fixed(NOW, ZoneOffset.UTC));
 		partyService.leaveParty(partyToRemove.getCode(), partyToRemove.getOwner());
 		return partyToRemove.getCode();
 	}

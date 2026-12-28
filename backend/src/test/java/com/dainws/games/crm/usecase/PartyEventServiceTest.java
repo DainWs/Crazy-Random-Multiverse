@@ -95,6 +95,7 @@ class PartyEventServiceTest {
 			this.partyRepository = new DeckArrivingPartyRepository(rival);
 			this.partyRepository.save(this.party);
 			this.service = new PartyEventService(this.partyRepository, this.gameRepository, this.scheduler);
+			this.service.setClock(Clock.fixed(NOW, ZoneOffset.UTC));
 			this.party.removeWhenUnlocked(this.party.getOwner().getCode());
 
 			this.service.releaseGameParties(this.game.getCode());

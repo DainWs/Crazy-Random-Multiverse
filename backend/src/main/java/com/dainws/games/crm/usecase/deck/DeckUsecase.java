@@ -82,7 +82,7 @@ public class DeckUsecase {
 		return new BufferedInputStream(file.getInputStream());
 	}
 
-	/** The party can have been locked, removed or given to another owner while its deck was received (UPLOAD-3). */
+	/** While its deck was received, the party can have been locked or removed (UPLOAD-3) or have another owner (CON-35). */
 	private void giveToParty(UploadedDeck deck, User supposedOwner, PartyCode partyCode) throws NotAllowedException {
 		try {
 			Party party = this.partyOwnerService.getPartyOwnedBy(partyCode, supposedOwner);

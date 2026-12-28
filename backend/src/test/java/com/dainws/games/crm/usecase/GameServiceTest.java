@@ -255,7 +255,7 @@ class GameServiceTest {
 		return () -> {
 			start.countDown();
 			// A thread that sleeps wakes up too late to coincide with the others
-			while (start.getCount() > 0) {
+			while (start.getCount() > 0 && !Thread.currentThread().isInterrupted()) {
 				Thread.onSpinWait();
 			}
 

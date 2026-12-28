@@ -281,7 +281,7 @@ A request to an endpoint of the owner from any other user is rejected with `exce
 | `exception.party.user_is_not_party_owner` | Only the owner can do this (`CON-35`) |
 | `exception.party.user_already_in_party` | The user already belongs to a party (`PARTY-1`) |
 | `exception.request.malformed` | The body or the path of the request cannot be read, or an action lacks a required field (`CON-37`) |
-| `exception.party.locked` | The party is locked (`LOAD-1`, `PARTY-3`, `PARTY-5`, `PARTY-6`, `PARTY-9`, `AI-2`) |
+| `exception.party.locked` | The party is locked (`LOAD-1`, `PARTY-3`, `PARTY-5`, `PARTY-6`, `PARTY-9`, `AI-2`, `UPLOAD-2`, `UPLOAD-3`) |
 | `exception.party.is_full` | The party has reached its capacity (`PARTY-5`, `AI-2`) |
 | `exception.party.ai_unavailable` | The AIs are not enabled on the server (`AI-2`, `AI-6`) |
 | `exception.party.cannot_kick_owner` | `PARTY-6` |

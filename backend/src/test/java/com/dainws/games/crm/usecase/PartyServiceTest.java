@@ -105,6 +105,7 @@ class PartyServiceTest {
 	void testGivenDeckThatArrivesWhileThePartyIsRemoved_whenTheLastPersonLeaves_thenItIsRejected() throws Exception {
 		try (RivalThread rival = new RivalThread()) {
 			PartyService partyService = new PartyService(new DeckArrivingPartyRepository(rival));
+			partyService.setClock(Clock.fixed(Instant.EPOCH, ZoneOffset.UTC));
 			Party party = this.createPartyOwnedBy("owner");
 			partyService.createParty(party);
 
