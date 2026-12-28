@@ -1,6 +1,8 @@
 import type { GameMode } from "@/domain/GameConfiguration";
 import type { UserDto } from "@/api/dtos/UserDto";
+import type { PartyDeckDto } from "@/api/dtos/DeckDto";
 import { toUser } from "@/api/dtos/UserDto";
+import { toPartyDeck } from "@/api/dtos/DeckDto";
 import Party from "@/domain/Party";
 
 interface CreatePartyRequest {
@@ -23,6 +25,8 @@ interface PartyDto {
   users: UserDto[];
   locked: boolean;
   aiAvailable: boolean;
+  /** Without a value, the party plays with the deck of the server (UPLOAD-4). */
+  deck?: PartyDeckDto | null;
 }
 
 
@@ -36,6 +40,7 @@ const toParty = (dto: PartyDto): Party => {
   party.users = dto.users.map(toUser);
   party.isLocked = dto.locked;
   party.isAiAvailable = dto.aiAvailable;
+  party.deck = dto.deck ? toPartyDeck(dto.deck) : undefined;
   return party;
 }
 

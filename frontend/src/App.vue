@@ -93,6 +93,7 @@ defineExpose({ scene, game });
     --button-background: #34495e;
     --button-hover-background: #46627f;
     --menu-chosen-color: #f1c40f;
+    --good-color: #2ecc71;
     --ui-font: 'Atkinson Hyperlegible', sans-serif;
 }
 

@@ -1,6 +1,7 @@
 import type { Page, Route, WebSocketRoute } from '@playwright/test';
 import type { ActionDto } from '@/api/dtos/ActionDto';
 import type { CardDto } from '@/api/dtos/CardDto';
+import type { InvalidDeckDto, UploadedDeckDto } from '@/api/dtos/DeckDto';
 import type { EventDetailsDto, EventDto } from '@/api/dtos/EventDto';
 import type { PartyDto } from '@/api/dtos/PartyDto';
 import type { UserDto } from '@/api/dtos/UserDto';
@@ -24,6 +25,7 @@ const UPDATE_PARTY_URL = /\/party\/(?!list$)[^/]+$/;
 const KICK_URL = /\/party\/[^/]+\/kick\/[^/]+$/;
 const START_URL = /\/party\/[^/]+\/start$/;
 const ADD_AI_URL = /\/party\/[^/]+\/ai$/;
+const DECK_URL = /\/party\/[^/]+\/deck$/;
 const READY_URL = /\/game\/[^/]+\/ready$/;
 const TEXTURE_URL = '**/resources/e2e/*';
 const BACKEND_PATH = /^\/(game|party|register|user|resources|socket\.io)(\/|$)/;
@@ -39,8 +41,19 @@ const GAME_SYNC_SEQUENCE = 10;
 const BOARD_DRAWN_TIMEOUT_MS = 15000;
 const LEADER_CARD_TYPE = 'LEADER';
 
-/** The requests of the lobby that the double can answer with a rejection (UI-14, UI-18, UI-20, UI-23). */
-type LobbyRequest = 'LIST' | 'CREATE' | 'JOIN' | 'UPDATE_PARTY' | 'KICK' | 'ADD_AI' | 'START' | 'LEAVE' | 'RENAME';
+/** The requests of the lobby that the double can answer with a rejection (UI-14, UI-18, UI-20, UI-23, UI-38). */
+type LobbyRequest =
+    | 'LIST'
+    | 'CREATE'
+    | 'JOIN'
+    | 'UPDATE_PARTY'
+    | 'KICK'
+    | 'ADD_AI'
+    | 'UPLOAD_DECK'
+    | 'CHOOSE_DECK'
+    | 'START'
+    | 'LEAVE'
+    | 'RENAME';
 
 const NO_SESSION = { status: 400, json: { key: 'exception.user.not_found' } };
 const TEXTURES_URL_PREFIX = '/resources/e2e/';
@@ -74,6 +87,8 @@ class BackendDouble {
     public readonly textureRequests: string[] = [];
     /** The requests of the lobby that reached the double, as "METHOD path" (CON-29). */
     public readonly lobbyRequests: string[] = [];
+    /** The bodies of the requests that chose a deck (UPLOAD-2). */
+    public readonly chosenDecks: unknown[] = [];
     public readyCalls = 0;
     public leaveCalls = 0;
 
@@ -84,7 +99,10 @@ class BackendDouble {
     private readonly heldActionRoutes: Route[] = [];
     private holdingActions = false;
     private parties: PartyDto[] = [];
-    private readonly rejections = new Map<LobbyRequest, string>();
+    private readonly rejections = new Map<LobbyRequest, { key: string }>();
+    private readonly heldUploads: Route[] = [];
+    private holdingUploads = false;
+    private uploadedDeck?: UploadedDeckDto;
     private unreachable = false;
     private readonly page: Page;
     private socket?: WebSocketRoute;
@@ -106,6 +124,7 @@ class BackendDouble {
         await this.page.route(UPDATE_PARTY_URL, (route) => this.answerLobby(route, 'UPDATE_PARTY'));
         await this.page.route(KICK_URL, (route) => this.answerLobby(route, 'KICK'));
         await this.page.route(ADD_AI_URL, (route) => this.answerLobby(route, 'ADD_AI'));
+        await this.page.route(DECK_URL, (route) => this.handleDeck(route));
         await this.page.route(START_URL, (route) => this.answerLobby(route, 'START'));
         await this.page.route('**/register', (route) => route.fulfill({ json: LOCAL_USER }));
         await this.page.route(MANIFEST_URL, (route) => route.fulfill({ json: this.createManifest() }));
@@ -134,7 +153,28 @@ class BackendDouble {
 
     /** The next request of this kind is rejected with the key, and the ones after it are accepted. */
     public rejectNext(request: LobbyRequest, key: string): void {
-        this.rejections.set(request, key);
+        this.rejections.set(request, { key });
+    }
+
+    /** The next uploaded deck is rejected because of what its file has (CON-40). */
+    public rejectNextDeck(rejection: Omit<InvalidDeckDto, 'key'>): void {
+        this.rejections.set('UPLOAD_DECK', { key: 'exception.deck.invalid', ...rejection });
+    }
+
+    /** What the server answers to the uploads of a deck (UPLOAD-1). */
+    public acceptDeck(deck: UploadedDeckDto): void {
+        this.uploadedDeck = deck;
+    }
+
+    /** The uploads stay unanswered until `releaseUploads`. */
+    public holdUploads(): void {
+        this.holdingUploads = true;
+    }
+
+    public async releaseUploads(): Promise<void> {
+        this.holdingUploads = false;
+        const answers = this.heldUploads.splice(0).map((route) => this.answerLobby(route, 'UPLOAD_DECK', this.uploadedDeck));
+        await Promise.all(answers);
     }
 
     /** The server sends the updated party to the client (PARTY-10, PARTY-12). */
@@ -239,10 +279,24 @@ class BackendDouble {
         const { pathname } = new URL(route.request().url());
         this.lobbyRequests.push(`${route.request().method()} ${pathname}`);
 
-        const key = this.rejections.get(request);
+        const rejection = this.rejections.get(request);
         this.rejections.delete(request);
 
-        return key ? route.fulfill({ status: 400, json: { key } }) : route.fulfill(body ? { json: body } : { status: 200 });
+        return rejection ? route.fulfill({ status: 400, json: rejection }) : route.fulfill(body ? { json: body } : { status: 200 });
+    }
+
+    private handleDeck(route: Route) {
+        if (route.request().method() === 'PUT') {
+            this.chosenDecks.push(route.request().postDataJSON());
+            return this.answerLobby(route, 'CHOOSE_DECK');
+        }
+
+        if (this.holdingUploads) {
+            this.heldUploads.push(route);
+            return undefined;
+        }
+
+        return this.answerLobby(route, 'UPLOAD_DECK', this.uploadedDeck);
     }
 
     private createOwnParty(): PartyDto {

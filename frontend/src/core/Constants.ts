@@ -148,6 +148,9 @@ export const HUD_BUTTON_PADDING = { x: 12, y: 6 };
 /** Where the browser keeps the camera: the preference stays on that device and is not sent anywhere (UI-27). */
 export const BOARD_CAMERA_STORAGE_KEY = 'crm.settings.boardCamera';
 
+/** Where the browser keeps the decks that were uploaded from it, with their codes (UPLOAD-5). */
+export const UPLOADED_DECKS_STORAGE_KEY = 'crm.uploadedDecks';
+
 /** Milliseconds an option of the game menu waits, shown chosen, before the menu does what it says (VIEW-60). */
 export const MENU_CHOICE_WAIT_MS = 400;
 

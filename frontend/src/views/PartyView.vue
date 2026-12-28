@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import type User from '@/domain/User';
 import { computed, onUnmounted, ref } from 'vue';
+import deckController from '@/controllers/DeckController';
 import partyController from '@/controllers/PartyController';
 import { CODE_COPIED_FEEDBACK_MS } from '@/core/Constants';
+import DeckSystem from '@/core/DeckSystem';
 import SessionSystem from '@/core/SessionSystem';
 import StoreSystem from '@/core/StoreSystem';
 import { getText } from '@/core/Texts';
 import ConfirmDialog from '@/views/ConfirmDialog.vue';
+import DeckDropArea from '@/views/DeckDropArea.vue';
+import DeckProblemsDialog from '@/views/DeckProblemsDialog.vue';
+import DeckSelector from '@/views/DeckSelector.vue';
 
 /** What the confirmation dialog is asking, and what happens if the user says yes (UI-15). */
 type Confirmation = { question: string; onYes: () => Promise<void> };
@@ -15,7 +20,7 @@ const party = SessionSystem.party;
 const user = StoreSystem.getUser();
 const isOwner = computed(() => !!party.value && partyController.isOwner(party.value, user));
 const isLocked = computed(() => !!party.value?.isLocked);
-const canStart = computed(() => !!party.value && partyController.canStartGame(party.value, user));
+const canStart = computed(() => !!party.value && partyController.canStartGame(party.value, user) && !DeckSystem.upload.value);
 const members = computed(() => (party.value ? partyController.getMembers(party.value) : []));
 const canLowerCapacity = computed(() => !!party.value && partyController.canChangeCapacity(party.value, -1));
 const canRaiseCapacity = computed(() => !!party.value && partyController.canChangeCapacity(party.value, 1));
@@ -27,6 +32,11 @@ const leaveErrorKey = ref<string | undefined>();
 const startErrorKey = ref<string | undefined>();
 const configErrorKey = ref<string | undefined>();
 const isCodeCopied = ref(false);
+const deckRejection = DeckSystem.rejection;
+/** An error of an upload is newer than the one of another change, because starting a change dismisses it (UI-23, UI-38). */
+const controlsErrorKey = computed(() => DeckSystem.uploadErrorKey.value ?? configErrorKey.value);
+const isDialogOpen = computed(() => !!confirmation.value || !!deckRejection.value || !!SessionSystem.notice.value);
+const canDropDeck = computed(() => !!party.value && !isDialogOpen.value && deckController.canUploadDeck(party.value, user));
 let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
 async function copyCode() {
@@ -54,16 +64,30 @@ async function leave() {
     leaveErrorKey.value = await partyController.leaveParty(party.value!);
 }
 
-async function kick(member: User) {
-    configErrorKey.value = await partyController.kickMember(party.value!, member);
+async function configure(change: Promise<string | undefined>) {
+    DeckSystem.dismissFailure();
+    configErrorKey.value = await change;
 }
 
-async function changeCapacity(step: number) {
-    configErrorKey.value = await partyController.changeCapacity(party.value!, step);
+function kick(member: User) {
+    return configure(partyController.kickMember(party.value!, member));
 }
 
-async function addAi() {
-    configErrorKey.value = await partyController.addAi(party.value!);
+function changeCapacity(step: number) {
+    return configure(partyController.changeCapacity(party.value!, step));
+}
+
+function addAi() {
+    return configure(partyController.addAi(party.value!));
+}
+
+function chooseDeck(optionKey: string) {
+    return configure(deckController.chooseDeck(party.value!, optionKey));
+}
+
+function uploadDeck(file: File) {
+    configErrorKey.value = undefined;
+    return deckController.uploadDeck(party.value!, file);
 }
 
 async function start() {
@@ -80,7 +104,10 @@ onUnmounted(() => clearTimeout(copiedTimer));
                 <header class="party__header">
                     <div>
                         <h1>{{ partyController.getTitle(party) }}</h1>
-                        <p class="party__count">{{ party.userCount }} / {{ party.maxUsers }} {{ getText('ui.party.players') }}</p>
+                        <p class="party__count">
+                            {{ party.userCount }} / {{ party.maxUsers }} {{ getText('ui.party.players') }}
+                            <template v-if="!isOwner">· {{ deckController.describeDeck(party.deck) }}</template>
+                        </p>
                     </div>
                     <div class="party__code">
                         <span class="party__code-text" :aria-label="getText('ui.party.code')">{{ party.code }}</span>
@@ -156,11 +183,13 @@ onUnmounted(() => clearTimeout(copiedTimer));
                     </select>
                 </div>
 
+                <DeckSelector :party="party" @choose="chooseDeck" @upload="uploadDeck" />
+
                 <button v-if="canSeeAddAi" type="button" class="party__button party__add-ai" :disabled="!canAddAi" @click="addAi">
                     {{ getText('ui.party.add_ai') }}
                 </button>
 
-                <p v-if="configErrorKey" class="party__error" role="alert">{{ getText(configErrorKey) }}</p>
+                <p v-if="controlsErrorKey" class="party__error" role="alert">{{ getText(controlsErrorKey) }}</p>
             </section>
         </div>
 
@@ -178,6 +207,8 @@ onUnmounted(() => clearTimeout(copiedTimer));
         </div>
 
         <ConfirmDialog v-if="confirmation" :question="confirmation.question" @yes="answerYes" @no="confirmation = undefined" />
+        <DeckProblemsDialog v-else-if="deckRejection" :rejection="deckRejection" @close="DeckSystem.dismissFailure()" />
+        <DeckDropArea :enabled="canDropDeck" @dropped="uploadDeck" />
     </main>
 </template>
 

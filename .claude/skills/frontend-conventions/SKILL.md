@@ -98,9 +98,9 @@ The format of the commits is in `CLAUDE.md`. Refactoring is not mixed with funct
 
 | Folder (`src/`) | Purpose |
 |---|---|
-| `api/` | Single point of contact with the backend: REST (`*Api.ts`, using `fetch`), Socket.IO (`SocketService`, `SocketEventHandler`, `SocketReconnectHandler`). |
+| `api/` | Single point of contact with the backend: REST (`*Api.ts`, using `fetch` through `models/Request.ts`, and `XMLHttpRequest` through `models/FileUpload.ts` only to upload a file, because `fetch` does not tell its progress), Socket.IO (`SocketService`, `SocketEventHandler`, `SocketReconnectHandler`). |
 | `controllers/` | Connect interaction and actions (`CardController`, `HandController`). They send commands to the backend; they do not mutate the authoritative state. |
-| `core/` | Static cross-cutting systems: `StoreSystem`, `SessionSystem`, `AnimationSystem`, `EffectSettings`, `ResourceSystem`, `CameraSystem`, `ProjectionSystem`, `KeyboardSystem`, plus `cameras/`, `interactions/`, `visual_effects/`. |
+| `core/` | Static cross-cutting systems: `StoreSystem`, `SessionSystem`, `DeckSystem`, `AnimationSystem`, `EffectSettings`, `ResourceSystem`, `CameraSystem`, `ProjectionSystem`, `KeyboardSystem`, plus `cameras/`, `interactions/`, `visual_effects/`. |
 | `domain/` | Frontend model (`Card`, `Zone`, `Player`, `Party`, `Battlefield`, `Action`…). No Phaser, no Vue, no `api`. |
 | `game/` | Phaser views: `battlefield`, `cards`, `hand`, `hud`, `zone`, `perspectives`. They only draw and animate. |
 | `scenes/` | Phaser scenes. They orchestrate, they contain no rules. |

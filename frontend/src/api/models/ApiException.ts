@@ -1,5 +1,8 @@
+import type { InvalidDeckDto } from '@/api/dtos/DeckDto';
 import type { ExceptionCodeDto } from '@/api/dtos/ExceptionDto';
 import type { Listener } from '@/api/models/Listeners';
+import type { DeckRejection } from '@/domain/Deck';
+import { toDeckRejection } from '@/api/dtos/DeckDto';
 import { notifyListeners } from '@/api/models/Listeners';
 
 const HTTP_BAD_REQUEST = 400;
@@ -8,6 +11,8 @@ const EXCEPTION_KEYS = {
   USER_NOT_FOUND: 'exception.user.not_found',
   GAME_NOT_FOUND: 'exception.game.not_found',
   WRONG_GAME: 'exception.access_denied.wrong_game',
+  DECK_NOT_FOUND: 'exception.deck.not_found',
+  INVALID_DECK: 'exception.deck.invalid',
   SERVER_UNREACHABLE: 'exception.server_unreachable',
   UNEXPECTED: 'exception.unexpected',
 } as const;
@@ -27,6 +32,17 @@ class ServerUnreachableError extends ApiException {
   public constructor() {
     super(EXCEPTION_KEYS.SERVER_UNREACHABLE);
     this.name = 'ServerUnreachableError';
+  }
+}
+
+/** The file of a deck does not follow the format, and the server says what is wrong in it (CON-40). */
+class InvalidDeckException extends ApiException {
+  public readonly rejection: DeckRejection;
+
+  public constructor(rejection: DeckRejection) {
+    super(EXCEPTION_KEYS.INVALID_DECK);
+    this.name = 'InvalidDeckException';
+    this.rejection = rejection;
   }
 }
 
@@ -58,9 +74,21 @@ const checkResponse = async (response: Response): Promise<void> => {
       notifyListeners(sessionExpiredListeners, 'session expired listener', undefined);
     }
 
-    throw new ApiException(rejection.key);
+    throw toApiException(rejection);
   }
 };
+
+function toApiException(rejection: ExceptionCodeDto): ApiException {
+  if (isInvalidDeck(rejection)) {
+    return new InvalidDeckException(toDeckRejection(rejection));
+  }
+
+  return new ApiException(rejection.key);
+}
+
+function isInvalidDeck(rejection: ExceptionCodeDto): rejection is InvalidDeckDto {
+  return rejection.key === EXCEPTION_KEYS.INVALID_DECK;
+}
 
 /** The exception key of a failed request, which is what the player is shown (CON-18, UI-24). */
 const toExceptionKey = (error: unknown): string => (error instanceof ApiException ? error.key : EXCEPTION_KEYS.UNEXPECTED);
@@ -75,4 +103,14 @@ const attemptRequest = async (request: () => Promise<void>): Promise<string | un
   }
 };
 
-export { ApiException, EXCEPTION_KEYS, ServerUnreachableError, attemptRequest, checkResponse, onSessionExpired, readRejection, toExceptionKey };
+export {
+  ApiException,
+  EXCEPTION_KEYS,
+  InvalidDeckException,
+  ServerUnreachableError,
+  attemptRequest,
+  checkResponse,
+  onSessionExpired,
+  readRejection,
+  toExceptionKey
+};

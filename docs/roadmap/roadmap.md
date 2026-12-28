@@ -19,10 +19,10 @@ On 2026-12-28 the product owner added to it the deck of the server as a `.deck` 
 - [x] Decide with the product owner, with images, the look of the progress of an upload and of the dialog with the problems of a deck (`VIEW-71`), before the next bullets
 - [x] The server opens its own deck from a `.deck` when it starts, and does not start with a wrong one (`DECK-1`, `DECK-4`, `CARD-5`). The cards written in Java, `CardRepository` and its populators go away
 - [x] Every card carries its texts (`CARD-7`, `CON-41`) and has its image under its game (`CON-39`, `CON-31`), with any deck, and the client has no text of a card
-- [ ] The selector, the upload with its progress and its cancel, and the name of the deck for every member (`UI-38`)
-- [ ] Remember the uploaded decks in the browser, and forget the ones the server no longer has (`UPLOAD-5`, `UPLOAD-7`)
-- [ ] The dialog with the problems of a rejected deck, with the text of each key of `CON-36` and `CON-40`
-- [ ] Show the cards of an uploaded deck with their own texts and images (`CON-39`, `CON-41`). A test shows a card whose texts have HTML and parameters, and they are read as they are written (`FORMAT-7`)
+- [x] The selector, the upload with its progress and its cancel, and the name of the deck for every member (`UI-38`)
+- [x] Remember the uploaded decks in the browser, and forget the ones the server no longer has (`UPLOAD-5`, `UPLOAD-7`)
+- [x] The dialog with the problems of a rejected deck, with the text of each key of `CON-36` and `CON-40`
+- [x] Show the cards of an uploaded deck with their own texts and images (`CON-39`, `CON-41`). A test shows a card whose texts have HTML and parameters, and they are read as they are written (`FORMAT-7`)
 - [ ] The person plays a whole game with a deck made with the card generator, once it writes the leaders without values (`CARD-10`, `FORMAT-5`; its file `docs/cambios-pendientes.md` says what to change), and what comes out is recorded in "Pending tasks"
 
 ## Phase 18 — Skins

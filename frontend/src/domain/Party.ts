@@ -1,5 +1,6 @@
 import { GameMode } from "@/domain/GameConfiguration";
 import User from "@/domain/User";
+import type { PartyDeck } from "@/domain/Deck";
 
 type PartyCode = string;
 
@@ -14,6 +15,8 @@ class Party {
   public isLocked: boolean;
   /** Whether the server has the AIs enabled, so the owner can add them (AI-6). */
   public isAiAvailable: boolean;
+  /** The uploaded deck it plays with, or undefined with the one of the server (UPLOAD-4). */
+  public deck?: PartyDeck;
 
   public constructor(code: PartyCode) {
     this.code = code;

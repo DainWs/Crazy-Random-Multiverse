@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ApiException,
+  InvalidDeckException,
   ServerUnreachableError,
   attemptRequest,
   checkResponse,
@@ -30,6 +31,20 @@ describe('checkResponse', () => {
     const error = await checkResponse(response).catch((thrown: unknown) => thrown);
 
     expect((error as ApiException).key).toBe('exception.party.locked');
+  });
+
+  // CON-40
+  it('exposes the problems of a rejected deck', async () => {
+    const problems = [{ cardCode: '7', cardName: null, reason: 'exception.deck.problem.missing_image' }];
+    const body = { key: 'exception.deck.invalid', problems, problemCount: 21 };
+    const response = { ok: false, status: 400, json: async () => body } as Response;
+
+    const error = await checkResponse(response).catch((thrown: unknown) => thrown);
+
+    expect((error as InvalidDeckException).rejection).toEqual({
+      problems: [{ cardCode: '7', cardName: undefined, reason: 'exception.deck.problem.missing_image' }],
+      problemCount: 21
+    });
   });
 
   it('throws a generic error for an unexpected status', async () => {

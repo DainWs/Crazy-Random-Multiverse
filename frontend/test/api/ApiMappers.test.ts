@@ -427,6 +427,18 @@ describe('API Models and DTO Mappers', () => {
       expect(toParty(withAi).users.map((member) => member.isAi)).toEqual([false, false, false, true]);
     });
 
+    // UPLOAD-4
+    it('toParty maps the uploaded deck', () => {
+      const deck = { name: 'Mesa', cardCount: 298 };
+
+      expect(toParty({ ...partyDto, deck }).deck).toEqual(deck);
+    });
+
+    // UPLOAD-4
+    it.each([undefined, null])('toParty leaves the party without a deck when it plays with the one of the server (%s)', (deck) => {
+      expect(toParty({ ...partyDto, deck }).deck).toBeUndefined();
+    });
+
     it('toParty maps complete Party entity', () => {
       const party = toParty(partyDto);
 
