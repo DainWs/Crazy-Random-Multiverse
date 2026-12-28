@@ -4,11 +4,8 @@ import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.core.GameMode;
-import com.dainws.games.crm.domain.core.card.Leader;
 import com.dainws.games.crm.domain.core.dealer.Deck;
-import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.mode.GameModes;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 
 public class PartyBuilder {
 	private User owner;
@@ -18,13 +15,7 @@ public class PartyBuilder {
 	public PartyBuilder() {
 		this.owner = new User("owner", "Owner", UserPlatform.WEB);
 		this.gameMode = GameModes.CLASSIC;
-		this.deck = this.createDeckWithLeader();
-	}
-
-	private Deck createDeckWithLeader() {
-		MemoryCardRepository deckWithLeader = new MemoryCardRepository();
-		deckWithLeader.set(new Leader(0));
-		return deckWithLeader;
+		this.deck = new UploadedDeckBuilder().withLeader(0).build();
 	}
 
 	public PartyBuilder withOwner(User owner) {
@@ -43,10 +34,6 @@ public class PartyBuilder {
 	}
 
 	public Party build() {
-		try {
-			return Party.createWithDeck(this.owner, this.gameMode, this.deck);
-		} catch (NotAllowedException e) {
-			throw new IllegalStateException("The party of the test cannot be created", e);
-		}
+		return new Party(this.owner, this.gameMode, this.deck);
 	}
 }

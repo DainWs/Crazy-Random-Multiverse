@@ -9,30 +9,28 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.card.Card;
 import com.dainws.games.crm.domain.core.card.CardType;
+import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.card.Warrior;
 import com.dainws.games.crm.domain.core.card.WarriorRarity;
 import com.dainws.games.crm.domain.core.dealer.Deck;
-import com.dainws.games.crm.domain.core.dealer.MemoryDeckPopulator;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 
 class ClassicDealStrategyFactoryTest {
-
-	private static final int RARE_CODE = 4;
-	private static final int EPIC_CODE = 5;
 
 	private Deck deck;
 	private ClassicDealStrategyFactory factory;
 
 	@BeforeEach
 	void beforeEach() {
-		MemoryCardRepository fullDeck = (MemoryCardRepository) new MemoryDeckPopulator().populate();
-		fullDeck.set(Warrior.rareWarriorBuilder().withCode(RARE_CODE).withNoneArmor().withPhysicalDamage(10)
-				.withHealth(10).build());
-		fullDeck.set(Warrior.epicWarriorBuilder().withCode(EPIC_CODE).withNoneArmor().withPhysicalDamage(5)
-				.withHealth(15).build());
-		this.deck = fullDeck;
+		this.deck = new UploadedDeckBuilder() //
+				.withCard(this.createWarrior(2, WarriorRarity.COMMON)) //
+				.withCard(this.createWarrior(3, WarriorRarity.UNCOMMON)) //
+				.withCard(this.createWarrior(4, WarriorRarity.RARE)) //
+				.withCard(this.createWarrior(5, WarriorRarity.EPIC)) //
+				.withCard(Equipment.builder().withCode(6).build()) //
+				.build();
 		this.factory = new ClassicDealStrategyFactory();
 	}
 
@@ -83,8 +81,10 @@ class ClassicDealStrategyFactoryTest {
 
 	@ParameterizedTest
 	@CsvSource({ "1", "2", "3", "4", "5", "6", "7" })
-	void testGivenDeckWithoutCards_whenDeal_thenNothingIsDealt(int round) {
-		List<Card> cards = this.factory.createStrategy(round).drawFrom(new MemoryCardRepository());
+	void testGivenDeckWithOnlyALeader_whenDeal_thenNothingIsDealt(int round) {
+		Deck deckWithALeader = new UploadedDeckBuilder().build();
+
+		List<Card> cards = this.factory.createStrategy(round).drawFrom(deckWithALeader);
 
 		assertThat(cards).isEmpty();
 	}
@@ -94,5 +94,14 @@ class ClassicDealStrategyFactoryTest {
 		List<Card> cards = this.factory.createStrategy(6).drawFrom(this.deck);
 
 		assertThat(((Warrior) cards.get(0)).isRarity(WarriorRarity.EPIC)).isTrue();
+	}
+
+	private Warrior createWarrior(long code, WarriorRarity rarity) {
+		return Warrior.warriorBuilder(rarity) //
+				.withCode(code) //
+				.withNoneDamage() //
+				.withNoneArmor() //
+				.withHealth(1) //
+				.build();
 	}
 }

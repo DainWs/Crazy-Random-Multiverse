@@ -36,7 +36,7 @@ describe('toPlacement', () => {
 
   describe('with equipment that killed its card', () => {
     const deadly = () => toPlacement('PLAYER_EQUIP_CARD', details({
-      sourceCard: { catalogCode: { code: '30', type: 'EQUIPMENT' }, name: 'poison', type: 'EQUIPMENT', health: -5 },
+      sourceCard: { catalogCode: { code: '30', type: 'EQUIPMENT' }, texts: { name: 'poison' }, type: 'EQUIPMENT', health: -5 },
       targetPlayer: player('p-2'),
       targetPosition: { row: 2, column: 1 },
       targetDead: true

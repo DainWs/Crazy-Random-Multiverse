@@ -22,7 +22,7 @@ The root package is `com.dainws.games.crm`. The state of games, users and partie
 - **Code, names, logs and comments in English.**
 - Existing exception messages in Spanish are tolerated; new ones are written in English.
 - Documentation in `docs/` is written in English. Existing `TODO`s in Spanish are tolerated.
-- Text the player sees does not live in the code: it is identified by key (`exception.*`, card `name` and `description`) and translated on the client (`frontend/src/core/Texts.ts`, `UI-2`). The name of a user is data, not an interface text: it is shown as it is, also the default name the server assigns (`USER-2`).
+- Text the player sees does not live in the code: it is identified by key (`exception.*`) and translated on the client (`frontend/src/core/Texts.ts`, `UI-2`). The name of a user and the texts of a card are data, not interface texts: they are shown as they are, never as a key, also the default name the server assigns (`USER-2`) and the cards of the deck of the server (`CARD-7`).
 
 ### Names
 
@@ -119,7 +119,7 @@ Nothing uses the input adapters, and the application layer never imports `contro
 
 | Package | Purpose |
 |---|---|
-| `configuration` | Spring `@Configuration`: security, session, sockets, game modes, repositories. `configuration/persistence` contains the card populators. No business logic. |
+| `configuration` | Spring `@Configuration`: security, session, sockets, game modes, repositories, the deck of the server. No business logic. |
 | `controller` | HTTP input. Each controller is an `XController` interface carrying the Spring annotations and one or more implementations. |
 | `controller/events` | Socket.IO connections (`SocketIOConnectionManager`) and the listener of the turns of the AI (`AiEventController`). They pass plain values or the event to a use case. |
 | `usecase` | Use cases (`PlayerUsecase`) and the application services that coordinate the domain and the repositories, with the suffix `Service` (`GameService`). `usecase/exception` contains the application exceptions (`UsecaseException`). `usecase/dto` contains the action input DTOs (`ActionDto`, with its check `RequiredActionFieldsValidator`), whose `ActionMapper` is in `controller/dto`, and the mappers of the response DTOs (`CommunicationMapper`, `ModelMapper`), which are in `usecase/dto/response`. A use case with an output client of its own is a submodule: `usecase/communication` holds `ConnectionUsecase` (what a socket receives when it opens), `ConnectionService`, `SessionUserResolver` (the session cookie into the user), `StateEvent` (the event that gives the state of a game to a new socket), `CommunicationClient` and `SpringEventPublisher`; `usecase/ai` holds `AiUsecase`, `AiClient` (the HTTP call to the model, a plain class that `AiUsecase` creates with `new` from `AiSettings`), `AiMapper` (the game into the prompt, the prompt into the request and the response into the answer; a plain class that `AiUsecase` and `AiClient` create with `new`), `AiTurnScheduler` (when and on which thread each step of the turn runs), `AiSettings` (the `@ConfigurationProperties` of `crm.ai`) and `AiMenu`; its subpackage `prompt` has what is sent (`AiPrompt`, its writers and DTOs), `answer` what comes back (`AiAnswer`, its reader and DTOs) and `action` one `ActionFormat` for each kind of action the model can choose: how it is written in the schema and how it is read from the answer; `usecase/deck` holds `DeckUsecase` (uploading and choosing the deck of a party), `DeckService` (which uploaded decks are kept), `DeckLoader` (the file of a deck into a deck to play with) and `DeckStorage` (their files on the disk, used directly like an output client), and its subpackage `format` everything that knows the `.deck` file: `DeckReader`, which reads and checks it, and the reasons to reject it (`InvalidDeckException`). |
@@ -372,7 +372,7 @@ The rules are in `docs/constitution.md`, section 7. How they apply in the backen
 - Today only the in-memory implementation exists (`persistence/memory`). It is selected through `crm.persistence.type` in `PersistenceConfiguration`. It must be safe under concurrency (`docs/constitution.md`, section 9).
 - If real persistence (JPA) is ever added, it follows the rules of this section: `*Entity` entities in `persistence`, conversion through `toDomain()` / `createEntity()`, services returning domain objects, parameterized queries, and transactions opened in the use case. Adding that dependency requires asking first (see `CLAUDE.md`).
 - Services return domain objects, never DTOs.
-- Card data is loaded with the populators in `configuration/persistence`. Test data is built with the builders and fakes of the test tree (`.claude/skills/backend-conventions/backend-tests.md`, sections 8 and 14).
+- The cards come from a `.deck`: `DeckConfiguration` opens the one of the server when it starts. Test data is built with the builders and fakes of the test tree (`.claude/skills/backend-conventions/backend-tests.md`, sections 8 and 14).
 
 ---
 

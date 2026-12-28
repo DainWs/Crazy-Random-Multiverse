@@ -5,7 +5,7 @@ import { combatantDetailLines } from '@/game/cards/CombatantDetailLines';
 
 const createWarrior = (overrides: Partial<CardDto> = {}) => toCard({
   catalogCode: { code: '1', type: 'WARRIOR' },
-  name: 'warrior',
+  texts: { name: 'warrior' },
   type: 'WARRIOR',
   health: 12.75,
   maxHealth: 20.5,
@@ -43,7 +43,7 @@ describe('combatantDetailLines', () => {
   });
 
   it('says nothing for a piece of equipment', () => {
-    const piece = toCard({ catalogCode: { code: '1', type: 'EQUIPMENT' }, name: 'piece', type: 'EQUIPMENT', damage: 1, health: -5 });
+    const piece = toCard({ catalogCode: { code: '1', type: 'EQUIPMENT' }, texts: { name: 'piece' }, type: 'EQUIPMENT', damage: 1, health: -5 });
 
     expect(combatantDetailLines(piece, 'NOT_ITS_TURN')).toEqual([]);
   });

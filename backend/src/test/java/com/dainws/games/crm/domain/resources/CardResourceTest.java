@@ -1,7 +1,6 @@
 package com.dainws.games.crm.domain.resources;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
@@ -32,13 +31,6 @@ class CardResourceTest {
 		CardResource card = new CardResource(new CardCode(1, CardType.EQUIPMENT));
 
 		assertEquals("equipment.1", card.getKey());
-	}
-
-	@Test
-	void testGivenSpell_whenHasKey_thenItIsFalse() {
-		CardResource card = new CardResource(new CardCode(0, CardType.SPELL));
-
-		assertFalse(card.hasKey());
 	}
 
 	@Test

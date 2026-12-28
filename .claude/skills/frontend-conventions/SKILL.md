@@ -22,7 +22,7 @@ The frontend is a **view of the server state**: Vue mounts the application and t
 - **Code, names, logs and comments in English.**
 - Existing exception messages in Spanish are tolerated; new ones are written in English.
 - Documentation in `docs/` is written in English. Existing `TODO`s in Spanish are tolerated.
-- Text the player sees does not live in the code: it is identified by key (`exception.*`, card `name` and `description`) and translated on the client (`frontend/src/core/Texts.ts`, `UI-2`). The name of a user is data, not an interface text: it is shown as it is, also the default name the server assigns (`USER-2`).
+- Text the player sees does not live in the code: it is identified by key (`exception.*`) and translated on the client (`frontend/src/core/Texts.ts`, `UI-2`). The name of a user and the texts of a card are data, not interface texts: they are shown as they are, never as a key, also the default name the server assigns (`USER-2`) and the cards of the deck of the server (`CARD-7`).
 
 ### Names
 

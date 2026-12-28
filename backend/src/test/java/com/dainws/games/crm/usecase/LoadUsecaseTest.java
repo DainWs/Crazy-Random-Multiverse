@@ -22,8 +22,6 @@ import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.card.Equipment;
-import com.dainws.games.crm.domain.core.card.Leader;
-import com.dainws.games.crm.domain.core.card.Spell;
 import com.dainws.games.crm.domain.core.card.Warrior;
 import com.dainws.games.crm.domain.core.dealer.Dealer;
 import com.dainws.games.crm.domain.core.dealer.Deck;
@@ -34,7 +32,6 @@ import com.dainws.games.crm.domain.resources.FixedResource;
 import com.dainws.games.crm.domain.resources.GameResource;
 import com.dainws.games.crm.domain.resources.Manifest;
 import com.dainws.games.crm.domain.resources.ResourceType;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.usecase.deck.DeckStorage;
 import com.dainws.games.crm.usecase.deck.format.DeckFileBuilder;
@@ -57,19 +54,20 @@ class LoadUsecaseTest {
 
 	@BeforeEach
 	void beforeEach() {
-		MemoryCardRepository serverDeck = new MemoryCardRepository();
-		serverDeck.set(new Leader(0));
-		serverDeck.set(Warrior.rareWarriorBuilder() //
+		Warrior warrior = Warrior.rareWarriorBuilder() //
 				.withCode(4) //
 				.withNoneArmor() //
 				.withPhysicalDamage(5) //
 				.withHealth(5) //
-				.build());
-		serverDeck.set(Equipment.builder().withCode(1).withDamageBuff(5).build());
-		serverDeck.set(Spell.newInstance(0l, 1l));
+				.build();
+		Deck deck = new UploadedDeckBuilder() //
+				.withLeader(0) //
+				.withCard(warrior) //
+				.withCard(Equipment.builder().withCode(1).withDamageBuff(5).build()) //
+				.build();
 
 		this.gameRepository = new MemoryGameRepository();
-		this.game = this.createGameWith(serverDeck);
+		this.game = this.createGameWith(deck);
 
 		this.deckStorage = new DeckStorage();
 		this.deckStorage.setFolder(this.folder);
@@ -85,16 +83,15 @@ class LoadUsecaseTest {
 		assertEquals(expected, manifest.getFixedResources().stream().map(GameResource::getKey).toList());
 	}
 
+	// CON-39
 	@Test
-	void testGivenDeckOfTheServer_whenGetManifest_thenDynamicListsTheOnesWithResources() {
+	void testGivenDeckWithCardsOfSeveralTypes_whenGetManifest_thenDynamicListsTheKeyOfEachOne() {
 		Manifest manifest = this.getManifest();
 
-		List<String> imageKeys = manifest.getDynamicResources().stream() //
-				.filter(resource -> resource.getType() == ResourceType.IMAGE) //
+		List<String> keys = manifest.getDynamicResources().stream() //
 				.map(GameResource::getKey) //
-				.sorted() //
 				.toList();
-		assertEquals(List.of("equipment.1", "leader.0", "warrior.rare.4"), imageKeys);
+		assertEquals(List.of("leader.0", "warrior.rare.4", "equipment.1"), keys);
 	}
 
 	@Test
@@ -139,9 +136,9 @@ class LoadUsecaseTest {
 		assertThrows(AccessDeniedException.class, () -> this.loadUsecase.getManifest(gameCode, spectator));
 	}
 
-	// CON-39
+	// CON-31, CON-39
 	@Test
-	void testGivenUploadedDeck_whenGetManifest_thenDynamicListsTheImagesOfItsCardsUnderTheGame() {
+	void testGivenDeck_whenGetManifest_thenDynamicOnlyListsTheImagesOfItsCardsUnderTheGame() {
 		this.game = this.createGameWith(new UploadedDeckBuilder().withLeader(7).build());
 
 		Manifest manifest = this.getManifest();
@@ -152,17 +149,8 @@ class LoadUsecaseTest {
 
 	// CON-39
 	@Test
-	void testGivenUploadedDeck_whenGetManifest_thenFixedDoesNotChange() {
-		List<GameResource> fixedOfTheServerDeck = this.getManifest().getFixedResources();
-		this.game = this.createGameWith(new UploadedDeckBuilder().build());
-
-		assertEquals(fixedOfTheServerDeck, this.getManifest().getFixedResources());
-	}
-
-	// CON-39
-	@Test
-	void testGivenCardOfTheUploadedDeck_whenGetImage_thenItIsTheOneOfItsFile() throws IOException {
-		this.game = this.createGameWith(this.storeUploadedDeck());
+	void testGivenCardOfTheDeck_whenGetImage_thenItIsTheOneOfItsFile() throws IOException {
+		this.game = this.createGameWith(this.storeDeck());
 
 		Path image = this.loadUsecase.getImage(this.game.getCode(), PlayerCode.from(MEMBER_CODE), 1);
 
@@ -171,22 +159,16 @@ class LoadUsecaseTest {
 
 	// CON-39
 	@Test
-	void testGivenCodeOfNoCardOfTheUploadedDeck_whenGetImage_thenCodeIsCardNotFound() throws IOException {
-		this.game = this.createGameWith(this.storeUploadedDeck());
+	void testGivenCodeOfNoCardOfTheDeck_whenGetImage_thenCodeIsCardNotFound() throws IOException {
+		this.game = this.createGameWith(this.storeDeck());
 
 		this.assertThereIsNoImageOfCard(99);
-	}
-
-	// CON-39
-	@Test
-	void testGivenDeckOfTheServer_whenGetImage_thenCodeIsCardNotFound() {
-		this.assertThereIsNoImageOfCard(0);
 	}
 
 	// UPLOAD-8, scenario "Someone from outside"
 	@Test
 	void testGivenPlayerOutsideTheGame_whenGetImage_thenThrowAccessDenied() throws IOException {
-		GameCode gameCode = this.createGameWith(this.storeUploadedDeck()).getCode();
+		GameCode gameCode = this.createGameWith(this.storeDeck()).getCode();
 		PlayerCode outsider = PlayerCode.from("outsider");
 
 		assertThrows(AccessDeniedException.class, () -> this.loadUsecase.getImage(gameCode, outsider, 1));
@@ -195,7 +177,7 @@ class LoadUsecaseTest {
 	// UPLOAD-8, SPEC-3
 	@Test
 	void testGivenSpectatorWhoLeftTheGame_whenGetImage_thenThrowAccessDenied() throws IOException {
-		Game newGame = this.createGameWith(this.storeUploadedDeck());
+		Game newGame = this.createGameWith(this.storeDeck());
 		GameCode gameCode = newGame.getCode();
 		PlayerCode spectator = PlayerCode.from(SPECTATOR_CODE);
 		newGame.getPlayer(spectator).leave();
@@ -203,7 +185,7 @@ class LoadUsecaseTest {
 		assertThrows(AccessDeniedException.class, () -> this.loadUsecase.getImage(gameCode, spectator, 1));
 	}
 
-	private UploadedDeck storeUploadedDeck() throws IOException {
+	private UploadedDeck storeDeck() throws IOException {
 		UploadedDeck deck = new UploadedDeckBuilder().withLeader(1).build();
 		this.deckStorage.store(deck, new ByteArrayInputStream(new DeckFileBuilder().build()));
 		return deck;

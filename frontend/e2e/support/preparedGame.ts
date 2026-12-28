@@ -26,8 +26,7 @@ function createPlayer(code: string, name: string): PlayerDto {
 function createLeader(code: string): CardDto {
     return {
         catalogCode: { code, type: 'LEADER' },
-        name: 'Lider de prueba',
-        description: '',
+        texts: { name: 'Lider de prueba', description: '' },
         type: 'LEADER',
         damage: 5,
         damageType: 'PHYSICAL',
@@ -45,8 +44,7 @@ function createLeader(code: string): CardDto {
 function createWarrior(code: string, flags: Partial<CardDto> = {}): CardDto {
     return {
         catalogCode: { code, type: 'WARRIOR' },
-        name: 'Soldado de prueba',
-        description: 'Carta de prueba',
+        texts: { name: 'Soldado de prueba', description: 'Carta de prueba' },
         type: 'WARRIOR',
         rarity: 'COMMON',
         damage: 4,
@@ -66,8 +64,7 @@ function createWarrior(code: string, flags: Partial<CardDto> = {}): CardDto {
 function createEquipment(code: string, flags: Partial<CardDto> = {}): CardDto {
     return {
         catalogCode: { code, type: 'EQUIPMENT' },
-        name: 'Espada de prueba',
-        description: 'Equipo de prueba',
+        texts: { name: 'Espada de prueba', description: 'Equipo de prueba' },
         type: 'EQUIPMENT',
         damage: 3,
         armor: 0,

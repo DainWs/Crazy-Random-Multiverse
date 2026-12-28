@@ -21,13 +21,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.GameCode;
-import com.dainws.games.crm.domain.core.card.Leader;
 import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.domain.mode.GameModes;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 
 class PartyTest {
 
@@ -47,26 +45,14 @@ class PartyTest {
 		this.party.allowAis();
 	}
 
-	// DECK-4
+	// DECK-1
 	@Test
-	void testGivenDeckWithoutLeader_whenCreateWithDeck_thenCodeIsDeckWithoutLeader() {
-		Deck deckWithoutLeader = new MemoryCardRepository();
+	void testGivenNewParty_whenGetDeck_thenItIsTheOneOfTheServer() {
+		Deck serverDeck = new UploadedDeckBuilder().build();
 
-		NotAllowedException exception = assertThrows(NotAllowedException.class,
-				() -> Party.createWithDeck(this.owner, GameModes.CLASSIC, deckWithoutLeader));
+		Party newParty = new Party(this.owner, GameModes.CLASSIC, serverDeck);
 
-		assertEquals(PartyExceptionCode.DECK_WITHOUT_LEADER, exception.getCode());
-	}
-
-	// DECK-4
-	@Test
-	void testGivenDeckWithALeader_whenCreateWithDeck_thenThePartyHoldsTheDeck() throws NotAllowedException {
-		MemoryCardRepository deckWithLeader = new MemoryCardRepository();
-		deckWithLeader.set(new Leader(0));
-
-		Party createdParty = Party.createWithDeck(this.owner, GameModes.CLASSIC, deckWithLeader);
-
-		assertSame(deckWithLeader, createdParty.getDeck());
+		assertSame(serverDeck, newParty.getDeck());
 	}
 
 	// UPLOAD-1

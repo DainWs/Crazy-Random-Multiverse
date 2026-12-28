@@ -5,9 +5,6 @@ import java.util.UUID;
 
 /** Who has the code of an uploaded deck can use it, so it is a secret and it never goes to the log (UPLOAD-5). */
 public class DeckCode {
-	/** The deck of the server, which nobody asks for by its code. */
-	public static final DeckCode NONE = new DeckCode("");
-
 	private final String text;
 
 	private DeckCode(String text) {

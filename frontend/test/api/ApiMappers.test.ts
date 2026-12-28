@@ -57,8 +57,7 @@ describe('API Models and DTO Mappers', () => {
     it('toCard maps DTO to domain Card with stats and equipment', () => {
       const cardDto: CardDto = {
         catalogCode: { code: '10', type: 'WARRIOR' },
-        name: 'Knight',
-        description: 'Brave knight',
+        texts: { name: 'Knight', description: 'Brave knight' },
         type: 'WARRIOR',
         damage: 5,
         damageType: 'PHYSICAL',
@@ -68,8 +67,7 @@ describe('API Models and DTO Mappers', () => {
         equipment: [
           {
             catalogCode: { code: '20', type: 'EQUIPMENT' as const },
-            name: 'Sword',
-            description: 'Iron sword',
+            texts: { name: 'Sword', description: 'Iron sword' },
             type: 'EQUIPMENT' as const
           }
         ]
@@ -86,11 +84,25 @@ describe('API Models and DTO Mappers', () => {
       expect(pieceNames).toEqual(['Sword']);
     });
 
+    // CON-41
+    it('toCard maps the texts of the card', () => {
+      const card = toCard({ catalogCode: { code: '1', type: 'WARRIOR' }, texts: { name: 'Hugo', description: 'Un Humano' }, type: 'WARRIOR' });
+
+      expect([card.name, card.description]).toEqual(['Hugo', 'Un Humano']);
+    });
+
+    // CON-41
+    it('toCard gives an empty description to a card without one', () => {
+      const card = toCard({ catalogCode: { code: '1', type: 'LEADER' }, texts: { name: 'Hugo' }, type: 'LEADER' });
+
+      expect(card.description).toBe('');
+    });
+
     // EQUIP-1, CON-34
     it('toCard maps the values of a piece of equipment, which has no types', () => {
       const pieceDto: CardDto = {
         catalogCode: { code: '0', type: 'EQUIPMENT' },
-        name: 'Pistolon',
+        texts: { name: 'Pistolon' },
         type: 'EQUIPMENT',
         damage: 15,
         armor: -2
@@ -105,13 +117,13 @@ describe('API Models and DTO Mappers', () => {
     it('toCard sums the values of the pieces of a combatant', () => {
       const pieceDto = (damage: number): CardDto => ({
         catalogCode: { code: String(damage), type: 'EQUIPMENT' },
-        name: 'Piece',
+        texts: { name: 'Piece' },
         type: 'EQUIPMENT',
         damage
       });
       const warriorDto: CardDto = {
         catalogCode: { code: '10', type: 'WARRIOR' },
-        name: 'Knight',
+        texts: { name: 'Knight' },
         type: 'WARRIOR',
         equipment: [pieceDto(15), pieceDto(5)]
       };
@@ -124,8 +136,7 @@ describe('API Models and DTO Mappers', () => {
     it('toCard maps the runtime state sent by the server', () => {
       const cardDto: CardDto = {
         catalogCode: { code: '11', type: 'WARRIOR' },
-        name: 'Archer',
-        description: 'Quick archer',
+        texts: { name: 'Archer', description: 'Quick archer' },
         type: 'WARRIOR',
         protected: true,
         attackAvailable: true,
@@ -141,14 +152,14 @@ describe('API Models and DTO Mappers', () => {
 
     // BOARD-9
     it('toCard maps the attacks of a combatant', () => {
-      const card = toCard({ catalogCode: { code: '1', type: 'WARRIOR' }, name: 'warrior', type: 'WARRIOR', attacks: 3, attacksLeft: 0 });
+      const card = toCard({ catalogCode: { code: '1', type: 'WARRIOR' }, texts: { name: 'warrior' }, type: 'WARRIOR', attacks: 3, attacksLeft: 0 });
 
       expect([card.attacksPerTurn, card.attacksLeft]).toEqual([3, 0]);
     });
 
     // CON-34, EQUIP-9
     it('toCard maps the attacks a piece of equipment adds', () => {
-      const card = toCard({ catalogCode: { code: '1', type: 'EQUIPMENT' }, name: 'piece', type: 'EQUIPMENT', attacks: -1 });
+      const card = toCard({ catalogCode: { code: '1', type: 'EQUIPMENT' }, texts: { name: 'piece' }, type: 'EQUIPMENT', attacks: -1 });
 
       expect(card.extraAttacksPerTurn).toBe(-1);
     });
@@ -157,7 +168,7 @@ describe('API Models and DTO Mappers', () => {
     it('toCard keeps a damage and an armor of 0 with their types', () => {
       const card = toCard({
         catalogCode: { code: '1', type: 'WARRIOR' },
-        name: 'warrior',
+        texts: { name: 'warrior' },
         type: 'WARRIOR',
         damage: 0,
         damageType: 'MAGIC',
@@ -170,13 +181,13 @@ describe('API Models and DTO Mappers', () => {
 
     // CARD-9, CON-33
     it('toCard keeps the health of a combatant that has none', () => {
-      const card = toCard({ catalogCode: { code: '1', type: 'WARRIOR' }, name: 'warrior', type: 'WARRIOR', health: 0, maxHealth: 0 });
+      const card = toCard({ catalogCode: { code: '1', type: 'WARRIOR' }, texts: { name: 'warrior' }, type: 'WARRIOR', health: 0, maxHealth: 0 });
 
       expect([card.health?.value, card.health?.maxValue]).toEqual([0, 0]);
     });
 
     it('toCard defaults the runtime state to false when the server omits it', () => {
-      const card = toCard({ catalogCode: { code: '12', type: 'SPELL' }, name: 'Bolt', description: 'Bolt', type: 'SPELL' });
+      const card = toCard({ catalogCode: { code: '12', type: 'SPELL' }, texts: { name: 'Bolt', description: 'Bolt' }, type: 'SPELL' });
 
       expect(card.isProtected).toBe(false);
       expect(card.isAttackAvailable).toBe(false);
@@ -227,8 +238,7 @@ describe('API Models and DTO Mappers', () => {
     const owner = { code: 'p1', name: 'Player One', isSpectator: false, isAlive: true };
     const leaderDto: CardDto = {
       catalogCode: { code: '1', type: 'LEADER' },
-      name: 'Leader',
-      description: 'Leader',
+      texts: { name: 'Leader', description: 'Leader' },
       type: 'LEADER',
       health: 12,
       maxHealth: 20
@@ -289,7 +299,7 @@ describe('API Models and DTO Mappers', () => {
 
   describe('GameDto', () => {
     const player = { code: 'p1', name: 'One', isSpectator: false, isAlive: true };
-    const leaderCard = (code: string) => ({ catalogCode: { code, type: 'LEADER' as const }, name: code, description: '', type: 'LEADER' as const });
+    const leaderCard = (code: string) => ({ catalogCode: { code, type: 'LEADER' as const }, texts: { name: code, description: '' }, type: 'LEADER' as const });
     const zone = (leaderCode?: string) => ({
       owner: player,
       type: 'BASE' as const,

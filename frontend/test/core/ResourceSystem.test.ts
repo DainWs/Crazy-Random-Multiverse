@@ -2,9 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Phaser from 'phaser';
 import ResourceSystem, { IMAGE_XHR_SETTINGS } from '@/core/ResourceSystem';
 
+const IMAGE_URL = '/game/one/resources/images/4';
+
 // UI-21
 describe('ResourceSystem', () => {
   let loaded: Set<string>;
+  let textures: Phaser.Textures.TextureManager;
   let load: Phaser.Events.EventEmitter & { image: ReturnType<typeof vi.fn>; start: ReturnType<typeof vi.fn> };
   let events: Phaser.Events.EventEmitter;
   let scene: Phaser.Scene;
@@ -14,13 +17,17 @@ describe('ResourceSystem', () => {
 
   beforeEach(() => {
     loaded = new Set();
+    textures = {
+      exists: (key: string) => loaded.has(key),
+      remove: (key: string) => loaded.delete(key)
+    } as unknown as Phaser.Textures.TextureManager;
     load = Object.assign(new Phaser.Events.EventEmitter(), { image: vi.fn(), start: vi.fn() });
     events = new Phaser.Events.EventEmitter();
-    scene = { load, events, textures: { exists: (key: string) => loaded.has(key) } } as unknown as Phaser.Scene;
+    scene = { load, events, textures } as unknown as Phaser.Scene;
 
-    ResourceSystem.registerDynamic([
-      { key: 'warrior.rare.4', type: 'IMAGE', url: '/resources/cards/warrior/rare/4.png' },
-      { key: 'warrior.rare.4.put', type: 'AUDIO', url: '/resources/cards/warrior/rare/4/put.mp3' }
+    ResourceSystem.registerDynamic(textures, [
+      { key: 'warrior.rare.4', type: 'IMAGE', url: IMAGE_URL },
+      { key: 'warrior.rare.4.put', type: 'AUDIO', url: '/game/one/resources/sounds/4/put' }
     ]);
   });
 
@@ -44,7 +51,7 @@ describe('ResourceSystem', () => {
     it('downloads the image from the url of the manifest and starts the loader', async () => {
       const request = ResourceSystem.loadImage(scene, 'warrior.rare.4');
 
-      expect(load.image).toHaveBeenCalledWith('warrior.rare.4', '/resources/cards/warrior/rare/4.png', IMAGE_XHR_SETTINGS);
+      expect(load.image).toHaveBeenCalledWith('warrior.rare.4', IMAGE_URL, IMAGE_XHR_SETTINGS);
       expect(load.start).toHaveBeenCalledTimes(1);
 
       completeFile('warrior.rare.4');
@@ -188,8 +195,35 @@ describe('ResourceSystem', () => {
       expect(available).toBe(false);
     });
 
+    // CON-39
+    it('drops the image of a key whose url changes, because it is of another deck', () => {
+      loaded.add('warrior.rare.4');
+
+      ResourceSystem.registerDynamic(textures, [{ key: 'warrior.rare.4', type: 'IMAGE', url: '/game/two/resources/images/4' }]);
+
+      expect(loaded.has('warrior.rare.4')).toBe(false);
+    });
+
+    // CON-39
+    it('keeps the image of a key with the same url', () => {
+      loaded.add('warrior.rare.4');
+
+      ResourceSystem.registerDynamic(textures, [{ key: 'warrior.rare.4', type: 'IMAGE', url: IMAGE_URL }]);
+
+      expect(loaded.has('warrior.rare.4')).toBe(true);
+    });
+
+    // CON-39
+    it('drops the image of a key that the new game does not have', () => {
+      loaded.add('warrior.rare.4');
+
+      ResourceSystem.registerDynamic(textures, []);
+
+      expect(loaded.has('warrior.rare.4')).toBe(false);
+    });
+
     it('forgets the resources of the previous game', async () => {
-      ResourceSystem.registerDynamic([]);
+      ResourceSystem.registerDynamic(textures, []);
 
       const available = await ResourceSystem.loadImage(scene, 'warrior.rare.4');
 

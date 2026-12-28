@@ -24,7 +24,7 @@ public abstract class Card {
 		this.texts = card.texts;
 	}
 
-	/** Only the cards of an uploaded deck bring their texts. The others are translated by the client (CARD-7). */
+	/** Every card of a deck brings them, and they reach the client as they are (CARD-7). */
 	public Optional<CardTexts> getTexts() {
 		return Optional.ofNullable(this.texts);
 	}

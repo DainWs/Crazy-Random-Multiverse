@@ -10,7 +10,8 @@ const failedKeys = new Set<string>();
 let boardCounts = new Map<string, number>();
 
 /** Keeps where each dynamic image of the game is, to download it when a card needs it (UI-21). */
-const registerDynamic = (resources: GameResource[]) => {
+const registerDynamic = (textures: Phaser.Textures.TextureManager, resources: GameResource[]) => {
+  forgetReplacedImages(textures, resources);
   dynamicUrls.clear();
   failedKeys.clear();
   boardCounts = new Map();
@@ -20,6 +21,16 @@ const registerDynamic = (resources: GameResource[]) => {
     }
   }
 };
+
+/** Two decks give the same key to different images, and the textures outlive a game (CON-39). */
+function forgetReplacedImages(textures: Phaser.Textures.TextureManager, resources: GameResource[]) {
+  const newUrls = new Map(resources.map((resource) => [resource.key, resource.url]));
+  for (const [key, url] of dynamicUrls) {
+    if (newUrls.get(key) !== url && textures.exists(key)) {
+      textures.remove(key);
+    }
+  }
+}
 
 /**
  * Makes sure the image of a card is in the scene, downloading it if it is not there yet (UI-21).

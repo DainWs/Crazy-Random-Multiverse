@@ -5,14 +5,13 @@ import { CardStatisticView } from "@/game/cards/components/CardStatisticView";
 import CombatantCardLayout from "@/game/cards/CombatantCardLayout";
 import CombatantView from "@/game/cards/CombatantView";
 import { CombatantCard } from "@/domain/Card";
-import { getText } from "@/core/Texts";
 import { paletteText } from "@/game/utils/Palette";
 import { ATTACKS_LEFT_MARK, CARD_TEXT_STYLE } from "@/core/Constants";
 
 const render = (scene: Phaser.Scene, view: CombatantView, width: number, height: number) => {
   const card = view.combatant;
   return [
-    ...defineCardName(scene, width, height, getText(card.name)),
+    ...defineCardName(scene, width, height, card.name),
     ...defineDamageStat(scene, width, height, card),
     ...defineHealthStat(scene, width, height, card),
     ...defineArmorStat(scene, width, height, card),

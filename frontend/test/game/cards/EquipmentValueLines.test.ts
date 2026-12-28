@@ -5,7 +5,7 @@ import { equipmentValueLines } from '@/game/cards/EquipmentValueLines';
 
 describe('EquipmentValueLines', () => {
   const createPiece = (): Card => {
-    return new Card({ code: new CardCode('0', 'EQUIPMENT'), name: 'card.equipment.0.name', description: '', type: 'EQUIPMENT' });
+    return new Card({ code: new CardCode('0', 'EQUIPMENT'), name: 'Pistolón', description: '', type: 'EQUIPMENT' });
   };
 
   // EQUIP-1, VIEW-14

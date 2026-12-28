@@ -40,7 +40,6 @@ import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.mode.GameFactory;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.persistence.memory.MemoryUserRepository;
@@ -508,17 +507,6 @@ class UserServiceTest {
 		Party party = this.userService.createParty(owner, new CreatePartyRequest());
 
 		assertSame(serverDeck, party.getDeck());
-	}
-
-	// DECK-4
-	@Test
-	void testGivenServerDeckWithoutLeader_whenCreateParty_thenThePartyIsNotStored() {
-		this.userService.setDeck(new MemoryCardRepository());
-		User owner = this.saveUser();
-
-		assertThrows(NotAllowedException.class, () -> this.userService.createParty(owner, new CreatePartyRequest()));
-
-		assertTrue(this.userService.getParties().isEmpty());
 	}
 
 	// AI-6

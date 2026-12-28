@@ -24,13 +24,10 @@ import com.dainws.games.crm.domain.builder.PlayerBuilder;
 import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
-import com.dainws.games.crm.domain.core.card.Leader;
-import com.dainws.games.crm.domain.core.card.Warrior;
 import com.dainws.games.crm.domain.core.dealer.Dealer;
 import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.mode.GameFactory;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.usecase.GameService;
 import com.dainws.games.crm.usecase.LoadUsecase;
@@ -55,17 +52,8 @@ class WebLoadControllerTest {
 
 	@BeforeEach
 	void beforeEach() {
-		MemoryCardRepository serverDeck = new MemoryCardRepository();
-		serverDeck.set(new Leader(0));
-		serverDeck.set(Warrior.rareWarriorBuilder() //
-				.withCode(4) //
-				.withNoneArmor() //
-				.withPhysicalDamage(5) //
-				.withHealth(5) //
-				.build());
-
 		this.gameRepository = new MemoryGameRepository();
-		this.game = this.createGame(USER_CODE, serverDeck);
+		this.game = this.createGame(USER_CODE, new UploadedDeckBuilder().build());
 		this.deckStorage = new DeckStorage();
 		this.deckStorage.setFolder(this.folder);
 
@@ -94,12 +82,6 @@ class WebLoadControllerTest {
 	}
 
 	@Test
-	void testGivenPlayerOfTheGame_whenGetResources_thenDynamicCarriesTheAudioTypeAsText() throws Exception {
-		this.mockMvc.perform(get(RESOURCES_URL, this.encode(this.game.getCode()))) //
-				.andExpect(jsonPath("$.dynamic[?(@.key=='warrior.rare.4.put')].type").value("AUDIO"));
-	}
-
-	@Test
 	void testGivenGameThatDoesNotExist_whenGetResources_thenBodyCarriesTheNotFoundKey() throws Exception {
 		this.mockMvc.perform(get(RESOURCES_URL, this.encode(new GameCode()))) //
 				.andExpect(status().isBadRequest()) //
@@ -108,7 +90,7 @@ class WebLoadControllerTest {
 
 	@Test
 	void testGivenUserOutsideTheGame_whenGetResources_thenBodyCarriesTheAccessDeniedKey() throws Exception {
-		Game otherGame = this.createGame("other-user", new MemoryCardRepository());
+		Game otherGame = this.createGame("other-user", new UploadedDeckBuilder().build());
 
 		this.mockMvc.perform(get(RESOURCES_URL, this.encode(otherGame.getCode()))) //
 				.andExpect(status().isBadRequest()) //

@@ -22,7 +22,7 @@ public class SpellSlotStrategy implements DealStrategy {
 	@Override
 	public List<Card> drawFrom(Deck deck) {
 		List<Card> cards = this.equipment.drawFrom(deck);
-		if (cards.isEmpty() && deck.isUploaded()) {
+		if (cards.isEmpty()) {
 			return this.uncommonWarrior.drawFrom(deck);
 		}
 

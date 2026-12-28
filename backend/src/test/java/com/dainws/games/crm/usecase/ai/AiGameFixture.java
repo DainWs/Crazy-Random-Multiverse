@@ -3,6 +3,7 @@ package com.dainws.games.crm.usecase.ai;
 import com.dainws.games.crm.domain.builder.CardBuilder;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.builder.PlayerBuilder;
+import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.builder.WarriorBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.board.Coordinate;
@@ -16,7 +17,6 @@ import com.dainws.games.crm.domain.core.dealer.Dealer;
 import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 
 /**
  * A game of three with the AI first: its leader, a full back row and a front card, a warrior and an equipment in its hand;
@@ -69,10 +69,10 @@ public final class AiGameFixture {
 	}
 
 	private static Deck createDeck() {
-		MemoryCardRepository deck = new MemoryCardRepository();
-		deck.set(createWarriorInHand());
-		deck.set(createEquipmentInHand());
-		return deck;
+		return new UploadedDeckBuilder() //
+				.withCard(createWarriorInHand()) //
+				.withCard(createEquipmentInHand()) //
+				.build();
 	}
 
 	private static Player createAi() {

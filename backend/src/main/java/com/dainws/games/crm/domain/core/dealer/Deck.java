@@ -15,9 +15,6 @@ import com.dainws.games.crm.domain.core.exception.NotFoundException;
 public interface Deck {
 	DeckCode getCode();
 
-	/** Whether it was made outside the game (VAR-3). */
-	boolean isUploaded();
-
 	/** Every card that it can deal. */
 	List<Card> findAll();
 

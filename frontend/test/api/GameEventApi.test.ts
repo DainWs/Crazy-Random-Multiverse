@@ -20,7 +20,7 @@ function createEvent(code: GameEventCode): EventDto {
                             [
                                 {
                                     allowedCombatant: 'LEADER',
-                                    combatant: { catalogCode: { code: '0', type: 'LEADER' }, name: '0', description: '', type: 'LEADER' }
+                                    combatant: { catalogCode: { code: '0', type: 'LEADER' }, texts: { name: '0' }, type: 'LEADER' }
                                 }
                             ]
                         ]

@@ -23,13 +23,6 @@ class CardTextsTest {
 		assertSame(texts, card.copy().getTexts().orElseThrow());
 	}
 
-	// CARD-7
-	@ParameterizedTest
-	@MethodSource("cardsOfEveryType")
-	void testGivenCardOfTheServer_whenGetTexts_thenThereAreNone(Card card) {
-		assertTrue(card.getTexts().isEmpty());
-	}
-
 	// CON-41
 	@Test
 	void testGivenTextsWithoutDescription_whenGetDescription_thenThereIsNone() {

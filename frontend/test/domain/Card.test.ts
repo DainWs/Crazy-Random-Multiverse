@@ -4,8 +4,7 @@ import { toCard, type CardDto } from '@/api/dtos/CardDto';
 
 const createWarriorDto = (overrides: Partial<CardDto> = {}): CardDto => ({
   catalogCode: { code: '2', type: 'WARRIOR' },
-  name: 'card.warrior.2.name',
-  description: 'card.warrior.2.description',
+  texts: { name: 'Policía', description: 'Un Humano' },
   type: 'WARRIOR',
   rarity: 'UNCOMMON',
   damage: 20,
@@ -17,8 +16,7 @@ const createWarriorDto = (overrides: Partial<CardDto> = {}): CardDto => ({
 
 const createEquipmentDto = (overrides: Partial<CardDto> = {}): CardDto => ({
   catalogCode: { code: '0', type: 'EQUIPMENT' },
-  name: 'card.equipment.0.name',
-  description: 'card.equipment.0.description',
+  texts: { name: 'Pistolón', description: 'Arma a distancia' },
   type: 'EQUIPMENT',
   damage: 15,
   damageType: 'PHYSICAL',
@@ -112,9 +110,9 @@ describe('Card', () => {
     });
 
     it('holds the piece after the ones it had', () => {
-      const card = toCard(createWarriorDto({ equipment: [createEquipmentDto({ name: 'sword' })] }));
+      const card = toCard(createWarriorDto({ equipment: [createEquipmentDto({ texts: { name: 'sword' } })] }));
 
-      const equipped = card.equippedWith(toCard(createEquipmentDto({ name: 'poison' })) as EquipmentCard);
+      const equipped = card.equippedWith(toCard(createEquipmentDto({ texts: { name: 'poison' } })) as EquipmentCard);
 
       expect(equipped.equipment.map((piece) => piece.name)).toEqual(['sword', 'poison']);
     });

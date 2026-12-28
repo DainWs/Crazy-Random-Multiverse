@@ -20,19 +20,24 @@
 	  "description": "Time a user can stay without an open socket before the cleanup task deletes it, as an ISO-8601 duration, default = \"PT5M\""
 	},
 	{
+	  "name": "crm.deck.server-file",
+	  "type": "org.springframework.core.io.Resource",
+	  "description": "The deck of the server, a .deck like the uploaded ones; with a wrong one the server does not start, default = \"classpath:crm-game.deck\""
+	},
+	{
 	  "name": "crm.deck.max-size",
 	  "type": "org.springframework.util.unit.DataSize",
-	  "description": "Largest uploaded deck, packed or unpacked; to raise it, spring.servlet.multipart.max-request-size is raised too, default = \"500MB\""
+	  "description": "Largest deck, packed or unpacked; to raise it, spring.servlet.multipart.max-request-size is raised too, default = \"500MB\""
 	},
 	{
 	  "name": "crm.deck.storage-limit",
 	  "type": "org.springframework.util.unit.DataSize",
-	  "description": "Room for the files of all the uploaded decks; when it is full, the unused ones are removed, default = \"2GB\""
+	  "description": "Room for the files of all the decks; when it is full, the unused uploaded ones are removed, default = \"2GB\""
 	},
 	{
 	  "name": "crm.deck.folder",
 	  "type": "java.nio.file.Path",
-	  "description": "Folder of the files of the uploaded decks, only for this server: when it starts it deletes the decks that are there, default = \"crm-decks\" in the temporary folder of the system"
+	  "description": "Folder of the files of the decks, only for this server: when it starts it deletes the decks that are there, default = \"crm-decks\" in the temporary folder of the system"
 	},
 	{
 	  "name": "crm.ai.enabled",

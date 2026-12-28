@@ -32,12 +32,6 @@ public class CardResource {
 		return this.code.type();
 	}
 
-	public boolean hasKey() {
-		return this.code.isType(CardType.LEADER) //
-				|| this.code.isType(CardType.WARRIOR) //
-				|| this.code.isType(CardType.EQUIPMENT);
-	}
-
 	public String getKey() {
 		if (this.code.isType(CardType.LEADER)) {
 			return "leader" + KEY_SEPARATOR + this.code.codeText();

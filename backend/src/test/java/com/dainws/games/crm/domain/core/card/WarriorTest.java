@@ -53,6 +53,26 @@ class WarriorTest extends CombatantCardTest {
 		assertEquals(warrior.toString(), copy.toString());
 	}
 
+	// CARD-6
+	@Test
+	void testGivenWarriorWithEquipment_whenItsCopyIsEquipped_thenTheWarriorDoesNotChange() {
+		Warrior warrior = this.warriorWith(5, 10);
+		warrior.equip(Equipment.builder().withCode(1).withDamageBuff(15).build());
+
+		warrior.copy().equip(Equipment.builder().withCode(2).withDamageBuff(15).build());
+
+		assertEquals(20, warrior.getDamage().getValue().number());
+	}
+
+	// EQUIP-9
+	@Test
+	void testGivenWarriorWithEquipmentOfOneAttack_whenCopy_thenCopyAddsItOnce() {
+		Warrior warrior = this.warriorWithAttacks(1);
+		warrior.equip(Equipment.builder().withCode(1).withExtraAttacksPerTurn(1).build());
+
+		assertEquals(2, warrior.copy().getAttacksPerTurn());
+	}
+
 	@Test
 	void testGivenPlacedWarrior_whenCanAttack_thenReturnFalse() {
 		Warrior warrior = new CardBuilder().buildFullValidWarrior();

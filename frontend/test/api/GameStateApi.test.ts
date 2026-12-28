@@ -17,8 +17,7 @@ describe('GameStateApi', () => {
   const createPlayer = (code: string): PlayerDto => ({ code, name: code, isSpectator: false, isAlive: true });
   const createCard = (code: string): CardDto => ({
     catalogCode: { code, type: 'WARRIOR' },
-    name: `card.warrior.${code}.name`,
-    description: `card.warrior.${code}.description`,
+    texts: { name: `Warrior ${code}` },
     type: 'WARRIOR',
     rarity: 'COMMON'
   });

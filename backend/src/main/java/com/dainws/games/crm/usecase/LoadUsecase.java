@@ -10,7 +10,6 @@ import org.springframework.web.util.UriTemplate;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.card.Card;
-import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.domain.repositories.GameRepository;
@@ -23,7 +22,7 @@ import com.dainws.games.crm.usecase.exception.AccessDeniedException;
 @Component
 public class LoadUsecase {
 
-	/** The path of an image of an uploaded deck, which the manifest writes and LoadController answers (CON-39). */
+	/** The path of the image of a card, which the manifest writes and LoadController answers (CON-39). */
 	public static final String IMAGE_PATH = "/game/{gameCode}/resources/images/{cardCode}";
 
 	@Value("${crm.resources.url-prefix}")
@@ -45,33 +44,22 @@ public class LoadUsecase {
 			manifest.addFixed(fixedResource);
 		}
 
-		Deck deck = game.getDeck();
-		if (deck.isUploaded()) {
-			this.addUploadedCards(manifest, game);
-		} else {
-			this.addServerCards(manifest, deck);
-		}
+		this.addCards(manifest, game);
 		return manifest;
 	}
 
-	private void addServerCards(Manifest manifest, Deck deck) {
-		for (Card card : deck.findAll()) {
-			manifest.addCard(CardResource.from(card));
-		}
-	}
-
 	// CON-39
-	private void addUploadedCards(Manifest manifest, Game game) {
+	private void addCards(Manifest manifest, Game game) {
 		UriTemplate imagePath = new UriTemplate(IMAGE_PATH);
 		String gameCode = game.getCode().toBase64UrlSafe();
 
 		for (Card card : game.getDeck().findAll()) {
 			URI url = imagePath.expand(gameCode, card.getCode().codeText());
-			manifest.addUploadedCard(CardResource.from(card), url.toString());
+			manifest.addCard(CardResource.from(card), url.toString());
 		}
 	}
 
-	/** CON-39: an image of the uploaded deck of a game, which is only for its players (UPLOAD-8). */
+	/** CON-39: an image of the deck of a game, which is only for its players (UPLOAD-8). */
 	public Path getImage(GameCode gameCode, PlayerCode playerCode, long cardCode) {
 		Game game = this.findGameFollowedBy(playerCode, gameCode);
 

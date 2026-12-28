@@ -188,7 +188,7 @@ class ModelMapperTest {
 
 	// CON-41
 	@Test
-	void testGivenCardOfAnUploadedDeck_whenMapCardToDto_thenItHasItsTexts() {
+	void testGivenCardWithTexts_whenMapCardToDto_thenItHasThem() {
 		Card card = CardBuilder.buildEquipment();
 		card.setTexts(new CardTexts("Dragon", "It sleeps"));
 
@@ -199,20 +199,11 @@ class ModelMapperTest {
 
 	// CON-41
 	@Test
-	void testGivenCardOfAnUploadedDeck_whenMapCardToDto_thenItHasNoKeysOfTexts() {
-		Card card = CardBuilder.buildEquipment();
-		card.setTexts(new CardTexts("Dragon", "It sleeps"));
+	void testGivenCardWithoutDescription_whenMapCardToDto_thenItsTextsHaveNone() {
+		Card card = CardBuilder.buildLeader();
+		card.setTexts(new CardTexts("Dragon", null));
 
-		CardDto cardDto = ModelMapper.mapCardToDto(card);
-
-		assertNull(cardDto.getNameKey());
-		assertNull(cardDto.getDescriptionKey());
-	}
-
-	// CON-41
-	@Test
-	void testGivenCardOfTheServer_whenMapCardToDto_thenItHasNoTexts() {
-		assertNull(ModelMapper.mapCardToDto(CardBuilder.buildEquipment()).getTexts());
+		assertNull(ModelMapper.mapCardToDto(card).getTexts().getDescription());
 	}
 
 	// UPLOAD-4, CON-38
@@ -463,24 +454,6 @@ class ModelMapperTest {
 
 		assertThat(cardDto.getCatalogCode().getCode())
 				.isEqualTo(String.valueOf(warrior.getCode().code()));
-	}
-
-	@Test
-	void testGivenLeader_whenMapCard_thenDtoHasNoDescription() {
-		Leader leader = CardBuilder.buildLeader();
-
-		CardDto cardDto = ModelMapper.mapCardToDto(leader);
-
-		assertThat(cardDto.getDescriptionKey()).isNull();
-	}
-
-	@Test
-	void testGivenWarrior_whenMapCard_thenDtoHasTheDescriptionKey() {
-		Warrior warrior = CardBuilder.buildCommonWarrior();
-
-		CardDto cardDto = ModelMapper.mapCardToDto(warrior);
-
-		assertThat(cardDto.getDescriptionKey()).isEqualTo("card.%s.description".formatted(warrior.getCode()));
 	}
 
 	@Test

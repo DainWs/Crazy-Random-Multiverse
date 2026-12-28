@@ -199,12 +199,9 @@ public class ModelMapper {
 		cardCodeDto.setType(card.getCode().type());
 		cardDto.setCatalogCode(cardCodeDto);
 		
-		Optional<CardTexts> texts = card.getTexts();
-		if (texts.isPresent()) {
-			cardDto.setTexts(mapTextsToDto(texts.get()));
-		} else {
-			setTextKeys(cardDto, card);
-		}
+		card.getTexts() //
+				.map(ModelMapper::mapTextsToDto) //
+				.ifPresent(cardDto::setTexts);
 		cardDto.setType(card.getType());
 
 		if (card.isType(CardType.EQUIPMENT)) {
@@ -256,12 +253,5 @@ public class ModelMapper {
 		textsDto.setName(texts.getName());
 		texts.getDescription().ifPresent(textsDto::setDescription);
 		return textsDto;
-	}
-
-	private static void setTextKeys(CardDto cardDto, Card card) {
-		cardDto.setNameKey("card.%s.name".formatted(card.getCode()));
-		if (!card.isType(CardType.LEADER)) {
-			cardDto.setDescriptionKey("card.%s.description".formatted(card.getCode()));
-		}
 	}
 }

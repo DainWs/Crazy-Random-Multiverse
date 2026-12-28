@@ -234,7 +234,7 @@ test.describe('equipment that only takes an attack, with the animations on', () 
 test.describe('equipment that kills the warrior it is attached to', () => {
     const prepared = createPreparedGame(2);
     const emptied = withCombatant(prepared.game, OWN_ZONE, WARRIOR_POSITION);
-    const poison = createEquipment('30', { name: 'Veneno de prueba', damage: 5, health: -10 });
+    const poison = createEquipment('30', { texts: { name: 'Veneno de prueba', description: 'Equipo de prueba' }, damage: 5, health: -10 });
 
     function emitDeadlyEquip(backend: BackendDouble) {
         backend.emitGameEvent('PLAYER_EQUIP_CARD', {

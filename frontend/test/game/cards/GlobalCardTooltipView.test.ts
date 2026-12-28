@@ -166,7 +166,7 @@ describe('GlobalCardTooltipView heading', () => {
   let tooltip: FakeTooltip;
 
   const describeCard = (parentContainer: unknown, statistics: Partial<CardDto> = {}) => {
-    const card = toCard({ catalogCode: { code: '0', type: 'WARRIOR' }, name: 'card.warrior.0.name', type: 'WARRIOR', ...statistics });
+    const card = toCard({ catalogCode: { code: '0', type: 'WARRIOR' }, texts: { name: 'Hugo' }, type: 'WARRIOR', ...statistics });
     const cardView = { card, parentContainer };
     panel.buildDescription.call(tooltip, cardView);
   };
@@ -215,6 +215,21 @@ describe('GlobalCardTooltipView heading', () => {
     describeCard(createSlot(true));
 
     expect((tooltip.descriptionText as FakeText).y).toBe(80);
+  });
+
+  // FORMAT-7
+  it('shows the texts of the card as they are written, with their HTML and their parameters', () => {
+    describeCard(undefined, { texts: { name: '<b>{0}</b>', description: '<img src=x onerror=alert(1)> %s ${name}' } });
+
+    const shown = [(tooltip.nameText as FakeText).text, (tooltip.descriptionText as FakeText).text];
+    expect(shown).toEqual(['<b>{0}</b>', '<img src=x onerror=alert(1)> %s ${name}']);
+  });
+
+  // CARD-7, FORMAT-7
+  it('does not translate the name of a card that is the key of a text of the interface', () => {
+    describeCard(undefined, { texts: { name: 'ui.help.title' } });
+
+    expect((tooltip.nameText as FakeText).text).toBe('ui.help.title');
   });
 
   it('hides the lines of a combatant for a card without them', () => {

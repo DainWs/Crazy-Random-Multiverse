@@ -22,12 +22,10 @@ import com.dainws.games.crm.domain.core.board.Board;
 import com.dainws.games.crm.domain.core.board.ZoneWithLeader;
 import com.dainws.games.crm.domain.core.card.CardType;
 import com.dainws.games.crm.domain.core.card.Leader;
-import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.core.player.PlayerStorage;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 
 class ClassicModeStrategyTest {
 
@@ -36,15 +34,11 @@ class ClassicModeStrategyTest {
 	private static final int FIRST_SEAT = 0;
 
 	private Party party;
-	private MemoryCardRepository deck;
 	private ClassicModeStrategy strategy;
 
 	@BeforeEach
 	void beforeEach() throws NotAllowedException {
-		this.deck = new MemoryCardRepository();
-		this.deck.set(new Leader(0));
-		this.deck.set(new Leader(1));
-		this.party = this.createParty(this.deck);
+		this.party = this.createParty();
 		this.strategy = new ClassicModeStrategy(this.party);
 		this.strategy.setRandom(new Random(SEED));
 	}
@@ -137,11 +131,10 @@ class ClassicModeStrategyTest {
 				new PlayerBuilder().build(), new PlayerBuilder().build()));
 	}
 
-	private Party createParty(Deck deck) throws NotAllowedException {
+	private Party createParty() throws NotAllowedException {
 		User owner = new User("user-0", "user-0", UserPlatform.WEB);
 		Party newParty = new PartyBuilder() //
 				.withOwner(owner) //
-				.withDeck(deck) //
 				.build();
 		newParty.setMaxUsers(USERS);
 		for (int index = 1; index < USERS; index++) {

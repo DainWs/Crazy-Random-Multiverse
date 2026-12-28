@@ -8,10 +8,15 @@ interface CardCodeDto {
   type: CardType;
 }
 
-interface CardDto {
-  catalogCode: CardCodeDto;
+/** The texts of a card, in the language of its deck: they are shown as they are, without translating them (CON-41). */
+interface CardTextsDto {
   name: string;
   description?: string;
+}
+
+interface CardDto {
+  catalogCode: CardCodeDto;
+  texts: CardTextsDto;
   type: CardType;
   rarity?: CardRarity;
 
@@ -99,8 +104,8 @@ function applyStatistics(card: Card, dto: CardDto) {
 const toCard = (dto: CardDto): Card => {
   const cardOptions: CardOptions = {
     code: toCardCode(dto.catalogCode),
-    name: dto.name,
-    description: dto.description ?? '',
+    name: dto.texts.name,
+    description: dto.texts.description ?? '',
     type: dto.type,
     rarity: dto.rarity
   }
@@ -117,5 +122,5 @@ const toCard = (dto: CardDto): Card => {
   return card;
 }
 
-export type { CardCodeDto, CardDto };
+export type { CardCodeDto, CardDto, CardTextsDto };
 export { toCardCodeDto, toCardCode, toCard };

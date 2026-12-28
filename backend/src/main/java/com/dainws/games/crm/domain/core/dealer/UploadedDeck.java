@@ -16,7 +16,7 @@ import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 
-/** A deck made outside the game. It only holds the cards that can be dealt (UPLOAD-9). */
+/** What a .deck has to play with: only the cards that can be dealt (UPLOAD-9). */
 public class UploadedDeck implements Deck {
 	private final DeckCode code;
 	private final String name;
@@ -42,11 +42,6 @@ public class UploadedDeck implements Deck {
 	@Override
 	public DeckCode getCode() {
 		return this.code;
-	}
-
-	@Override
-	public boolean isUploaded() {
-		return true;
 	}
 
 	public String getName() {

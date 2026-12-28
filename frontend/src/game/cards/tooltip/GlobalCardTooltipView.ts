@@ -302,12 +302,12 @@ class GlobalCardTooltipView extends Phaser.GameObjects.Container implements Card
   private buildDescription(cardView: CardView) {
     const { card } = cardView;
 
-    this.nameText.setText(getText(card.name));
+    this.nameText.setText(card.name);
     this.sidePanel.canAttack.container.setVisible(canAttackThisTurn(cardView));
     const detailLines = combatantDetailLines(card, turnOf(cardView));
     this.detailsText.setText(detailLines);
     this.sidePanel.details.container.setVisible(detailLines.length > 0);
-    this.descriptionText.setText(getText(card.description));
+    this.descriptionText.setText(card.description);
     this.descriptionText.setWordWrapWidth((this.currentWidth - PADDING * 4) / this.contentScale);
 
     this.alignDescriptionText(card);
@@ -335,7 +335,7 @@ class GlobalCardTooltipView extends Phaser.GameObjects.Container implements Card
   }
 
   private renderEquipment(equipmentCard: Card, startYPosition: number): number {
-    let currentYPosition = this.renderEquipmentName(getText(equipmentCard.name), startYPosition);
+    let currentYPosition = this.renderEquipmentName(equipmentCard.name, startYPosition);
 
     for (const line of equipmentValueLines(equipmentCard)) {
       currentYPosition = this.renderEquipmentStat(line, currentYPosition);

@@ -23,7 +23,7 @@ import com.dainws.games.crm.usecase.deck.format.DeckImages;
 
 import jakarta.annotation.PostConstruct;
 
-/** The images of the uploaded decks, in a folder of the server that lasts until it restarts (UPLOAD-5, UPLOAD-8). */
+/** The images of every deck, in a folder of the server that lasts until it restarts (UPLOAD-5, UPLOAD-8). */
 @Component
 public class DeckStorage {
 	private static final String FOLDER_PREFIX = "deck-";

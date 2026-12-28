@@ -19,8 +19,8 @@ import { expect, test } from '@/support/test';
 
 const OWN_ZONE = 0;
 const WARRIOR_POSITION = { row: 1, column: 0 };
-const PISTOL = { name: 'Pistolon de prueba', damage: 15, health: -5 };
-const SHIELD = { name: 'Escudo de prueba', damage: 0, armor: 4 };
+const PISTOL = { texts: { name: 'Pistolon de prueba', description: 'Equipo de prueba' }, damage: 15, health: -5 };
+const SHIELD = { texts: { name: 'Escudo de prueba', description: 'Equipo de prueba' }, damage: 0, armor: 4 };
 
 /** The side panel without the leave button of a spectator, which is drawn in a corner of `TOOLTIP_AREA`. */
 const PANEL_CARD_AREA: Area = { x: 1500, y: 100, width: 360, height: 500 };

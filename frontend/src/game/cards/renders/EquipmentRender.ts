@@ -3,7 +3,6 @@ import type EquipmentView from "@/game/cards/EquipmentView";
 import type { TextArea } from "@/game/cards/EquipmentCardLayout";
 import type { EquipmentValueLine } from "@/game/cards/EquipmentValueLines";
 import * as TextUtils from "@/game/utils/TextUtils";
-import { getText } from "@/core/Texts";
 import { equipmentValueLines } from "@/game/cards/EquipmentValueLines";
 import EquipmentCardLayout from "@/game/cards/EquipmentCardLayout";
 import { paletteText } from "@/game/utils/Palette";
@@ -16,7 +15,7 @@ const render = (scene: Phaser.Scene, view: EquipmentView, width: number, height:
   const layout = new EquipmentCardLayout(width, height);
   const lines = equipmentValueLines(view.equipment);
 
-  const nameText = createName(scene, layout.nameArea(), getText(view.equipment.name), Math.floor(height * NAME_FONT_SIZE_RATIO));
+  const nameText = createName(scene, layout.nameArea(), view.equipment.name, Math.floor(height * NAME_FONT_SIZE_RATIO));
   const valueTexts = lines.map((line, index) => {
     return createValue(scene, layout.valueArea(index, lines.length), line, Math.floor(height * VALUE_FONT_SIZE_RATIO));
   });

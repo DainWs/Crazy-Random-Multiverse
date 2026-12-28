@@ -15,7 +15,7 @@ describe('GameApi', () => {
   describe('loadGameResourceManifest', () => {
     const manifestBody = {
       fixed: [{ key: 'icon.health', type: 'IMAGE', url: '/resources/icons/health.png' }],
-      dynamic: [{ key: 'warrior.rare.4.put', type: 'AUDIO', url: '/resources/cards/warrior/rare/4/put.mp3' }]
+      dynamic: [{ key: 'warrior.rare.4', type: 'IMAGE', url: '/game/code/resources/images/4' }]
     };
 
     // CON-28
@@ -41,7 +41,7 @@ describe('GameApi', () => {
 
       const manifest = await loadGameResourceManifest('game-1');
 
-      expect(manifest.dynamic).toEqual([{ key: 'warrior.rare.4.put', type: 'AUDIO', url: '/resources/cards/warrior/rare/4/put.mp3' }]);
+      expect(manifest.dynamic).toEqual([{ key: 'warrior.rare.4', type: 'IMAGE', url: '/game/code/resources/images/4' }]);
     });
 
     // CON-18

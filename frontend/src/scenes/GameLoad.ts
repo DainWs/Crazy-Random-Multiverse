@@ -143,7 +143,7 @@ class GameLoadScene extends Scene {
 
     private async loadGame(manifest: ResourceManifest) {
         this.manifest = manifest;
-        ResourceSystem.registerDynamic(manifest.dynamic);
+        ResourceSystem.registerDynamic(this.textures, manifest.dynamic);
 
         const failedKeys = await this.downloadResources(manifest);
         const hasFailed = failedKeys.length > 0;
