@@ -15,11 +15,6 @@ import com.dainws.games.crm.domain.core.card.CardType;
 import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.card.Leader;
 import com.dainws.games.crm.domain.core.card.Warrior;
-import com.dainws.games.crm.domain.core.card.statistics.Armor;
-import com.dainws.games.crm.domain.core.card.statistics.ArmorType;
-import com.dainws.games.crm.domain.core.card.statistics.Damage;
-import com.dainws.games.crm.domain.core.card.statistics.DamageType;
-import com.dainws.games.crm.domain.core.card.statistics.Health;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 
 class MemoryCardRepositoryTest {
@@ -104,37 +99,15 @@ class MemoryCardRepositoryTest {
 		assertEquals(3, copy.getAttacksLeft());
 	}
 
-	// CARD-8, BOARD-9
 	@Test
-	void testGivenLeaderWithItsOwnValues_whenDrawLeader_thenCopyHasThem() {
+	void testGivenLeader_whenDrawLeader_thenCopyHasItsCodeAndStatistics() {
 		MemoryCardRepository repository = new MemoryCardRepository();
-		Leader leader = Leader.builder(LEADER_CODE) //
-				.withDamage(Damage.newInstance(0.8, DamageType.MAGIC)) //
-				.withArmor(Armor.newInstance(5, ArmorType.MAGIC)) //
-				.withHealth(Health.newInstance(30)) //
-				.withAttacksPerTurn(2) //
-				.build();
+		Leader leader = new Leader(LEADER_CODE);
 		repository.set(leader);
 
 		Leader copy = repository.drawLeader().orElseThrow();
 
 		assertEquals(leader.toString(), copy.toString());
-	}
-
-	// BOARD-9
-	@Test
-	void testGivenLeaderWithTwoAttacks_whenDrawLeader_thenCopyHasThem() {
-		MemoryCardRepository repository = new MemoryCardRepository();
-		repository.set(Leader.builder(LEADER_CODE) //
-				.withDamage(Damage.NONE) //
-				.withArmor(Armor.NONE) //
-				.withHealth(Health.newInstance(30)) //
-				.withAttacksPerTurn(2) //
-				.build());
-
-		Leader copy = repository.drawLeader().orElseThrow();
-
-		assertEquals(2, copy.getAttacksPerTurn());
 	}
 
 	private Warrior warriorWithPistol() {

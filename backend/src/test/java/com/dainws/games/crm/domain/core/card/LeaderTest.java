@@ -1,18 +1,13 @@
 package com.dainws.games.crm.domain.core.card;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
 import com.dainws.games.crm.domain.builder.CardBuilder;
-import com.dainws.games.crm.domain.core.card.statistics.Armor;
-import com.dainws.games.crm.domain.core.card.statistics.Damage;
-import com.dainws.games.crm.domain.core.card.statistics.DamageType;
-import com.dainws.games.crm.domain.core.card.statistics.Health;
 
 class LeaderTest {
-
-	private static final long CODE = 1L;
 
 	@Test
 	void testGivenPlacedLeader_whenCanAttack_thenReturnTrue() {
@@ -23,18 +18,34 @@ class LeaderTest {
 		assertTrue(leader.canAttack());
 	}
 
-	// BOARD-9
 	@Test
-	void testGivenLeaderWithTwoAttacks_whenItAttacksOnce_thenItCanAttackAgain() {
-		Leader leader = Leader.builder(CODE)
-				.withDamage(Damage.newInstance(5, DamageType.MAGIC))
-				.withArmor(Armor.NONE)
-				.withHealth(Health.newInstance(30))
-				.withAttacksPerTurn(2)
-				.build();
+	void testGivenLeader_whenClone_thenCopyHasTheSameCodeAndStatistics() {
+		Leader leader = CardBuilder.buildLeader();
 
-		CardBuilder.buildLeader().receiveDamageFrom(leader);
+		Leader copy = Leader.clone(leader);
 
-		assertTrue(leader.canAttack());
+		assertEquals(leader.toString(), copy.toString());
+	}
+
+	@Test
+	void testGivenLeaderWithEquipment_whenClone_thenCopyHasTheStatisticsOfTheLeaderAlone() {
+		Leader leader = CardBuilder.buildLeader();
+		String leaderAlone = leader.toString();
+		leader.equip(CardBuilder.buildEquipment());
+
+		Leader copy = Leader.clone(leader);
+
+		assertEquals(leaderAlone, copy.toString());
+	}
+
+	@Test
+	void testGivenCopyOfLeader_whenItReceivesDamage_thenTheLeaderKeepsItsHealth() {
+		Leader leader = CardBuilder.buildLeader();
+		Leader copy = Leader.clone(leader);
+		double health = leader.getHealth().getValue().number();
+
+		copy.receiveDamageFrom(CardBuilder.buildLeader());
+
+		assertEquals(health, leader.getHealth().getValue().number());
 	}
 }

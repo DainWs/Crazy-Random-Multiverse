@@ -33,7 +33,9 @@ public abstract class Combatant extends Card {
 		this.health = Health.NONE;
 		this.skill = Skill.NONE;
 		this.equipment = new ArrayList<>();
-		this.setAttacksPerTurn(DEFAULT_ATTACKS_PER_TURN);
+
+		this.attacksPerTurn = DEFAULT_ATTACKS_PER_TURN;
+		this.attacksLeft = DEFAULT_ATTACKS_PER_TURN;
 	}
 	
 	/** The turn of the player of its zone ends: the card has all its attacks again (BOARD-8, BOARD-9). */

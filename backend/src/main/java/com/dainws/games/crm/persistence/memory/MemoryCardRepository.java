@@ -139,14 +139,7 @@ public class MemoryCardRepository implements CardRepository, Deck {
 	}
 
 	private Leader cloneLeader(Card card) {
-		Leader prototype = (Leader) card;
-		CardCode cardCode = prototype.getCode();
-		return Leader.builder(cardCode.code())
-				.withDamage(prototype.getBaseDamage())
-				.withArmor(prototype.getBaseArmor())
-				.withHealth(prototype.getBaseHealth())
-				.withAttacksPerTurn(prototype.getAttacksPerTurn())
-				.build();
+		return Leader.clone((Leader) card);
 	}
 
 	private Warrior cloneWarrior(Card card) {

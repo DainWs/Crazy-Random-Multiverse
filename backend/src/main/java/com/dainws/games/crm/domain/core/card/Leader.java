@@ -12,14 +12,7 @@ public class Leader extends Combatant {
 		this.damage = Damage.newInstance(10, DamageType.PHYSICAL);
 		this.health = Health.newInstance(100);
 		this.armor = Armor.NONE;
-	}
-
-	Leader(LeaderBuilder builder) {
-		super(builder.code);
-		this.damage = builder.damage;
-		this.armor = builder.armor;
-		this.health = builder.health;
-		this.setAttacksPerTurn(builder.attacksPerTurn);
+		this.setAttacksPerTurn(DEFAULT_ATTACKS_PER_TURN);
 	}
 
 	@Override
@@ -32,7 +25,14 @@ public class Leader extends Combatant {
 		return CardType.LEADER;
 	}
 
-	public static LeaderBuilder builder(long code) {
-		return new LeaderBuilder(code);
+	public static Leader clone(Leader prototype) {
+		CardCode cardCode = prototype.getCode();
+
+		Leader leader = new Leader(cardCode.code());
+		leader.damage = prototype.getBaseDamage();
+		leader.armor = prototype.getBaseArmor();
+		leader.health = prototype.getBaseHealth();
+		leader.setAttacksPerTurn(prototype.getAttacksPerTurn());
+		return leader;
 	}
 }
