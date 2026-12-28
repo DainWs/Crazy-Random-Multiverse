@@ -6,6 +6,7 @@ abstract class Card {
  #Card(long)
  +getCode(): CardCode
  +{abstract} getType(): CardType
+ +{abstract} copy(): Card
  +isType(CardType): boolean
  +equals(Object): boolean
  +hashCode(): int
@@ -30,6 +31,7 @@ class Spell {
  -effectId: EffectId
  +getType(): CardType
  +getEffectId(): EffectId
+ +copy(): Spell
  +{static} newInstance(long, long): Spell
  +{static} newInstance(long, EffectId): Spell
 }
@@ -46,7 +48,7 @@ class Equipment {
  +getArmorValue(): StatisticValue
  +getHealthValue(): StatisticValue
  +getExtraAttacksPerTurn(): int
- +{static} clone(Equipment): Equipment
+ +copy(): Equipment
  +hasSkill(): boolean
  +getSkill(): Skill
  +toString(): String
@@ -109,7 +111,7 @@ class Leader {
  +Leader(long)
  +startPlacementCooldown(): void
  +getType(): CardType
- +{static} clone(Leader): Leader
+ +copy(): Leader
 }
 
 class Warrior {
@@ -118,6 +120,7 @@ class Warrior {
  +getType(): CardType
  +getRarity(): WarriorRarity
  +isRarity(WarriorRarity): boolean
+ +copy(): Warrior
  +{static} warriorBuilder(WarriorRarity): Builder
  +{static} commonWarriorBuilder(): Builder
  +{static} uncommonWarriorBuilder(): Builder

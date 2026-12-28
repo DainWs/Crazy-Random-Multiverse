@@ -37,6 +37,21 @@ public class Warrior extends Combatant {
 		return rarity;
 	}
 
+	@Override
+	public Warrior copy() {
+		CardCode cardCode = this.getCode();
+
+		Warrior warrior = warriorBuilder(this.rarity) //
+				.withCode(cardCode.code()) //
+				.withDamage(this.getBaseDamage()) //
+				.withArmor(this.getBaseArmor()) //
+				.withHealth(this.getBaseHealth()) //
+				.withAttacksPerTurn(this.getBaseAttacksPerTurn()) //
+				.build();
+		warrior.equipCopiesOf(this.getEquipment());
+		return warrior;
+	}
+
 	public static Builder warriorBuilder(WarriorRarity rarity) {
 		Objects.requireNonNull(rarity);
 		return new Builder(rarity);

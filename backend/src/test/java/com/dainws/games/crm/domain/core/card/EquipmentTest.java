@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 public class EquipmentTest extends CardTest {
 	@Test
-	void testGivenEquipment_whenClone_thenCopyHasTheSameCodeAndValues() {
+	void testGivenEquipment_whenCopy_thenCopyHasTheSameCodeAndValues() {
 		Equipment equipment = Equipment.builder() //
 				.withCode(1L) //
 				.withDamage(0.5) //
@@ -15,7 +15,7 @@ public class EquipmentTest extends CardTest {
 				.withExtraAttacksPerTurn(1) //
 				.build();
 
-		Equipment copy = Equipment.clone(equipment);
+		Equipment copy = equipment.copy();
 
 		assertEquals(equipment.toString(), copy.toString());
 	}

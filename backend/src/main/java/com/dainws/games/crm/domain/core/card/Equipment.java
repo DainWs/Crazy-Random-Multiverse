@@ -57,21 +57,22 @@ public class Equipment extends Card {
 	}
 
 	@Override
+	public Equipment copy() {
+		CardCode cardCode = this.getCode();
+		return Equipment.builder() //
+				.withCode(cardCode.code()) //
+				.withDamage(this.damage.number()) //
+				.withArmor(this.armor.number()) //
+				.withHealth(this.health.number()) //
+				.withExtraAttacksPerTurn(this.extraAttacksPerTurn) //
+				.build();
+	}
+
+	@Override
 	public String toString() {
 		String cardAsString = super.toString();
 		return "%s[DMG=%s,ARM=%s,HP=%s,ATTACKS=%s]" //
 				.formatted(cardAsString, this.damage, this.armor, this.health, this.extraAttacksPerTurn);
-	}
-
-	public static Equipment clone(Equipment prototype) {
-		CardCode cardCode = prototype.getCode();
-		return Equipment.builder() //
-				.withCode(cardCode.code()) //
-				.withDamage(prototype.getDamageValue().number()) //
-				.withArmor(prototype.getArmorValue().number()) //
-				.withHealth(prototype.getHealthValue().number()) //
-				.withExtraAttacksPerTurn(prototype.getExtraAttacksPerTurn()) //
-				.build();
 	}
 
 	public static Builder builder() {

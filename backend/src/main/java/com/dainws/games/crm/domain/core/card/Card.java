@@ -15,6 +15,9 @@ public abstract class Card {
 
 	public abstract CardType getType();
 
+	/** Another card with the same values and its own equipment, because a deck deals the same card many times (DECK-2). */
+	public abstract Card copy();
+
 	public boolean isType(CardType type) {
 		return Objects.equals(this.getType(), type);
 	}

@@ -42,6 +42,17 @@ class WarriorTest extends CombatantCardTest {
 		assertTrue(result);
 	}
 
+	// CARD-6
+	@Test
+	void testGivenWarriorWithEquipment_whenCopy_thenCopyHasItsStatisticsAndItsEquipment() {
+		Warrior warrior = this.warriorWithAttacks(3);
+		warrior.equip(CardBuilder.buildEquipment());
+
+		Warrior copy = warrior.copy();
+
+		assertEquals(warrior.toString(), copy.toString());
+	}
+
 	@Test
 	void testGivenPlacedWarrior_whenCanAttack_thenReturnFalse() {
 		Warrior warrior = new CardBuilder().buildFullValidWarrior();

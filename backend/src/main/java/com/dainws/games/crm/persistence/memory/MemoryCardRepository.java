@@ -43,28 +43,10 @@ public class MemoryCardRepository implements CardRepository, Deck {
 	@Override
 	public Card find(CardCode cardCode) throws NotFoundException {
 		if (this.has(cardCode)) {
-			return this.findCopyOf(cardCode);
+			return this.cards.get(cardCode).copy();
 		}
 
 		throw NotFoundException.cardNotFound();
-	}
-	
-	private Card findCopyOf(CardCode cardCode) throws NotFoundException {
-		Card card = this.cards.get(cardCode);
-
-		if (cardCode.isType(CardType.WARRIOR)) {
-			return this.cloneWarrior(card);
-		}
-
-		if (cardCode.isType(CardType.SPELL)) {
-			return this.cloneSpell(card);
-		}
-
-		if (cardCode.isType(CardType.EQUIPMENT)) {
-			return this.cloneEquipment(card);
-		}
-
-		return this.cloneLeader(card);
 	}
 
 	@Override
@@ -94,7 +76,7 @@ public class MemoryCardRepository implements CardRepository, Deck {
 		List<Card> cards = this.findWarriorsByRarity(rarity);
 
 		Collections.shuffle(cards);
-		return cards.stream().findFirst().map(this::cloneWarrior);
+		return cards.stream().findFirst().map(card -> ((Warrior) card).copy());
 	}
 
 	@Override
@@ -102,7 +84,7 @@ public class MemoryCardRepository implements CardRepository, Deck {
 		List<Card> cards = this.findByCardType(CardType.EQUIPMENT);
 
 		Collections.shuffle(cards);
-		return cards.stream().findFirst().map(this::cloneEquipment);
+		return cards.stream().findFirst().map(card -> ((Equipment) card).copy());
 	}
 
 	@Override
@@ -110,7 +92,7 @@ public class MemoryCardRepository implements CardRepository, Deck {
 		List<Card> cards = this.findByCardType(CardType.LEADER);
 
 		Collections.shuffle(cards);
-		return cards.stream().findFirst().map(this::cloneLeader);
+		return cards.stream().findFirst().map(card -> ((Leader) card).copy());
 	}
 
 	@Override
@@ -118,38 +100,6 @@ public class MemoryCardRepository implements CardRepository, Deck {
 		List<Card> cards = this.findByCardType(CardType.SPELL);
 
 		Collections.shuffle(cards);
-		return cards.stream().findFirst().map(this::cloneSpell);
-	}
-
-	private Spell cloneSpell(Card card) {
-		Spell prototype = (Spell) card;
-		CardCode cardCode = prototype.getCode();
-		return Spell.newInstance(cardCode.code(), prototype.getEffectId());
-	}
-
-	private Equipment cloneEquipment(Card card) {
-		return Equipment.clone((Equipment) card);
-	}
-
-	private Leader cloneLeader(Card card) {
-		return Leader.clone((Leader) card);
-	}
-
-	private Warrior cloneWarrior(Card card) {
-		Warrior prototype = (Warrior) card;
-		CardCode cardCode = prototype.getCode();
-		Warrior.Builder builder = Warrior.warriorBuilder(prototype.getRarity())
-				.withCode(cardCode.code())
-				.withDamage(prototype.getBaseDamage())
-				.withArmor(prototype.getBaseArmor())
-				.withHealth(prototype.getBaseHealth())
-				.withAttacksPerTurn(prototype.getBaseAttacksPerTurn());
-
-		for (Equipment piece : prototype.getEquipment()) {
-			Equipment pieceCopy = Equipment.clone(piece);
-			builder.withEquipment(pieceCopy);
-		}
-
-		return builder.build();
+		return cards.stream().findFirst().map(card -> ((Spell) card).copy());
 	}
 }

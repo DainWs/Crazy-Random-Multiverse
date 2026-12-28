@@ -101,6 +101,12 @@ public abstract class Combatant extends Card {
 		this.baseAttacksPerTurn = baseAttacksPerTurn;
 	}
 
+	protected final void equipCopiesOf(List<Equipment> pieces) {
+		for (Equipment piece : pieces) {
+			this.equip(piece.copy());
+		}
+	}
+
 	/** The attacks per turn without the equipment. */
 	public int getBaseAttacksPerTurn() {
 		return this.baseAttacksPerTurn;

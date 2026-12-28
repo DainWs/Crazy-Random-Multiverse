@@ -28,32 +28,32 @@ class LeaderTest {
 	}
 
 	@Test
-	void testGivenLeader_whenClone_thenCopyHasTheSameCodeAndStatistics() {
+	void testGivenLeader_whenCopy_thenCopyHasTheSameCodeAndStatistics() {
 		Leader leader = CardBuilder.buildLeader();
 
-		Leader copy = Leader.clone(leader);
+		Leader copy = leader.copy();
 
 		assertEquals(leader.toString(), copy.toString());
 	}
 
 	// CARD-6
 	@Test
-	void testGivenLeaderWithEquipment_whenClone_thenCopyHasItsStatisticsAndItsEquipment() {
+	void testGivenLeaderWithEquipment_whenCopy_thenCopyHasItsStatisticsAndItsEquipment() {
 		Leader leader = CardBuilder.buildLeader();
 		leader.equip(CardBuilder.buildEquipment());
 
-		Leader copy = Leader.clone(leader);
+		Leader copy = leader.copy();
 
 		assertEquals(leader.toString(), copy.toString());
 	}
 
 	// CARD-6
 	@Test
-	void testGivenLeaderWithEquipment_whenClone_thenCopyHasItsOwnPiece() {
+	void testGivenLeaderWithEquipment_whenCopy_thenCopyHasItsOwnPiece() {
 		Leader leader = CardBuilder.buildLeader();
 		leader.equip(CardBuilder.buildEquipment());
 
-		Leader copy = Leader.clone(leader);
+		Leader copy = leader.copy();
 
 		assertNotSame(leader.getEquipment().get(0), copy.getEquipment().get(0));
 	}
@@ -61,7 +61,7 @@ class LeaderTest {
 	@Test
 	void testGivenCopyOfLeader_whenItReceivesDamage_thenTheLeaderKeepsItsHealth() {
 		Leader leader = CardBuilder.buildLeader();
-		Leader copy = Leader.clone(leader);
+		Leader copy = leader.copy();
 		double health = leader.getHealth().getValue().number();
 
 		copy.receiveDamageFrom(CardBuilder.buildLeader());
