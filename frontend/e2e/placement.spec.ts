@@ -201,6 +201,36 @@ test.describe('equipment dropped on a warrior', () => {
 });
 
 // EQUIP-5, VIEW-36
+test.describe('equipment that only takes an attack, with the animations on', () => {
+    test.use({ instantMotion: false });
+
+    /** The table above the own warrior, where only the floating text is drawn. */
+    const FLOATING_TEXT_AREA: Area = { x: 800, y: 660, width: 160, height: 50 };
+
+    // VIEW-36, EQUIP-9
+    test('raises a text over the card', async ({ page, backend }) => {
+        const prepared = createPreparedGame(2);
+        const { owner, combatants } = prepared.game.zones[OWN_ZONE];
+        const warrior = combatants[WARRIOR_POSITION.row][WARRIOR_POSITION.column].combatant!;
+        const equipment = createEquipment('30', { damage: 0, attacks: -1 });
+        const equipped = { ...warrior, attacks: 0, attacksLeft: 0, attackAvailable: false, equipment: [equipment] };
+        await openGame(page, backend, prepared);
+
+        backend.emitGameEvent('PLAYER_EQUIP_CARD', {
+            game: withCombatant(prepared.game, OWN_ZONE, WARRIOR_POSITION, equipped),
+            sourcePlayer: owner,
+            sourceCard: equipment,
+            targetPlayer: owner,
+            targetPosition: WARRIOR_POSITION,
+            armorDamage: 0,
+            healthDamage: 0,
+            targetDead: false
+        });
+
+        expect(await countFramesBeforeEnd(page, FLOATING_TEXT_AREA)).toBeGreaterThan(0);
+    });
+});
+
 test.describe('equipment that kills the warrior it is attached to', () => {
     const prepared = createPreparedGame(2);
     const emptied = withCombatant(prepared.game, OWN_ZONE, WARRIOR_POSITION);

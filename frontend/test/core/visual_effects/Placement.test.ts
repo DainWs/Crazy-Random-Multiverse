@@ -2,7 +2,7 @@ import 'phaser';
 import { describe, expect, it } from 'vitest';
 import type { CombatantCard } from '@/domain/Card';
 import type { StatisticType } from '@/domain/Statistics';
-import { statisticChanges, toFloatingText } from '@/core/visual_effects/Placement';
+import { equipmentTexts, statisticChanges, toFloatingText } from '@/core/visual_effects/Placement';
 
 /** A combatant that only answers for its statistics. */
 function createCombatant(values: Partial<Record<StatisticType, number>>, armorType?: 'PHYSICAL' | 'MAGIC'): CombatantCard {
@@ -45,6 +45,35 @@ describe('statisticChanges', () => {
 
   it('shows the new value as the change when the card was not known before', () => {
     expect(statisticChanges(undefined, createCombatant({ Damage: 2 }))).toEqual([{ type: 'Damage', from: 0, to: 2 }]);
+  });
+});
+
+// VIEW-36, EQUIP-9
+describe('equipmentTexts', () => {
+  const withAttacks = (attacksPerTurn: number, values: Partial<Record<StatisticType, number>> = {}): CombatantCard => {
+    return Object.assign(createCombatant(values, 'PHYSICAL'), { attacksPerTurn });
+  };
+
+  it.each([
+    { from: 1, to: 2, expected: { text: '+1', icon: 'CROSSED_SWORDS', color: 'TOOLTIP_POSITIVE' } },
+    { from: 1, to: 0, expected: { text: '−1', icon: 'CROSSED_SWORDS', color: 'TOOLTIP_NEGATIVE' } }
+  ])('shows the attacks that go from $from to $to with two swords', ({ from, to, expected }) => {
+    expect(equipmentTexts(withAttacks(from), withAttacks(to))).toEqual([expected]);
+  });
+
+  it('puts the attacks below the statistics', () => {
+    const before = withAttacks(1, { Damage: 3, Armor: 0 });
+    const after = withAttacks(0, { Damage: 4, Armor: 5 });
+
+    expect(equipmentTexts(before, after).map(({ icon }) => icon)).toEqual(['CROSSED_SWORDS', 'SWORD', 'SHIELD']);
+  });
+
+  it('shows no attacks when they do not change', () => {
+    expect(equipmentTexts(withAttacks(2, { Damage: 3 }), withAttacks(2, { Damage: 4 })).map(({ icon }) => icon)).toEqual(['SWORD']);
+  });
+
+  it('shows no attacks when the card was not known before', () => {
+    expect(equipmentTexts(undefined, withAttacks(2))).toEqual([]);
   });
 });
 

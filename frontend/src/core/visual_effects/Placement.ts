@@ -15,7 +15,7 @@ import * as Constants from '@/core/Constants';
 import CombatantView from '@/game/cards/CombatantView';
 import EquipmentView from '@/game/cards/EquipmentView';
 
-/** The order the floating texts are stacked in, from the bottom up: damage, armor and health (VIEW-36). */
+/** The order the floating texts of the statistics are stacked in, from the bottom up: damage, armor and health (VIEW-36). */
 const STATISTIC_ORDER: StatisticType[] = ['Damage', 'Armor', 'Health'];
 
 const MINUS_SIGN = '−';
@@ -38,10 +38,24 @@ function statisticChanges(before: CombatantCard | undefined, after: CombatantCar
 
 /** "+N" in green with the icon of the value, or "−N" in red when it went down (VIEW-36). */
 function toFloatingText(change: StatisticChange, combatant: CombatantCard): FloatingText {
-  const difference = change.to - change.from;
+  return textOfDifference(change.to - change.from, iconOf(change.type, combatant));
+}
+
+function textOfDifference(difference: number, icon: FloatingText['icon']): FloatingText {
   const text = difference > 0 ? `+${valueText(difference)}` : `${MINUS_SIGN}${valueText(-difference)}`;
 
-  return { text, icon: iconOf(change.type, combatant), color: difference > 0 ? 'TOOLTIP_POSITIVE' : 'TOOLTIP_NEGATIVE' };
+  return { text, icon, color: difference > 0 ? 'TOOLTIP_POSITIVE' : 'TOOLTIP_NEGATIVE' };
+}
+
+/** What an equipment changed, from the bottom up: the attacks per turn and then each statistic (VIEW-36). */
+function equipmentTexts(before: CombatantCard | undefined, after: CombatantCard): FloatingText[] {
+  const texts = statisticChanges(before, after).map((change) => toFloatingText(change, after));
+  const attacksDifference = before ? after.attacksPerTurn - before.attacksPerTurn : 0;
+  if (attacksDifference !== 0) {
+    texts.unshift(textOfDifference(attacksDifference, 'CROSSED_SWORDS'));
+  }
+
+  return texts;
 }
 
 function iconOf(type: StatisticType, combatant: CombatantCard): FloatingText['icon'] {
@@ -106,10 +120,11 @@ async function playEquip(scene: GameScene, { slot: ref, deadlyPiece }: EquippedS
   }
 
   const changes = statisticChanges(before, view.combatant);
+  const texts = equipmentTexts(before, view.combatant);
   const animations = [settle(scene, view), view.showLatestPiece(scene, Constants.EQUIPMENT_SHOWN_MS)];
   animations.push(...changes.map((change) => countStatistic(scene, view, change)));
-  if (changes.length > 0) {
-    animations.push(showFloatingTexts(scene, slot, changes.map((change) => toFloatingText(change, view.combatant))));
+  if (texts.length > 0) {
+    animations.push(showFloatingTexts(scene, slot, texts));
   }
 
   await Promise.all(animations);
@@ -127,4 +142,4 @@ function showDyingCard(scene: GameScene, slot: ZoneSlotView, card: CombatantCard
   slot.replaceDyingCard(view);
 }
 
-export { playPlacement, statisticChanges, toFloatingText };
+export { equipmentTexts, playPlacement, statisticChanges, toFloatingText };

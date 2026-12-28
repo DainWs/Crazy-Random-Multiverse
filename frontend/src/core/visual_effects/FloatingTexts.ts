@@ -1,9 +1,10 @@
+import type { Point2D } from '@/domain/Geometry';
 import type { DamageIcon } from '@/game/cards/DamageIcons';
 import type ZoneSlotView from '@/game/zone/ZoneSlotView';
 import type { PaletteColor } from '@/game/utils/Palette';
 import type { GameScene } from '@/scenes/Game';
 import { boxOfSlot, damageTextSize } from '@/game/cards/CombatLayout';
-import { damageIconOutline } from '@/game/cards/DamageIcons';
+import { damageIconOutlines } from '@/game/cards/DamageIcons';
 import { playMotion } from '@/core/visual_effects/Motion';
 import * as Constants from '@/core/Constants';
 import { paletteFill, paletteText } from '@/game/utils/Palette';
@@ -76,10 +77,17 @@ function createLabel(scene: GameScene, content: FloatingText, size: number): Pha
 
 function createIcon(scene: GameScene, content: FloatingText, size: number, outline: number, left: number): Phaser.GameObjects.Graphics {
   const icon = scene.add.graphics();
-  const points = damageIconOutline(content.icon!, size);
-
   icon.fillStyle(paletteFill(content.color), 1);
   icon.lineStyle(outline, paletteFill('TEXT_OUTLINE'), 1);
+  for (const points of damageIconOutlines(content.icon!, size)) {
+    drawOutline(icon, points);
+  }
+  icon.setPosition(left + size / 2, -size / 2);
+
+  return icon;
+}
+
+function drawOutline(icon: Phaser.GameObjects.Graphics, points: Point2D[]) {
   icon.beginPath();
   icon.moveTo(points[0].x, points[0].y);
   for (const point of points.slice(1)) {
@@ -88,9 +96,6 @@ function createIcon(scene: GameScene, content: FloatingText, size: number, outli
   icon.closePath();
   icon.fillPath();
   icon.strokePath();
-  icon.setPosition(left + size / 2, -size / 2);
-
-  return icon;
 }
 
 export type { FloatingText };
