@@ -14,6 +14,8 @@ Added by the product owner on 2026-12-07 as "more cards to play" (`SCOPE-2`). On
 
 Started at: `2ef9eb32`
 Review 1: changes requested at `dc1b043b`
+Review 2: changes requested at `2f954530`
+The product owner allowed a third round on 2026-12-28, besides the two of the ceiling.
 
 The frontend side of the contract of this phase is Phase 17.3. The details that the contract left out were closed by the product owner on 2026-12-28 (`FORMAT-1` to `FORMAT-3`, `FORMAT-5`, `CON-35`, `CON-38` to `CON-40`).
 
@@ -29,7 +31,7 @@ The frontend side of the contract of this phase is Phase 17.3. The details that 
 - [ ] The selector, the upload with its progress and its cancel, and the name of the deck for every member (`UI-38`)
 - [ ] Remember the uploaded decks in the browser, and forget the ones the server no longer has (`UPLOAD-5`, `UPLOAD-7`)
 - [ ] The dialog with the problems of a rejected deck, with the text of each key of `CON-36` and `CON-40`
-- [ ] Show the cards of an uploaded deck with their own texts and images (`CON-39`, `CON-41`)
+- [ ] Show the cards of an uploaded deck with their own texts and images (`CON-39`, `CON-41`). A test shows a card whose texts have HTML and parameters, and they are read as they are written (`FORMAT-7`)
 - [ ] The person plays a whole game with a deck made with the card generator, once it writes the leaders without values (`CARD-10`, `FORMAT-5`; its file `docs/cambios-pendientes.md` says what to change), and what comes out is recorded in "Pending tasks"
 
 ## Phase 18 — Skins

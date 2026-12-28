@@ -80,6 +80,17 @@ class DeckReaderTest {
 		assertEquals("Dragon: It sleeps", texts.getName() + ": " + texts.getDescription().orElseThrow());
 	}
 
+	// FORMAT-7
+	@Test
+	void testGivenTextsWithMarkupAndParameters_whenRead_thenTheyAreNotChanged() throws IOException {
+		this.file.getWarrior().put("name", "<b>{name}</b> @:leader | %s").put("description", "<img src=x> &amp; {{ 0 }}");
+
+		CardTexts texts = this.findWarrior(this.read(this.file.build())).getTexts().orElseThrow();
+
+		assertEquals("<b>{name}</b> @:leader | %s: <img src=x> &amp; {{ 0 }}",
+				texts.getName() + ": " + texts.getDescription().orElseThrow());
+	}
+
 	// CON-41
 	@Test
 	void testGivenCardWithoutDescription_whenRead_thenItsTextsHaveNone() throws IOException {
@@ -294,6 +305,7 @@ class DeckReaderTest {
 	static Stream<Consumer<DeckFileBuilder>> changesThatFollowTheFormat() {
 		return Stream.of( //
 				file -> file.getDeck().remove("tags"), //
+				file -> addSpellsUntil(2000, file), //
 				file -> file.getWarrior().put("name", "\uD83D\uDC32".repeat(40)), //
 				file -> file.getWarrior().put("description", "a".repeat(200)), //
 				file -> file.getWarrior().put("abilityText", "a".repeat(600)), //
@@ -306,6 +318,13 @@ class DeckReaderTest {
 				file -> file.getEquipment().put("health", -1_000_000).put("attacks", -99), //
 				file -> file.withFile("images/" + Long.MAX_VALUE, WebpImages.illustration()).addSpell(Long.MAX_VALUE), //
 				file -> file.withFile(WARRIOR_IMAGE, Arrays.copyOf(WebpImages.illustration(), MAX_IMAGE_BYTES)));
+	}
+
+	/** The deck has already the cards 1 to 3. */
+	private static void addSpellsUntil(int cardCount, DeckFileBuilder file) {
+		for (int code = 4; code <= cardCount; code++) {
+			file.withFile("images/" + code, WebpImages.illustration()).addSpell(code);
+		}
 	}
 
 	static Stream<Consumer<DeckFileBuilder>> changesOfCardsThatCannotBeDealt() {
@@ -337,7 +356,9 @@ class DeckReaderTest {
 				ofDeck(deck -> deck.put("name", ""), DeckProblemReason.WRONG_VALUE), //
 				ofDeck(deck -> deck.put("name", "a".repeat(41)), DeckProblemReason.WRONG_VALUE), //
 				ofDeck(deck -> deck.putArray("tags").add("BEAST").add("undead"), DeckProblemReason.WRONG_VALUE), //
+				ofDeck(deck -> deck.put("name", "").putArray("tags").add("undead"), DeckProblemReason.WRONG_VALUE), //
 				ofDeck(deck -> deck.remove("cards"), DeckProblemReason.MISSING_FIELD), //
+				ofFile(file -> addSpellsUntil(2001, file), DeckProblemReason.WRONG_VALUE), //
 				ofDeck(deck -> deck.putArray("cards"), DeckProblemReason.WRONG_VALUE), //
 				ofDeck(deck -> deck.put("cards", 3), DeckProblemReason.WRONG_VALUE), //
 				ofFile(file -> file.withFile("readme.txt", new byte[1]), DeckProblemReason.UNEXPECTED_FILE), //
@@ -366,7 +387,9 @@ class DeckReaderTest {
 				ofWarrior(card -> card.remove("rarity"), DeckProblemReason.MISSING_FIELD), //
 				ofWarrior(card -> card.remove("type"), DeckProblemReason.MISSING_FIELD), //
 				ofWarrior(card -> card.put("type", "DRAGON"), DeckProblemReason.WRONG_VALUE), //
+				ofWarrior(card -> card.put("type", "DRAGON").put("color", "RED"), DeckProblemReason.WRONG_VALUE), //
 				ofWarrior(card -> card.put("rarity", "common"), DeckProblemReason.WRONG_VALUE), //
+				ofWarrior(card -> card.put("rarity", "common").put("damage", -1), DeckProblemReason.WRONG_VALUE), //
 				ofWarrior(card -> card.put("name", "a".repeat(41)), DeckProblemReason.WRONG_VALUE), //
 				ofWarrior(card -> card.put("description", "a".repeat(201)), DeckProblemReason.WRONG_VALUE), //
 				ofWarrior(card -> card.putNull("description"), DeckProblemReason.WRONG_VALUE), //

@@ -10,6 +10,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.Base64;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -178,6 +181,7 @@ class WebDeckControllerTest {
 		reader.setMaxSize(DataSize.ofMegabytes(1));
 
 		DeckService service = new DeckService(new MemoryDeckRepository(), partyRepository, storage);
+		service.setClock(Clock.fixed(Instant.EPOCH, ZoneOffset.UTC));
 		DeckUsecase usecase = new DeckUsecase(new PartyOwnerService(partyRepository, null), service, storage);
 		usecase.setReader(reader);
 		return usecase;

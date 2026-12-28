@@ -9,6 +9,9 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -74,6 +77,7 @@ class DeckUsecaseTest {
 		DeckReader reader = new DeckReader();
 		reader.setMaxSize(DataSize.ofMegabytes(1));
 		DeckService service = new DeckService(new MemoryDeckRepository(), this.partyRepository, storage);
+		service.setClock(Clock.fixed(Instant.EPOCH, ZoneOffset.UTC));
 		this.usecase = new DeckUsecase(new PartyOwnerService(this.partyRepository, null), service, storage);
 		this.usecase.setReader(reader);
 		this.usecase.setUserClient(this.userClient);
