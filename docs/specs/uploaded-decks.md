@@ -44,7 +44,7 @@ crm-game.deck
 | `deck.json` | JSON in UTF-8 | | 10 MB |
 | `images/<code>` | WebP | 512 × 512 | 1 MB |
 | `frames/<code>` | WebP with transparency | 512 × 768 | 1 MB |
-| The whole deck, packed or unpacked | | | 500 MB (`exception.deck.too_large`) |
+| The whole deck, packed or unpacked | | | 500 MB, `crm.deck.max-size` (`exception.deck.too_large`) |
 
 - **FORMAT-3** The server checks that each image is a WebP without animation and reads its measures from its header, without decoding it. The header of a border has to say that it has transparency. An image with a correct header that the browser cannot decode follows `UI-21`. The server sends every image as `image/webp`, whatever is inside.
 - **FORMAT-4** `deck.json` is an object with these fields. A field that is not in this file rejects the deck, here and in a card.

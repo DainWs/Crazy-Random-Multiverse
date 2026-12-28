@@ -20,6 +20,11 @@
 	  "description": "Time a user can stay without an open socket before the cleanup task deletes it, as an ISO-8601 duration, default = \"PT5M\""
 	},
 	{
+	  "name": "crm.deck.max-size",
+	  "type": "org.springframework.util.unit.DataSize",
+	  "description": "Largest uploaded deck, packed or unpacked, default = \"500MB\""
+	},
+	{
 	  "name": "crm.ai.enabled",
 	  "type": "java.lang.Boolean",
 	  "description": "Whether the server offers AIs in the parties; it needs the local chat service of crm.ai.model, default = false"

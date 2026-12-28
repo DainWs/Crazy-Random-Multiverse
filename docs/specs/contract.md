@@ -256,7 +256,7 @@ A request to an endpoint of the owner from any other user is rejected with `exce
 
 ## Errors
 
-- **CON-40** `exception.deck.invalid` carries what is wrong besides the `key`: `{ key, problems, problemCount }`. `problems` is a list of `{ cardCode?, cardName?, reason }`, with the 20 first ones, and `problemCount` how many there are in all. First come the problems of the whole file, which have no card, and then those of the cards, in the order of `deck.json`. `cardCode` is the decimal text of `CON-7`, and it and `cardName` are only sent when the card has a valid one. When the file cannot be read or its version is not known, that is the only problem, because the rest cannot be checked. `reason` is one of these keys, which the client translates:
+- **CON-40** `exception.deck.invalid` carries what is wrong besides the `key`: `{ key, problems, problemCount }`. `problems` is a list of `{ cardCode?, cardName?, reason }`, with the 20 first ones, and `problemCount` how many there are in all. First come the problems of the whole file, which have no card, and then those of the cards, in the order of `deck.json`. A card has each reason once, however many of its fields or images have it. `cardCode` is the decimal text of `CON-7`, and it and `cardName` are only sent when the card has a valid one. When the file cannot be read or its version is not known, that is the only problem, because the rest cannot be checked. `reason` is one of these keys, which the client translates:
 
 | `reason` | Meaning |
 |---|---|
