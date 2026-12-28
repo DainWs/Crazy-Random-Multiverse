@@ -30,7 +30,7 @@ public class LoadUsecase {
 
 	public Manifest getManifest(GameCode gameCode, PlayerCode playerCode) {
 		Game game = this.gameRepository.find(gameCode);
-		if (game.getPlayer(playerCode) == null) {
+		if (!game.isFollowedBy(playerCode)) {
 			throw AccessDeniedException.wrongGame();
 		}
 

@@ -139,6 +139,12 @@ public class Game {
 		return this.players.firstMatch(player -> player.isCode(code));
 	}
 
+	/** An eliminated player still follows the game, until they leave it as a spectator (SPEC-1, SPEC-3). */
+	public boolean isFollowedBy(PlayerCode code) {
+		Player player = this.getPlayer(code);
+		return player != null && !player.hasLeft();
+	}
+
 	public PlayerStorage getPlayers() {
 		return this.players;
 	}

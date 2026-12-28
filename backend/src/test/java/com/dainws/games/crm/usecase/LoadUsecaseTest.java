@@ -115,6 +115,16 @@ class LoadUsecaseTest {
 		assertThrows(AccessDeniedException.class, () -> this.loadUsecase.getManifest(gameCode, outsider));
 	}
 
+	// CON-28, SPEC-3
+	@Test
+	void testGivenSpectatorWhoLeftTheGame_whenGetManifest_thenThrowAccessDenied() {
+		GameCode gameCode = this.game.getCode();
+		PlayerCode spectator = PlayerCode.from(SPECTATOR_CODE);
+		this.game.getPlayer(spectator).leave();
+
+		assertThrows(AccessDeniedException.class, () -> this.loadUsecase.getManifest(gameCode, spectator));
+	}
+
 	private Manifest getManifest() {
 		return this.loadUsecase.getManifest(this.game.getCode(), PlayerCode.from(MEMBER_CODE));
 	}
