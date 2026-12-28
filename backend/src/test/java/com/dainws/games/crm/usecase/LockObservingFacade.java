@@ -15,7 +15,6 @@ public class LockObservingFacade extends PlayerActionFacade {
 	private final AtomicInteger mostPerformingAtOnce;
 
 	public LockObservingFacade() {
-		super(null);
 		this.lockedWhilePerforming = new CopyOnWriteArrayList<>();
 		this.performing = new AtomicInteger();
 		this.mostPerformingAtOnce = new AtomicInteger();

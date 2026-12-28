@@ -1,9 +1,11 @@
 package com.dainws.games.crm.domain.core.card;
 
 import java.util.Objects;
+import java.util.Optional;
 
 public abstract class Card {
 	private CardCode code;
+	private CardTexts texts;
 
 	protected Card(long code) {
 		this.code = new CardCode(code, this.getType());
@@ -17,6 +19,19 @@ public abstract class Card {
 
 	/** Another card with the same values and its own equipment, because a deck deals the same card many times (DECK-2). */
 	public abstract Card copy();
+
+	protected final void copyTextsOf(Card card) {
+		this.texts = card.texts;
+	}
+
+	/** Only the cards of an uploaded deck bring their texts. The others are translated by the client (CARD-7). */
+	public Optional<CardTexts> getTexts() {
+		return Optional.ofNullable(this.texts);
+	}
+
+	public void setTexts(CardTexts texts) {
+		this.texts = texts;
+	}
 
 	public boolean isType(CardType type) {
 		return Objects.equals(this.getType(), type);

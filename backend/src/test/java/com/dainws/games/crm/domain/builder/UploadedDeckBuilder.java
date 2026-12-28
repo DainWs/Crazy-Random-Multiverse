@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.dainws.games.crm.domain.core.card.Card;
+import com.dainws.games.crm.domain.core.card.CardType;
 import com.dainws.games.crm.domain.core.card.Leader;
 import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
@@ -22,6 +23,12 @@ public class UploadedDeckBuilder {
 	public UploadedDeckBuilder withName(String name) {
 		this.name = name;
 		return this;
+	}
+
+	/** The only leader of the deck, instead of the one of the builder. */
+	public UploadedDeckBuilder withLeader(long code) {
+		this.cards.removeIf(card -> card.isType(CardType.LEADER));
+		return this.withCard(new Leader(code));
 	}
 
 	public UploadedDeckBuilder withCard(Card card) {

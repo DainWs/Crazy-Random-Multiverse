@@ -17,12 +17,14 @@ public class CardDto {
 	@JsonProperty("catalogCode")
 	private CardCodeDto catalogCode;
 
-	@NotBlank
 	@JsonProperty("name")
 	private String nameKey;
 
 	@JsonProperty("description")
 	private String descriptionKey;
+
+	@JsonProperty("texts")
+	private CardTextsDto texts;
 
 	@NotBlank
 	@JsonProperty("type")
@@ -89,6 +91,14 @@ public class CardDto {
 
 	public void setDescriptionKey(String descriptionKey) {
 		this.descriptionKey = descriptionKey;
+	}
+
+	public CardTextsDto getTexts() {
+		return texts;
+	}
+
+	public void setTexts(CardTextsDto texts) {
+		this.texts = texts;
 	}
 
 	public CardType getType() {

@@ -59,13 +59,15 @@ public class Equipment extends Card {
 	@Override
 	public Equipment copy() {
 		CardCode cardCode = this.getCode();
-		return Equipment.builder() //
+		Equipment equipment = Equipment.builder() //
 				.withCode(cardCode.code()) //
 				.withDamage(this.damage.number()) //
 				.withArmor(this.armor.number()) //
 				.withHealth(this.health.number()) //
 				.withExtraAttacksPerTurn(this.extraAttacksPerTurn) //
 				.build();
+		equipment.copyTextsOf(this);
+		return equipment;
 	}
 
 	@Override

@@ -23,6 +23,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.util.unit.DataSize;
 
 import com.dainws.games.crm.domain.core.card.Card;
+import com.dainws.games.crm.domain.core.card.CardTexts;
+import com.dainws.games.crm.domain.core.card.CardType;
 import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.card.Warrior;
 import com.dainws.games.crm.domain.core.exception.DeckExceptionCode;
@@ -66,6 +68,26 @@ class DeckReaderTest {
 				"leader.1[DMG=PHYSICAL 10.0,ARM=PHYSICAL 0.0,HP=100.0/100.0,EQUIPMENT=]", //
 				"warrior.2[DMG=MAGIC 1.5,ARM=MAGIC 2.0,HP=10.0/10.0,EQUIPMENT=]", //
 				"equipment.3[DMG=-0.25,ARM=0.0,HP=5.0,ATTACKS=0]"), cards);
+	}
+
+	// CON-41
+	@Test
+	void testGivenCardWithItsTexts_whenRead_thenTheCardHasThem() throws IOException {
+		this.file.getWarrior().put("name", "Dragon").put("description", "It sleeps");
+
+		CardTexts texts = this.findWarrior(this.read(this.file.build())).getTexts().orElseThrow();
+
+		assertEquals("Dragon: It sleeps", texts.getName() + ": " + texts.getDescription().orElseThrow());
+	}
+
+	// CON-41
+	@Test
+	void testGivenCardWithoutDescription_whenRead_thenItsTextsHaveNone() throws IOException {
+		this.file.getWarrior().remove("description");
+
+		CardTexts texts = this.findWarrior(this.read(this.file.build())).getTexts().orElseThrow();
+
+		assertTrue(texts.getDescription().isEmpty());
 	}
 
 	// BOARD-9
@@ -417,6 +439,13 @@ class DeckReaderTest {
 
 	private DeckContent read(byte[] deck) throws IOException {
 		return this.reader.read(new ByteArrayInputStream(deck));
+	}
+
+	private Card findWarrior(DeckContent content) {
+		return content.getCards().stream() //
+				.filter(card -> card.isType(CardType.WARRIOR)) //
+				.findFirst() //
+				.orElseThrow();
 	}
 
 	private DeckProblems readRejection(byte[] deck) {

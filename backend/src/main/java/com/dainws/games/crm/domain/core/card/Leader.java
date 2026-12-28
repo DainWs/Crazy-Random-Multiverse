@@ -32,6 +32,7 @@ public class Leader extends Combatant {
 
 		Leader leader = new Leader(cardCode.code());
 		leader.equipCopiesOf(this.getEquipment());
+		leader.copyTextsOf(this);
 		return leader;
 	}
 }

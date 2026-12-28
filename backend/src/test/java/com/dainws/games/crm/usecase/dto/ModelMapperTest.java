@@ -28,6 +28,8 @@ import com.dainws.games.crm.domain.core.board.Coordinate;
 import com.dainws.games.crm.domain.core.board.DummyZone;
 import com.dainws.games.crm.domain.core.board.Zone;
 import com.dainws.games.crm.domain.core.board.ZoneWithLeader;
+import com.dainws.games.crm.domain.core.card.Card;
+import com.dainws.games.crm.domain.core.card.CardTexts;
 import com.dainws.games.crm.domain.core.card.CardType;
 import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.card.Leader;
@@ -37,6 +39,7 @@ import com.dainws.games.crm.domain.core.card.statistics.ArmorType;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.usecase.dto.response.CardDto;
+import com.dainws.games.crm.usecase.dto.response.CardTextsDto;
 import com.dainws.games.crm.usecase.dto.response.GameDto;
 import com.dainws.games.crm.usecase.dto.response.GameModeDto;
 import com.dainws.games.crm.usecase.dto.response.PartyDto;
@@ -181,6 +184,35 @@ class ModelMapperTest {
 		PartyDto partyDto = ModelMapper.toPartyDto(party);
 
 		assertThat(partyDto.getMaxUsers()).isEqualTo(6);
+	}
+
+	// CON-41
+	@Test
+	void testGivenCardOfAnUploadedDeck_whenMapCardToDto_thenItHasItsTexts() {
+		Card card = CardBuilder.buildEquipment();
+		card.setTexts(new CardTexts("Dragon", "It sleeps"));
+
+		CardTextsDto textsDto = ModelMapper.mapCardToDto(card).getTexts();
+
+		assertEquals("Dragon: It sleeps", textsDto.getName() + ": " + textsDto.getDescription());
+	}
+
+	// CON-41
+	@Test
+	void testGivenCardOfAnUploadedDeck_whenMapCardToDto_thenItHasNoKeysOfTexts() {
+		Card card = CardBuilder.buildEquipment();
+		card.setTexts(new CardTexts("Dragon", "It sleeps"));
+
+		CardDto cardDto = ModelMapper.mapCardToDto(card);
+
+		assertNull(cardDto.getNameKey());
+		assertNull(cardDto.getDescriptionKey());
+	}
+
+	// CON-41
+	@Test
+	void testGivenCardOfTheServer_whenMapCardToDto_thenItHasNoTexts() {
+		assertNull(ModelMapper.mapCardToDto(CardBuilder.buildEquipment()).getTexts());
 	}
 
 	// UPLOAD-4, CON-38

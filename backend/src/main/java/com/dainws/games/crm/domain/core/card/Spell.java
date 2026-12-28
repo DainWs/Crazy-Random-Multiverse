@@ -25,7 +25,10 @@ public class Spell extends Card {
 	@Override
 	public Spell copy() {
 		CardCode cardCode = this.getCode();
-		return new Spell(cardCode.code(), this.effectId);
+
+		Spell spell = new Spell(cardCode.code(), this.effectId);
+		spell.copyTextsOf(this);
+		return spell;
 	}
 
 	public static Spell newInstance(long id, long effectId) {

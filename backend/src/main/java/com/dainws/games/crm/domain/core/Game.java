@@ -6,6 +6,7 @@ import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.board.Board;
 import com.dainws.games.crm.domain.core.board.Zone;
 import com.dainws.games.crm.domain.core.dealer.Dealer;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventDetails;
 import com.dainws.games.crm.domain.core.event.EventPublisher;
@@ -172,6 +173,11 @@ public class Game {
 
 	public Dealer getDealer() {
 		return this.dealer;
+	}
+
+	/** The deck that the whole game is played with, even if its party changes to another one later. */
+	public Deck getDeck() {
+		return this.dealer.getDeck();
 	}
 
 	public void setBoard(Board board) {

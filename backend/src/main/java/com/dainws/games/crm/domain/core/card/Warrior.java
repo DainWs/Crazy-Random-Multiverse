@@ -49,6 +49,7 @@ public class Warrior extends Combatant {
 				.withAttacksPerTurn(this.getBaseAttacksPerTurn()) //
 				.build();
 		warrior.equipCopiesOf(this.getEquipment());
+		warrior.copyTextsOf(this);
 		return warrior;
 	}
 

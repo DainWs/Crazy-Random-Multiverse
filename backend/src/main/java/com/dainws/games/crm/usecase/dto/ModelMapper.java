@@ -11,6 +11,7 @@ import com.dainws.games.crm.domain.core.board.Board;
 import com.dainws.games.crm.domain.core.board.Coordinate;
 import com.dainws.games.crm.domain.core.board.Zone;
 import com.dainws.games.crm.domain.core.card.Card;
+import com.dainws.games.crm.domain.core.card.CardTexts;
 import com.dainws.games.crm.domain.core.card.CardType;
 import com.dainws.games.crm.domain.core.card.Combatant;
 import com.dainws.games.crm.domain.core.card.Equipment;
@@ -22,6 +23,7 @@ import com.dainws.games.crm.domain.resources.Manifest;
 import com.dainws.games.crm.usecase.dto.CardCodeDto;
 import com.dainws.games.crm.usecase.dto.PositionDto;
 import com.dainws.games.crm.usecase.dto.response.CardDto;
+import com.dainws.games.crm.usecase.dto.response.CardTextsDto;
 import com.dainws.games.crm.usecase.dto.response.GameDto;
 import com.dainws.games.crm.usecase.dto.response.GameModeDto;
 import com.dainws.games.crm.usecase.dto.response.PartyDto;
@@ -191,10 +193,9 @@ public class ModelMapper {
 		cardCodeDto.setType(card.getCode().type());
 		cardDto.setCatalogCode(cardCodeDto);
 		
-		cardDto.setNameKey("card.%s.name".formatted(card.getCode()));
-		if (!card.isType(CardType.LEADER)) {
-			cardDto.setDescriptionKey("card.%s.description".formatted(card.getCode()));
-		}
+		card.getTexts().ifPresentOrElse( //
+				texts -> cardDto.setTexts(mapTextsToDto(texts)), //
+				() -> setTextKeys(cardDto, card));
 		cardDto.setType(card.getType());
 
 		if (card.isType(CardType.EQUIPMENT)) {
@@ -239,5 +240,19 @@ public class ModelMapper {
 		}
 
 		return cardDto;
+	}
+
+	private static CardTextsDto mapTextsToDto(CardTexts texts) {
+		CardTextsDto textsDto = new CardTextsDto();
+		textsDto.setName(texts.getName());
+		texts.getDescription().ifPresent(textsDto::setDescription);
+		return textsDto;
+	}
+
+	private static void setTextKeys(CardDto cardDto, Card card) {
+		cardDto.setNameKey("card.%s.name".formatted(card.getCode()));
+		if (!card.isType(CardType.LEADER)) {
+			cardDto.setDescriptionKey("card.%s.description".formatted(card.getCode()));
+		}
 	}
 }

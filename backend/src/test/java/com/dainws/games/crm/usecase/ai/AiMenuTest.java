@@ -29,7 +29,6 @@ import com.dainws.games.crm.domain.core.board.Coordinate;
 import com.dainws.games.crm.domain.core.card.CardCode;
 import com.dainws.games.crm.domain.core.card.Warrior;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.usecase.PlayerActionFacade;
 
 class AiMenuTest {
@@ -261,10 +260,7 @@ class AiMenuTest {
 	}
 
 	private ActionResult perform(ActionContextTemplate template) {
-		MemoryCardRepository cardRepository = new MemoryCardRepository();
-		cardRepository.set(AiGameFixture.createWarriorInHand());
-		cardRepository.set(AiGameFixture.createEquipmentInHand());
-		return new PlayerActionFacade(cardRepository).perform(this.game, template);
+		return new PlayerActionFacade().perform(this.game, template);
 	}
 
 	private ActionContextTemplate createTemplate(ActionType type, PlayerCode targetPlayerCode) {

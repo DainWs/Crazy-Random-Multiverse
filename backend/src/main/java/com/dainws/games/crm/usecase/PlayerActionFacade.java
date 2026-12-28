@@ -18,17 +18,14 @@ import com.dainws.games.crm.domain.core.action.MoveAction;
 import com.dainws.games.crm.domain.core.action.PassTurnAction;
 import com.dainws.games.crm.domain.core.action.PutAction;
 import com.dainws.games.crm.domain.core.action.SurrenderAction;
-import com.dainws.games.crm.domain.repositories.CardRepository;
 
 /** The only door through which an action of a player reaches the game, for a person and for an AI. */
 @Component
 public class PlayerActionFacade {
-	private final CardRepository cardRepository;
 	// An action keeps the track of its own run, so each run gets a new one
 	private final Map<ActionType, Supplier<Action>> actionFactories;
 
-	public PlayerActionFacade(CardRepository cardRepository) {
-		this.cardRepository = cardRepository;
+	public PlayerActionFacade() {
 		this.actionFactories = new EnumMap<>(ActionType.class);
 		this.actionFactories.put(ActionType.PUT_ACTION, PutAction::new);
 		this.actionFactories.put(ActionType.MOVE_ACTION, MoveAction::new);
@@ -59,11 +56,11 @@ public class PlayerActionFacade {
 		}
 
 		if (contextTemplate.getSourceCardCode() != null) {
-			context.setSourceCard(this.cardRepository.find(contextTemplate.getSourceCardCode()));
+			context.setSourceCard(game.getDeck().find(contextTemplate.getSourceCardCode()));
 		}
 
 		if (contextTemplate.getTargetCardCode() != null) {
-			context.setTargetCard(this.cardRepository.find(contextTemplate.getTargetCardCode()));
+			context.setTargetCard(game.getDeck().find(contextTemplate.getTargetCardCode()));
 		}
 
 		context.setSourceCoordinate(contextTemplate.getSourceCoordinate());

@@ -3,11 +3,19 @@ package com.dainws.games.crm.usecase;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -20,7 +28,9 @@ import com.dainws.games.crm.domain.UserPlayer;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.builder.PlayerBuilder;
+import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.Game;
+import com.dainws.games.crm.domain.core.GameFlow;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.GameStatusSetter;
@@ -157,6 +167,48 @@ class GameServiceTest {
 		Game game = this.gameService.loadPartyGame(party);
 
 		assertEquals(Status.LOADING, game.getStatus());
+	}
+
+	// UPLOAD-2: the deck of the party is always the one of its game
+	@Test
+	@Timeout(10)
+	void testGivenDeckThatArrivesWhileTheGameIsCreated_whenLoadPartyGame_thenThePartyKeepsTheDeckOfItsGame() throws Exception {
+		ExecutorService uploads = Executors.newSingleThreadExecutor();
+		GameFactory gameFactory = new GameFactory(this.gameRepository);
+		gameFactory.register(GameModes.CLASSIC, party -> new ClassicModeStrategy(party) {
+			// The game asks for its flow at the end, when it already has its deck
+			@Override
+			public GameFlow createGameFlow() {
+				GameServiceTest.this.changeDeckInAnotherThread(party, uploads);
+				return super.createGameFlow();
+			}
+		});
+		this.gameService = new GameService(this.gameLifeCycle, this.gameRepository, gameFactory);
+		Party party = this.createPartyOfTheUserAndAnAi();
+
+		Game game = this.gameService.loadPartyGame(party);
+		uploads.shutdown();
+		uploads.awaitTermination(5, TimeUnit.SECONDS);
+
+		assertSame(game.getDeck(), party.getDeck());
+	}
+
+	/** It returns when the change has ended or has to wait for the party. */
+	private void changeDeckInAnotherThread(Party party, ExecutorService uploads) {
+		AtomicReference<Thread> uploader = new AtomicReference<>();
+		Future<?> upload = uploads.submit(() -> {
+			uploader.set(Thread.currentThread());
+			party.changeDeck(new UploadedDeckBuilder().build(), Instant.EPOCH);
+			return null;
+		});
+
+		while (!upload.isDone() && !this.isBlocked(uploader.get())) {
+			Thread.onSpinWait();
+		}
+	}
+
+	private boolean isBlocked(Thread thread) {
+		return thread != null && thread.getState() == Thread.State.BLOCKED;
 	}
 
 	private void useClassicMode() {

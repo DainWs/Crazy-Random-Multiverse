@@ -15,10 +15,13 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.card.Card;
+import com.dainws.games.crm.domain.core.card.CardCode;
+import com.dainws.games.crm.domain.core.card.CardType;
 import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.card.Warrior;
 import com.dainws.games.crm.domain.core.card.WarriorRarity;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
+import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 
 class UploadedDeckTest {
@@ -71,6 +74,25 @@ class UploadedDeckTest {
 	@Test
 	void testGivenDeck_whenDrawSpell_thenThereIsNone() {
 		assertTrue(this.deck.drawSpell().isEmpty());
+	}
+
+	// HAND-2
+	@Test
+	void testGivenCodeOfOneOfItsCards_whenFind_thenReturnACopyOfThatCard() {
+		Card found = this.deck.find(this.epic.getCode());
+
+		assertEquals(this.epic, found);
+		assertNotSame(this.epic, found);
+	}
+
+	// UPLOAD-9
+	@Test
+	void testGivenCodeOfNoneOfItsCards_whenFind_thenCodeIsCardNotFound() {
+		CardCode unknown = new CardCode(99, CardType.WARRIOR);
+
+		NotFoundException exception = assertThrows(NotFoundException.class, () -> this.deck.find(unknown));
+
+		assertEquals("exception.card.not_found", exception.getCodeValue());
 	}
 
 	// DECK-2

@@ -41,8 +41,7 @@ public class GameService {
 	public Game loadPartyGame(Party party) {
 		this.logger.trace("Creating game for party {}", party.getCode());
 
-		Game game = this.gameFactory.createGame(party);
-		party.setCurrentGame(game.getCode());
+		Game game = this.createGame(party);
 
 		// One writer at a time per game (docs/constitution.md, section 9): a player can confirm before this ends
 		synchronized (game) {
@@ -51,6 +50,15 @@ public class GameService {
 		}
 
 		return game;
+	}
+
+	// UPLOAD-2: a deck that arrives now is rejected, or the party would have a deck that is not the one of its game
+	private Game createGame(Party party) {
+		synchronized (party) {
+			Game game = this.gameFactory.createGame(party);
+			party.setCurrentGame(game.getCode());
+			return game;
+		}
 	}
 
 	// AI-13: an AI has nothing to download, so the game does not wait for it

@@ -12,7 +12,6 @@ import com.dainws.games.crm.domain.core.action.ActionContextTemplate;
 import com.dainws.games.crm.domain.core.action.ActionType;
 import com.dainws.games.crm.domain.core.board.Coordinate;
 import com.dainws.games.crm.domain.core.board.Zone;
-import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 import com.dainws.games.crm.usecase.ai.AiGameFixture;
 
 class PlayerActionFacadeTest {
@@ -23,9 +22,7 @@ class PlayerActionFacadeTest {
 
 	@BeforeEach
 	void beforeEach() {
-		MemoryCardRepository cardRepository = new MemoryCardRepository();
-		cardRepository.set(AiGameFixture.createWarriorInHand());
-		this.facade = new PlayerActionFacade(cardRepository);
+		this.facade = new PlayerActionFacade();
 	}
 
 	@Test

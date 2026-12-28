@@ -13,7 +13,6 @@ public class RecordingPlayerActionFacade extends PlayerActionFacade {
 	private ActionResult result;
 
 	public RecordingPlayerActionFacade() {
-		super(null);
 		this.performedActions = new ArrayList<>();
 		this.result = ActionResult.successful();
 	}

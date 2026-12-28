@@ -42,6 +42,11 @@ public class MemoryCardRepository implements CardRepository, Deck {
 	}
 
 	@Override
+	public boolean isUploaded() {
+		return false;
+	}
+
+	@Override
 	public boolean has(CardCode cardCode) {
 		return cardCode != null && this.cards.containsKey(cardCode);
 	}

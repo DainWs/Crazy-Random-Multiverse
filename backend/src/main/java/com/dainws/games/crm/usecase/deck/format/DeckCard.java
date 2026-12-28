@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 import com.dainws.games.crm.domain.core.card.Card;
+import com.dainws.games.crm.domain.core.card.CardTexts;
 import com.dainws.games.crm.domain.core.card.CardType;
 import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.card.Leader;
@@ -48,7 +49,12 @@ class DeckCard {
 
 	/** Only for a card that can be dealt. */
 	Card create() {
-		return this.creatorByType.get(this.getType()).get();
+		String name = this.json.get(DeckField.NAME).textValue();
+		String description = this.json.path(DeckField.DESCRIPTION).textValue();
+
+		Card card = this.creatorByType.get(this.getType()).get();
+		card.setTexts(new CardTexts(name, description));
+		return card;
 	}
 
 	private Leader createLeader() {

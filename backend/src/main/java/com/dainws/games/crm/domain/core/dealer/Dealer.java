@@ -18,6 +18,10 @@ public class Dealer {
 		this.dealStrategyFactory = new RandomDealStrategyFactory();
 	}
 
+	public Deck getDeck() {
+		return this.deck;
+	}
+
 	public void dealCardsToAlivePlayers(Game game) {
 		for (Player player : game.getAlivePlayers()) {
 			this.dealCardsToPlayer(game, player);

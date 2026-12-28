@@ -12,8 +12,11 @@ import com.dainws.games.crm.domain.core.card.CardCode;
 import com.dainws.games.crm.domain.core.card.CardType;
 import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.card.Warrior;
+import com.dainws.games.crm.domain.core.dealer.Dealer;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
+import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 
 /**
  * A game of three with the AI first: its leader, a full back row and a front card, a warrior and an equipment in its hand;
@@ -54,6 +57,7 @@ public final class AiGameFixture {
 
 	private static Game createGame(Player first, Player second, Player third) {
 		Game game = new GameBuilder() //
+				.withDealer(new Dealer(createDeck())) //
 				.withZoneFactory(ZoneWithLeader::new) //
 				.withPlayers(first, second, third) //
 				.build();
@@ -62,6 +66,13 @@ public final class AiGameFixture {
 		fillZone(game.getPlayerZone(game.getPlayer(ARMED_RIVAL_CODE)), BACK_LEFT);
 		fillZone(game.getPlayerZone(game.getPlayer(EXPOSED_RIVAL_CODE)));
 		return game;
+	}
+
+	private static Deck createDeck() {
+		MemoryCardRepository deck = new MemoryCardRepository();
+		deck.set(createWarriorInHand());
+		deck.set(createEquipmentInHand());
+		return deck;
 	}
 
 	private static Player createAi() {

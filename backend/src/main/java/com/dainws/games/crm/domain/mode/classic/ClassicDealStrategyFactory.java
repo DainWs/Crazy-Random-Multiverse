@@ -9,7 +9,6 @@ import com.dainws.games.crm.domain.core.card.WarriorRarity;
 import com.dainws.games.crm.domain.core.dealer.ComposedStrategy;
 import com.dainws.games.crm.domain.core.dealer.DealStrategy;
 import com.dainws.games.crm.domain.core.dealer.DealStrategyFactory;
-import com.dainws.games.crm.domain.core.dealer.EquipmentStrategy;
 import com.dainws.games.crm.domain.core.dealer.WarriorStrategy;
 
 public class ClassicDealStrategyFactory implements DealStrategyFactory {
@@ -38,7 +37,7 @@ public class ClassicDealStrategyFactory implements DealStrategyFactory {
 	}
 
 	private DealStrategy createDealStrategyForRoundThree() {
-		return new EquipmentStrategy();
+		return new SpellSlotStrategy();
 	}
 
 	private DealStrategy createDealStrategyForRoundFour() {
@@ -48,7 +47,7 @@ public class ClassicDealStrategyFactory implements DealStrategyFactory {
 	private DealStrategy createDealStrategyForRoundFive() {
 		List<DealStrategy> dealStrategies = new ArrayList<>();
 		dealStrategies.add(new WarriorStrategy(WarriorRarity.RARE));
-		dealStrategies.add(new EquipmentStrategy());
+		dealStrategies.add(new SpellSlotStrategy());
 		return new ComposedStrategy(dealStrategies);
 	}
 
@@ -66,6 +65,6 @@ public class ClassicDealStrategyFactory implements DealStrategyFactory {
 			return this.dealStrategyByRound.get(round);
 		}
 
-		return new EquipmentStrategy();
+		return new SpellSlotStrategy();
 	}
 }

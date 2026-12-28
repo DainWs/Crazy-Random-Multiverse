@@ -6,12 +6,14 @@ import java.util.Optional;
 import java.util.random.RandomGenerator;
 
 import com.dainws.games.crm.domain.core.card.Card;
+import com.dainws.games.crm.domain.core.card.CardCode;
 import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.card.Leader;
 import com.dainws.games.crm.domain.core.card.Spell;
 import com.dainws.games.crm.domain.core.card.Warrior;
 import com.dainws.games.crm.domain.core.card.WarriorRarity;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
+import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 
 /** A deck made outside the game. It only holds the cards that can be dealt (UPLOAD-9). */
@@ -42,6 +44,11 @@ public class UploadedDeck implements Deck {
 		return this.code;
 	}
 
+	@Override
+	public boolean isUploaded() {
+		return true;
+	}
+
 	public String getName() {
 		return this.name;
 	}
@@ -53,6 +60,15 @@ public class UploadedDeck implements Deck {
 	@Override
 	public List<Card> findAll() {
 		return this.cards;
+	}
+
+	@Override
+	public Card find(CardCode cardCode) throws NotFoundException {
+		return this.cards.stream() //
+				.filter(card -> card.getCode().equals(cardCode)) //
+				.findFirst() //
+				.map(Card::copy) //
+				.orElseThrow(NotFoundException::cardNotFound);
 	}
 
 	@Override
