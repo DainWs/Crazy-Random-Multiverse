@@ -219,6 +219,11 @@ class HandView extends Phaser.GameObjects.Container {
     this.animator.animateHandExpansion(this, HAND_DRAGGING_HIDDEN_RATIO, HAND_HIDE_DURATION);
   }
 
+  /** Back to its rest after `hideCards`, wherever the dragged card went (VIEW-32). */
+  public showCards() {
+    this.animator.animateHandExpansion(this, HAND_RESTING_HIDDEN_RATIO);
+  }
+
   /**
    * Phaser keeps as hovered the card the pointer left the game over, and sends no `pointerover` when it comes back to it,
    * so it is made interactive again once the listeners are on (VIEW-66).

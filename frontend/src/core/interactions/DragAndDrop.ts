@@ -205,6 +205,7 @@ class CardDragAndDropManager {
     }
 
     if (this.sourceGameObject instanceof HandView) {
+      this.sourceGameObject.showCards();
       this.sourceGameObject.enableCardListeners();
     }
 

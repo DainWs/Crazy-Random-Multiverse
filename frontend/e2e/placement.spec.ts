@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test';
 import type BackendDouble from '@/support/BackendDouble';
-import type { Point } from '@/support/board';
+import type { Area, Point } from '@/support/board';
 import {
+    DRAG_STEPS,
     EMPTY_OWN_SLOT,
     EMPTY_TABLE,
     EXPANDED_HAND_AREA,
@@ -33,6 +34,8 @@ const FRONT_OWN_SLOT: Point = { x: 960, y: 658 };
 const HAND_EQUIPMENT: Point = { x: 1110, y: 1000 };
 const HAND_EQUIPMENT_CODE = { code: '30', type: 'EQUIPMENT' };
 const EQUIPMENT_DAMAGE = 3;
+/** The strip of the hand at rest, at the bottom edge of the screen (VIEW-16). */
+const RESTING_HAND_AREA: Area = { x: 700, y: 1030, width: 520, height: 50 };
 
 test.describe('placement of a card of the hand', () => {
     test.beforeEach(async ({ page, backend }) => {
@@ -56,6 +59,20 @@ test.describe('placement of a card of the hand', () => {
         await hover(page, EMPTY_TABLE);
 
         expect(await sameFrame(page, await frameOf(page, EXPANDED_HAND_AREA), handAtRest)).toBe(true);
+    });
+
+    // VIEW-16, VIEW-32
+    test('raises the rest of the hand to its strip after the drop', async ({ page }) => {
+        await hover(page, HAND_CARD);
+        await page.mouse.down();
+        await page.mouse.move(EMPTY_OWN_SLOT.x, EMPTY_OWN_SLOT.y, { steps: DRAG_STEPS });
+        await waitForStillFrame(page);
+        const hiddenHand = await frameOf(page, RESTING_HAND_AREA);
+
+        await page.mouse.up();
+        await waitForStillFrame(page);
+
+        expect(await sameFrame(page, await frameOf(page, RESTING_HAND_AREA), hiddenHand)).toBe(false);
     });
 });
 

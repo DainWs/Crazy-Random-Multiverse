@@ -75,6 +75,7 @@ describe('CardDragAndDropManager', () => {
     hand.remove = vi.fn();
     hand.addAt = vi.fn();
     hand.hideCards = vi.fn();
+    hand.showCards = vi.fn();
     hand.disableCardListeners = vi.fn();
     hand.enableCardListeners = vi.fn();
     return hand as HandView;
@@ -276,6 +277,23 @@ describe('CardDragAndDropManager', () => {
       // Should NOT re-add card to hand on success
       expect(hand.addAt).not.toHaveBeenCalled();
     });
+
+    // VIEW-32
+    it.each([{ description: 'accepted', isDropped: true }, { description: 'refused', isDropped: false }])(
+      'shows the hand again after a drop that is $description',
+      ({ isDropped }) => {
+        const card = createMockCard(true);
+        const hand = createMockHand(0);
+        vi.mocked(getTopGameObjectAtCursor).mockReturnValue(hand);
+        vi.mocked(dispatchAction).mockReturnValue(isDropped);
+        dragAndDrop.onGrabCard(mockScene, card);
+        dragAndDrop.onDropCard(mockScene, card, createMockZoneSlot(true));
+
+        dragAndDrop.onDragEnd(mockScene, card);
+
+        expect(hand.showCards).toHaveBeenCalledOnce();
+      }
+    );
 
     it('returns card to source hand on failed drop', () => {
       const card = createMockCard(true);

@@ -135,6 +135,17 @@ describe('HandView', () => {
     });
   });
 
+  describe('showCards', () => {
+    // VIEW-16, VIEW-32
+    it('raises the hidden hand to its resting position', () => {
+      const hand = { animator: { animateHandExpansion: vi.fn() } };
+
+      HandView.prototype.showCards.call(hand);
+
+      expect(hand.animator.animateHandExpansion).toHaveBeenCalledWith(hand, 0.75);
+    });
+  });
+
   describe('enableCardListeners', () => {
     const createCard = (inputEnabled: boolean) => ({ input: { enabled: inputEnabled }, disableInteractive: vi.fn(), setInteractive: vi.fn() });
 

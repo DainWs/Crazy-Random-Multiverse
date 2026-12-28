@@ -366,6 +366,7 @@ export type { Area, PanButton, Point };
 export {
     ACTION_WAIT_MS,
     CONFIRM_YES_BUTTON,
+    DRAG_STEPS,
     END_TURN_BUTTON,
     END_TURN_BUTTON_AREA,
     RIVAL_LEADER,
