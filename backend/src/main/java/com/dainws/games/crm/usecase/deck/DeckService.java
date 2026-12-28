@@ -21,7 +21,8 @@ import com.dainws.games.crm.usecase.exception.PartyException;
 
 /**
  * The decks that the server keeps and the parties that use them. Its methods are synchronized so that a deck is never
- * removed for being unused while a party is choosing it.
+ * removed for being unused while a party is choosing it. The lock of a party is taken inside this one, never the other
+ * way around.
  */
 @Service
 public class DeckService {
@@ -42,14 +43,16 @@ public class DeckService {
 
 	/** The files of the deck are already in the storage, so they count for its limit. */
 	public synchronized void giveNewDeck(Party party, UploadedDeck deck) throws NotAllowedException {
-		this.ensureCanHaveDeck(party);
+		// UPLOAD-3: the party cannot lock nor be removed between its check and its new deck
+		synchronized (party) {
+			this.ensureCanHaveDeck(party);
+			this.makeRoom();
+			party.changeDeck(deck, this.clock.instant());
+		}
 
-		this.makeRoom();
-		party.changeDeck(deck, this.clock.instant());
 		this.deckRepository.save(deck);
 	}
 
-	// UPLOAD-3: checked before any deck is removed to make room
 	private void ensureCanHaveDeck(Party party) throws NotAllowedException {
 		if (!this.partyRepository.has(party.getCode())) {
 			throw PartyException.partyNotFound();

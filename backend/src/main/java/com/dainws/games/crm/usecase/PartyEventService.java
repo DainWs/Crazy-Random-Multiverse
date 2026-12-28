@@ -74,10 +74,17 @@ public class PartyEventService {
 
 	private void sendOrRemove(Party party) {
 		if (party.hasNoPerson()) {
-			party.releaseDeck(this.clock.instant());
-			this.repository.delete(party.getCode());
+			this.remove(party);
 		} else {
 			this.userClient.sendPartyInfo(party);
+		}
+	}
+
+	private void remove(Party party) {
+		// UPLOAD-3: a deck that arrives meanwhile waits, and then it is rejected because the party is not there
+		synchronized (party) {
+			party.releaseDeck(this.clock.instant());
+			this.repository.delete(party.getCode());
 		}
 	}
 

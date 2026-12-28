@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -12,6 +13,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.concurrent.Callable;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.util.unit.DataSize;
 
 import com.dainws.games.crm.domain.Party;
+import com.dainws.games.crm.domain.PartyCode;
 import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.GameCode;
@@ -32,6 +35,7 @@ import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.persistence.memory.MemoryDeckRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
+import com.dainws.games.crm.usecase.PartyService;
 import com.dainws.games.crm.usecase.RivalThread;
 import com.dainws.games.crm.usecase.deck.format.DeckFileBuilder;
 import com.dainws.games.crm.usecase.deck.format.WebpImages;
@@ -60,8 +64,7 @@ class DeckServiceTest {
 		this.storage.setLimit(DataSize.ofBytes(KEPT_DECKS * WebpImages.illustration().length));
 		this.deckRepository = new MemoryDeckRepository();
 		this.partyRepository = new MemoryPartyRepository();
-		this.service = new DeckService(this.deckRepository, this.partyRepository, this.storage);
-		this.service.setClock(Clock.fixed(NOW, ZoneOffset.UTC));
+		this.service = this.createService(this.deckRepository);
 		this.party = this.createParty();
 	}
 
@@ -199,25 +202,88 @@ class DeckServiceTest {
 	@Test
 	@Timeout(10)
 	void testGivenAnotherPartyThatNeedsRoom_whenGiveKeptDeck_thenTheChosenDeckIsNotRemoved() throws Exception {
-		Party rivalParty = this.createParty();
-		RivalThread rival = new RivalThread();
-		MemoryDeckRepository watchedRepository = new MemoryDeckRepository() {
-			// The deck is already found, but the party does not have it yet
+		try (RivalThread rival = new RivalThread()) {
+			Party rivalParty = this.createParty();
+			this.service = this.createService(new MemoryDeckRepository() {
+				// The deck is already found, but the party does not have it yet
+				@Override
+				public UploadedDeck find(DeckCode deckCode) {
+					UploadedDeck found = super.find(deckCode);
+					rival.act(() -> DeckServiceTest.this.giveNewDeckTo(rivalParty));
+					return found;
+				}
+			});
+			UploadedDeck unused = this.giveNewDeckTo(this.party);
+			this.giveNewDeckTo(this.party);
+
+			this.service.giveKeptDeck(this.party, unused.getCode());
+			rival.finish();
+
+			assertFalse(this.isRemoved(unused));
+		}
+	}
+
+	// UPLOAD-3
+	@Test
+	@Timeout(10)
+	void testGivenPartyThatLocksWhileRoomIsMade_whenGiveNewDeck_thenItLocksWithTheNewDeck() throws Exception {
+		try (RivalThread rival = new RivalThread()) {
+			this.giveNewDeckTo(this.party);
+			this.giveNewDeckTo(this.party);
+			this.actWhileRoomIsMade(rival, () -> this.lock(this.party));
+
+			UploadedDeck deck = this.giveNewDeckTo(this.party);
+			rival.finish();
+
+			assertSame(deck, this.party.getDeck());
+		}
+	}
+
+	// UPLOAD-3
+	@Test
+	@Timeout(10)
+	void testGivenPartyThatIsRemovedWhileRoomIsMade_whenGiveNewDeck_thenItIsRemovedWithoutDeck() throws Exception {
+		try (RivalThread rival = new RivalThread()) {
+			this.giveNewDeckTo(this.party);
+			this.giveNewDeckTo(this.party);
+			this.actWhileRoomIsMade(rival, () -> this.remove(this.party));
+
+			this.giveNewDeckTo(this.party);
+			rival.finish();
+
+			assertTrue(this.party.getUploadedDeck().isEmpty());
+		}
+	}
+
+	/** The party is already checked, and the server looks for the decks that nobody uses. */
+	private void actWhileRoomIsMade(RivalThread rival, Callable<?> task) {
+		this.partyRepository = new MemoryPartyRepository() {
 			@Override
-			public UploadedDeck find(DeckCode deckCode) {
-				UploadedDeck found = super.find(deckCode);
-				rival.act(() -> DeckServiceTest.this.giveNewDeckTo(rivalParty));
-				return found;
+			public List<Party> findAll() {
+				rival.act(task);
+				return super.findAll();
 			}
 		};
-		this.service = new DeckService(watchedRepository, this.partyRepository, this.storage);
-		UploadedDeck unused = this.giveNewDeckTo(this.party);
-		this.giveNewDeckTo(this.party);
+		this.partyRepository.save(this.party);
+		this.service = this.createService(this.deckRepository);
+	}
 
-		this.service.giveKeptDeck(this.party, unused.getCode());
-		rival.finish();
+	private GameCode lock(Party partyToLock) {
+		GameCode gameCode = new GameCode();
+		partyToLock.setCurrentGame(gameCode);
+		return gameCode;
+	}
 
-		assertFalse(this.isRemoved(unused));
+	private PartyCode remove(Party partyToRemove) {
+		PartyService partyService = new PartyService(this.partyRepository);
+		partyService.leaveParty(partyToRemove.getCode(), partyToRemove.getOwner());
+		return partyToRemove.getCode();
+	}
+
+	private DeckService createService(MemoryDeckRepository decks) {
+		DeckService newService = new DeckService(decks, this.partyRepository, this.storage);
+		newService.setClock(Clock.fixed(NOW, ZoneOffset.UTC));
+		return newService;
 	}
 
 	private UploadedDeck giveNewDeckTo(Party receiver) throws IOException, NotAllowedException {

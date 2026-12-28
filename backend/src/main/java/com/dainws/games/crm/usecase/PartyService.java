@@ -120,8 +120,11 @@ public class PartyService {
 			this.partyEventService.discardGameOf(party);
 		}
 
-		party.releaseDeck(this.clock.instant());
-		this.repository.delete(party.getCode());
+		// UPLOAD-3: a deck that arrives meanwhile waits, and then it is rejected because the party is not there
+		synchronized (party) {
+			party.releaseDeck(this.clock.instant());
+			this.repository.delete(party.getCode());
+		}
 	}
 
 	public Optional<Party> findPartyOf(User user) {

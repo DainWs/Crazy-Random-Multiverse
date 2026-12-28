@@ -3,6 +3,8 @@ package com.dainws.games.crm.usecase;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
@@ -10,9 +12,11 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.RecordingUserClient;
@@ -28,9 +32,11 @@ import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
+import com.dainws.games.crm.persistence.memory.DeckArrivingPartyRepository;
 import com.dainws.games.crm.persistence.memory.LockObservingGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
+import com.dainws.games.crm.usecase.exception.PartyException;
 
 class PartyEventServiceTest {
 
@@ -79,6 +85,23 @@ class PartyEventServiceTest {
 		this.service.releaseGameParties(this.game.getCode());
 
 		assertEquals(NOW, deck.getUnusedSince());
+	}
+
+	// UPLOAD-3
+	@Test
+	@Timeout(10)
+	void testGivenDeckThatArrivesWhileThePartyIsRemoved_whenReleaseGameParties_thenItIsRejected() throws Exception {
+		try (RivalThread rival = new RivalThread()) {
+			this.partyRepository = new DeckArrivingPartyRepository(rival);
+			this.partyRepository.save(this.party);
+			this.service = new PartyEventService(this.partyRepository, this.gameRepository, this.scheduler);
+			this.party.removeWhenUnlocked(this.party.getOwner().getCode());
+
+			this.service.releaseGameParties(this.game.getCode());
+			ExecutionException rejection = assertThrows(ExecutionException.class, rival::finish);
+
+			assertInstanceOf(PartyException.class, rejection.getCause());
+		}
 	}
 
 	@Test

@@ -3,11 +3,19 @@ package com.dainws.games.crm.usecase;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,6 +54,9 @@ import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.usecase.exception.AccessDeniedException;
 
 class GameServiceTest {
+
+	private static final int STARTS_AT_ONCE = 4;
+	private static final int STARTED_PARTIES = 1000;
 
 	GameLifeCycle gameLifeCycle;
 	MemoryPartyRepository partyRepository;
@@ -172,36 +183,89 @@ class GameServiceTest {
 	@Test
 	@Timeout(10)
 	void testGivenDeckThatArrivesWhileTheGameIsCreated_whenLoadPartyGame_thenThePartyKeepsTheDeckOfItsGame() throws Exception {
-		RivalThread rival = new RivalThread();
-		GameFactory gameFactory = new GameFactory(this.gameRepository);
-		gameFactory.register(GameModes.CLASSIC, party -> new ClassicModeStrategy(party) {
-			// The game asks for its flow at the end, when it already has its deck
-			@Override
-			public GameFlow createGameFlow() {
-				rival.act(() -> GameServiceTest.this.changeDeck(party));
-				return super.createGameFlow();
-			}
-		});
-		this.gameService = new GameService(this.gameLifeCycle, this.gameRepository, gameFactory);
-		Party party = this.createPartyOfTheUserAndAnAi();
+		try (RivalThread rival = new RivalThread()) {
+			GameFactory gameFactory = new GameFactory(this.gameRepository);
+			gameFactory.register(GameModes.CLASSIC, party -> new ClassicModeStrategy(party) {
+				// The game asks for its flow at the end, when it already has its deck
+				@Override
+				public GameFlow createGameFlow() {
+					rival.act(() -> GameServiceTest.this.changeDeck(party));
+					return super.createGameFlow();
+				}
+			});
+			this.gameService = new GameService(this.gameLifeCycle, this.gameRepository, gameFactory);
+			Party party = this.createPartyOfTheUserAndAnAi();
 
-		Game game = this.gameService.loadPartyGame(party);
-		rival.finish();
+			Game game = this.gameService.loadPartyGame(party);
+			ExecutionException rejection = assertThrows(ExecutionException.class, rival::finish);
 
-		assertSame(game.getDeck(), party.getDeck());
+			assertInstanceOf(NotAllowedException.class, rejection.getCause());
+			assertSame(game.getDeck(), party.getDeck());
+		}
 	}
 
-	// PARTY-9: the second of two starts at once does not create another game
+	// PARTY-9
 	@Test
-	void testGivenPartyWithItsGame_whenLoadPartyGameAgain_thenThePartyKeepsItsGame() throws NotAllowedException {
+	void testGivenPartyWithItsGame_whenLoadPartyGame_thenCodeIsPartyLocked() throws NotAllowedException {
 		this.useClassicMode();
 		Party party = this.createPartyOfTheUserAndAnAi();
-		Game game = this.gameService.loadPartyGame(party);
+		this.gameService.loadPartyGame(party);
 
 		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.gameService.loadPartyGame(party));
 
 		assertEquals(PartyExceptionCode.LOCKED, exception.getCode());
-		assertEquals(game.getCode(), party.getCurrentGame());
+	}
+
+	// PARTY-9
+	@Test
+	@Timeout(30)
+	void testGivenPartiesStartedManyTimesAtOnce_whenLoadPartyGame_thenEachOneHasOneGame() throws Exception {
+		this.useClassicMode();
+		ExecutorService executor = Executors.newFixedThreadPool(STARTS_AT_ONCE);
+		int games = 0;
+		try {
+			for (int index = 0; index < STARTED_PARTIES; index++) {
+				games += this.startAtOnce(executor, this.createPartyOfTheUserAndAnAi());
+			}
+		} finally {
+			executor.shutdownNow();
+		}
+
+		assertEquals(STARTED_PARTIES, games);
+	}
+
+	private int startAtOnce(ExecutorService executor, Party party) throws Exception {
+		CountDownLatch start = new CountDownLatch(STARTS_AT_ONCE);
+		List<Future<Boolean>> starts = new ArrayList<>();
+		for (int index = 0; index < STARTS_AT_ONCE; index++) {
+			starts.add(executor.submit(this.loadWhenStarted(start, party)));
+		}
+
+		int games = 0;
+		for (Future<Boolean> isGameCreated : starts) {
+			if (isGameCreated.get()) {
+				games++;
+			}
+		}
+
+		return games;
+	}
+
+	private Callable<Boolean> loadWhenStarted(CountDownLatch start, Party party) {
+		return () -> {
+			start.countDown();
+			// A thread that sleeps wakes up too late to coincide with the others
+			while (start.getCount() > 0) {
+				Thread.onSpinWait();
+			}
+
+			try {
+				this.gameService.loadPartyGame(party);
+				return true;
+			} catch (NotAllowedException exception) {
+				return false;
+			}
+		};
 	}
 
 	private Deck changeDeck(Party party) throws NotAllowedException {

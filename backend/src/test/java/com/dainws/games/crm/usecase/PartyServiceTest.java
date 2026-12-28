@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,8 +12,10 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.RecordingUserClient;
@@ -27,6 +30,7 @@ import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
+import com.dainws.games.crm.persistence.memory.DeckArrivingPartyRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.usecase.exception.PartyException;
@@ -93,6 +97,22 @@ class PartyServiceTest {
 		partyService.leaveParty(party.getCode(), party.getOwner());
 
 		assertEquals(now, deck.getUnusedSince());
+	}
+
+	// UPLOAD-3
+	@Test
+	@Timeout(10)
+	void testGivenDeckThatArrivesWhileThePartyIsRemoved_whenTheLastPersonLeaves_thenItIsRejected() throws Exception {
+		try (RivalThread rival = new RivalThread()) {
+			PartyService partyService = new PartyService(new DeckArrivingPartyRepository(rival));
+			Party party = this.createPartyOwnedBy("owner");
+			partyService.createParty(party);
+
+			partyService.leaveParty(party.getCode(), party.getOwner());
+			ExecutionException rejection = assertThrows(ExecutionException.class, rival::finish);
+
+			assertInstanceOf(PartyException.class, rejection.getCause());
+		}
 	}
 
 	// SPEC-3
