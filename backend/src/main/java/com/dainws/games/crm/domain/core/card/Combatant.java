@@ -21,7 +21,6 @@ public abstract class Combatant extends Card {
 	private Damage baseDamage;
 	private Armor baseArmor;
 	private Health baseHealth;
-	private boolean hadHealthBeforeEquipping;
 	protected Skill skill;
 	
 	private int attacksPerTurn;
@@ -111,16 +110,13 @@ public abstract class Combatant extends Card {
 			this.baseHealth = this.health;
 		}
 
-		this.hadHealthBeforeEquipping = this.hasEverHadHealth();
 		StatisticValue maxArmorValue = this.getMaxArmorValue();
 		StatisticValue armorLost = maxArmorValue.minus(this.armor.getValue());
-		StatisticValue maxHealthValue = this.health.getMaxValue();
-		StatisticValue healthLost = maxHealthValue.minus(this.health.getValue());
 
 		this.equipment.add(piece);
 		this.updateDamage();
 		this.updateArmor(armorLost);
-		this.updateHealth(healthLost);
+		this.updateHealth();
 	}
 
 	private void updateDamage() {
@@ -139,14 +135,10 @@ public abstract class Combatant extends Card {
 		this.armor = Armor.newInstance(armorValue, armorType);
 	}
 
-	private void updateHealth(StatisticValue healthLost) {
-		if (!this.health.isInfinite()) {
-			StatisticValue equipmentHealth = this.sumOfPieces(Equipment::getHealthValue);
-			StatisticValue unlimitedMaxValue = this.baseHealth.getMaxValue().plus(equipmentHealth);
-			StatisticValue maxValue = unlimitedMaxValue.atLeastZero();
-			StatisticValue value = maxValue.minus(healthLost);
-			this.health = Health.newInstance(value, maxValue);
-		}
+	private void updateHealth() {
+		StatisticValue equipmentHealth = this.sumOfPieces(Equipment::getHealthValue);
+		StatisticValue unlimitedMaxValue = this.baseHealth.getMaxValue().plus(equipmentHealth);
+		this.health = this.health.withMaxValue(unlimitedMaxValue);
 	}
 
 	private StatisticValue getMaxArmorValue() {
@@ -167,15 +159,11 @@ public abstract class Combatant extends Card {
 
 	/** A card that has never had health is kept alive by its armor (CARD-9, COMBAT-7). */
 	public boolean isAlive() {
-		if (this.hasEverHadHealth()) {
+		if (this.health.hasEverBeenPositive()) {
 			return !this.health.isZero();
 		}
 
 		return this.armor.getValue().isPositive();
-	}
-
-	private boolean hasEverHadHealth() {
-		return this.hadHealthBeforeEquipping || this.health.getMaxValue().isPositive();
 	}
 
 	public boolean hasSkill() {
