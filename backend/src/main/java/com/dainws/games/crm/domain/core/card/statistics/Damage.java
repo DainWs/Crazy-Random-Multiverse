@@ -1,14 +1,20 @@
 package com.dainws.games.crm.domain.core.card.statistics;
 
-public class Damage extends Statistic {
+public class Damage implements Statistic {
 	public static final Damage NONE = new Damage(StatisticValue.ZERO, DamageType.PHYSICAL);
 	public static final Damage INFINITE = new Damage(StatisticValue.INFINITE, DamageType.TRUE);
 
+	private StatisticValue value;
 	private DamageType type;
 	
 	private Damage(StatisticValue baseValue, DamageType type) {
-		super(baseValue);
+		this.value = baseValue;
 		this.type = type;
+	}
+
+	@Override
+	public StatisticValue getValue() {
+		return this.value;
 	}
 
 	public boolean isType(DamageType type) {

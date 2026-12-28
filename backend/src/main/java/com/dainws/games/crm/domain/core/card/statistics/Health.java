@@ -1,19 +1,20 @@
 package com.dainws.games.crm.domain.core.card.statistics;
 
-public class Health extends Statistic {
+public class Health implements Statistic {
 
 	public static final Health INFINITE = new Health(StatisticValue.INFINITE);
 	public static final Health NONE = new Health(StatisticValue.ZERO);
 
+	private StatisticValue value;
 	private StatisticValue maxValue;
 
 	private Health(StatisticValue baseValue) {
-		super(baseValue);
+		this.value = baseValue;
 		this.maxValue = baseValue;
 	}
 
 	private Health(StatisticValue baseValue, StatisticValue maxValue) {
-		super(baseValue);
+		this.value = baseValue;
 		this.maxValue = maxValue;
 
 		if (this.value.isGreaterThan(this.maxValue)) {
@@ -40,6 +41,11 @@ public class Health extends Statistic {
 
 		StatisticValue remainingHealth = this.value.minus(damage.getValue()).atLeastZero();
 		return new Health(remainingHealth, this.maxValue);
+	}
+
+	@Override
+	public StatisticValue getValue() {
+		return this.value;
 	}
 
 	public StatisticValue getMaxValue() {

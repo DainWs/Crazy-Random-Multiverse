@@ -1,13 +1,19 @@
 package com.dainws.games.crm.domain.core.card.statistics;
 
-public class Armor extends Statistic {
+public class Armor implements Statistic {
 	public static final Armor NONE = new Armor(StatisticValue.ZERO, ArmorType.PHYSICAL);
 	
+	private StatisticValue value;
 	private ArmorType type;
 
 	private Armor(StatisticValue baseValue, ArmorType type) {
-		super(baseValue);
+		this.value = baseValue;
 		this.type = type;
+	}
+
+	@Override
+	public StatisticValue getValue() {
+		return this.value;
 	}
 
 	public ArmorType getType() {
