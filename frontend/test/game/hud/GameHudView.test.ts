@@ -8,8 +8,7 @@ import { HUD_MARGIN, RENDER_SCALE } from '@/core/Constants';
 
 const store = vi.hoisted(() => ({
   round: 2 as number | undefined,
-  playerWithTurn: undefined as { code: string; name: string } | undefined,
-  spectator: false
+  playerWithTurn: undefined as { code: string; name: string } | undefined
 }));
 
 const session = vi.hoisted(() => ({ connectionNotice: undefined as string | undefined }));
@@ -22,8 +21,7 @@ vi.mock('@/core/StoreSystem', () => ({
   default: {
     getRound: () => store.round,
     getPlayer: () => ({ code: 'p1', name: 'One' }),
-    getPlayerWithTurn: () => store.playerWithTurn,
-    isPlayerSpectator: () => store.spectator
+    getPlayerWithTurn: () => store.playerWithTurn
   }
 }));
 
@@ -164,7 +162,6 @@ describe('GameHudView', () => {
     containers = [];
     store.round = 2;
     store.playerWithTurn = undefined;
-    store.spectator = false;
     onPassTurn = vi.fn<() => void>();
     onSurrender = vi.fn<() => void>();
     onLeave = vi.fn<() => void>();
@@ -275,7 +272,7 @@ describe('GameHudView', () => {
     });
 
     it('opens the menu on Escape for a spectator', () => {
-      store.spectator = true;
+      hud.showSpectator();
       hud.refresh(false);
 
       press('Escape');
@@ -530,7 +527,7 @@ describe('GameHudView', () => {
     });
 
     it('does nothing for a spectator', () => {
-      store.spectator = true;
+      hud.showSpectator();
       hud.refresh(true);
 
       press('Space');
@@ -672,7 +669,7 @@ describe('GameHudView', () => {
   // UI-8, UI-15, SPEC-3
   describe('spectator', () => {
     beforeEach(() => {
-      store.spectator = true;
+      hud.showSpectator();
       hud.refresh(false);
     });
 

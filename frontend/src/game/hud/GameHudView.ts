@@ -200,11 +200,9 @@ class GameHudView {
         this.confirmDialog?.setPosition(x, y).setScale(scale);
     }
 
-    /** Draws the turn indicator and enables the buttons only when the player can act (UI-4). A spectator only gets
-     * the button to leave (UI-8). The end turn button pulses when the player has nothing left to do (VIEW-38). */
+    /** Draws the turn indicator and enables the buttons only when the player can act (UI-4). The end turn button pulses when the player has nothing left to do (VIEW-38). */
     public refresh(canAct: boolean, hasNothingLeftToDo = false) {
         this.refreshTurnText();
-        this.refreshRole();
         this.pulseEndTurnButton(hasNothingLeftToDo && !EffectSettings.pulsesAreStill());
 
         if (canAct === this.enabled) {
@@ -248,18 +246,14 @@ class GameHudView {
         this.passTurnButton.layer.setBackgroundColor(HudSystem.buttonFill('PRIMARY', whiteShare));
     }
 
-    private refreshRole() {
-        const spectator = StoreSystem.isPlayerSpectator();
-        if (spectator === this.spectator) {
-            return;
-        }
-
-        this.spectator = spectator;
+    /** Changes the buttons of a player for the button to leave and the label of a spectator, for the rest of the game (UI-8, VIEW-28). */
+    public showSpectator() {
+        this.spectator = true;
         this.closeConfirmDialog();
-        this.passTurnButton.container.setVisible(!spectator);
-        this.surrenderButton.container.setVisible(!spectator);
-        this.leaveButton.container.setVisible(spectator);
-        this.spectatorLabel.container.setVisible(spectator);
+        this.passTurnButton.container.setVisible(false);
+        this.surrenderButton.container.setVisible(false);
+        this.leaveButton.container.setVisible(true);
+        this.spectatorLabel.container.setVisible(true);
     }
 
     private refreshTurnText() {

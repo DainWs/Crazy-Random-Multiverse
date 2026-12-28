@@ -109,6 +109,9 @@ class GameScene extends Scene {
             onSurrender: () => this.cardController.surrender(),
             onLeave: () => this.leaveGame()
         });
+        if (StoreSystem.isPlayerSpectator()) {
+            this.hudView.showSpectator();
+        }
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.destroyHudAndResult());
         this.renderAll();
         this.queuedTurn = { round: StoreSystem.getRound(), playerWithTurn: StoreSystem.getPlayerWithTurn()?.code };
@@ -221,14 +224,23 @@ class GameScene extends Scene {
         }
 
         const eliminated = findNewlyEliminated(aliveBefore, this.zones);
-        if (eliminated.length === 0) {
-            return;
+        if (eliminated.length > 0) {
+            await this.showElimination(eliminated);
         }
+    }
 
+    /** The local player is told that they are watching once their elimination has been shown, so it does not give it away (VIEW-28). */
+    private async showElimination(eliminated: ZoneView[]) {
+        const hudView = this.hudView;
         const endsTheGame = this.zones.filter((zoneView) => zoneView.zone.owner.isAlive).length <= 1;
         const localPlayer = StoreSystem.getPlayer().code;
         const notices = endsTheGame ? [] : eliminated.map((zoneView) => describeElimination(zoneView.zone.owner, localPlayer));
         await playElimination(this, eliminated, notices);
+
+        // The scene may have started again meanwhile, with a HUD of its own
+        if (eliminated.some((zoneView) => zoneView.zone.owner.code === localPlayer)) {
+            hudView.showSpectator();
+        }
     }
 
     /** The result covers the board only after the last animation, so it does not hide it (WIN-4). */

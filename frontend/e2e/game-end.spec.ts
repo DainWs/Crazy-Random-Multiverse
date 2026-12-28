@@ -171,6 +171,50 @@ test.describe('spectator who was eliminated', () => {
         await expect(page.getByRole('menuitem', { name: 'Crear partida' })).toBeVisible();
         expect(backend.leaveCalls).toBe(1);
     });
+
+    test.describe('with the animations on', () => {
+        test.use({ instantMotion: false });
+
+        const SPECTATOR_LABEL_AREA = { x: 1600, y: 975, width: 300, height: 35 };
+        /** The elimination lasts 4200 ms (VIEW-11), and a slow render only makes it longer. */
+        const ELIMINATION_MIN_DURATION_MS = 3800;
+
+        async function hasLabelWithin(page: Page, noLabel: Buffer, durationMs: number): Promise<boolean> {
+            const end = Date.now() + durationMs;
+
+            while (Date.now() < end) {
+                if (!(await sameFrame(page, await frameOf(page, SPECTATOR_LABEL_AREA), noLabel))) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        test.beforeEach(async ({ page, backend }) => {
+            await openGame(page, backend, prepared);
+        });
+
+        // VIEW-28
+        test('is not told that they are watching while the elimination plays', async ({ page, backend }) => {
+            const noLabel = await frameOf(page, SPECTATOR_LABEL_AREA);
+            const eliminated = withEliminatedPlayer(prepared.game, OWN_ZONE);
+
+            backend.emitGameEvent('PLAYER_DIE', { game: eliminated, targetPlayer: eliminated.zones[OWN_ZONE].owner });
+
+            expect(await hasLabelWithin(page, noLabel, ELIMINATION_MIN_DURATION_MS)).toBe(false);
+        });
+
+        // VIEW-28
+        test('is told that they are watching when the elimination ends', async ({ page, backend }) => {
+            const noLabel = await frameOf(page, SPECTATOR_LABEL_AREA);
+            const eliminated = withEliminatedPlayer(prepared.game, OWN_ZONE);
+            backend.emitGameEvent('PLAYER_DIE', { game: eliminated, targetPlayer: eliminated.zones[OWN_ZONE].owner });
+            await page.waitForTimeout(ELIMINATION_MIN_DURATION_MS);
+
+            expect(await hasLabelWithin(page, noLabel, RESULT_TIMEOUT_MS)).toBe(true);
+        });
+    });
 });
 
 const SURRENDER_DIALOG = { clip: { x: 699, y: 439, width: 522, height: 202 }, maxDiffPixels: 0 };
