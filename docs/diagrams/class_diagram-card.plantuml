@@ -84,13 +84,13 @@ abstract class Combatant {
  +restoreAttacks(): void
  +update(): void
  +canAttack(): boolean
- +receiveDamageFrom(Combatant): AttackResult
+ +receiveDamageFrom(Combatant): ActionOutcome
  +startPlacementCooldown(): void
  #setBaseAttacksPerTurn(int): void
  +getBaseAttacksPerTurn(): int
  +getAttacksPerTurn(): int
  +getAttacksLeft(): int
- +equip(Equipment): void
+ +equip(Equipment): ActionOutcome
  +isAlive(): boolean
  +hasSkill(): boolean
  +getEquipment(): List<Equipment>
@@ -173,7 +173,7 @@ Card <|-- Combatant
 Combatant o--> "0..N" Equipment
 Combatant o--> "0..1" Skill
 Equipment o--> "0..1" Skill
-Combatant ..> AttackResult
+Combatant ..> ActionOutcome
 Combatant <|-- Leader
 Combatant <|-- Warrior
 

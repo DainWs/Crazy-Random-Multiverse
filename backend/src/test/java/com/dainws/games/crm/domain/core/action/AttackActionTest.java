@@ -70,13 +70,13 @@ class AttackActionTest extends PlayerTurnActionTest {
 
 	// CON-21
 	@Test
-	void testGivenContext_whenPerform_thenTheEventHasTheAttackedCard() throws GameException {
+	void testGivenContext_whenPerform_thenTheEventHasTheOutcomeOfTheAttack() throws GameException {
 		ActionContext actionContext = this.createActionContext();
 
 		this.createPlayerTurnAction().perform(actionContext);
 
 		EventDetails eventDetails = this.eventMonitor.getPublishedEvents().get(0).getDetails();
-		assertThat(eventDetails.getTargetCombatant()).isSameAs(actionContext.getTargetCard());
+		assertTrue(eventDetails.hasActionOutcome());
 	}
 
 	@Test

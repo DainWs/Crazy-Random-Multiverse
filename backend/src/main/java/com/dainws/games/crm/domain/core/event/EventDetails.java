@@ -3,9 +3,8 @@ package com.dainws.games.crm.domain.core.event;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.board.Coordinate;
-import com.dainws.games.crm.domain.core.card.AttackResult;
+import com.dainws.games.crm.domain.core.card.ActionOutcome;
 import com.dainws.games.crm.domain.core.card.Card;
-import com.dainws.games.crm.domain.core.card.Combatant;
 import com.dainws.games.crm.domain.core.player.Player;
 
 public class EventDetails {
@@ -19,8 +18,7 @@ public class EventDetails {
 	private Card targetCard;
 	private Coordinate targetCoordinate;
 
-	private Combatant targetCombatant;
-	private AttackResult attackResult;
+	private ActionOutcome actionOutcome;
 
 	public EventDetails(Game game) {
 		this.game = game;
@@ -110,28 +108,15 @@ public class EventDetails {
 		this.targetCoordinate = targetCoordinate;
 	}
 
-	public boolean hasAttackResult() {
-		return this.attackResult != null;
+	public boolean hasActionOutcome() {
+		return this.actionOutcome != null;
 	}
 
-	public AttackResult getAttackResult() {
-		return attackResult;
+	public ActionOutcome getActionOutcome() {
+		return actionOutcome;
 	}
 
-	public void setAttackResult(AttackResult attackResult) {
-		this.attackResult = attackResult;
-	}
-
-	public boolean hasTargetCombatant() {
-		return this.targetCombatant != null;
-	}
-
-	/** The card an action changed, which is no longer on the board when it died (CON-21). */
-	public Combatant getTargetCombatant() {
-		return targetCombatant;
-	}
-
-	public void setTargetCombatant(Combatant targetCombatant) {
-		this.targetCombatant = targetCombatant;
+	public void setActionOutcome(ActionOutcome actionOutcome) {
+		this.actionOutcome = actionOutcome;
 	}
 }

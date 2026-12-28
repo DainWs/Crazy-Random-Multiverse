@@ -15,7 +15,7 @@ interface EventDetailsDto {
   targetCard?: CardDto;
   targetPosition?: ZonePositionDto;
 
-  // Only in PLAYER_ATTACK_CARD, and targetDead in PLAYER_EQUIP_CARD too: always sent, even when 0 or false (CON-21)
+  // Only in PLAYER_ATTACK_CARD and PLAYER_EQUIP_CARD: always sent, even when 0 or false (CON-21)
   armorDamage?: number;
   healthDamage?: number;
   targetDead?: boolean;

@@ -147,9 +147,9 @@ class WarriorTest extends CombatantCardTest {
 		Warrior attacker = this.warriorWith(0.1, 10);
 		Warrior target = this.warriorWith(1, 0.8);
 
-		AttackResult result = target.receiveDamageFrom(attacker);
+		ActionOutcome outcome = target.receiveDamageFrom(attacker);
 
-		assertEquals(0.1, result.getHealthDamage().number());
+		assertEquals(0.1, outcome.getHealthDamage().number());
 	}
 
 	@Override

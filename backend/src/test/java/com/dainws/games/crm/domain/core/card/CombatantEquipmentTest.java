@@ -35,6 +35,56 @@ class CombatantEquipmentTest {
 		assertEquals(2, warrior.getEquipment().size());
 	}
 
+	// CON-21
+	@Test
+	void testGivenWarrior_whenEquipPieceThatTakesHealth_thenOutcomeHasTheHealthLost() {
+		Warrior warrior = this.warriorWith(5, 0, 10);
+
+		ActionOutcome outcome = warrior.equip(this.equipmentWithHealth(-4));
+
+		assertEquals(4, outcome.getHealthDamage().number());
+	}
+
+	// CON-21, EQUIP-5
+	@Test
+	void testGivenWarriorWithTwoHealth_whenEquipPieceThatTakesMore_thenOutcomeHasOnlyTheHealthItHad() {
+		Warrior warrior = this.warriorWith(5, 0, 2);
+
+		ActionOutcome outcome = warrior.equip(this.equipmentWithHealth(-5));
+
+		assertEquals(2, outcome.getHealthDamage().number());
+	}
+
+	// CON-21
+	@Test
+	void testGivenWarriorWithArmor_whenEquipPieceThatTakesArmor_thenOutcomeHasTheArmorLost() {
+		Warrior warrior = this.warriorWith(5, 10, 10);
+
+		ActionOutcome outcome = warrior.equip(this.equipmentWithArmor(-3));
+
+		assertEquals(3, outcome.getArmorDamage().number());
+	}
+
+	// CON-21
+	@Test
+	void testGivenWarrior_whenEquipPieceThatAddsHealth_thenOutcomeHasNoHealthLost() {
+		Warrior warrior = this.warriorWith(5, 0, 10);
+
+		ActionOutcome outcome = warrior.equip(this.equipmentWithHealth(5));
+
+		assertEquals(0, outcome.getHealthDamage().number());
+	}
+
+	// CON-21, EQUIP-5
+	@Test
+	void testGivenWarriorWithTwoHealth_whenEquipPieceThatTakesIt_thenOutcomeSaysTheTargetIsDead() {
+		Warrior warrior = this.warriorWith(5, 0, 2);
+
+		ActionOutcome outcome = warrior.equip(this.equipmentWithHealth(-2));
+
+		assertTrue(outcome.isTargetDead());
+	}
+
 	// EQUIP-9
 	@Test
 	void testGivenSeveralPieces_whenEquip_thenAttacksPerTurnAddUp() {

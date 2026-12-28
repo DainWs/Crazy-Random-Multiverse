@@ -7,14 +7,13 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.dainws.games.crm.domain.builder.CardBuilder;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.board.ZoneWithLeader;
-import com.dainws.games.crm.domain.core.card.AttackResult;
-import com.dainws.games.crm.domain.core.card.Equipment;
+import com.dainws.games.crm.domain.core.card.ActionOutcome;
 import com.dainws.games.crm.domain.core.card.Warrior;
 import com.dainws.games.crm.domain.core.card.statistics.StatisticValue;
 import com.dainws.games.crm.domain.core.event.Event;
@@ -30,8 +29,6 @@ class CommunicationMapperTest {
 	private static final int PLAYERS = 2;
 	private static final double ARMOR_DAMAGE = 3;
 	private static final double HEALTH_DAMAGE = 4;
-	private static final long DEADLY_PIECE_CODE = 9;
-	private static final double DEADLY_HEALTH = -1_000_000;
 
 	CommunicationMapper mapper;
 
@@ -82,11 +79,11 @@ class CommunicationMapperTest {
 	}
 
 	@Test
-	void testGivenAttackEvent_whenMapToDto_thenDetailsHaveTheAttackResult() {
+	void testGivenAttackEvent_whenMapToDto_thenDetailsHaveTheDamage() {
 		Game game = this.createGame();
 		Player receiver = game.getPlayers().get(0);
 		EventDetails details = new EventDetails(game);
-		details.setAttackResult(new AttackResult(StatisticValue.from(ARMOR_DAMAGE), StatisticValue.from(HEALTH_DAMAGE)));
+		details.setActionOutcome(new ActionOutcome(StatisticValue.from(ARMOR_DAMAGE), StatisticValue.from(HEALTH_DAMAGE), false));
 		Event event = new Event(EventCode.PLAYER_ATTACK_CARD, details);
 
 		EventDetailsDto detailsDto = this.mapper.mapToDto(event, receiver).getDetails();
@@ -97,30 +94,16 @@ class CommunicationMapperTest {
 
 	// CON-21, EQUIP-5
 	@ParameterizedTest
-	@EnumSource(names = { "PLAYER_ATTACK_CARD", "PLAYER_EQUIP_CARD" })
-	void testGivenEventWhoseTargetDied_whenMapToDto_thenDetailsSayItIsDead(EventCode code) {
-		Game game = this.createGame();
-		Warrior deadWarrior = CardBuilder.buildCommonWarrior();
-		deadWarrior.equip(Equipment.builder().withCode(DEADLY_PIECE_CODE).withHealth(DEADLY_HEALTH).build());
-		EventDetails details = new EventDetails(game);
-		details.setTargetCombatant(deadWarrior);
-
-		EventDetailsDto detailsDto = this.mapper.mapToDto(new Event(code, details), game.getPlayers().get(0)).getDetails();
-
-		assertThat(detailsDto.getTargetDead()).isTrue();
-	}
-
-	// CON-21, EQUIP-5
-	@ParameterizedTest
-	@EnumSource(names = { "PLAYER_ATTACK_CARD", "PLAYER_EQUIP_CARD" })
-	void testGivenEventWhoseTargetIsAlive_whenMapToDto_thenDetailsSayItIsNotDead(EventCode code) {
+	@ValueSource(booleans = { true, false })
+	void testGivenEventWithOutcome_whenMapToDto_thenDetailsSayWhetherTheTargetDied(boolean isTargetDead) {
 		Game game = this.createGame();
 		EventDetails details = new EventDetails(game);
-		details.setTargetCombatant(CardBuilder.buildCommonWarrior());
+		details.setActionOutcome(new ActionOutcome(StatisticValue.ZERO, StatisticValue.ZERO, isTargetDead));
+		Event event = new Event(EventCode.PLAYER_EQUIP_CARD, details);
 
-		EventDetailsDto detailsDto = this.mapper.mapToDto(new Event(code, details), game.getPlayers().get(0)).getDetails();
+		EventDetailsDto detailsDto = this.mapper.mapToDto(event, game.getPlayers().get(0)).getDetails();
 
-		assertThat(detailsDto.getTargetDead()).isFalse();
+		assertThat(detailsDto.getTargetDead()).isEqualTo(isTargetDead);
 	}
 
 	@Test
@@ -159,7 +142,7 @@ class CommunicationMapperTest {
 	}
 
 	@Test
-	void testGivenEventThatIsNotAnAttack_whenMapToDto_thenDetailsHaveNoAttackResult() {
+	void testGivenEventThatIsNotAnAttack_whenMapToDto_thenDetailsHaveNoOutcome() {
 		Game game = this.createGame();
 		Player receiver = game.getPlayers().get(0);
 		Event event = new Event(EventCode.TURN_CHANGE, game);

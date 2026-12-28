@@ -2,8 +2,7 @@ package com.dainws.games.crm.usecase.dto;
 
 import java.util.List;
 
-import com.dainws.games.crm.domain.core.card.AttackResult;
-import com.dainws.games.crm.domain.core.card.Combatant;
+import com.dainws.games.crm.domain.core.card.ActionOutcome;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventDetails;
@@ -59,15 +58,11 @@ public class CommunicationMapper {
 			detailsDto.setTargetPosition(ModelMapper.mapCoordinateToDto(details.getTargetCoordinate()));
 		}
 
-		if (details.hasAttackResult()) {
-			AttackResult attackResult = details.getAttackResult();
-			detailsDto.setArmorDamage(attackResult.getArmorDamage().number());
-			detailsDto.setHealthDamage(attackResult.getHealthDamage().number());
-		}
-
-		if (details.hasTargetCombatant()) {
-			Combatant targetCombatant = details.getTargetCombatant();
-			detailsDto.setTargetDead(!targetCombatant.isAlive());
+		if (details.hasActionOutcome()) {
+			ActionOutcome outcome = details.getActionOutcome();
+			detailsDto.setArmorDamage(outcome.getArmorDamage().number());
+			detailsDto.setHealthDamage(outcome.getHealthDamage().number());
+			detailsDto.setTargetDead(outcome.isTargetDead());
 		}
 
 		return detailsDto;

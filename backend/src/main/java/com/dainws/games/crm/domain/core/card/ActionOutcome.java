@@ -2,14 +2,16 @@ package com.dainws.games.crm.domain.core.card;
 
 import com.dainws.games.crm.domain.core.card.statistics.StatisticValue;
 
-/** The armor and the health that an attack took from its target (CON-21). */
-public class AttackResult {
+/** What an action did to its target card: the armor and the health it took, and whether the card died (CON-21). */
+public class ActionOutcome {
 	private final StatisticValue armorDamage;
 	private final StatisticValue healthDamage;
+	private final boolean targetDead;
 
-	public AttackResult(StatisticValue armorDamage, StatisticValue healthDamage) {
+	public ActionOutcome(StatisticValue armorDamage, StatisticValue healthDamage, boolean targetDead) {
 		this.armorDamage = armorDamage;
 		this.healthDamage = healthDamage;
+		this.targetDead = targetDead;
 	}
 
 	public StatisticValue getArmorDamage() {
@@ -18,5 +20,9 @@ public class AttackResult {
 
 	public StatisticValue getHealthDamage() {
 		return this.healthDamage;
+	}
+
+	public boolean isTargetDead() {
+		return this.targetDead;
 	}
 }

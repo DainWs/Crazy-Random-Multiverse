@@ -46,7 +46,7 @@ Differences between this document and the code are tracked in `docs/roadmap/road
 | `PLAYER_PUT_CARD` | A card has been placed | `sourcePlayer`, `sourceCard`, `targetPlayer`, `targetPosition` |
 | `PLAYER_MOVE_CARD` | A card has been moved or swapped | `sourcePlayer`, `sourcePosition`, `targetPlayer`, `targetPosition` |
 | `PLAYER_ATTACK_CARD` | An attack has been resolved | `sourcePlayer`, `sourcePosition`, `targetPlayer`, `targetPosition`, `armorDamage`, `healthDamage`, `targetDead` (`CON-21`) |
-| `PLAYER_EQUIP_CARD` | A card has been equipped | `sourcePlayer`, `sourceCard`, `targetPlayer`, `targetPosition`, `targetDead` (`CON-21`) |
+| `PLAYER_EQUIP_CARD` | A card has been equipped | `sourcePlayer`, `sourceCard`, `targetPlayer`, `targetPosition`, `armorDamage`, `healthDamage`, `targetDead` (`CON-21`) |
 | `PLAYER_PASS_TURN` | The player has passed the turn | `sourcePlayer` |
 | `PLAYER_SURRENDER` | The player has surrendered | `sourcePlayer` |
 | `PLAYER_DIE` | A player has been eliminated | `targetPlayer` |
@@ -180,7 +180,7 @@ Types of the fields:
 
 ## Event details and order
 
-- **CON-21** In `PLAYER_ATTACK_CARD`, `armorDamage` and `healthDamage` are the armor and health the target actually lost, not the damage of the attack: the damage beyond what the target had is not counted (`COMBAT-4`, `COMBAT-7`). `targetDead` says whether it died. The three are always sent, including a 0 or a `false`. In `PLAYER_EQUIP_CARD`, `targetDead` says whether the equipment killed the card (`EQUIP-5`), and is always sent too: a dead card is no longer in `game`.
+- **CON-21** In `PLAYER_ATTACK_CARD`, `armorDamage` and `healthDamage` are the armor and health the target actually lost, not the damage of the attack: the damage beyond what the target had is not counted (`COMBAT-4`, `COMBAT-7`). `targetDead` says whether it died. The three are always sent, including a 0 or a `false`. `PLAYER_EQUIP_CARD` sends the same three: the armor and the health that the equipment took from the card, 0 when it takes none or adds, and whether it killed the card (`EQUIP-5`), because a dead card is no longer in `game`. Decided by the product owner on 2026-12-28.
 - **CON-22** Events are published in the following order. The first round and the first turn publish their events like any other.
 
 | Situation | Order |

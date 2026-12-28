@@ -130,38 +130,48 @@ abstract class CombatantCardTest extends CardTest {
 	}
 
 	@Test
-	final void testGivenCombatantCardWithArmor_whenReceiveDamage_thenResultHasTheArmorLost() {
+	final void testGivenCombatantCardWithArmor_whenReceiveDamage_thenOutcomeHasTheArmorLost() {
 		Armor combatantCardArmor = Armor.newInstance(100, ArmorType.PHYSICAL);
 		Combatant combatantCard = this.createCombatantWithArmor(combatantCardArmor);
 		Combatant combatant = this.createCombatantCard();
 
-		AttackResult result = combatantCard.receiveDamageFrom(combatant);
+		ActionOutcome outcome = combatantCard.receiveDamageFrom(combatant);
 
 		double armorLost = combatantCardArmor.getValue().number() - combatantCard.getArmor().getValue().number();
-		assertEquals(armorLost, result.getArmorDamage().number());
+		assertEquals(armorLost, outcome.getArmorDamage().number());
 	}
 
 	@Test
-	final void testGivenCombatantCardWithArmor_whenReceiveDamage_thenResultHasNoHealthLost() {
+	final void testGivenCombatantCardWithArmor_whenReceiveDamage_thenOutcomeHasNoHealthLost() {
 		Armor combatantCardArmor = Armor.newInstance(100, ArmorType.PHYSICAL);
 		Combatant combatantCard = this.createCombatantWithArmor(combatantCardArmor);
 		Combatant combatant = this.createCombatantCard();
 
-		AttackResult result = combatantCard.receiveDamageFrom(combatant);
+		ActionOutcome outcome = combatantCard.receiveDamageFrom(combatant);
 
-		assertEquals(0, result.getHealthDamage().number());
+		assertEquals(0, outcome.getHealthDamage().number());
 	}
 
 	@Test
-	final void testGivenCombatantCardWithoutArmor_whenReceiveDamage_thenResultHasTheHealthLost() {
+	final void testGivenCombatantCardWithoutArmor_whenReceiveDamage_thenOutcomeHasTheHealthLost() {
 		Health combatantCardHealth = Health.newInstance(100);
 		Combatant combatantCard = this.createCombatantWithHealth(combatantCardHealth);
 		Combatant combatant = this.createCombatantCard();
 
-		AttackResult result = combatantCard.receiveDamageFrom(combatant);
+		ActionOutcome outcome = combatantCard.receiveDamageFrom(combatant);
 
 		double healthLost = combatantCardHealth.getValue().number() - combatantCard.getHealth().getValue().number();
-		assertEquals(healthLost, result.getHealthDamage().number());
+		assertEquals(healthLost, outcome.getHealthDamage().number());
+	}
+
+	@Test
+	final void testGivenCombatantCardWithLowHealth_whenReceiveDamage_thenOutcomeSaysTheTargetIsDead() {
+		Combatant combatantCard = this.createCombatantWithHealth(Health.newInstance(10));
+		Combatant combatant = this.createCombatantCard();
+
+		ActionOutcome outcome = combatantCard.receiveDamageFrom(combatant);
+
+		assertTrue(outcome.isTargetDead());
 	}
 
 	abstract Combatant createCombatantCard();

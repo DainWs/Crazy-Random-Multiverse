@@ -2,6 +2,7 @@ package com.dainws.games.crm.domain.core.action;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -86,13 +87,13 @@ class EquipActionTest extends PlayerTurnActionTest {
 
 	// EQUIP-5, CON-21
 	@Test
-	void testGivenEquipmentThatTakesAllTheHealth_whenPerform_thenTheEventHasTheDeadCard() throws GameException {
+	void testGivenEquipmentThatTakesAllTheHealth_whenPerform_thenTheEventSaysTheCardIsDead() throws GameException {
 		ActionContext actionContext = this.createActionContextWithDeadlyEquipment();
 
 		this.createPlayerTurnAction().perform(actionContext);
 
 		EventDetails eventDetails = this.eventMonitor.getPublishedEvents().get(0).getDetails();
-		assertFalse(eventDetails.getTargetCombatant().isAlive());
+		assertTrue(eventDetails.getActionOutcome().isTargetDead());
 	}
 
 	// EQUIP-5
