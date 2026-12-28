@@ -12,33 +12,28 @@ class Dealer {
  +setDealStrategyFactory(DealStrategyFactory): void
 }
 
-interface Deck {
+class Deck {
+ -code: DeckCode
+ -name: String
+ -cards: List<Card>
+ -random: RandomGenerator
+ -unusedSince: Instant
  +getCode(): DeckCode
- +isUploaded(): boolean
+ +getName(): String
+ +getCardCount(): int
  +findAll(): List<Card>
  +find(CardCode): Card
  +drawWarrior(WarriorRarity): Optional<Warrior>
  +drawEquipment(): Optional<Equipment>
  +drawLeader(): Optional<Leader>
  +drawSpell(): Optional<Spell>
-}
-
-class UploadedDeck {
- -code: DeckCode
- -name: String
- -cards: List<Card>
- -random: RandomGenerator
- -unusedSince: Instant
- +getName(): String
- +getCardCount(): int
  +getUnusedSince(): Instant
  +setUnusedSince(Instant): void
  +setRandom(RandomGenerator): void
- +{static} from(String, List<Card>): UploadedDeck
+ +{static} from(String, List<Card>): Deck
 }
 
 class DeckCode {
- +{static} NONE: DeckCode
  +text(): String
  +equals(Object): boolean
  +hashCode(): int
@@ -61,10 +56,7 @@ Dealer ..> DealStrategy
 DealStrategyFactory ..> DealStrategy
 DealStrategy --> Deck
 
-Deck <|.. MemoryCardRepository
-Deck <|.. UploadedDeck
-Deck --> DeckCode
-UploadedDeck *--> DeckCode
+Deck *--> DeckCode
 
 DealStrategy <|.. LeaderStrategy
 DealStrategy <|.. WarriorStrategy
