@@ -32,13 +32,6 @@ public class Deck {
 		this.unusedSince = Instant.EPOCH;
 	}
 
-	// DECK-4
-	private void ensureHasLeader() throws NotAllowedException {
-		if (this.drawLeader().isEmpty()) {
-			throw new NotAllowedException(PartyExceptionCode.DECK_WITHOUT_LEADER);
-		}
-	}
-
 	public DeckCode getCode() {
 		return this.code;
 	}
@@ -124,5 +117,12 @@ public class Deck {
 		Deck deck = new Deck(name, cards);
 		deck.ensureHasLeader();
 		return deck;
+	}
+
+	// DECK-4
+	private void ensureHasLeader() throws NotAllowedException {
+		if (this.drawLeader().isEmpty()) {
+			throw new NotAllowedException(PartyExceptionCode.DECK_WITHOUT_LEADER);
+		}
 	}
 }

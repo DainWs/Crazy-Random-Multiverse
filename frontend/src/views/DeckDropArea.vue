@@ -30,12 +30,13 @@ function onDragLeave(event: DragEvent) {
 
 function onDrop(event: DragEvent) {
     isFileOver.value = false;
-    if (!carriesFiles(event)) {
-        return;
+    if (carriesFiles(event)) {
+        event.preventDefault();
+        offerFirst(event.dataTransfer!.files);
     }
+}
 
-    event.preventDefault();
-    const [file] = event.dataTransfer!.files;
+function offerFirst([file]: FileList) {
     if (props.enabled && file) {
         emit('dropped', file);
     }

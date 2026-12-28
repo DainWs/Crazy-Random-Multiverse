@@ -9,7 +9,9 @@ const MESA = { code: 'secret-mesa', name: 'Mesa', cardCount: 298 };
 const VIERNES = { code: 'secret-viernes', name: 'Viernes', cardCount: 1 };
 const DECK_FILE = { name: 'mesa.deck', mimeType: 'application/octet-stream', buffer: Buffer.from('deck') };
 
-const deckOf = ({ name, cardCount }: typeof MESA) => ({ name, cardCount });
+const deckOf = ({ name, cardCount }: typeof MESA) => {
+    return { name, cardCount };
+};
 
 function createParty(overrides: Partial<PartyDto> = {}): PartyDto {
     return {
@@ -36,9 +38,15 @@ async function enterParty(page: Page, backend: BackendDouble, party: PartyDto = 
     await expect(page.getByRole('listitem')).toHaveCount(party.users.length);
 }
 
-const selectorOf = (page: Page) => page.getByRole('combobox', { name: 'Mazo' });
-const chosenTextOf = (page: Page) => selectorOf(page).locator('option:checked');
-const pickFile = (page: Page) => page.locator('input[type=file]').setInputFiles(DECK_FILE);
+const selectorOf = (page: Page) => {
+    return page.getByRole('combobox', { name: 'Mazo' });
+};
+const chosenTextOf = (page: Page) => {
+    return selectorOf(page).locator('option:checked');
+};
+const pickFile = (page: Page) => {
+    return page.locator('input[type=file]').setInputFiles(DECK_FILE);
+};
 
 /** Uploads a deck, and the server sends the party that plays with it. */
 async function uploadDeck(page: Page, backend: BackendDouble, deck: typeof MESA) {
@@ -101,12 +109,20 @@ test.describe('deck selector of the owner', () => {
         await expect(chosenTextOf(page)).toHaveText('Mesa · 298 cartas');
     });
 
-    test('opens the file picker with "Subir un mazo…" and stays on the deck of the party', async ({ page }) => {
+    test('opens the file picker with "Subir un mazo…"', async ({ page }) => {
         const picker = page.waitForEvent('filechooser');
 
         await selectorOf(page).selectOption('Subir un mazo…');
 
+        await expect(picker).resolves.toBeDefined();
+    });
+
+    test('stays on the deck of the party while a file is chosen', async ({ page }) => {
+        const picker = page.waitForEvent('filechooser');
+
+        await selectorOf(page).selectOption('Subir un mazo…');
         await picker;
+
         await expect(chosenTextOf(page)).toHaveText('Mazo del juego');
     });
 
@@ -148,16 +164,25 @@ test.describe('deck selector of the owner', () => {
     });
 
     // UPLOAD-7
-    test('forgets a deck that the server no longer has, and says it', async ({ page, backend }) => {
-        await uploadDeck(page, backend, MESA);
-        backend.emitUpdatedParty(createParty());
-        await expect(chosenTextOf(page)).toHaveText('Mazo del juego');
-        backend.rejectNext('CHOOSE_DECK', 'exception.deck.not_found');
+    test.describe('deck that the server no longer has', () => {
+        test.beforeEach(async ({ page, backend }) => {
+            await uploadDeck(page, backend, MESA);
+            backend.emitUpdatedParty(createParty());
+            await expect(chosenTextOf(page)).toHaveText('Mazo del juego');
+            backend.rejectNext('CHOOSE_DECK', 'exception.deck.not_found');
+        });
 
-        await selectorOf(page).selectOption('Mesa · 298 cartas');
+        test('is forgotten when it is chosen', async ({ page }) => {
+            await selectorOf(page).selectOption('Mesa · 298 cartas');
 
-        await expect(page.getByRole('alert')).toHaveText('El servidor ya no tiene ese mazo. Vuelve a subirlo');
-        await expect(selectorOf(page).locator('option')).toHaveText(['Mazo del juego', 'Subir un mazo…']);
+            await expect(selectorOf(page).locator('option')).toHaveText(['Mazo del juego', 'Subir un mazo…']);
+        });
+
+        test('says that it has to be uploaded again', async ({ page }) => {
+            await selectorOf(page).selectOption('Mesa · 298 cartas');
+
+            await expect(page.getByRole('alert')).toHaveText('El servidor ya no tiene ese mazo. Vuelve a subirlo');
+        });
     });
 });
 
@@ -168,13 +193,21 @@ test.describe('upload of a deck', () => {
         backend.acceptDeck(MESA);
     });
 
-    test('replaces the selector with the progress and disables the start', async ({ page, backend }) => {
+    test('replaces the selector with the progress', async ({ page, backend }) => {
         backend.holdUploads();
 
         await pickFile(page);
 
         await expect(page.getByRole('progressbar', { name: 'Mazo' })).toBeVisible();
         await expect(selectorOf(page)).toHaveCount(0);
+    });
+
+    // UI-20
+    test('disables the start', async ({ page, backend }) => {
+        backend.holdUploads();
+
+        await pickFile(page);
+
         await expect(page.getByRole('button', { name: 'Empezar partida' })).toBeDisabled();
     });
 
@@ -250,7 +283,9 @@ test.describe('problems of a rejected deck', () => {
         { cardCode: '7', cardName: '<b>Momo</b>', reason: 'exception.deck.problem.missing_image' },
         { cardCode: '118', reason: 'exception.deck.problem.missing_field' }
     ];
-    const dialogOf = (page: Page) => page.getByRole('alertdialog', { name: 'Este mazo no se puede usar' });
+    const dialogOf = (page: Page) => {
+        return page.getByRole('alertdialog', { name: 'Este mazo no se puede usar' });
+    };
 
     async function rejectDeck(page: Page, backend: BackendDouble, problems: object[], problemCount: number) {
         await enterParty(page, backend);
@@ -276,11 +311,16 @@ test.describe('problems of a rejected deck', () => {
         await expect(dialogOf(page).getByText('y 12 más')).toBeVisible();
     });
 
-    test('puts the focus on "Aceptar", which closes it', async ({ page, backend }) => {
+    test('puts the focus on "Aceptar"', async ({ page, backend }) => {
         await rejectDeck(page, backend, PROBLEMS, 3);
-        await expect(page.getByRole('button', { name: 'Aceptar' })).toBeFocused();
 
-        await page.keyboard.press('Enter');
+        await expect(page.getByRole('button', { name: 'Aceptar' })).toBeFocused();
+    });
+
+    test('closes with "Aceptar"', async ({ page, backend }) => {
+        await rejectDeck(page, backend, PROBLEMS, 3);
+
+        await page.getByRole('button', { name: 'Aceptar' }).press('Enter');
 
         await expect(dialogOf(page)).toHaveCount(0);
     });
