@@ -12,7 +12,7 @@ A deck of cards made outside the game (`VAR-3`) is uploaded as a file and played
 ## Lifetime
 
 - **UPLOAD-5** The server keeps an uploaded deck until it restarts (`NFR-2`), unless `UPLOAD-6` removes it. The response to the upload carries a secret code of the deck, which cannot be guessed. The browser of the person who uploaded it remembers the code, the name and the number of cards that can be dealt, with the storage of `UI-27`, and offers the deck again in any party they own, without uploading it. Whoever has the code can use the deck, so it is a credential: it is never sent to another user nor written in the log. It does not depend on the user, because a user is deleted before the server restarts (`USER-1`).
-- **UPLOAD-6** The files of all the uploaded decks take at most `crm.deck.storage-limit`, 2 GB by default. When a new deck does not fit, the server removes the decks that no party uses, starting with the one unused for the longest time, until it fits. If it still does not fit, the upload is rejected with `exception.deck.storage_full`.
+- **UPLOAD-6** The files of all the uploaded decks take at most `crm.deck.storage-limit`, 2 GB by default. When a new deck does not fit, the server removes the decks that no party uses, starting with the one unused for the longest time, until it fits. If it still does not fit, the upload is rejected with `exception.deck.storage_full`. The files of a deck are written before the room is made, and count from then on even if the deck is rejected later, so the limit can be passed for a moment, by one deck for each upload in progress. Accepted by the product owner on 2026-12-28.
 - **UPLOAD-7** A code of a deck that the server no longer has is rejected with `exception.deck.not_found`. The browser then forgets it, and the party keeps the deck it had.
 
 ## Privacy
@@ -56,11 +56,11 @@ crm-game.deck
 | `tags` | Optional. At most 100 tags, each one of 1 to 20 uppercase letters without accents, digits or `_` |
 | `cards` | From 1 to 2,000 cards. At least one is a leader (`DECK-4`) |
 
-- **FORMAT-5** A card has these fields. A field in a type that does not have it rejects the deck, so a leader with values does (`CARD-10`). The length of a text is its number of Unicode characters, so an emoji of one code point counts as one, here and in `FORMAT-4`.
+- **FORMAT-5** A card has these fields. A field in a type that does not have it rejects the deck, so a leader with values does (`CARD-10`). The length of a text is its number of Unicode characters, so an emoji of one code point counts as one, here and in `FORMAT-4`. A text with half of a character (a lone surrogate) has a wrong value.
 
 | Field | Leader | Warrior | Equipment | Spell | Value |
 |---|---|---|---|---|---|
-| `code` | yes | yes | yes | yes | Whole number from 0, unique in the deck |
+| `code` | yes | yes | yes | yes | Whole number from 0 to 9223372036854775807, unique in the deck |
 | `type` | yes | yes | yes | yes | `LEADER`, `WARRIOR`, `EQUIPMENT` or `SPELL` |
 | `rarity` | | yes | | | `COMMON`, `UNCOMMON`, `RARE`, `EPIC`, `LEGENDARY` or `MYTHIC` |
 | `name` | yes | yes | yes | yes | Text, from 1 to 40 characters |
@@ -75,7 +75,7 @@ crm-game.deck
 | `abilities` | optional | optional | optional | optional | Its content is ignored for now (`UPLOAD-9`) |
 | `frame` | optional | optional | optional | optional | `true` if the card has a special border |
 
-- **FORMAT-6** A value is a number of at most 1,000,000, with at most 2 decimals, or `"INFINITE"`. In a warrior it is not negative, and its health is greater than 0, or 0 if its armor is greater than 0 (`CARD-9`). In a piece of equipment it is what it adds, and it can be negative (`EQUIP-1`).
+- **FORMAT-6** A value is a number from -1,000,000 to 1,000,000, with at most 2 decimals, or `"INFINITE"`. In a warrior it is not negative, and its health is greater than 0, or 0 if its armor is greater than 0 (`CARD-9`). In a piece of equipment it is what it adds, and it can be negative (`EQUIP-1`).
 - **FORMAT-7** The texts are plain text. The client never interprets them as HTML nor as a translation with parameters.
 - **FORMAT-8** Everything read from the file is data. Nothing written in it chooses which class, function, file or address the server or the client uses.
 - **FORMAT-9** A repeated key inside an object of `deck.json`, a number that is not finite or a nesting of more than 32 levels rejects the deck.
