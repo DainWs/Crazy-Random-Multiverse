@@ -141,7 +141,7 @@ Types of the details:
 - `PositionDto`: `{ row, column }`.
 - `UserDto`: `{ id, username, ai }`. See `CON-24`. `ai` is `true` for an AI member of a party (`AI-1`), whose `username` is its name (`AI-3`), and `false` for a user, always in `POST /register` and `GET /user`.
 - `PartyDto`: `{ code, name, gameMode, userCount, maxUsers, owner, users, locked, aiAvailable }`. `name` is computed by the server (`PARTY-11`), `owner` is a `UserDto`, `users` a `UserDto[]` with the members, AIs included, in the order they joined the party (`PARTY-7`, `UI-19`), `userCount` counts the AIs too, `locked` says whether the party is locked (`LOAD-1`, `LOAD-4`, `WIN-5`), and `aiAvailable` whether the AIs are enabled on the server (`AI-6`).
-- `PartyDto.deck`: `{ name, cardCount }`, the uploaded deck of the party (`UPLOAD-4`). It has no value when the party plays with the deck of the server.
+- `PartyDto.deck`: `{ name, cardCount }`, the uploaded deck of the party (`UPLOAD-4`). It has no value when the party plays with the deck of the server, nor in `PartyListDto`, because only the members see it.
 - `UploadedDeckDto`: `{ code, name, cardCount }`. `code` is the secret of `UPLOAD-5` and `cardCount` the cards that can be dealt (`UPLOAD-9`), as in `PartyDto.deck`.
 - `PartyListDto`: `{ parties }`, a `PartyDto[]` whose `users` are empty: the list shows `userCount` (`UI-14`).
 - `gameMode`: `CLASSIC` is the only value in the MVP.
@@ -226,7 +226,7 @@ Types of the fields:
 
 - **CON-31** `dynamic` always lists the whole catalog, even if a file does not exist yet: the client finds out when the download fails (`UI-21`). Every entry of `fixed` must exist, because a failure blocks the load (`UI-12`). In the MVP the client does not download the audios, because sounds are **[Post-MVP]** (`VIEW-9`). Until `VIEW-22` is resolved, every combatant lists 1 variant of `put` and `die` and 3 of `attack`, whatever its rarity, so the manifest does not follow `VIEW-21` yet. **[OPEN]** The keys of the sounds of `VIEW-9` that do not belong to a combatant (turn and round changes, victory and defeat), and whether equipping has an `<action>` of its own.
 
-- **CON-39** In a game played with an uploaded deck, `dynamic` lists the images of the cards of that deck that can be dealt (`UPLOAD-9`), with the keys of `CON-30`, and no audios. **[Post-MVP]** It also lists `frame.card.<code>` for each card with a special border, whatever its type, because a code is unique in an uploaded deck (`FORMAT-5`), and the client draws the card with it, or with the frame of its rarity or type while it downloads or if it fails (`FORMAT-11`). The `url` of these resources is under the game, with the permissions and the errors of `CON-28`, instead of under `/resources` (`UPLOAD-8`). `fixed` does not change.
+- **CON-39** In a game played with an uploaded deck, `dynamic` lists the images of the cards of that deck that can be dealt (`UPLOAD-9`), with the keys of `CON-30`, and no audios. **[Post-MVP]** It also lists `frame.card.<code>` for each card with a special border, whatever its type, because a code is unique in an uploaded deck (`FORMAT-5`), and the client draws the card with it, or with the frame of its rarity or type while it downloads or if it fails (`FORMAT-11`). The `url` of these resources is under the game (`GET /game/{gameCode}/resources/images/{cardCode}`), with the permissions and the errors of `CON-28`, instead of under `/resources` (`UPLOAD-8`). A card without an image there is rejected with `exception.card.not_found`. `fixed` does not change.
 
 ## REST API
 
@@ -248,6 +248,7 @@ Types of the fields:
 | `POST /party/{partyCode}/deck` | Owner | The file, as `multipart/form-data`, in the part `deck` | `UploadedDeckDto`. The party plays with it (`UPLOAD-1`) |
 | `PUT /party/{partyCode}/deck` | Owner | `{ deckCode }`; without `deckCode`, the deck of the server | (`UPLOAD-2`, `UPLOAD-5`) |
 | `GET /game/{gameCode}/resources` | Player | | `ResourceManifestDto` |
+| `GET /game/{gameCode}/resources/images/{cardCode}` | Player | | The image, as `image/webp` (`CON-39`). `{cardCode}` is the `code` of `catalogCode`, as decimal text |
 | `POST /game/{gameCode}/ready` | Player | | |
 | `POST /game/{gameCode}/action` | Player | `ActionDto` | See `CON-18` |
 
@@ -255,20 +256,20 @@ A request to an endpoint of the owner from any other user is rejected with `exce
 
 ## Errors
 
-- **CON-40** `exception.deck.invalid` carries what is wrong besides the `key`: `{ key, problems, problemCount }`. `problems` is a list of `{ cardCode?, cardName?, reason }`, with the 20 first ones, and `problemCount` how many there are in all. A problem of the whole file has no card. `reason` is one of these keys, which the client translates:
+- **CON-40** `exception.deck.invalid` carries what is wrong besides the `key`: `{ key, problems, problemCount }`. `problems` is a list of `{ cardCode?, cardName?, reason }`, with the 20 first ones, and `problemCount` how many there are in all. First come the problems of the whole file, which have no card, and then those of the cards, in the order of `deck.json`. `cardCode` is the decimal text of `CON-7`, and it and `cardName` are only sent when the card has a valid one. When the file cannot be read or its version is not known, that is the only problem, because the rest cannot be checked. `reason` is one of these keys, which the client translates:
 
 | `reason` | Meaning |
 |---|---|
-| `exception.deck.problem.unreadable` | The file is not a zip, or `deck.json` is missing or cannot be read (`FORMAT-9`) |
+| `exception.deck.problem.unreadable` | The file is not a zip, or `deck.json` is missing, is over its maximum (`FORMAT-2`) or cannot be read (`FORMAT-9`) |
 | `exception.deck.problem.unknown_version` | The `formatVersion` is not known (`FORMAT-4`) |
-| `exception.deck.problem.unexpected_file` | The zip has a file that is not of the format (`FORMAT-1`) |
+| `exception.deck.problem.unexpected_file` | The zip has a file that is not of the format, a repeated one or a folder (`FORMAT-1`). One problem for each |
 | `exception.deck.problem.missing_image` | The card has no image, or no border although it says it has one (`FORMAT-1`) |
-| `exception.deck.problem.wrong_image` | An image or a border is not a WebP of its measures, or is over its maximum (`FORMAT-2`, `FORMAT-3`) |
+| `exception.deck.problem.wrong_image` | An image or a border is not a WebP of its measures, is animated or is over its maximum, or a border has no transparency (`FORMAT-2`, `FORMAT-3`) |
 | `exception.deck.problem.unknown_field` | A field that is not of the format, or not of that type of card (`FORMAT-4`, `FORMAT-5`) |
 | `exception.deck.problem.missing_field` | A required field is missing |
 | `exception.deck.problem.wrong_value` | A value is outside what its field admits (`FORMAT-4` to `FORMAT-6`) |
 | `exception.deck.problem.repeated_code` | Two cards have the same code |
-| `exception.deck.problem.sounds_not_supported` | The deck has sounds (`FORMAT-1`) |
+| `exception.deck.problem.sounds_not_supported` | The deck has sounds (`FORMAT-1`). Only one problem, of the whole file, however many it has |
 
 - **CON-36** The keys of `CON-18` are the following. `exception.unexpected` and `exception.server_unreachable` are not among them: they are the client's own (`UI-6`, `UI-24`).
 

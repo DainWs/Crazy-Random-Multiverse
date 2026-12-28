@@ -12,6 +12,10 @@ Added by the product owner on 2026-12-07 as "more cards to play" (`SCOPE-2`). On
 
 ## Phase 17.2 — Uploaded decks: server
 
+Started at: `2ef9eb32`
+
+The frontend side of the contract of this phase is Phase 17.3. The details that the contract left out were closed by the product owner on 2026-12-28 (`FORMAT-1` to `FORMAT-3`, `FORMAT-5`, `CON-35`, `CON-38` to `CON-40`).
+
 - [ ] Read and check a `.deck` (`FORMAT-1` to `FORMAT-9`), with every problem of `CON-40`. Tests with files made by the test: each `reason`, a zip that unpacks to more than it declares, a name that tries to leave the folder, a repeated key and too much nesting
 - [ ] Keep the decks and their files until the restart, with the storage limit and the secret code (`UPLOAD-5` to `UPLOAD-8`)
 - [ ] The endpoints of the deck of a party (`CON-35`) and `PartyDto.deck`, with their checks (`UPLOAD-1` to `UPLOAD-4`, `UPLOAD-7`)

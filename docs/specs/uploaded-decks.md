@@ -17,7 +17,7 @@ A deck of cards made outside the game (`VAR-3`) is uploaded as a file and played
 
 ## Privacy
 
-- **UPLOAD-8** An uploaded deck is private. Its images are only sent to the players of a game that is played with it, with their session (`CON-39`), and never under `/resources`, which needs none (`CON-29`). The server keeps the files in a temporary folder of its own, named by the server, which it empties when it starts.
+- **UPLOAD-8** An uploaded deck is private. Its images are only sent to the players of a game that is played with it, with their session (`CON-39`), and never under `/resources`, which needs none (`CON-29`). The server keeps the files in a temporary folder of its own (`crm.deck.folder`), with names given by the server, and when it starts it deletes the files of decks that a previous run left there, and nothing else.
 
 ## Playing with it
 
@@ -36,8 +36,8 @@ crm-game.deck
 └─ frames/1        the special border of card 1, only if it has one
 ```
 
-- **FORMAT-1** The file has `deck.json`, `images/<code>` for every card and `frames/<code>` for every card with `frame`, where `<code>` is the code of the card, without extension. A missing file or any other one rejects the deck. A name of the zip is only compared with the expected ones: it is never used as a path. Sounds (`sounds/<code>/…` and the field `sounds`) are part of the design of the format and are rejected until they are built.
-- **FORMAT-2** The limits are the following. They are checked while the content is unpacked, without trusting the sizes that the zip declares.
+- **FORMAT-1** The file has `deck.json`, `images/<code>` for every card and `frames/<code>` for every card with `frame`, where `<code>` is the code of the card, without extension. A missing file or any other one rejects the deck. A second file with the same name, or an entry for a folder, counts as another file. A name of the zip is only compared with the expected ones: it is never used as a path. Sounds (`sounds/<code>/…` and the field `sounds`) are part of the design of the format and are rejected until they are built.
+- **FORMAT-2** The limits are the following. They are checked while the content is unpacked, without trusting the sizes that the zip declares. A `deck.json` over its maximum counts as one that cannot be read (`CON-40`).
 
 | File | Format | Size | Maximum |
 |---|---|---|---|
@@ -46,7 +46,7 @@ crm-game.deck
 | `frames/<code>` | WebP with transparency | 512 × 768 | 1 MB |
 | The whole deck, packed or unpacked | | | 500 MB (`exception.deck.too_large`) |
 
-- **FORMAT-3** The server checks that each image is a WebP without animation and reads its measures from its header, without decoding it. An image with a correct header that the browser cannot decode follows `UI-21`. The server sends every image as `image/webp`, whatever is inside.
+- **FORMAT-3** The server checks that each image is a WebP without animation and reads its measures from its header, without decoding it. The header of a border has to say that it has transparency. An image with a correct header that the browser cannot decode follows `UI-21`. The server sends every image as `image/webp`, whatever is inside.
 - **FORMAT-4** `deck.json` is an object with these fields. A field that is not in this file rejects the deck, here and in a card.
 
 | Field | Value |
@@ -56,7 +56,7 @@ crm-game.deck
 | `tags` | Optional. At most 100 tags, each one of 1 to 20 uppercase letters without accents, digits or `_` |
 | `cards` | From 1 to 2,000 cards. At least one is a leader (`DECK-4`) |
 
-- **FORMAT-5** A card has these fields. A field in a type that does not have it rejects the deck, so a leader with values does (`CARD-10`).
+- **FORMAT-5** A card has these fields. A field in a type that does not have it rejects the deck, so a leader with values does (`CARD-10`). The length of a text is its number of Unicode characters, so an emoji of one code point counts as one, here and in `FORMAT-4`.
 
 | Field | Leader | Warrior | Equipment | Spell | Value |
 |---|---|---|---|---|---|
