@@ -1,5 +1,6 @@
 package com.dainws.games.crm.controller;
 
+import org.springframework.core.io.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -10,6 +11,10 @@ public interface LoadController {
 
 	@GetMapping("/game/{gameCode}/resources")
 	ResourceManifestDto getResources(@PathVariable("gameCode") String gameCodeBase64UrlSafe);
+
+	/** CON-39 */
+	@GetMapping(path = "/game/{gameCode}/resources/images/{cardCode}", produces = "image/webp")
+	Resource getImage(@PathVariable("gameCode") String gameCodeBase64UrlSafe, @PathVariable("cardCode") long cardCode);
 
 	@PostMapping("/game/{gameCode}/ready")
 	void readyToStart(@PathVariable("gameCode") String gameCodeBase64UrlSafe);

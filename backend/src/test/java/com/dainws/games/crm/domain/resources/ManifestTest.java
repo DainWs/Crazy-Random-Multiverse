@@ -130,6 +130,18 @@ class ManifestTest {
 		assertTrue(this.manifest.getDynamicResources().isEmpty());
 	}
 
+	// CON-39
+	@Test
+	void testGivenWarriorOfAnUploadedDeck_whenAddUploadedCard_thenDynamicOnlyListsItsImage() {
+		CardResource warrior = new CardResource(new CardCode(4, CardType.WARRIOR));
+		warrior.setRarity(WarriorRarity.RARE);
+
+		this.manifest.addUploadedCard(warrior, "/game/code/resources/images/4");
+
+		assertEquals(List.of(new GameResource("warrior.rare.4", ResourceType.IMAGE, "/game/code/resources/images/4")),
+				this.manifest.getDynamicResources());
+	}
+
 	@Test
 	void testGivenManifest_whenAddAfterReadingFixed_thenTheReadListDoesNotChange() {
 		List<GameResource> fixed = this.manifest.getFixedResources();

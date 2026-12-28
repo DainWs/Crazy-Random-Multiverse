@@ -24,6 +24,12 @@ public class GameCode {
 		return this.uuid.toString();
 	}
 	
+	/** How the code travels in the path of an endpoint. */
+	public String toBase64UrlSafe() {
+		byte[] text = this.text().getBytes(StandardCharsets.UTF_8);
+		return Base64.getUrlEncoder().withoutPadding().encodeToString(text);
+	}
+
 	public boolean isNone() {
 		return this.uuid == null;
 	}

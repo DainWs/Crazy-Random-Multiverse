@@ -1,6 +1,10 @@
 package com.dainws.games.crm.controller;
 
+import java.nio.file.Path;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.dainws.games.crm.domain.User;
@@ -31,6 +35,15 @@ public class WebLoadController implements LoadController {
 
 		Manifest manifest = this.loadUsecase.getManifest(gameCode, playerCode);
 		return ModelMapper.toResourceManifestDto(manifest);
+	}
+
+	@Override
+	public Resource getImage(String gameCodeBase64UrlSafe, long cardCode) {
+		GameCode gameCode = GameCode.fromBase64UrlSafe(gameCodeBase64UrlSafe);
+		PlayerCode playerCode = this.userSession.getCode().toPlayerCode();
+
+		Path image = this.loadUsecase.getImage(gameCode, playerCode, cardCode);
+		return new FileSystemResource(image);
 	}
 
 	@Override

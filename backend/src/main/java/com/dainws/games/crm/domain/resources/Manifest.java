@@ -53,6 +53,11 @@ public class Manifest {
 		}
 	}
 
+	/** A card of an uploaded deck only has an image, which is not under the prefix of the others (CON-39). */
+	public void addUploadedCard(CardResource card, String url) {
+		this.dynamic.add(new GameResource(card.getKey(), ResourceType.IMAGE, url));
+	}
+
 	private void addKeyedCard(CardResource card) {
 		String key = card.getKey();
 		this.addImage(key, this.cardPath(key, IMAGE_EXTENSION));
