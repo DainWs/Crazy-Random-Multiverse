@@ -29,6 +29,7 @@ public class AttackAction extends PlayerTurnAction {
 		}
 
 		EventDetails eventDetails = this.createEventDetailsFrom(context);
+		eventDetails.setTargetCombatant(targetCombatant);
 		eventDetails.setAttackResult(attackResult);
 		this.notifyActionEvent(EventCode.PLAYER_ATTACK_CARD, eventDetails);
 		context.getGame().update();

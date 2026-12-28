@@ -14,6 +14,8 @@ import com.dainws.games.crm.domain.core.card.Card;
 import com.dainws.games.crm.domain.core.card.Combatant;
 import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.card.Warrior;
+import com.dainws.games.crm.domain.core.event.EventDetails;
+import com.dainws.games.crm.domain.core.event.EventPublisherMonitor;
 import com.dainws.games.crm.domain.core.exception.ExceptionCode;
 import com.dainws.games.crm.domain.core.exception.GameException;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
@@ -28,6 +30,8 @@ class EquipActionTest extends PlayerTurnActionTest {
 	private static final int OUTSIDE_INDEX = 100;
 	private static final long DEADLY_PIECE_CODE = 1L;
 	private static final double DEADLY_HEALTH = -1_000_000;
+
+	private final EventPublisherMonitor eventMonitor = new EventPublisherMonitor();
 
 	@Test
 	void testGivenContext_whenPerform_thenCombatantHasTheEquipment() throws GameException {
@@ -78,6 +82,17 @@ class EquipActionTest extends PlayerTurnActionTest {
 		this.createPlayerTurnAction().perform(actionContext);
 
 		assertFalse(actionContext.getTargetZone().hasCombatant(actionContext.getTargetCoordinate()));
+	}
+
+	// EQUIP-5, CON-21
+	@Test
+	void testGivenEquipmentThatTakesAllTheHealth_whenPerform_thenTheEventHasTheDeadCard() throws GameException {
+		ActionContext actionContext = this.createActionContextWithDeadlyEquipment();
+
+		this.createPlayerTurnAction().perform(actionContext);
+
+		EventDetails eventDetails = this.eventMonitor.getPublishedEvents().get(0).getDetails();
+		assertFalse(eventDetails.getTargetCombatant().isAlive());
 	}
 
 	// EQUIP-5
@@ -194,7 +209,7 @@ class EquipActionTest extends PlayerTurnActionTest {
 
 	@Override
 	protected ActionContext createActionContext() throws NotAllowedException {
-		Game game = new GameBuilder().withNRandomPlayers(5).build();
+		Game game = new GameBuilder().withNRandomPlayers(5).withEventPublisher(this.eventMonitor).build();
 		Player playerWithTurn = this.getPlayerWithTurn(game);
 		Coordinate coordinate = this.getAvaibleCoordinateOnPlayerZone(game, playerWithTurn);
 		this.putWarrior(game, playerWithTurn, coordinate);

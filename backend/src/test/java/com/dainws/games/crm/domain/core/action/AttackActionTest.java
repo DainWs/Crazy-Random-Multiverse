@@ -14,6 +14,8 @@ import com.dainws.games.crm.domain.core.board.Zone;
 import com.dainws.games.crm.domain.core.board.ZoneWithLeader;
 import com.dainws.games.crm.domain.core.card.Leader;
 import com.dainws.games.crm.domain.core.card.Warrior;
+import com.dainws.games.crm.domain.core.event.EventDetails;
+import com.dainws.games.crm.domain.core.event.EventPublisherMonitor;
 import com.dainws.games.crm.domain.core.exception.GameException;
 import com.dainws.games.crm.domain.core.exception.PlayerActionExceptionCode;
 import com.dainws.games.crm.domain.core.exception.PlayerActionExceptionCode.Code;
@@ -25,6 +27,8 @@ class AttackActionTest extends PlayerTurnActionTest {
 	private static final Coordinate ATTACKER_COORDINATE = new Coordinate(0, 0);
 	private static final Coordinate TARGET_COORDINATE = new Coordinate(0, 0);
 	private static final Coordinate FRONT_ROW_COORDINATE = new Coordinate(1, 0);
+
+	private final EventPublisherMonitor eventMonitor = new EventPublisherMonitor();
 
 	@Test
 	void testGivenTargetWithCombatantInFrontRow_whenPerform_thenDoNotPerformAction() throws GameException {
@@ -62,6 +66,17 @@ class AttackActionTest extends PlayerTurnActionTest {
 		ActionContext actionContext = this.createLeaderAttackContext();
 
 		assertTrue(this.createPlayerTurnAction().perform(actionContext).isSuccessful());
+	}
+
+	// CON-21
+	@Test
+	void testGivenContext_whenPerform_thenTheEventHasTheAttackedCard() throws GameException {
+		ActionContext actionContext = this.createActionContext();
+
+		this.createPlayerTurnAction().perform(actionContext);
+
+		EventDetails eventDetails = this.eventMonitor.getPublishedEvents().get(0).getDetails();
+		assertThat(eventDetails.getTargetCombatant()).isSameAs(actionContext.getTargetCard());
 	}
 
 	@Test
@@ -102,7 +117,7 @@ class AttackActionTest extends PlayerTurnActionTest {
 	@Override
 	protected ActionContext createActionContext()
 			throws NotAllowedException {
-		Game game = new GameBuilder().withNRandomPlayers(5).build();
+		Game game = new GameBuilder().withNRandomPlayers(5).withEventPublisher(this.eventMonitor).build();
 		Player attacker = this.getPlayerWithTurn(game);
 		Player defender = this.getPlayerWithoutTurn(game);
 		Warrior attackerCard = new CardBuilder().buildFullValidWarrior();

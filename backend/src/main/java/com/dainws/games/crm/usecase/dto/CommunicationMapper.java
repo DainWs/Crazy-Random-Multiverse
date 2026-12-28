@@ -3,6 +3,7 @@ package com.dainws.games.crm.usecase.dto;
 import java.util.List;
 
 import com.dainws.games.crm.domain.core.card.AttackResult;
+import com.dainws.games.crm.domain.core.card.Combatant;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventDetails;
@@ -60,13 +61,13 @@ public class CommunicationMapper {
 
 		if (details.hasAttackResult()) {
 			AttackResult attackResult = details.getAttackResult();
-			detailsDto.setArmorDamage(attackResult.armorDamage().number());
-			detailsDto.setHealthDamage(attackResult.healthDamage().number());
-			detailsDto.setTargetDead(attackResult.targetDead());
+			detailsDto.setArmorDamage(attackResult.getArmorDamage().number());
+			detailsDto.setHealthDamage(attackResult.getHealthDamage().number());
 		}
 
-		if (details.hasEquipmentDeadly()) {
-			detailsDto.setTargetDead(details.isEquipmentDeadly());
+		if (details.hasTargetCombatant()) {
+			Combatant targetCombatant = details.getTargetCombatant();
+			detailsDto.setTargetDead(!targetCombatant.isAlive());
 		}
 
 		return detailsDto;

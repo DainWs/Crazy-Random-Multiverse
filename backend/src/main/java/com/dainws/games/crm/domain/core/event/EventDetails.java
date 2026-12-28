@@ -5,6 +5,7 @@ import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.board.Coordinate;
 import com.dainws.games.crm.domain.core.card.AttackResult;
 import com.dainws.games.crm.domain.core.card.Card;
+import com.dainws.games.crm.domain.core.card.Combatant;
 import com.dainws.games.crm.domain.core.player.Player;
 
 public class EventDetails {
@@ -18,8 +19,8 @@ public class EventDetails {
 	private Card targetCard;
 	private Coordinate targetCoordinate;
 
+	private Combatant targetCombatant;
 	private AttackResult attackResult;
-	private Boolean equipmentDeadly;
 
 	public EventDetails(Game game) {
 		this.game = game;
@@ -121,16 +122,16 @@ public class EventDetails {
 		this.attackResult = attackResult;
 	}
 
-	public boolean hasEquipmentDeadly() {
-		return this.equipmentDeadly != null;
+	public boolean hasTargetCombatant() {
+		return this.targetCombatant != null;
 	}
 
-	/** Whether the equipment killed the card it was attached to (EQUIP-5). */
-	public boolean isEquipmentDeadly() {
-		return equipmentDeadly;
+	/** The card an action changed, which is no longer on the board when it died (CON-21). */
+	public Combatant getTargetCombatant() {
+		return targetCombatant;
 	}
 
-	public void setEquipmentDeadly(boolean equipmentDeadly) {
-		this.equipmentDeadly = equipmentDeadly;
+	public void setTargetCombatant(Combatant targetCombatant) {
+		this.targetCombatant = targetCombatant;
 	}
 }

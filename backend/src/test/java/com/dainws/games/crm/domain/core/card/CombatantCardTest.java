@@ -138,7 +138,7 @@ abstract class CombatantCardTest extends CardTest {
 		AttackResult result = combatantCard.receiveDamageFrom(combatant);
 
 		double armorLost = combatantCardArmor.getValue().number() - combatantCard.getArmor().getValue().number();
-		assertEquals(armorLost, result.armorDamage().number());
+		assertEquals(armorLost, result.getArmorDamage().number());
 	}
 
 	@Test
@@ -149,7 +149,7 @@ abstract class CombatantCardTest extends CardTest {
 
 		AttackResult result = combatantCard.receiveDamageFrom(combatant);
 
-		assertEquals(0, result.healthDamage().number());
+		assertEquals(0, result.getHealthDamage().number());
 	}
 
 	@Test
@@ -161,18 +161,7 @@ abstract class CombatantCardTest extends CardTest {
 		AttackResult result = combatantCard.receiveDamageFrom(combatant);
 
 		double healthLost = combatantCardHealth.getValue().number() - combatantCard.getHealth().getValue().number();
-		assertEquals(healthLost, result.healthDamage().number());
-	}
-
-	@Test
-	final void testGivenCombatantCardWithLowHealth_whenReceiveDamage_thenResultSaysTheTargetIsDead() {
-		Health combatantCardHealth = Health.newInstance(10);
-		Combatant combatantCard = this.createCombatantWithHealth(combatantCardHealth);
-		Combatant combatant = this.createCombatantCard();
-
-		AttackResult result = combatantCard.receiveDamageFrom(combatant);
-
-		assertTrue(result.targetDead());
+		assertEquals(healthLost, result.getHealthDamage().number());
 	}
 
 	abstract Combatant createCombatantCard();

@@ -167,7 +167,8 @@ class EventDtoJsonTest {
 	void testGivenAttackThatDidNoDamage_whenSerialize_thenTheThreeFiguresAreStillSent() throws IOException {
 		Game game = new GameBuilder().withNRandomPlayers(2).build();
 		EventDetails details = new EventDetails(game);
-		details.setAttackResult(new AttackResult(StatisticValue.ZERO, StatisticValue.ZERO, false));
+		details.setTargetCombatant(CardBuilder.buildLeader());
+		details.setAttackResult(new AttackResult(StatisticValue.ZERO, StatisticValue.ZERO));
 		Event event = new Event(EventCode.PLAYER_ATTACK_CARD, details);
 
 		JsonNode attack = this.serializeLikeSocketIO(new CommunicationMapper().mapToDto(event, game.getPlayers().get(0)))

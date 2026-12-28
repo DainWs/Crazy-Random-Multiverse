@@ -35,7 +35,7 @@ public class EquipAction extends PlayerTurnAction {
 		}
 
 		EventDetails eventDetails = this.createEventDetailsFrom(context);
-		eventDetails.setEquipmentDeadly(!combatant.isAlive());
+		eventDetails.setTargetCombatant(combatant);
 		this.notifyActionEvent(EventCode.PLAYER_EQUIP_CARD, eventDetails);
 		context.getGame().update();
 		return ActionResult.successful();

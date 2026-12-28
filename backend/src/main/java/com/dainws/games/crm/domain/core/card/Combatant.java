@@ -71,7 +71,7 @@ public abstract class Combatant extends Card {
 		
 		StatisticValue armorDamage = armorBefore.minus(this.armor.getValue());
 		StatisticValue healthDamage = healthBefore.minus(this.health.getValue());
-		return new AttackResult(armorDamage, healthDamage, !this.isAlive());
+		return new AttackResult(armorDamage, healthDamage);
 	}
 	
 	private void spendAttack() {
