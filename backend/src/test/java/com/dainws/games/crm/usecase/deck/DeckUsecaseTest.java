@@ -78,8 +78,8 @@ class DeckUsecaseTest {
 		reader.setMaxSize(DataSize.ofMegabytes(1));
 		DeckService service = new DeckService(new MemoryDeckRepository(), this.partyRepository, storage);
 		service.setClock(Clock.fixed(Instant.EPOCH, ZoneOffset.UTC));
-		this.usecase = new DeckUsecase(new PartyOwnerService(this.partyRepository, null), service, storage);
-		this.usecase.setReader(reader);
+		PartyOwnerService partyOwnerService = new PartyOwnerService(this.partyRepository, null);
+		this.usecase = new DeckUsecase(partyOwnerService, service, new DeckLoader(reader, storage));
 		this.usecase.setUserClient(this.userClient);
 	}
 

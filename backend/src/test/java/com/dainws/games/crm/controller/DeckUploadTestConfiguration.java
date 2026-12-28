@@ -16,6 +16,7 @@ import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.repositories.PartyRepository;
 import com.dainws.games.crm.usecase.PartyOwnerService;
+import com.dainws.games.crm.usecase.deck.DeckLoader;
 import com.dainws.games.crm.usecase.deck.DeckService;
 import com.dainws.games.crm.usecase.deck.DeckStorage;
 import com.dainws.games.crm.usecase.deck.DeckUsecase;
@@ -25,7 +26,7 @@ import com.dainws.games.crm.usecase.deck.format.DeckReader;
 @Configuration
 @EnableAutoConfiguration
 @Import({ PersistenceConfiguration.class, SecurityConfiguration.class, WebDeckController.class, RestExceptionAdvice.class,
-		DeckUsecase.class, DeckService.class, DeckStorage.class, DeckReader.class })
+		DeckUsecase.class, DeckService.class, DeckLoader.class, DeckStorage.class, DeckReader.class })
 public class DeckUploadTestConfiguration {
 
 	@Bean

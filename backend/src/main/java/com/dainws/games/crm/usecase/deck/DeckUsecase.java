@@ -1,8 +1,6 @@
 package com.dainws.games.crm.usecase.deck;
 
-import java.io.BufferedInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -19,8 +17,6 @@ import com.dainws.games.crm.domain.core.dealer.DeckCode;
 import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.usecase.PartyOwnerService;
-import com.dainws.games.crm.usecase.deck.format.DeckContent;
-import com.dainws.games.crm.usecase.deck.format.DeckReader;
 import com.dainws.games.crm.usecase.exception.DeckException;
 
 /** The deck that the owner of a party chooses for its games (UPLOAD-1 to UPLOAD-3). */
@@ -28,15 +24,14 @@ import com.dainws.games.crm.usecase.exception.DeckException;
 public class DeckUsecase {
 	private final PartyOwnerService partyOwnerService;
 	private final DeckService deckService;
-	private final DeckStorage storage;
+	private final DeckLoader deckLoader;
 	private final Set<UserCode> uploadingUsers;
-	private DeckReader reader;
 	private UserClient userClient;
 
-	public DeckUsecase(PartyOwnerService partyOwnerService, DeckService deckService, DeckStorage storage) {
+	public DeckUsecase(PartyOwnerService partyOwnerService, DeckService deckService, DeckLoader deckLoader) {
 		this.partyOwnerService = partyOwnerService;
 		this.deckService = deckService;
-		this.storage = storage;
+		this.deckLoader = deckLoader;
 		this.uploadingUsers = ConcurrentHashMap.newKeySet();
 		this.userClient = UserClient.NONE;
 	}
@@ -52,7 +47,7 @@ public class DeckUsecase {
 		}
 
 		try {
-			UploadedDeck deck = this.receive(file);
+			UploadedDeck deck = this.deckLoader.load(file);
 			this.giveToParty(deck, supposedOwner, partyCode);
 			this.userClient.sendPartyInfo(party);
 			return deck;
@@ -61,34 +56,13 @@ public class DeckUsecase {
 		}
 	}
 
-	private UploadedDeck receive(InputStreamSource file) throws IOException, NotAllowedException {
-		DeckContent content = this.read(file);
-		UploadedDeck deck = UploadedDeck.from(content.getName(), content.getCards());
-
-		try (InputStream input = this.open(file)) {
-			this.storage.store(deck, input);
-		}
-
-		return deck;
-	}
-
-	private DeckContent read(InputStreamSource file) throws IOException {
-		try (InputStream input = this.open(file)) {
-			return this.reader.read(input);
-		}
-	}
-
-	private InputStream open(InputStreamSource file) throws IOException {
-		return new BufferedInputStream(file.getInputStream());
-	}
-
 	/** While its deck was received, the party can have been locked or removed (UPLOAD-3) or have another owner (CON-35). */
 	private void giveToParty(UploadedDeck deck, User supposedOwner, PartyCode partyCode) throws NotAllowedException {
 		try {
 			Party party = this.partyOwnerService.getPartyOwnedBy(partyCode, supposedOwner);
 			this.deckService.giveNewDeck(party, deck);
 		} catch (NotAllowedException | RuntimeException exception) {
-			this.storage.remove(deck.getCode());
+			this.deckLoader.discard(deck);
 			throw exception;
 		}
 	}
@@ -105,11 +79,6 @@ public class DeckUsecase {
 		this.deckService.giveServerDeck(party);
 
 		this.userClient.sendPartyInfo(party);
-	}
-
-	@Autowired
-	public void setReader(DeckReader reader) {
-		this.reader = reader;
 	}
 
 	@Autowired

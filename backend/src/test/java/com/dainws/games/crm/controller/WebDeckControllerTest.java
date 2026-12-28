@@ -32,6 +32,7 @@ import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.persistence.memory.MemoryDeckRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.usecase.PartyOwnerService;
+import com.dainws.games.crm.usecase.deck.DeckLoader;
 import com.dainws.games.crm.usecase.deck.DeckService;
 import com.dainws.games.crm.usecase.deck.DeckStorage;
 import com.dainws.games.crm.usecase.deck.DeckUsecase;
@@ -182,8 +183,7 @@ class WebDeckControllerTest {
 
 		DeckService service = new DeckService(new MemoryDeckRepository(), partyRepository, storage);
 		service.setClock(Clock.fixed(Instant.EPOCH, ZoneOffset.UTC));
-		DeckUsecase usecase = new DeckUsecase(new PartyOwnerService(partyRepository, null), service, storage);
-		usecase.setReader(reader);
-		return usecase;
+		PartyOwnerService partyOwnerService = new PartyOwnerService(partyRepository, null);
+		return new DeckUsecase(partyOwnerService, service, new DeckLoader(reader, storage));
 	}
 }
