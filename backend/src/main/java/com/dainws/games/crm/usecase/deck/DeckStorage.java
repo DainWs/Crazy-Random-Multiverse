@@ -17,8 +17,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.FileSystemUtils;
 import org.springframework.util.unit.DataSize;
 
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.dealer.DeckCode;
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.usecase.deck.format.DeckImages;
 
 import jakarta.annotation.PostConstruct;
@@ -56,7 +56,7 @@ public class DeckStorage {
 	}
 
 	/** Takes out of the file the images of the cards that the deck deals, the only ones that somebody can ask for. */
-	public void store(UploadedDeck deck, InputStream file) throws IOException {
+	public void store(Deck deck, InputStream file) throws IOException {
 		// The name is not the code of the deck, which is a secret
 		Path deckFolder = this.folder.resolve(FOLDER_PREFIX + UUID.randomUUID());
 		Files.createDirectories(deckFolder);

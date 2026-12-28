@@ -15,7 +15,7 @@ public class PartyBuilder {
 	public PartyBuilder() {
 		this.owner = new User("owner", "Owner", UserPlatform.WEB);
 		this.gameMode = GameModes.CLASSIC;
-		this.deck = new UploadedDeckBuilder().withLeader(0).build();
+		this.deck = new DeckBuilder().withLeader(0).build();
 	}
 
 	public PartyBuilder withOwner(User owner) {

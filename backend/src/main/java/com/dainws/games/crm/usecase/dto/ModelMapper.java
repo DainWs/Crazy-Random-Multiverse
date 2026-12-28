@@ -18,7 +18,7 @@ import com.dainws.games.crm.domain.core.card.Combatant;
 import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.card.Leader;
 import com.dainws.games.crm.domain.core.card.Warrior;
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.resources.GameResource;
 import com.dainws.games.crm.domain.resources.Manifest;
@@ -98,7 +98,7 @@ public class ModelMapper {
 		}
 		partyDto.setUsers(users);
 
-		Optional<UploadedDeck> uploadedDeck = party.getUploadedDeck();
+		Optional<Deck> uploadedDeck = party.getUploadedDeck();
 		if (uploadedDeck.isPresent()) {
 			partyDto.setDeck(DeckMapper.toPartyDeckDto(uploadedDeck.get()));
 		}

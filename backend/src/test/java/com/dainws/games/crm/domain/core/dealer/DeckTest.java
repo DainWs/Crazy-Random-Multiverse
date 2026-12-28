@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
+import com.dainws.games.crm.domain.builder.DeckBuilder;
 import com.dainws.games.crm.domain.core.card.Card;
 import com.dainws.games.crm.domain.core.card.CardCode;
 import com.dainws.games.crm.domain.core.card.CardType;
@@ -24,17 +24,17 @@ import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 
-class UploadedDeckTest {
+class DeckTest {
 
 	Warrior common;
 	Warrior epic;
-	UploadedDeck deck;
+	Deck deck;
 
 	@BeforeEach
 	void beforeEach() {
 		this.common = this.createWarrior(2, WarriorRarity.COMMON);
 		this.epic = this.createWarrior(3, WarriorRarity.EPIC);
-		this.deck = new UploadedDeckBuilder() //
+		this.deck = new DeckBuilder() //
 				.withCard(this.common) //
 				.withCard(this.epic) //
 				.withCard(Equipment.builder().withCode(4).build()) //
@@ -47,7 +47,7 @@ class UploadedDeckTest {
 	void testGivenCardsWithoutLeader_whenFrom_thenCodeIsDeckWithoutLeader() {
 		List<Card> cards = List.of(this.common);
 
-		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> UploadedDeck.from("Name", cards));
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> Deck.from("Name", cards));
 
 		assertEquals(PartyExceptionCode.DECK_WITHOUT_LEADER, exception.getCode());
 	}

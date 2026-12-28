@@ -11,8 +11,8 @@ import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 import com.dainws.games.crm.domain.PartyCode;
 import com.dainws.games.crm.domain.User;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.dealer.DeckCode;
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.usecase.deck.DeckUsecase;
 import com.dainws.games.crm.usecase.dto.ChangeDeckRequest;
@@ -34,7 +34,7 @@ public class WebDeckController implements DeckController {
 			throws IOException, NotAllowedException {
 		PartyCode partyCode = PartyCode.fromBase64UrlSafe(partyCodeBase64UrlSafe);
 
-		UploadedDeck deck = this.deckUsecase.upload(this.userSession.clone(), partyCode, () -> this.openDeck(request));
+		Deck deck = this.deckUsecase.upload(this.userSession.clone(), partyCode, () -> this.openDeck(request));
 		return DeckMapper.toUploadedDeckDto(deck);
 	}
 

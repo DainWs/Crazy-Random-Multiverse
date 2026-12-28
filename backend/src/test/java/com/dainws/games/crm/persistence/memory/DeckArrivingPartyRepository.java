@@ -8,8 +8,8 @@ import org.springframework.util.unit.DataSize;
 
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.PartyCode;
-import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
+import com.dainws.games.crm.domain.builder.DeckBuilder;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.usecase.RivalThread;
 import com.dainws.games.crm.usecase.deck.DeckService;
@@ -36,8 +36,8 @@ public class DeckArrivingPartyRepository extends MemoryPartyRepository {
 		super.delete(partyCode);
 	}
 
-	private UploadedDeck giveNewDeckTo(Party party) throws NotAllowedException {
-		UploadedDeck deck = new UploadedDeckBuilder().build();
+	private Deck giveNewDeckTo(Party party) throws NotAllowedException {
+		Deck deck = new DeckBuilder().build();
 		this.deckService.giveNewDeck(party, deck);
 		return deck;
 	}

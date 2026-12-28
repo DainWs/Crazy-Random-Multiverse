@@ -16,16 +16,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.dainws.games.crm.domain.builder.DeckBuilder;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.builder.PlayerBuilder;
-import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.card.Warrior;
 import com.dainws.games.crm.domain.core.dealer.Dealer;
 import com.dainws.games.crm.domain.core.dealer.Deck;
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.domain.resources.FixedResource;
@@ -60,7 +59,7 @@ class LoadUsecaseTest {
 				.withPhysicalDamage(5) //
 				.withHealth(5) //
 				.build();
-		Deck deck = new UploadedDeckBuilder() //
+		Deck deck = new DeckBuilder() //
 				.withLeader(0) //
 				.withCard(warrior) //
 				.withCard(Equipment.builder().withCode(1).withDamageBuff(5).build()) //
@@ -139,7 +138,7 @@ class LoadUsecaseTest {
 	// CON-31, CON-39
 	@Test
 	void testGivenDeck_whenGetManifest_thenDynamicOnlyListsTheImagesOfItsCardsUnderTheGame() {
-		this.game = this.createGameWith(new UploadedDeckBuilder().withLeader(7).build());
+		this.game = this.createGameWith(new DeckBuilder().withLeader(7).build());
 
 		Manifest manifest = this.getManifest();
 
@@ -185,8 +184,8 @@ class LoadUsecaseTest {
 		assertThrows(AccessDeniedException.class, () -> this.loadUsecase.getImage(gameCode, spectator, 1));
 	}
 
-	private UploadedDeck storeDeck() throws IOException {
-		UploadedDeck deck = new UploadedDeckBuilder().withLeader(1).build();
+	private Deck storeDeck() throws IOException {
+		Deck deck = new DeckBuilder().withLeader(1).build();
 		this.deckStorage.store(deck, new ByteArrayInputStream(new DeckFileBuilder().build()));
 		return deck;
 	}

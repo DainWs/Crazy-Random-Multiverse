@@ -1,6 +1,6 @@
 package com.dainws.games.crm.domain.core.dealer;
 
-import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
+import com.dainws.games.crm.domain.builder.DeckBuilder;
 import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.card.Leader;
 import com.dainws.games.crm.domain.core.card.Spell;
@@ -10,7 +10,7 @@ public class MemoryDeckPopulator extends AbstractDeckPopulator {
 
 	@Override
 	public Deck populate() {
-		UploadedDeckBuilder deck = new UploadedDeckBuilder();
+		DeckBuilder deck = new DeckBuilder();
 		this.addLeaders(deck);
 		this.addEquipments(deck);
 		this.addWarriors(deck);
@@ -18,12 +18,12 @@ public class MemoryDeckPopulator extends AbstractDeckPopulator {
 		return deck.build();
 	}
 
-	private void addLeaders(UploadedDeckBuilder deck) {
+	private void addLeaders(DeckBuilder deck) {
 		deck.withLeader(0);
 		deck.withCard(new Leader(1));
 	}
 
-	private void addEquipments(UploadedDeckBuilder deck) {
+	private void addEquipments(DeckBuilder deck) {
 		deck.withCard(Equipment.builder()
 				.withCode(0)
 				.withDamageBuff(15)
@@ -40,7 +40,7 @@ public class MemoryDeckPopulator extends AbstractDeckPopulator {
 				.build());
 	}
 
-	private void addWarriors(UploadedDeckBuilder deck) {
+	private void addWarriors(DeckBuilder deck) {
 		deck.withCard(Warrior.commonWarriorBuilder()
 				.withCode(0)
 				.withNoneArmor()
@@ -71,7 +71,7 @@ public class MemoryDeckPopulator extends AbstractDeckPopulator {
 				.build());
 	}
 
-	private void addSpells(UploadedDeckBuilder deck) {
+	private void addSpells(DeckBuilder deck) {
 		deck.withCard(Spell.newInstance(0l, 1l));
 		deck.withCard(Spell.newInstance(1l, 2l));
 	}

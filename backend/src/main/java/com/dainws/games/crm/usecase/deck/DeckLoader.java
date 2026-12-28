@@ -7,7 +7,7 @@ import java.io.InputStream;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.stereotype.Component;
 
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.usecase.deck.format.DeckContent;
 import com.dainws.games.crm.usecase.deck.format.DeckReader;
@@ -23,9 +23,9 @@ public class DeckLoader {
 		this.storage = storage;
 	}
 
-	public UploadedDeck load(InputStreamSource file) throws IOException, NotAllowedException {
+	public Deck load(InputStreamSource file) throws IOException, NotAllowedException {
 		DeckContent content = this.read(file);
-		UploadedDeck deck = UploadedDeck.from(content.getName(), content.getCards());
+		Deck deck = Deck.from(content.getName(), content.getCards());
 
 		try (InputStream input = this.open(file)) {
 			this.storage.store(deck, input);
@@ -45,7 +45,7 @@ public class DeckLoader {
 	}
 
 	/** For a deck that nobody is going to play with. */
-	public void discard(UploadedDeck deck) {
+	public void discard(Deck deck) {
 		this.storage.remove(deck.getCode());
 	}
 }

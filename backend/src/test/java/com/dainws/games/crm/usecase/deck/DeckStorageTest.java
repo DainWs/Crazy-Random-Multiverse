@@ -19,9 +19,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.util.unit.DataSize;
 
-import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
+import com.dainws.games.crm.domain.builder.DeckBuilder;
 import com.dainws.games.crm.domain.core.card.Equipment;
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.usecase.deck.format.DeckFileBuilder;
 import com.dainws.games.crm.usecase.deck.format.WebpImages;
 
@@ -34,7 +34,7 @@ class DeckStorageTest {
 	Path folder;
 
 	DeckStorage storage;
-	UploadedDeck deck;
+	Deck deck;
 	byte[] file;
 
 	@BeforeEach
@@ -43,7 +43,7 @@ class DeckStorageTest {
 		this.storage.setFolder(this.folder);
 		this.storage.setLimit(DataSize.ofBytes(2 * IMAGE_BYTES));
 		// The file has another card, the warrior 2, that the deck does not deal
-		this.deck = new UploadedDeckBuilder() //
+		this.deck = new DeckBuilder() //
 				.withCard(Equipment.builder().withCode(DeckFileBuilder.EQUIPMENT_CODE).build()) //
 				.build();
 		this.file = new DeckFileBuilder().build();
@@ -71,7 +71,7 @@ class DeckStorageTest {
 	@Test
 	void testGivenAnotherDeck_whenFindImage_thenThereIsNone() throws IOException {
 		this.store(this.deck);
-		UploadedDeck anotherDeck = new UploadedDeckBuilder().build();
+		Deck anotherDeck = new DeckBuilder().build();
 
 		assertTrue(this.storage.findImage(anotherDeck.getCode(), DeckFileBuilder.LEADER_CODE).isEmpty());
 	}
@@ -118,7 +118,7 @@ class DeckStorageTest {
 	@Test
 	void testGivenDecksThatTakeMoreThanTheLimit_whenIsOverLimit_thenReturnTrue() throws IOException {
 		this.store(this.deck);
-		this.store(new UploadedDeckBuilder().build());
+		this.store(new DeckBuilder().build());
 
 		assertTrue(this.storage.isOverLimit());
 	}
@@ -156,7 +156,7 @@ class DeckStorageTest {
 		assertTrue(Files.isDirectory(newFolder));
 	}
 
-	private void store(UploadedDeck uploadedDeck) throws IOException {
+	private void store(Deck uploadedDeck) throws IOException {
 		this.storage.store(uploadedDeck, new ByteArrayInputStream(this.file));
 	}
 

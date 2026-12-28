@@ -29,17 +29,16 @@ import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.UserPlayer;
+import com.dainws.games.crm.domain.builder.DeckBuilder;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.builder.PlayerBuilder;
-import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameFlow;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.GameStatusSetter;
 import com.dainws.games.crm.domain.core.dealer.Deck;
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventPublisher;
 import com.dainws.games.crm.domain.core.event.LockRecordingPublisher;
@@ -269,7 +268,7 @@ class GameServiceTest {
 	}
 
 	private Deck changeDeck(Party party) throws NotAllowedException {
-		UploadedDeck deck = new UploadedDeckBuilder().build();
+		Deck deck = new DeckBuilder().build();
 		party.changeDeck(deck, Instant.EPOCH);
 		return deck;
 	}

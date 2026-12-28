@@ -11,8 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.dainws.games.crm.domain.Party;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.dealer.DeckCode;
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.repositories.DeckRepository;
 import com.dainws.games.crm.domain.repositories.PartyRepository;
@@ -42,7 +42,7 @@ public class DeckService {
 	}
 
 	/** The files of the deck are already in the storage, so they count for its limit. */
-	public synchronized void giveNewDeck(Party party, UploadedDeck deck) throws NotAllowedException {
+	public synchronized void giveNewDeck(Party party, Deck deck) throws NotAllowedException {
 		// UPLOAD-3: the party cannot lock nor be removed between its check and its new deck
 		synchronized (party) {
 			this.ensureCanHaveDeck(party);
@@ -70,9 +70,9 @@ public class DeckService {
 
 	private void removeLongestUnused() {
 		List<Party> parties = this.partyRepository.findAll();
-		UploadedDeck deck = this.deckRepository.findAll().stream() //
+		Deck deck = this.deckRepository.findAll().stream() //
 				.filter(Predicate.not(keptDeck -> this.isUsed(keptDeck, parties))) //
-				.min(Comparator.comparing(UploadedDeck::getUnusedSince)) //
+				.min(Comparator.comparing(Deck::getUnusedSince)) //
 				.orElseThrow(DeckException::storageFull);
 
 		this.deckRepository.delete(deck.getCode());
@@ -80,13 +80,13 @@ public class DeckService {
 		this.logger.info("Removed an uploaded deck that no party uses since {}", deck.getUnusedSince());
 	}
 
-	private boolean isUsed(UploadedDeck deck, List<Party> parties) {
+	private boolean isUsed(Deck deck, List<Party> parties) {
 		return parties.stream() //
 				.anyMatch(party -> party.usesDeck(deck));
 	}
 
 	public synchronized void giveKeptDeck(Party party, DeckCode deckCode) throws NotAllowedException {
-		UploadedDeck deck = this.deckRepository.find(deckCode);
+		Deck deck = this.deckRepository.find(deckCode);
 		party.changeDeck(deck, this.clock.instant());
 	}
 

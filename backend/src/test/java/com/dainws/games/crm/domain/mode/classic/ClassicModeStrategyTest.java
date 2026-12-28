@@ -13,16 +13,16 @@ import org.junit.jupiter.api.Test;
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
+import com.dainws.games.crm.domain.builder.DeckBuilder;
 import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.builder.PlayerBuilder;
-import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.Turn;
 import com.dainws.games.crm.domain.core.board.Board;
 import com.dainws.games.crm.domain.core.board.ZoneWithLeader;
 import com.dainws.games.crm.domain.core.card.CardType;
 import com.dainws.games.crm.domain.core.card.Leader;
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.core.player.PlayerStorage;
@@ -105,7 +105,7 @@ class ClassicModeStrategyTest {
 	// UPLOAD-1
 	@Test
 	void testGivenPartyWithUploadedDeck_whenCreateGame_thenItsLeadersAreOfThatDeck() throws NotAllowedException {
-		this.party.changeDeck(new UploadedDeckBuilder().withLeader(77).build(), Instant.EPOCH);
+		this.party.changeDeck(new DeckBuilder().withLeader(77).build(), Instant.EPOCH);
 
 		Game game = new Game(this.strategy);
 
@@ -117,7 +117,7 @@ class ClassicModeStrategyTest {
 	// UPLOAD-1
 	@Test
 	void testGivenPartyWithUploadedDeck_whenCreateGame_thenItsCardsAreDealtFromThatDeck() throws NotAllowedException {
-		UploadedDeck uploadedDeck = new UploadedDeckBuilder().build();
+		Deck uploadedDeck = new DeckBuilder().build();
 		this.party.changeDeck(uploadedDeck, Instant.EPOCH);
 
 		Game game = new Game(this.strategy);

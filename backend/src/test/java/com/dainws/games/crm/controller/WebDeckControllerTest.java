@@ -28,7 +28,7 @@ import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.builder.PartyBuilder;
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.persistence.memory.MemoryDeckRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.usecase.PartyOwnerService;
@@ -71,7 +71,7 @@ class WebDeckControllerTest {
 	void testGivenRightDeck_whenUploadDeck_thenBodyIsTheUploadedDeckWithItsCode() throws Exception {
 		ResultActions response = this.upload(this.file.build());
 
-		UploadedDeck deck = this.party.getUploadedDeck().orElseThrow();
+		Deck deck = this.party.getUploadedDeck().orElseThrow();
 		String body = "{\"code\":\"%s\",\"name\":\"Test deck\",\"cardCount\":3}".formatted(deck.getCode().text());
 		response.andExpect(status().isOk()) //
 				.andExpect(content().json(body, true));
@@ -131,7 +131,7 @@ class WebDeckControllerTest {
 	@Test
 	void testGivenCodeOfAKeptDeck_whenChangeDeck_thenThePartyPlaysWithIt() throws Exception {
 		this.upload(this.file.build());
-		UploadedDeck deck = this.party.getUploadedDeck().orElseThrow();
+		Deck deck = this.party.getUploadedDeck().orElseThrow();
 		this.upload(this.file.build());
 
 		this.changeDeck("{\"deckCode\":\"%s\"}".formatted(deck.getCode().text())) //

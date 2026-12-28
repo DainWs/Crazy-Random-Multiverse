@@ -23,12 +23,11 @@ import org.springframework.util.unit.DataSize;
 
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.PartyCode;
+import com.dainws.games.crm.domain.builder.DeckBuilder;
 import com.dainws.games.crm.domain.builder.PartyBuilder;
-import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.dealer.DeckCode;
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.exception.DeckExceptionCode;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
@@ -71,7 +70,7 @@ class DeckServiceTest {
 	// UPLOAD-1
 	@Test
 	void testGivenNewDeck_whenGiveNewDeck_thenThePartyPlaysWithIt() throws Exception {
-		UploadedDeck deck = this.giveNewDeckTo(this.party);
+		Deck deck = this.giveNewDeckTo(this.party);
 
 		assertSame(deck, this.party.getDeck());
 	}
@@ -79,7 +78,7 @@ class DeckServiceTest {
 	// UPLOAD-5
 	@Test
 	void testGivenDeckOfAnotherParty_whenGiveKeptDeck_thenThePartyPlaysWithIt() throws Exception {
-		UploadedDeck deck = this.giveNewDeckTo(this.createParty());
+		Deck deck = this.giveNewDeckTo(this.createParty());
 
 		this.service.giveKeptDeck(this.party, DeckCode.from(deck.getCode().text()));
 
@@ -89,7 +88,7 @@ class DeckServiceTest {
 	// UPLOAD-7
 	@Test
 	void testGivenUnknownCode_whenGiveKeptDeck_thenThePartyKeepsItsDeck() throws Exception {
-		UploadedDeck deck = this.giveNewDeckTo(this.party);
+		Deck deck = this.giveNewDeckTo(this.party);
 
 		assertThrows(NotFoundException.class, () -> this.service.giveKeptDeck(this.party, DeckCode.random()));
 
@@ -130,7 +129,7 @@ class DeckServiceTest {
 	// UPLOAD-3, UPLOAD-6
 	@Test
 	void testGivenLockedPartyAndNoRoom_whenGiveNewDeck_thenTheUnusedDeckIsKept() throws Exception {
-		UploadedDeck unused = this.giveNewDeckTo(this.party);
+		Deck unused = this.giveNewDeckTo(this.party);
 		this.giveNewDeckTo(this.party);
 		this.party.setCurrentGame(new GameCode());
 
@@ -142,7 +141,7 @@ class DeckServiceTest {
 	// UPLOAD-6
 	@Test
 	void testGivenRoomForTheNewDeck_whenGiveNewDeck_thenTheUnusedOneIsKept() throws Exception {
-		UploadedDeck unused = this.giveNewDeckTo(this.party);
+		Deck unused = this.giveNewDeckTo(this.party);
 
 		this.giveNewDeckTo(this.party);
 
@@ -152,13 +151,13 @@ class DeckServiceTest {
 	// UPLOAD-6
 	@Test
 	void testGivenNoRoomForTheNewDeck_whenGiveNewDeck_thenTheLongestUnusedIsRemoved() throws Exception {
-		UploadedDeck lately = this.giveNewDeckTo(this.party);
-		UploadedDeck longAgo = this.giveNewDeckTo(this.party);
+		Deck lately = this.giveNewDeckTo(this.party);
+		Deck longAgo = this.giveNewDeckTo(this.party);
 		this.service.giveServerDeck(this.party);
 		lately.setUnusedSince(NOW.minusSeconds(1));
 		longAgo.setUnusedSince(NOW.minusSeconds(2));
 
-		UploadedDeck newDeck = this.giveNewDeckTo(this.party);
+		Deck newDeck = this.giveNewDeckTo(this.party);
 
 		assertEquals(List.of(false, true, false), //
 				List.of(this.isRemoved(lately), this.isRemoved(longAgo), this.isRemoved(newDeck)));
@@ -167,7 +166,7 @@ class DeckServiceTest {
 	// UPLOAD-6
 	@Test
 	void testGivenUsedDeckOlderThanAnUnusedOne_whenGiveNewDeck_thenTheUsedOneIsKept() throws Exception {
-		UploadedDeck used = this.giveNewDeckTo(this.createParty());
+		Deck used = this.giveNewDeckTo(this.createParty());
 		this.giveNewDeckTo(this.party);
 
 		this.service.giveServerDeck(this.party);
@@ -190,7 +189,7 @@ class DeckServiceTest {
 	// UPLOAD-6
 	@Test
 	void testGivenEveryDeckInUseAndNoRoom_whenGiveNewDeck_thenThePartyKeepsItsDeck() throws Exception {
-		UploadedDeck deck = this.giveNewDeckTo(this.party);
+		Deck deck = this.giveNewDeckTo(this.party);
 		this.giveNewDeckTo(this.createParty());
 
 		assertThrows(DeckException.class, () -> this.giveNewDeckTo(this.party));
@@ -207,13 +206,13 @@ class DeckServiceTest {
 			this.service = this.createService(new MemoryDeckRepository() {
 				// The deck is already found, but the party does not have it yet
 				@Override
-				public UploadedDeck find(DeckCode deckCode) {
-					UploadedDeck found = super.find(deckCode);
+				public Deck find(DeckCode deckCode) {
+					Deck found = super.find(deckCode);
 					rival.act(() -> DeckServiceTest.this.giveNewDeckTo(rivalParty));
 					return found;
 				}
 			});
-			UploadedDeck unused = this.giveNewDeckTo(this.party);
+			Deck unused = this.giveNewDeckTo(this.party);
 			this.giveNewDeckTo(this.party);
 
 			this.service.giveKeptDeck(this.party, unused.getCode());
@@ -232,7 +231,7 @@ class DeckServiceTest {
 			this.giveNewDeckTo(this.party);
 			this.actWhileRoomIsMade(rival, () -> this.lock(this.party));
 
-			UploadedDeck deck = this.giveNewDeckTo(this.party);
+			Deck deck = this.giveNewDeckTo(this.party);
 			rival.finish();
 
 			assertSame(deck, this.party.getDeck());
@@ -287,14 +286,14 @@ class DeckServiceTest {
 		return newService;
 	}
 
-	private UploadedDeck giveNewDeckTo(Party receiver) throws IOException, NotAllowedException {
-		UploadedDeck deck = new UploadedDeckBuilder().build();
+	private Deck giveNewDeckTo(Party receiver) throws IOException, NotAllowedException {
+		Deck deck = new DeckBuilder().build();
 		this.storage.store(deck, new ByteArrayInputStream(new DeckFileBuilder().build()));
 		this.service.giveNewDeck(receiver, deck);
 		return deck;
 	}
 
-	private boolean isRemoved(UploadedDeck deck) {
+	private boolean isRemoved(Deck deck) {
 		return this.storage.findImage(deck.getCode(), DeckFileBuilder.LEADER_CODE).isEmpty();
 	}
 

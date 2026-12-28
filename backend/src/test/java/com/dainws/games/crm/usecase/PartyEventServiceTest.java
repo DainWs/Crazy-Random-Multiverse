@@ -22,13 +22,13 @@ import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.RecordingUserClient;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
+import com.dainws.games.crm.domain.builder.DeckBuilder;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.builder.PartyBuilder;
-import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
@@ -76,7 +76,7 @@ class PartyEventServiceTest {
 	@Test
 	void testGivenPartyWithUploadedDeckAndNobodyInIt_whenReleaseGameParties_thenTheDeckIsUnusedSinceThen()
 			throws NotAllowedException {
-		UploadedDeck deck = new UploadedDeckBuilder().build();
+		Deck deck = new DeckBuilder().build();
 		this.party.setCurrentGame(GameCode.NONE);
 		this.party.changeDeck(deck, Instant.EPOCH);
 		this.party.setCurrentGame(this.game.getCode());

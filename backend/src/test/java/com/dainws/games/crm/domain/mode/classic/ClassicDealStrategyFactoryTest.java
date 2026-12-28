@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
+import com.dainws.games.crm.domain.builder.DeckBuilder;
 import com.dainws.games.crm.domain.core.card.Card;
 import com.dainws.games.crm.domain.core.card.CardType;
 import com.dainws.games.crm.domain.core.card.Equipment;
@@ -24,7 +24,7 @@ class ClassicDealStrategyFactoryTest {
 
 	@BeforeEach
 	void beforeEach() {
-		this.deck = new UploadedDeckBuilder() //
+		this.deck = new DeckBuilder() //
 				.withCard(this.createWarrior(2, WarriorRarity.COMMON)) //
 				.withCard(this.createWarrior(3, WarriorRarity.UNCOMMON)) //
 				.withCard(this.createWarrior(4, WarriorRarity.RARE)) //
@@ -82,7 +82,7 @@ class ClassicDealStrategyFactoryTest {
 	@ParameterizedTest
 	@CsvSource({ "1", "2", "3", "4", "5", "6", "7" })
 	void testGivenDeckWithOnlyALeader_whenDeal_thenNothingIsDealt(int round) {
-		Deck deckWithALeader = new UploadedDeckBuilder().build();
+		Deck deckWithALeader = new DeckBuilder().build();
 
 		List<Card> cards = this.factory.createStrategy(round).drawFrom(deckWithALeader);
 

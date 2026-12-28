@@ -13,8 +13,8 @@ import com.dainws.games.crm.domain.PartyCode;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserClient;
 import com.dainws.games.crm.domain.UserCode;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.dealer.DeckCode;
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.usecase.PartyOwnerService;
 import com.dainws.games.crm.usecase.exception.DeckException;
@@ -37,7 +37,7 @@ public class DeckUsecase {
 	}
 
 	/** The file is not received until it is opened, so a user who cannot upload a deck is rejected without it. */
-	public UploadedDeck upload(User supposedOwner, PartyCode partyCode, InputStreamSource file)
+	public Deck upload(User supposedOwner, PartyCode partyCode, InputStreamSource file)
 			throws IOException, NotAllowedException {
 		Party party = this.partyOwnerService.getPartyOwnedBy(partyCode, supposedOwner);
 		party.ensureUnlocked();
@@ -47,7 +47,7 @@ public class DeckUsecase {
 		}
 
 		try {
-			UploadedDeck deck = this.deckLoader.load(file);
+			Deck deck = this.deckLoader.load(file);
 			this.giveToParty(deck, supposedOwner, partyCode);
 			this.userClient.sendPartyInfo(party);
 			return deck;
@@ -57,7 +57,7 @@ public class DeckUsecase {
 	}
 
 	/** While its deck was received, the party can have been locked or removed (UPLOAD-3) or have another owner (CON-35). */
-	private void giveToParty(UploadedDeck deck, User supposedOwner, PartyCode partyCode) throws NotAllowedException {
+	private void giveToParty(Deck deck, User supposedOwner, PartyCode partyCode) throws NotAllowedException {
 		try {
 			Party party = this.partyOwnerService.getPartyOwnedBy(partyCode, supposedOwner);
 			this.deckService.giveNewDeck(party, deck);

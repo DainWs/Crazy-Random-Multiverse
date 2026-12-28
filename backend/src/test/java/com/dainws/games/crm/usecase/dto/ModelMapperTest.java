@@ -15,10 +15,10 @@ import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.builder.CardBuilder;
+import com.dainws.games.crm.domain.builder.DeckBuilder;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.builder.PlayerBuilder;
-import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
@@ -210,7 +210,7 @@ class ModelMapperTest {
 	@Test
 	void testGivenPartyWithUploadedDeck_whenMapToDto_thenItsNameAndItsCardsAreSentWithoutItsCode() throws Exception {
 		Party party = this.createParty();
-		party.changeDeck(new UploadedDeckBuilder().withName("Beasts").build(), Instant.EPOCH);
+		party.changeDeck(new DeckBuilder().withName("Beasts").build(), Instant.EPOCH);
 
 		PartyDto partyDto = ModelMapper.toPartyDto(party);
 
@@ -229,7 +229,7 @@ class ModelMapperTest {
 	@Test
 	void testGivenPartyWithUploadedDeck_whenMapTheListToDto_thenItHasNoDeck() throws NotAllowedException {
 		Party party = this.createParty();
-		party.changeDeck(new UploadedDeckBuilder().build(), Instant.EPOCH);
+		party.changeDeck(new DeckBuilder().build(), Instant.EPOCH);
 
 		PartyListDto partyListDto = ModelMapper.toPartyListDto(List.of(party));
 

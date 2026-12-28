@@ -12,19 +12,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
-import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
+import com.dainws.games.crm.domain.builder.DeckBuilder;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 
 class MemoryDeckRepositoryTest {
 
 	MemoryDeckRepository repository;
-	UploadedDeck deck;
+	Deck deck;
 
 	@BeforeEach
 	void beforeEach() {
 		this.repository = new MemoryDeckRepository();
-		this.deck = new UploadedDeckBuilder().build();
+		this.deck = new DeckBuilder().build();
 	}
 
 	@Test
@@ -46,7 +46,7 @@ class MemoryDeckRepositoryTest {
 	@Timeout(10)
 	void testGivenSavesFromSeveralThreads_whenFindAll_thenEveryDeckIsKept() {
 		int amount = 200;
-		List<UploadedDeck> decks = Stream.generate(() -> new UploadedDeckBuilder().build()) //
+		List<Deck> decks = Stream.generate(() -> new DeckBuilder().build()) //
 				.limit(amount) //
 				.toList();
 

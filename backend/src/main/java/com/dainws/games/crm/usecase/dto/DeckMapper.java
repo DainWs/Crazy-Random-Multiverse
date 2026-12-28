@@ -2,7 +2,7 @@ package com.dainws.games.crm.usecase.dto;
 
 import java.util.List;
 
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
+import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.usecase.deck.format.DeckProblem;
 import com.dainws.games.crm.usecase.deck.format.DeckProblems;
 import com.dainws.games.crm.usecase.deck.format.InvalidDeckException;
@@ -17,7 +17,7 @@ public class DeckMapper {
 	}
 
 	/** It carries the secret code, so it is only for the user who uploaded the deck (UPLOAD-5). */
-	public static UploadedDeckDto toUploadedDeckDto(UploadedDeck deck) {
+	public static UploadedDeckDto toUploadedDeckDto(Deck deck) {
 		UploadedDeckDto dto = new UploadedDeckDto();
 		dto.setCode(deck.getCode().text());
 		dto.setName(deck.getName());
@@ -25,7 +25,7 @@ public class DeckMapper {
 		return dto;
 	}
 
-	public static PartyDeckDto toPartyDeckDto(UploadedDeck deck) {
+	public static PartyDeckDto toPartyDeckDto(Deck deck) {
 		PartyDeckDto dto = new PartyDeckDto();
 		dto.setName(deck.getName());
 		dto.setCardCount(deck.getCardCount());

@@ -1,9 +1,9 @@
 package com.dainws.games.crm.usecase.ai;
 
 import com.dainws.games.crm.domain.builder.CardBuilder;
+import com.dainws.games.crm.domain.builder.DeckBuilder;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.builder.PlayerBuilder;
-import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.builder.WarriorBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.board.Coordinate;
@@ -69,7 +69,7 @@ public final class AiGameFixture {
 	}
 
 	private static Deck createDeck() {
-		return new UploadedDeckBuilder() //
+		return new DeckBuilder() //
 				.withCard(createWarriorInHand()) //
 				.withCard(createEquipmentInHand()) //
 				.build();

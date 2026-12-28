@@ -19,14 +19,13 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
+import com.dainws.games.crm.domain.builder.DeckBuilder;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.builder.PlayerBuilder;
-import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.dealer.Dealer;
 import com.dainws.games.crm.domain.core.dealer.Deck;
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.mode.GameFactory;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.usecase.GameService;
@@ -53,7 +52,7 @@ class WebLoadControllerTest {
 	@BeforeEach
 	void beforeEach() {
 		this.gameRepository = new MemoryGameRepository();
-		this.game = this.createGame(USER_CODE, new UploadedDeckBuilder().build());
+		this.game = this.createGame(USER_CODE, new DeckBuilder().build());
 		this.deckStorage = new DeckStorage();
 		this.deckStorage.setFolder(this.folder);
 
@@ -90,7 +89,7 @@ class WebLoadControllerTest {
 
 	@Test
 	void testGivenUserOutsideTheGame_whenGetResources_thenBodyCarriesTheAccessDeniedKey() throws Exception {
-		Game otherGame = this.createGame("other-user", new UploadedDeckBuilder().build());
+		Game otherGame = this.createGame("other-user", new DeckBuilder().build());
 
 		this.mockMvc.perform(get(RESOURCES_URL, this.encode(otherGame.getCode()))) //
 				.andExpect(status().isBadRequest()) //
@@ -144,8 +143,8 @@ class WebLoadControllerTest {
 				.andExpect(jsonPath("$.key").value("exception.request.malformed"));
 	}
 
-	private UploadedDeck storeUploadedDeck() throws IOException {
-		UploadedDeck deck = new UploadedDeckBuilder().withLeader(1).build();
+	private Deck storeUploadedDeck() throws IOException {
+		Deck deck = new DeckBuilder().withLeader(1).build();
 		this.deckStorage.store(deck, new ByteArrayInputStream(new DeckFileBuilder().build()));
 		return deck;
 	}

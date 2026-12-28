@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
+import com.dainws.games.crm.domain.builder.DeckBuilder;
 import com.dainws.games.crm.domain.core.card.Card;
 import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.card.Warrior;
@@ -35,7 +35,7 @@ class SpellSlotStrategyTest {
 	// DECK-6
 	@Test
 	void testGivenDeckWithEquipment_whenDrawFrom_thenItIsEquipment() {
-		Deck deck = new UploadedDeckBuilder().withCard(this.uncommon).withCard(this.equipment).build();
+		Deck deck = new DeckBuilder().withCard(this.uncommon).withCard(this.equipment).build();
 
 		assertEquals(List.of(this.equipment), this.strategy.drawFrom(deck));
 	}
@@ -43,7 +43,7 @@ class SpellSlotStrategyTest {
 	// DECK-6
 	@Test
 	void testGivenDeckWithoutEquipment_whenDrawFrom_thenItIsAnUncommonWarrior() {
-		Deck deck = new UploadedDeckBuilder().withCard(this.rare).withCard(this.uncommon).build();
+		Deck deck = new DeckBuilder().withCard(this.rare).withCard(this.uncommon).build();
 
 		assertEquals(List.of(this.uncommon), this.strategy.drawFrom(deck));
 	}
@@ -51,7 +51,7 @@ class SpellSlotStrategyTest {
 	// DECK-3
 	@Test
 	void testGivenDeckWithoutEquipmentNorUncommonWarriors_whenDrawFrom_thenThereIsNothing() {
-		Deck deck = new UploadedDeckBuilder().withCard(this.rare).build();
+		Deck deck = new DeckBuilder().withCard(this.rare).build();
 
 		assertTrue(this.strategy.drawFrom(deck).isEmpty());
 	}
@@ -60,7 +60,7 @@ class SpellSlotStrategyTest {
 	@ParameterizedTest
 	@CsvSource({ "3", "5", "7", "20" })
 	void testGivenDeckWithoutEquipment_whenDealARoundWithSpellSlot_thenAnUncommonWarriorIsAmongTheCards(int round) {
-		Deck deck = new UploadedDeckBuilder().withCard(this.rare).withCard(this.uncommon).build();
+		Deck deck = new DeckBuilder().withCard(this.rare).withCard(this.uncommon).build();
 
 		List<Card> cards = new ClassicDealStrategyFactory().createStrategy(round).drawFrom(deck);
 

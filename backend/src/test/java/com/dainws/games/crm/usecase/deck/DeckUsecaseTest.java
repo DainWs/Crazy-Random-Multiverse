@@ -31,7 +31,6 @@ import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.dealer.Deck;
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.exception.DeckExceptionCode;
 import com.dainws.games.crm.domain.core.exception.ExceptionCode;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
@@ -86,7 +85,7 @@ class DeckUsecaseTest {
 	// UPLOAD-1
 	@Test
 	void testGivenRightDeck_whenUpload_thenThePartyPlaysWithIt() throws Exception {
-		UploadedDeck deck = this.upload(this.owner);
+		Deck deck = this.upload(this.owner);
 
 		assertSame(deck, this.party.getDeck());
 	}
@@ -232,7 +231,7 @@ class DeckUsecaseTest {
 	// UPLOAD-5, scenario "The same deck in another party"
 	@Test
 	void testGivenDeckOfAnotherParty_whenChoose_thenThePartyPlaysWithIt() throws Exception {
-		UploadedDeck deck = this.upload(this.owner);
+		Deck deck = this.upload(this.owner);
 		User newOwner = new User("user-3", "Owner", UserPlatform.WEB);
 		Party newParty = new PartyBuilder().withOwner(newOwner).build();
 		this.partyRepository.save(newParty);
@@ -245,7 +244,7 @@ class DeckUsecaseTest {
 	// UPLOAD-2
 	@Test
 	void testGivenUserWhoIsNotTheOwner_whenChoose_thenThePartyKeepsItsDeck() throws Exception {
-		UploadedDeck deck = this.upload(this.owner);
+		Deck deck = this.upload(this.owner);
 		this.usecase.chooseServerDeck(this.owner, this.partyCode);
 		Deck serverDeck = this.party.getDeck();
 
@@ -254,7 +253,7 @@ class DeckUsecaseTest {
 		assertSame(serverDeck, this.party.getDeck());
 	}
 
-	private UploadedDeck upload(User user) throws IOException, NotAllowedException {
+	private Deck upload(User user) throws IOException, NotAllowedException {
 		return this.usecase.upload(user, this.partyCode, () -> new ByteArrayInputStream(DECK_FILE));
 	}
 

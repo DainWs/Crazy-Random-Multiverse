@@ -13,7 +13,6 @@ import java.util.function.Predicate;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.GameMode;
 import com.dainws.games.crm.domain.core.dealer.Deck;
-import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 
@@ -27,7 +26,7 @@ public class Party {
 	private GameCode currentGame;
 	private GameMode gameMode;
 	private Deck serverDeck;
-	private UploadedDeck uploadedDeck;
+	private Deck uploadedDeck;
 	private int maxUsers;
 	private Map<UserCode, User> users;
 	private Set<UserCode> pendingRemoval;
@@ -202,16 +201,16 @@ public class Party {
 		return this.uploadedDeck;
 	}
 
-	public synchronized Optional<UploadedDeck> getUploadedDeck() {
+	public synchronized Optional<Deck> getUploadedDeck() {
 		return Optional.ofNullable(this.uploadedDeck);
 	}
 
-	public synchronized boolean usesDeck(UploadedDeck deck) {
+	public synchronized boolean usesDeck(Deck deck) {
 		return deck.equals(this.uploadedDeck);
 	}
 
 	/** UPLOAD-1, UPLOAD-2 */
-	public synchronized void changeDeck(UploadedDeck deck, Instant now) throws NotAllowedException {
+	public synchronized void changeDeck(Deck deck, Instant now) throws NotAllowedException {
 		this.ensureUnlocked();
 
 		this.releaseDeck(now);
