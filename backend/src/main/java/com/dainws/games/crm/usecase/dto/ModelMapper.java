@@ -68,6 +68,7 @@ public class ModelMapper {
 		for (Party party : parties) {
 			PartyDto partyDto = toPartyDto(party);
 			partyDto.setUsers(new ArrayList<>());
+			partyDto.setDeck(null);
 			partyDtos.add(partyDto);
 		}
 
@@ -92,6 +93,7 @@ public class ModelMapper {
 			users.add(toUserDto(user));
 		}
 		partyDto.setUsers(users);
+		party.getUploadedDeck().map(DeckMapper::toPartyDeckDto).ifPresent(partyDto::setDeck);
 
 		return partyDto;
 	}

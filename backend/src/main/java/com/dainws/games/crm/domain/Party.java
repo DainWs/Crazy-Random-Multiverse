@@ -83,7 +83,7 @@ public class Party {
 		}
 	}
 
-	private void ensureUnlocked() throws NotAllowedException {
+	public synchronized void ensureUnlocked() throws NotAllowedException {
 		if (this.isLocked()) {
 			throw new NotAllowedException(PartyExceptionCode.LOCKED);
 		}

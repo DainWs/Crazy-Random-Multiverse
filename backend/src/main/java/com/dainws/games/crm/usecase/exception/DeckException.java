@@ -15,6 +15,10 @@ public class DeckException extends UsecaseException {
 		return new DeckException(DeckExceptionCode.TOO_LARGE);
 	}
 
+	public static DeckException uploadInProgress() {
+		return new DeckException(DeckExceptionCode.UPLOAD_IN_PROGRESS);
+	}
+
 	public static DeckException storageFull() {
 		return new DeckException(DeckExceptionCode.STORAGE_FULL);
 	}

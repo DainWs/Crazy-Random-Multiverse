@@ -39,16 +39,11 @@ public class DeckService {
 		this.logger = LoggerFactory.getLogger(getClass());
 	}
 
-	/** The files of the deck are already in the storage. If the party cannot have the deck, they are removed. */
+	/** The files of the deck are already in the storage, so they count for its limit. */
 	public synchronized void giveNewDeck(Party party, UploadedDeck deck) throws NotAllowedException {
-		try {
-			this.makeRoom();
-			party.changeDeck(deck, this.clock.instant());
-			this.deckRepository.save(deck);
-		} catch (NotAllowedException | RuntimeException exception) {
-			this.storage.remove(deck.getCode());
-			throw exception;
-		}
+		this.makeRoom();
+		party.changeDeck(deck, this.clock.instant());
+		this.deckRepository.save(deck);
 	}
 
 	/** UPLOAD-6 */

@@ -3,7 +3,6 @@ package com.dainws.games.crm.usecase.deck;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -116,17 +115,6 @@ class DeckServiceTest {
 		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.giveNewDeckTo(this.party));
 
 		assertEquals(PartyExceptionCode.LOCKED, exception.getCode());
-	}
-
-	// UPLOAD-3
-	@Test
-	void testGivenLockedParty_whenGiveNewDeck_thenItsFilesAreRemoved() throws IOException {
-		this.party.setCurrentGame(new GameCode());
-		UploadedDeck deck = this.storeDeck();
-
-		assertThrows(NotAllowedException.class, () -> this.service.giveNewDeck(this.party, deck));
-
-		assertTrue(this.isRemoved(deck));
 	}
 
 	// UPLOAD-6
@@ -243,14 +231,9 @@ class DeckServiceTest {
 	}
 
 	private UploadedDeck giveNewDeckTo(Party receiver) throws IOException, NotAllowedException {
-		UploadedDeck deck = this.storeDeck();
-		this.service.giveNewDeck(receiver, deck);
-		return deck;
-	}
-
-	private UploadedDeck storeDeck() throws IOException {
 		UploadedDeck deck = new UploadedDeckBuilder().build();
 		this.storage.store(deck, new ByteArrayInputStream(new DeckFileBuilder().build()));
+		this.service.giveNewDeck(receiver, deck);
 		return deck;
 	}
 

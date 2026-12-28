@@ -76,7 +76,7 @@ public class PartyOwnerService {
 		this.repository.save(party);
 	}
 
-	private Party getPartyOwnedBy(PartyCode partyCode, User supposedOwner) throws PartyException {
+	public Party getPartyOwnedBy(PartyCode partyCode, User supposedOwner) throws PartyException {
 		if (!this.repository.has(partyCode)) {
 			throw PartyException.partyNotFound();
 		}

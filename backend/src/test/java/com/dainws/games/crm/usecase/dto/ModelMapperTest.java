@@ -1,9 +1,12 @@
 package com.dainws.games.crm.usecase.dto;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Instant;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -15,6 +18,7 @@ import com.dainws.games.crm.domain.builder.CardBuilder;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.builder.PlayerBuilder;
+import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
@@ -36,10 +40,12 @@ import com.dainws.games.crm.usecase.dto.response.CardDto;
 import com.dainws.games.crm.usecase.dto.response.GameDto;
 import com.dainws.games.crm.usecase.dto.response.GameModeDto;
 import com.dainws.games.crm.usecase.dto.response.PartyDto;
+import com.dainws.games.crm.usecase.dto.response.PartyListDto;
 import com.dainws.games.crm.usecase.dto.response.PlayerDto;
 import com.dainws.games.crm.usecase.dto.response.UserDto;
 import com.dainws.games.crm.usecase.dto.response.ZoneDto;
 import com.dainws.games.crm.usecase.dto.response.ZoneSlotDto;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 class ModelMapperTest {
 
@@ -175,6 +181,36 @@ class ModelMapperTest {
 		PartyDto partyDto = ModelMapper.toPartyDto(party);
 
 		assertThat(partyDto.getMaxUsers()).isEqualTo(6);
+	}
+
+	// UPLOAD-4, CON-38
+	@Test
+	void testGivenPartyWithUploadedDeck_whenMapToDto_thenItsNameAndItsCardsAreSentWithoutItsCode() throws Exception {
+		Party party = this.createParty();
+		party.changeDeck(new UploadedDeckBuilder().withName("Beasts").build(), Instant.EPOCH);
+
+		PartyDto partyDto = ModelMapper.toPartyDto(party);
+
+		assertEquals("{\"name\":\"Beasts\",\"cardCount\":1}", new ObjectMapper().writeValueAsString(partyDto.getDeck()));
+	}
+
+	// UPLOAD-4, CON-38
+	@Test
+	void testGivenPartyWithTheDeckOfTheServer_whenMapToDto_thenItHasNoDeck() {
+		PartyDto partyDto = ModelMapper.toPartyDto(this.createParty());
+
+		assertNull(partyDto.getDeck());
+	}
+
+	// UPLOAD-4, CON-38
+	@Test
+	void testGivenPartyWithUploadedDeck_whenMapTheListToDto_thenItHasNoDeck() throws NotAllowedException {
+		Party party = this.createParty();
+		party.changeDeck(new UploadedDeckBuilder().build(), Instant.EPOCH);
+
+		PartyListDto partyListDto = ModelMapper.toPartyListDto(List.of(party));
+
+		assertNull(partyListDto.getParties().get(0).getDeck());
 	}
 
 	// PARTY-11

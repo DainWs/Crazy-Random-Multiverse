@@ -12,6 +12,7 @@ public class PartyDto {
 	private UserDto owner;
 	private List<UserDto> users;
 	private boolean aiAvailable;
+	private PartyDeckDto deck;
 
 	public PartyDto() {
 		this.maxUsers = 4;
@@ -87,5 +88,13 @@ public class PartyDto {
 
 	public boolean isAiAvailable() {
 		return aiAvailable;
+	}
+
+	public void setDeck(PartyDeckDto deck) {
+		this.deck = deck;
+	}
+
+	public PartyDeckDto getDeck() {
+		return deck;
 	}
 }
