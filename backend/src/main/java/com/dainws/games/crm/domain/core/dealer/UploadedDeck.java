@@ -76,22 +76,29 @@ public class UploadedDeck implements Deck {
 		List<Warrior> warriors = this.findAll(Warrior.class).stream() //
 				.filter(warrior -> warrior.isRarity(rarity)) //
 				.toList();
-		return this.pick(warriors).map(Warrior::copy);
+		return this.pick(warriors) //
+				.map(Warrior::copy);
 	}
 
 	@Override
 	public Optional<Equipment> drawEquipment() {
-		return this.pick(this.findAll(Equipment.class)).map(Equipment::copy);
+		List<Equipment> equipment = this.findAll(Equipment.class);
+		return this.pick(equipment) //
+				.map(Equipment::copy);
 	}
 
 	@Override
 	public Optional<Leader> drawLeader() {
-		return this.pick(this.findAll(Leader.class)).map(Leader::copy);
+		List<Leader> leaders = this.findAll(Leader.class);
+		return this.pick(leaders) //
+				.map(Leader::copy);
 	}
 
 	@Override
 	public Optional<Spell> drawSpell() {
-		return this.pick(this.findAll(Spell.class)).map(Spell::copy);
+		List<Spell> spells = this.findAll(Spell.class);
+		return this.pick(spells) //
+				.map(Spell::copy);
 	}
 
 	private <T extends Card> List<T> findAll(Class<T> cardClass) {

@@ -77,16 +77,6 @@ class LoadUsecaseTest {
 		this.loadUsecase.setResourcesUrlPrefix(URL_PREFIX);
 	}
 
-	private Game createGameWith(Deck deck) {
-		Game newGame = new GameBuilder() //
-				.withDealer(new Dealer(deck)) //
-				.withPlayers(new PlayerBuilder().withCode(MEMBER_CODE).build(),
-						new PlayerBuilder().withCode(SPECTATOR_CODE).withSpectator(true).build()) //
-				.build();
-		this.gameRepository.save(newGame);
-		return newGame;
-	}
-
 	@Test
 	void testGivenPlayerOfTheGame_whenGetManifest_thenFixedListsEveryFixedResource() {
 		Manifest manifest = this.getManifest();
@@ -193,17 +183,7 @@ class LoadUsecaseTest {
 		this.assertThereIsNoImageOfCard(0);
 	}
 
-	private void assertThereIsNoImageOfCard(long cardCode) {
-		GameCode gameCode = this.game.getCode();
-		PlayerCode member = PlayerCode.from(MEMBER_CODE);
-
-		NotFoundException exception = assertThrows(NotFoundException.class,
-				() -> this.loadUsecase.getImage(gameCode, member, cardCode));
-
-		assertEquals("exception.card.not_found", exception.getCodeValue());
-	}
-
-	// UPLOAD-8, scenario "A user who is not in the game"
+	// UPLOAD-8, scenario "Someone from outside"
 	@Test
 	void testGivenPlayerOutsideTheGame_whenGetImage_thenThrowAccessDenied() throws IOException {
 		GameCode gameCode = this.createGameWith(this.storeUploadedDeck()).getCode();
@@ -231,5 +211,25 @@ class LoadUsecaseTest {
 
 	private Manifest getManifest() {
 		return this.loadUsecase.getManifest(this.game.getCode(), PlayerCode.from(MEMBER_CODE));
+	}
+
+	private Game createGameWith(Deck deck) {
+		Game newGame = new GameBuilder() //
+				.withDealer(new Dealer(deck)) //
+				.withPlayers(new PlayerBuilder().withCode(MEMBER_CODE).build(),
+						new PlayerBuilder().withCode(SPECTATOR_CODE).withSpectator(true).build()) //
+				.build();
+		this.gameRepository.save(newGame);
+		return newGame;
+	}
+
+	private void assertThereIsNoImageOfCard(long cardCode) {
+		GameCode gameCode = this.game.getCode();
+		PlayerCode member = PlayerCode.from(MEMBER_CODE);
+
+		NotFoundException exception = assertThrows(NotFoundException.class,
+				() -> this.loadUsecase.getImage(gameCode, member, cardCode));
+
+		assertEquals("exception.card.not_found", exception.getCodeValue());
 	}
 }

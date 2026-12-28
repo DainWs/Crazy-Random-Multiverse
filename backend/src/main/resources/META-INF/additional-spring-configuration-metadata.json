@@ -22,7 +22,7 @@
 	{
 	  "name": "crm.deck.max-size",
 	  "type": "org.springframework.util.unit.DataSize",
-	  "description": "Largest uploaded deck, packed or unpacked, default = \"500MB\""
+	  "description": "Largest uploaded deck, packed or unpacked; to raise it, spring.servlet.multipart.max-request-size is raised too, default = \"500MB\""
 	},
 	{
 	  "name": "crm.deck.storage-limit",

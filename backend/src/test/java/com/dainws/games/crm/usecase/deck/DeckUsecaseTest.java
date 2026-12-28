@@ -9,7 +9,9 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +30,7 @@ import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.exception.DeckExceptionCode;
+import com.dainws.games.crm.domain.core.exception.ExceptionCode;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.persistence.memory.MemoryDeckRepository;
@@ -183,12 +186,15 @@ class DeckUsecaseTest {
 	// UPLOAD-3
 	@Test
 	void testGivenUploadInProgress_whenTheSameUserUploads_thenCodeIsUploadInProgress() throws Exception {
+		Set<ExceptionCode> rejections = new HashSet<>();
 		InputStreamSource file = this.fileThatWhenReceived(() -> {
 			DeckException exception = assertThrows(DeckException.class, () -> this.upload(this.owner));
-			assertEquals(DeckExceptionCode.UPLOAD_IN_PROGRESS, exception.getCode());
+			rejections.add(exception.getCode());
 		});
 
 		this.usecase.upload(this.owner, this.partyCode, file);
+
+		assertEquals(Set.of(DeckExceptionCode.UPLOAD_IN_PROGRESS), rejections);
 	}
 
 	// UPLOAD-3
@@ -202,7 +208,7 @@ class DeckUsecaseTest {
 
 	// UPLOAD-2
 	@Test
-	void testGivenPartyWithUploadedDeck_whenChooseServerDeck_thenEveryMemberReceivesTheParty() throws Exception {
+	void testGivenParty_whenChooseServerDeck_thenEveryMemberReceivesTheParty() throws Exception {
 		this.usecase.chooseServerDeck(this.owner, this.partyCode);
 
 		assertEquals(List.of(this.owner, this.member), this.userClient.getRecipients());

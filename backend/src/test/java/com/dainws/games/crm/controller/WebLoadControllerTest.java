@@ -79,15 +79,6 @@ class WebLoadControllerTest {
 				.build();
 	}
 
-	private Game createGame(String userCode, Deck deck) {
-		Game newGame = new GameBuilder() //
-				.withDealer(new Dealer(deck)) //
-				.withPlayers(new PlayerBuilder().withCode(userCode).build()) //
-				.build();
-		this.gameRepository.save(newGame);
-		return newGame;
-	}
-
 	@Test
 	void testGivenPlayerOfTheGame_whenGetResources_thenResponseIsOk() throws Exception {
 		this.mockMvc.perform(get(RESOURCES_URL, this.encode(this.game.getCode()))) //
@@ -153,7 +144,7 @@ class WebLoadControllerTest {
 				.andExpect(jsonPath("$.key").value("exception.card.not_found"));
 	}
 
-	// UPLOAD-8, scenario "A user who is not in the game"
+	// UPLOAD-8, scenario "Someone from outside"
 	@Test
 	void testGivenUserOutsideTheGame_whenGetImage_thenBodyCarriesTheAccessDeniedKey() throws Exception {
 		Game otherGame = this.createGame("other-user", this.storeUploadedDeck());
@@ -180,5 +171,14 @@ class WebLoadControllerTest {
 	private String encode(GameCode gameCode) {
 		byte[] bytes = gameCode.text().getBytes(StandardCharsets.UTF_8);
 		return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+	}
+
+	private Game createGame(String userCode, Deck deck) {
+		Game newGame = new GameBuilder() //
+				.withDealer(new Dealer(deck)) //
+				.withPlayers(new PlayerBuilder().withCode(userCode).build()) //
+				.build();
+		this.gameRepository.save(newGame);
+		return newGame;
 	}
 }

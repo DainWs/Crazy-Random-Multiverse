@@ -141,7 +141,7 @@ class DeckReaderTest {
 		assertEquals(List.of(DeckFileBuilder.LEADER_CODE), codes);
 	}
 
-	// CON-40
+	// CON-40, FORMAT-1, FORMAT-8
 	@ParameterizedTest
 	@MethodSource("changesWithAProblemOfTheFile")
 	void testGivenProblemOfTheWholeFile_whenRead_thenItHasNoCard(Consumer<DeckFileBuilder> change, DeckProblemReason expected) {
@@ -454,8 +454,12 @@ class DeckReaderTest {
 
 	private List<String> readProblems(byte[] deck) {
 		return this.readRejection(deck).getFirst().stream() //
-				.map(DeckProblem::toString) //
+				.map(this::describe) //
 				.toList();
+	}
+
+	private String describe(DeckProblem problem) {
+		return "%s %s".formatted(problem.getCardCode().orElse(null), problem.getReason());
 	}
 
 	private void declareOneByteInLastFile(byte[] deck) {

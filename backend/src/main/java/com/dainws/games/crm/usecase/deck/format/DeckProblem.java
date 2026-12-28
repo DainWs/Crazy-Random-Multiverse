@@ -32,9 +32,4 @@ public class DeckProblem {
 	public void setCardName(String cardName) {
 		this.cardName = cardName;
 	}
-
-	@Override
-	public String toString() {
-		return "%s %s".formatted(this.cardCode, this.reason);
-	}
 }

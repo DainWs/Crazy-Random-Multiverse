@@ -2,6 +2,7 @@ package com.dainws.games.crm.usecase.dto;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
@@ -17,6 +18,7 @@ import com.dainws.games.crm.domain.core.card.Combatant;
 import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.card.Leader;
 import com.dainws.games.crm.domain.core.card.Warrior;
+import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.resources.GameResource;
 import com.dainws.games.crm.domain.resources.Manifest;
@@ -95,7 +97,11 @@ public class ModelMapper {
 			users.add(toUserDto(user));
 		}
 		partyDto.setUsers(users);
-		party.getUploadedDeck().map(DeckMapper::toPartyDeckDto).ifPresent(partyDto::setDeck);
+
+		Optional<UploadedDeck> uploadedDeck = party.getUploadedDeck();
+		if (uploadedDeck.isPresent()) {
+			partyDto.setDeck(DeckMapper.toPartyDeckDto(uploadedDeck.get()));
+		}
 
 		return partyDto;
 	}
@@ -193,9 +199,12 @@ public class ModelMapper {
 		cardCodeDto.setType(card.getCode().type());
 		cardDto.setCatalogCode(cardCodeDto);
 		
-		card.getTexts().ifPresentOrElse( //
-				texts -> cardDto.setTexts(mapTextsToDto(texts)), //
-				() -> setTextKeys(cardDto, card));
+		Optional<CardTexts> texts = card.getTexts();
+		if (texts.isPresent()) {
+			cardDto.setTexts(mapTextsToDto(texts.get()));
+		} else {
+			setTextKeys(cardDto, card);
+		}
 		cardDto.setType(card.getType());
 
 		if (card.isType(CardType.EQUIPMENT)) {

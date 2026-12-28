@@ -62,19 +62,6 @@ class WebDeckControllerTest {
 				.build();
 	}
 
-	private DeckUsecase createUsecase(MemoryPartyRepository partyRepository) {
-		DeckStorage storage = new DeckStorage();
-		storage.setFolder(this.folder);
-		storage.setLimit(DataSize.ofMegabytes(1));
-		DeckReader reader = new DeckReader();
-		reader.setMaxSize(DataSize.ofMegabytes(1));
-
-		DeckService service = new DeckService(new MemoryDeckRepository(), partyRepository, storage);
-		DeckUsecase usecase = new DeckUsecase(new PartyOwnerService(partyRepository, null), service, storage);
-		usecase.setReader(reader);
-		return usecase;
-	}
-
 	// CON-35, UPLOAD-5
 	@Test
 	void testGivenRightDeck_whenUploadDeck_thenBodyIsTheUploadedDeckWithItsCode() throws Exception {
@@ -181,5 +168,18 @@ class WebDeckControllerTest {
 	private String getPartyCodeInBase64() {
 		byte[] code = this.party.getCode().text().getBytes(StandardCharsets.UTF_8);
 		return Base64.getUrlEncoder().encodeToString(code);
+	}
+
+	private DeckUsecase createUsecase(MemoryPartyRepository partyRepository) {
+		DeckStorage storage = new DeckStorage();
+		storage.setFolder(this.folder);
+		storage.setLimit(DataSize.ofMegabytes(1));
+		DeckReader reader = new DeckReader();
+		reader.setMaxSize(DataSize.ofMegabytes(1));
+
+		DeckService service = new DeckService(new MemoryDeckRepository(), partyRepository, storage);
+		DeckUsecase usecase = new DeckUsecase(new PartyOwnerService(partyRepository, null), service, storage);
+		usecase.setReader(reader);
+		return usecase;
 	}
 }

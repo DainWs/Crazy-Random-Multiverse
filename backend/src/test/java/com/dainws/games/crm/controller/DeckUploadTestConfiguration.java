@@ -1,6 +1,8 @@
 package com.dainws.games.crm.controller;
 
 import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -43,6 +45,6 @@ public class DeckUploadTestConfiguration {
 
 	@Bean
 	Clock clock() {
-		return Clock.systemUTC();
+		return Clock.fixed(Instant.EPOCH, ZoneOffset.UTC);
 	}
 }

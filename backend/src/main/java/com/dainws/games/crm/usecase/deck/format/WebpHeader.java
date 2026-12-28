@@ -48,11 +48,13 @@ class WebpHeader {
 	}
 
 	static Optional<WebpHeader> from(byte[] content) {
+		String container = "RIFF";
+		String format = "WEBP";
 		byte[] header = Arrays.copyOf(content, LENGTH);
 		ByteBuffer buffer = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN);
 
-		boolean isWebp = "RIFF".equals(readName(buffer, CONTAINER_POSITION)) //
-				&& "WEBP".equals(readName(buffer, FORMAT_POSITION));
+		boolean isWebp = container.equals(readName(buffer, CONTAINER_POSITION)) //
+				&& format.equals(readName(buffer, FORMAT_POSITION));
 		String kind = readName(buffer, KIND_POSITION);
 		if (!isWebp || !READERS.containsKey(kind)) {
 			return Optional.empty();
@@ -73,8 +75,10 @@ class WebpHeader {
 			return Optional.empty();
 		}
 
-		int width = buffer.getShort(CONTENT_POSITION + 6) & MEASURE_MASK;
-		int height = buffer.getShort(CONTENT_POSITION + 8) & MEASURE_MASK;
+		int widthPosition = CONTENT_POSITION + 6;
+		int heightPosition = CONTENT_POSITION + 8;
+		int width = buffer.getShort(widthPosition) & MEASURE_MASK;
+		int height = buffer.getShort(heightPosition) & MEASURE_MASK;
 		return Optional.of(new WebpHeader(width, height));
 	}
 
@@ -86,7 +90,8 @@ class WebpHeader {
 
 		int heightShift = 14;
 		int transparencyMask = 1 << 28;
-		int bits = buffer.getInt(CONTENT_POSITION + 1);
+		int bitsPosition = CONTENT_POSITION + 1;
+		int bits = buffer.getInt(bitsPosition);
 		int width = (bits & MEASURE_MASK) + 1;
 		int height = (bits >> heightShift & MEASURE_MASK) + 1;
 
@@ -99,10 +104,12 @@ class WebpHeader {
 		int animationMask = 0x02;
 		int transparencyMask = 0x10;
 		int measureMask = 0xFFFFFF;
+		int widthPosition = CONTENT_POSITION + 4;
+		int heightPosition = CONTENT_POSITION + 6;
 		int unusedByte = 8;
 		int flags = buffer.get(CONTENT_POSITION);
-		int width = (buffer.getInt(CONTENT_POSITION + 4) & measureMask) + 1;
-		int height = (buffer.getInt(CONTENT_POSITION + 6) >>> unusedByte) + 1;
+		int width = (buffer.getInt(widthPosition) & measureMask) + 1;
+		int height = (buffer.getInt(heightPosition) >>> unusedByte) + 1;
 
 		WebpHeader header = new WebpHeader(width, height);
 		header.isAnimated = (flags & animationMask) != 0;
