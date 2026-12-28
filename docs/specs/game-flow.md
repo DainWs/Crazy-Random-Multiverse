@@ -50,12 +50,12 @@
 
 ## Deck
 
-- **DECK-1** A game uses the deck of its party: the single deck of the server, unless the owner of the party uploads another one (`UPLOAD-1`).
+- **DECK-1** A game uses the deck of its party: the single deck of the server, unless the owner of the party uploads another one (`UPLOAD-1`). The deck of the server is a `.deck` like the uploaded ones (`docs/specs/uploaded-decks.md`, The file), in `crm.deck.server-file`, which the server opens when it starts. Its cards are dealt and shown like those of any other deck (`UPLOAD-9`, `CON-39`, `CON-41`). Decided by the product owner on 2026-12-28.
 - **DECK-2** The deck never runs out. Each deal picks at random among the cards of the requested category, and cards can repeat.
 - **DECK-3** If the deck has no card of the requested category, nothing is dealt for that slot and the game continues.
-- **DECK-4** A game cannot start without a leader, so the deck must contain at least one. The deck is checked once, when a party is created with it: a deck without leaders rejects the creation of the party with `exception.party.deck_without_leader`, whose text is "El mazo no tiene ningún líder". It is not checked when the server starts nor when a game starts. An uploaded deck without leaders is rejected with the same key when it is uploaded (`UPLOAD-3`). Decided by the product owner on 2026-12-07; the moment of the check and the text, on 2026-12-25.
+- **DECK-4** A game cannot start without a leader, so the deck must contain at least one that can be dealt (`UPLOAD-9`). Each deck is checked once, before anything uses it. The one of the server, when it starts: if it does not follow the format or has no leader, the server does not start, and the log says its problems with their cards, the same ones that `CON-40` lists. An uploaded one, when it is uploaded: without leaders it is rejected with `exception.party.deck_without_leader`, whose text is "El mazo no tiene ningún líder" (`UPLOAD-3`). Creating a party or starting a game checks nothing. Decided by the product owner on 2026-12-28, in place of checking the deck of the server when a party is created with it.
 - **DECK-5** Leaders can repeat in a game. **[Post-MVP]** They do not repeat when the deck has enough for every player.
-- **DECK-6** While spells do not exist, a Spell slot of `ROUND-4` deals 1 Equipment, and 1 Uncommon if the deck is an uploaded one without equipment that can be dealt (`UPLOAD-9`). Decided by the product owner on 2026-12-25, so a deck without equipment keeps dealing cards from round 7 on. Then `DECK-3` applies as always.
+- **DECK-6** While spells do not exist, a Spell slot of `ROUND-4` deals 1 Equipment, and 1 Uncommon if the deck has no equipment that can be dealt (`UPLOAD-9`). Decided by the product owner on 2026-12-25, so a deck without equipment keeps dealing cards from round 7 on. Then `DECK-3` applies as always.
 
 ## Hand
 

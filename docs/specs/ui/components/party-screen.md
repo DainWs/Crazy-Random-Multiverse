@@ -11,15 +11,19 @@ The look of the party screen (`UI-16`, `UI-19`, `UI-20`, `UI-23`), where a user 
     - "Capacidad": a stepper, which is a button "−", a box with the number in white at the body level, centered, with a fill of Night, and a button "+", in one row with no gaps, each part 46 px tall. The buttons are disabled at the limits of `PARTY-2`.
     - "Modo de juego": a selector as wide as the panel, 46 px tall, with a fill of Night, a border of 2 px `#34495e`, the chosen mode ("Clásico") in white at the body level and a small arrow pointing down at its right.
 
-    - "Añadir IA" (`UI-23`, `AI-2`), only when the party has `aiAvailable`: a button of `VIEW-61` as wide as the panel and 46 px tall, with the text in white at the body level, 24 px under "Modo de juego", with no label. Decided by the product owner on 2026-12-04, who placed it with the configuration controls.
+    - "Añadir IA" (`UI-23`, `AI-2`), only when the party has `aiAvailable`: a button of `VIEW-61` as wide as the panel and 46 px tall, with the text in white at the body level, 24 px under "Mazo", with no label. Decided by the product owner on 2026-12-04, who placed it with the configuration controls.
 
-    - "Mazo" (`UI-38`): a selector with the look of "Modo de juego", under it. For the other members, the name of the deck is in the party panel, after "<n> / <capacity> jugadores", with the same look. **[OPEN]** The look of the progress of an upload and of the dialog with the problems of a deck.
+    - "Mazo" (`UI-38`): a selector with the look of "Modo de juego", 24 px under it. A name that does not fit in the closed selector is cut with "…", and is read whole when it is open. For the other members, the name of the deck is in the party panel, after "<n> / <capacity> jugadores" and separated from it by " · ", with the same look.
+
+      While a deck is uploaded, the place of the selector, 46 px tall, has a box with a fill of Night, a border of 2 px `#34495e` and "Subiendo… <n> %" in white at the body level, 12 px from its left edge, with a line of 4 px at the bottom, inside the border, in the green `#2ecc71`, as long as the share of the file already sent, and, stuck to the right of the box, the button "Cancelar", as tall as it. While the server checks the deck, the box takes the whole width, with "Revisando el mazo…" and neither the line nor the button. Nothing else on the panel moves. Decided by the product owner on 2026-12-28, over a bar that fills the box and a thin bar under the text.
 
     The controls are disabled while the party is locked (`UI-16`). A rejection (`UI-23`) is shown under the controls in red on dark `#ff6b6b` at the label level.
   - **Bar of buttons.** At the bottom of the window, `HUD_MARGIN` from the left, right and bottom edges: the button "Salir de la party" at the left, always enabled (`UI-16`), and, only for the owner, "Empezar partida" at the right, in the blue of the end turn button (`#1a5fa8`, `#2674c4` under the pointer, `VIEW-43`), disabled as `UI-20` says. Under each button there is a strip of one line of the label level, always reserved, so the buttons do not move when a message appears: the rejection of leaving (`UI-16`) is shown in it at the left, and the rejection of starting (`UI-20`) at the right, in red on dark.
   - **Confirmations.** Leaving and kicking (`UI-15`) open the confirmation dialog of `UI-32`, over a veil, with the look it has with no skin (`VIEW-42`).
+  - **Problems of a deck** (`UI-38`). A dialog in the middle of the window, over the veil of `VIEW-42`, 760 px wide and at most 80% of the height of the window, with the fill `#1b2631`, a border of 2 px `#34495e` and square corners, and a padding of 32 px above and below and 40 px at the sides. From top to bottom, 24 px apart: the title "Este mazo no se puede usar", white, bold, at the body level and centered; the list; "y <n> más", in light grey at the label level and at the left; and the button "Aceptar", of `VIEW-61`, centered. The list has one row for each problem, at the label level, with a padding of 10 px above and below and a line of 1 px `#34495e` under it: the name of the card in white and bold, in a column of 260 px, and the reason in light grey, 20 px to its right. A name or a reason that does not fit takes more lines. A row without a card has its reason from the left edge. When the list does not fit in the dialog, only the list scrolls. Decided by the product owner on 2026-12-28, over a list with one line for each problem.
+  - **Dropping a deck** (`UI-38`). While a file that can be uploaded is dragged over the screen, a veil of black at 70% covers it, 12 px from each edge of the window, with a dashed border of 3 px in light grey, rounded corners of 8 px and "Suelta el mazo para subirlo" in white, at the title level, in its center. Decided by the product owner on 2026-12-28.
   - **Skins.** The party screen has no skin and no skin changes it (`FX-10`).
-  - **Effects** (`UI-26`). None: nothing in it moves. A button changes its background under the pointer at once.
+  - **Effects** (`UI-26`). None: nothing in it moves, and the line of an upload grows at once with each step. A button changes its background under the pointer at once.
 
 ## Scenarios
 
@@ -36,7 +40,7 @@ The look of the party screen (`UI-16`, `UI-19`, `UI-20`, `UI-23`), where a user 
 **Locked party**
 - Given a locked party (`UI-16`)
 - When the party screen is shown
-- Then "Expulsar", the stepper, the selector and "Empezar partida" are disabled and "Salir de la party" is not
+- Then "Expulsar", the stepper, the selectors and "Empezar partida" are disabled and "Salir de la party" is not
 
 ## Effects
 

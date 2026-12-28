@@ -1,6 +1,6 @@
 # Uploaded decks
 
-A deck of cards made outside the game (`VAR-3`) is uploaded as a file and played in a party. Decided by the product owner on 2026-12-25: who uploads it (`UPLOAD-1`), how long it is kept (`UPLOAD-5`), which of its cards are dealt (`UPLOAD-9`), what is dealt while spells do not exist (`DECK-6`), the format of the file, and that it is part of the MVP (`SCOPE-2`).
+A deck of cards made outside the game (`VAR-3`) is uploaded as a file and played in a party. Decided by the product owner on 2026-12-25: who uploads it (`UPLOAD-1`), how long it is kept (`UPLOAD-5`), which of its cards are dealt (`UPLOAD-9`), what is dealt while spells do not exist (`DECK-6`), the format of the file, and that it is part of the MVP (`SCOPE-2`). The deck of the server is a file with this same format (`DECK-1`), so what is said here of the file and of playing with it holds for it too.
 
 ## Choosing a deck
 
@@ -11,8 +11,8 @@ A deck of cards made outside the game (`VAR-3`) is uploaded as a file and played
 
 ## Lifetime
 
-- **UPLOAD-5** The server keeps an uploaded deck until it restarts (`NFR-2`), unless `UPLOAD-6` removes it. The response to the upload carries a secret code of the deck, which cannot be guessed. The browser of the person who uploaded it remembers the code, the name and the number of cards that can be dealt, with the storage of `UI-27`, and offers the deck again in any party they own, without uploading it. Whoever has the code can use the deck, so it is a credential: it is never sent to another user nor written in the log. It does not depend on the user, because a user is deleted before the server restarts (`USER-1`).
-- **UPLOAD-6** The files of all the uploaded decks take at most `crm.deck.storage-limit`, 2 GB by default. When a new deck does not fit, the server removes the decks that no party uses, starting with the one unused for the longest time, until it fits. If it still does not fit, the upload is rejected with `exception.deck.storage_full`. The files of a deck are written before the room is made, and count from then on even if the deck is rejected later, so the limit can be passed for a moment, by one deck for each upload in progress. Accepted by the product owner on 2026-12-28.
+- **UPLOAD-5** The server keeps an uploaded deck until it restarts (`NFR-2`), unless `UPLOAD-6` removes it. The response to the upload carries a secret code of the deck, which cannot be guessed. The browser of the person who uploaded it remembers the code, the name and the number of cards that can be dealt, with the storage of `UI-27`, and offers the deck again in any party they own, without uploading it. It remembers one deck for each name: uploading a deck with the name of a remembered one takes its place, so correcting a deck does not leave the old one in the list (decided by the product owner on 2026-12-28). Whoever has the code can use the deck, so it is a credential: it is never sent to another user nor written in the log. It does not depend on the user, because a user is deleted before the server restarts (`USER-1`).
+- **UPLOAD-6** The files of all the decks, the one of the server included, which is never removed, take at most `crm.deck.storage-limit`, 2 GB by default. When a new deck does not fit, the server removes the decks that no party uses, starting with the one unused for the longest time, until it fits. If it still does not fit, the upload is rejected with `exception.deck.storage_full`. The files of a deck are written before the room is made, and count from then on even if the deck is rejected later, so the limit can be passed for a moment, by one deck for each upload in progress. Accepted by the product owner on 2026-12-28.
 - **UPLOAD-7** A code of a deck that the server no longer has is rejected with `exception.deck.not_found`. The browser then forgets it, and the party keeps the deck it had.
 
 ## Privacy
@@ -22,7 +22,7 @@ A deck of cards made outside the game (`VAR-3`) is uploaded as a file and played
 ## Playing with it
 
 - **UPLOAD-9** The server only deals the cards that it can play whole. A card is accepted, but never dealt, as long as the game lacks something it uses: a card with `abilityText` or `abilities`, a spell, a card with an infinite value (`CARD-3`) and one with true damage (`COMBAT-8`). It applies to leaders and equipment too. A category left without cards follows `DECK-3`. The server ignores the content of `abilities` without checking it: when abilities are built it checks it too, so a deck accepted before can be rejected after.
-- **UPLOAD-10** The rules of the game are the same with any deck. Only an uploaded deck brings decimals (`CARD-8`) and several attacks per turn (`BOARD-9`, `EQUIP-9`). Its leaders have the values of every leader (`CARD-10`), so the file does not bring them.
+- **UPLOAD-10** The rules of the game are the same with any deck. The cards of the one of the server have neither decimals (`CARD-8`) nor several attacks per turn (`BOARD-9`, `EQUIP-9`), which an uploaded deck can bring. Its leaders have the values of every leader (`CARD-10`), so the file does not bring them.
 - **UPLOAD-11** The AIs play with an uploaded deck like with the one of the server. The model receives no text of the deck, because `AI-8` sends neither names nor descriptions. Its menu offers a card as attacker while it has attacks left (`AI-9`), and its instructions say that a card can have more than one (`AI-11`).
 
 ## The file

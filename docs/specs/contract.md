@@ -23,7 +23,7 @@ Differences between this document and the code are tracked in `docs/roadmap/road
 
 - **CON-6** Codes travel as plain text inside JSON bodies. They are encoded as Base64 URL-safe only when they are part of a URL path.
 - **CON-7** Card codes (`CardCodeDto.code`) travel as decimal text so that no digit is lost in JavaScript: the backend keeps them as a `long` and the frontend as a `string`.
-- **CON-26** A `CardCodeDto` identifies a card in the catalog, so a code is only unique within its type and all the copies of a card share it. Cards have no unique id: on the board a card is identified by its position, and an action names a card in the hand by its `CardCodeDto`, because its copies are interchangeable (`HAND-4`).
+- **CON-26** A `CardCodeDto` identifies a card in the deck of the game, and all the copies of a card share it. Cards have no unique id: on the board a card is identified by its position, and an action names a card in the hand by its `CardCodeDto`, because its copies are interchangeable (`HAND-4`).
 - **CON-8** A field with no value is not sent in the socket events (the Socket.IO serializer omits `null`), so the frontend types of those fields are optional. The REST responses use the default serializer of Spring, which sends such a field as `null`.
 
 ## Events
@@ -113,10 +113,9 @@ Types of the details:
 | Field | Type | Notes |
 |---|---|---|
 | `catalogCode` | `CardCodeDto` | See `CON-26` |
-| `name`, `description` | text | Translation keys (`CARD-7`). `description` is absent for a card without one, such as a leader (`CARD-5`) |
+| `texts` | `CardTextsDto` | See `CON-41` |
 | `type` | text | `LEADER`, `WARRIOR`, `EQUIPMENT`, `SPELL` |
 | `rarity` | text | Warriors only: `COMMON`, `UNCOMMON`, `RARE`, `EPIC`, `LEGENDARY`, `MYTHIC` |
-| `texts` | `CardTextsDto` | Only in the cards of an uploaded deck (`CON-41`), which have no `name` nor `description` |
 | `attacks`, `attacksLeft` | number | The attacks per turn of a combatant and the ones it has left this turn (`BOARD-9`). In equipment, only `attacks`: what it adds to them (`CON-34`) |
 | `damage`, `damageType` | number, text | `PHYSICAL`, `MAGIC`, `TRUE`. The type only in combatants (`EQUIP-1`) |
 | `armor`, `armorType` | number, text | `PHYSICAL`, `MAGIC`. The type only in combatants (`EQUIP-1`) |
@@ -148,7 +147,7 @@ Types of the details:
 - `ResourceManifestDto`: `{ fixed, dynamic }`, both `ResourceDto[]`. See `CON-28`.
 - `ResourceDto`: `{ key, type, url }`. `type` is `IMAGE` or `AUDIO`. See `CON-29` and `CON-30`.
 
-- **CON-41** `CardTextsDto` is `{ name, description? }`, the texts of a card of an uploaded deck, already in the language of the deck. The client shows them as they are, without translating them (`FORMAT-7`).
+- **CON-41** `CardTextsDto` is `{ name, description? }`, the texts of a card, already in the language of its deck (`CARD-7`). `description` is absent for a card without one. Every card carries them, of an uploaded deck or of the one of the server, and the client shows them as they are, without translating them (`FORMAT-7`). Decided by the product owner on 2026-12-28, in place of the keys that the cards of the deck of the server carried.
 
 ## Commands
 
@@ -212,7 +211,7 @@ Types of the fields:
 ## Game resources
 
 - **CON-28** `GET /game/{gameCode}/resources` returns the `ResourceManifestDto` of the game: the location of the resources the client needs to show it. `fixed` is downloaded before the game is shown (`LOAD-2`, `LOAD-6`) and `dynamic` when it is needed (`UI-21`). Any player of the game can request it at any moment of the game, also when eliminated, but not after leaving it as a spectator (`SPEC-3`). The errors are `exception.game.not_found` and `exception.access_denied.wrong_game`.
-- **CON-29** The backend hosts the files under `/resources`, and each `url` is relative to the server, so the client reaches it the same way as the REST API, which requires both under one origin for the client. The client treats a `url` as opaque and finds a resource only by its `key`. The files need no session. A missing file is answered with a 404 without a key, as an exception to `CON-18`, because the client only reads the result of the download.
+- **CON-29** The backend hosts the files of `fixed` under `/resources`, and those of `dynamic` as `CON-39` says. Each `url` is relative to the server, so the client reaches it the same way as the REST API, which requires both under one origin for the client. The client treats a `url` as opaque and finds a resource only by its `key`. The files under `/resources` need no session. A missing one is answered with a 404 without a key, as an exception to `CON-18`, because the client only reads the result of the download.
 - **CON-30** The keys are the following. `<rarity>` is the lowercase `rarity`, and `<code>` is the one in `catalogCode` (`CON-26`).
 
 | List | Resource | Keys |
@@ -222,11 +221,11 @@ Types of the fields:
 | `fixed` | Slot marks | `slot.warrior`, `slot.leader` |
 | `fixed` | Provisional image (`UI-21`) | `card.unknown` |
 | `dynamic` | Card images | `warrior.<rarity>.<code>`, `leader.<code>`, `equipment.<code>` |
-| `dynamic` | Combatant audios | `<image key>.<action>` for an action with one variant, and `<image key>.<action>.<n>` for one with several, with `n` from 1 to its number of variants (`VIEW-21`). `<action>` is `put`, `die` or `attack` |
+| `dynamic` | **[Post-MVP]** Combatant audios | `<image key>.<action>` for an action with one variant, and `<image key>.<action>.<n>` for one with several, with `n` from 1 to its number of variants (`VIEW-21`). `<action>` is `put`, `die` or `attack` |
 
-- **CON-31** `dynamic` always lists the whole catalog, even if a file does not exist yet: the client finds out when the download fails (`UI-21`). Every entry of `fixed` must exist, because a failure blocks the load (`UI-12`). In the MVP the client does not download the audios, because sounds are **[Post-MVP]** (`VIEW-9`). Until `VIEW-22` is resolved, every combatant lists 1 variant of `put` and `die` and 3 of `attack`, whatever its rarity, so the manifest does not follow `VIEW-21` yet. **[OPEN]** The keys of the sounds of `VIEW-9` that do not belong to a combatant (turn and round changes, victory and defeat), and whether equipping has an `<action>` of its own.
+- **CON-31** Every entry of `fixed` must exist, because a failure blocks the load (`UI-12`). `dynamic` lists no audios, because sounds are **[Post-MVP]** (`VIEW-9`) and no deck has them (`FORMAT-1`). Decided by the product owner on 2026-12-28, in place of listing the audios of the deck of the server, of which only those of Perro, Policía and Odin existed. Their files stay in `backend/src/main/resources/static/resources/cards/warrior/` until decks can have sounds. **[OPEN]** The keys of the sounds of `VIEW-9` that do not belong to a combatant (turn and round changes, victory and defeat), and whether equipping has an `<action>` of its own.
 
-- **CON-39** In a game played with an uploaded deck, `dynamic` lists the images of the cards of that deck that can be dealt (`UPLOAD-9`), with the keys of `CON-30`, and no audios. **[Post-MVP]** It also lists `frame.card.<code>` for each card with a special border, whatever its type, because a code is unique in an uploaded deck (`FORMAT-5`), and the client draws the card with it, or with the frame of its rarity or type while it downloads or if it fails (`FORMAT-11`). The `url` of these resources is under the game (`GET /game/{gameCode}/resources/images/{cardCode}`), with the permissions and the errors of `CON-28`, instead of under `/resources` (`UPLOAD-8`). A card without an image there is rejected with `exception.card.not_found`. `fixed` does not change.
+- **CON-39** `dynamic` lists the images of the cards of the deck of the game that can be dealt (`UPLOAD-9`), with the keys of `CON-30`, also with the deck of the server (decided by the product owner on 2026-12-28). Two decks can give the same key to different images, so the client keeps an image only while its key has the same `url`. **[Post-MVP]** It also lists `frame.card.<code>` for each card with a special border, whatever its type, because a code is unique in a deck (`FORMAT-5`), and the client draws the card with it, or with the frame of its rarity or type while it downloads or if it fails (`FORMAT-11`). The `url` of these resources is under the game (`GET /game/{gameCode}/resources/images/{cardCode}`), with the permissions and the errors of `CON-28`, instead of under `/resources` (`UPLOAD-8`). A card without an image there is rejected with `exception.card.not_found`. `fixed` does not change.
 
 ## REST API
 
@@ -288,7 +287,7 @@ A request to an endpoint of the owner from any other user is rejected with `exce
 | `exception.party.user_not_in_party` | The user who leaves, or the one kicked, is not a member (`PARTY-6`) |
 | `exception.party.max_users_out_of_range` | The capacity is outside 2 to 10 or below the current members (`PARTY-2`) |
 | `exception.party.not_enough_players` | `PARTY-9` |
-| `exception.party.deck_without_leader` | The deck of the party being created, or the uploaded one, has no leader that can be dealt (`DECK-4`, `UPLOAD-3`) |
+| `exception.party.deck_without_leader` | The uploaded deck has no leader that can be dealt (`DECK-4`, `UPLOAD-3`) |
 | `exception.deck.invalid` | The uploaded file does not follow the format (`UPLOAD-3`, `CON-40`) |
 | `exception.deck.too_large` | The uploaded file is over the maximum (`FORMAT-2`) |
 | `exception.deck.upload_in_progress` | The user is already uploading a deck (`UPLOAD-3`) |

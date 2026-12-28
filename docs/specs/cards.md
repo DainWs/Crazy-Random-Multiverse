@@ -23,9 +23,9 @@ Leaders and warriors are the *combatants*: the cards that go on the board.
 ## Base content
 
 - **CARD-4** A card has a name, a description if it has one (leaders have none, `CARD-5`), a type, a rarity if it is a warrior, statistics and a texture. The client derives the manifest keys of the frame and image of a card from `type`, `rarity` and `catalogCode` (`CON-30`) and gets their URLs from the manifest, so `CardDto` has no texture field.
-- **CARD-5** The base content of the MVP is the following. All damage and armor are physical.
-- **CARD-6** A card in the deck can come with equipment already attached.
-- **CARD-7** The name and description of a card travel as the keys `card.<type>.<code>.name` and `card.<type>.<code>.description`, for example `card.warrior.0.name`, where `<type>` is the lowercase `type` and `<code>` is the one in `catalogCode` (`CON-26`), and the client translates them. The cards of an uploaded deck bring their own texts instead (`CON-41`). The tables below give their text in Spanish.
+- **CARD-5** The base content of the MVP is the deck of the server (`DECK-1`), a `.deck` with the following cards and texts. All damage and armor are physical. A code is unique in the whole deck (`FORMAT-5`), so the types do not share them. Decided by the product owner on 2026-12-28, with Policía without the Pistolón it had attached, and the description of Argoth cut to fit the 200 characters of `FORMAT-5`.
+- **CARD-6** **[Post-MVP]** A card in the deck can come with equipment already attached. The format of a deck does not admit it (`FORMAT-5`), so no card comes with it.
+- **CARD-7** The name and the description of a card are written in its deck (`FORMAT-5`), also in the one of the server, and travel as they are (`CON-41`): the client has no text of any card. Decided by the product owner on 2026-12-28, in place of the keys that the client translated.
 
 ### Leaders
 
@@ -40,24 +40,26 @@ The name of a leader is its code, and leaders have no description, so their `Car
 
 | Code | Name | Rarity | Damage | Armor | Health | Description |
 |---|---|---|---|---|---|---|
-| 0 | Hugo | Common | 5 | 0 | 5 | Un Humano |
-| 1 | Perro | Uncommon | 10 | 0 | 10 | Un animal fiero y fiel |
-| 2 | Policía | Uncommon | 5 | 0 | 10 | Un Humano que se encarga de mantener el orden |
-| 3 | Jose | Common | 5 | 0 | 15 | Un Humano |
-| 4 | Zombie | Rare | 10 | 5 | 10 | Un muerto viviente |
-| 5 | Alien | Epic | 5 | 0 | 15 | Un extraterrestre que ha venido a visitarnos desde otro planeta. |
-| 6 | Argoth | Legendary | 5 | 0 | 15 | Argoth es un guerrero imponente, conocido en todo el reino por su estatura colosal y su armadura forjada en el fuego de las montañas sagradas. Su armadura negra reluce con inscripciones antiguas, cargadas de poder ancestral. En su pecho lleva grabado el símbolo de un trueno, un recordatorio de su vínculo con las fuerzas de la naturaleza. |
-| 7 | Odin | Mythic | 5 | 0 | 15 | Un dios de la mitología nórdica |
+| 2 | Hugo | Common | 5 | 0 | 5 | Un Humano |
+| 3 | Perro | Uncommon | 10 | 0 | 10 | Un animal fiero y fiel |
+| 4 | Policía | Uncommon | 5 | 0 | 10 | Un Humano que se encarga de mantener el orden |
+| 5 | Jose | Common | 5 | 0 | 15 | Un Humano |
+| 6 | Zombie | Rare | 10 | 5 | 10 | Un muerto viviente |
+| 7 | Alien | Epic | 5 | 0 | 15 | Un extraterrestre que ha venido a visitarnos desde otro planeta. |
+| 8 | Argoth | Legendary | 5 | 0 | 15 | Un guerrero imponente, conocido en todo el reino por su estatura colosal y su armadura negra, forjada en el fuego de las montañas sagradas. En su pecho lleva grabado el símbolo de un trueno. |
+| 9 | Odin | Mythic | 5 | 0 | 15 | Un dios de la mitología nórdica |
 
-Policía comes with Pistolón attached. Argoth and Odin are not dealt, because the schedule in `ROUND-4` has no Legendary or Mythic slot.
+Argoth and Odin are not dealt, because the schedule in `ROUND-4` has no Legendary or Mythic slot.
 
 ### Equipment
 
 | Code | Name | Effect | Description |
 |---|---|---|---|
-| 0 | Pistolón | +15 damage | Arma a distancia |
-| 1 | Espada | +5 damage | Arma a cuerpo a cuerpo |
-| 2 | Armadura de hierro | +5 armor | Armadura de calidad media |
+| 10 | Pistolón | +15 damage | Arma a distancia |
+| 11 | Espada | +5 damage | Arma a cuerpo a cuerpo |
+| 12 | Armadura de hierro | +5 armor | Armadura de calidad media |
+
+The three have the provisional image of `UI-21` as their illustration until they have an art of their own, because the format requires one (`FORMAT-1`).
 
 ## Equipment
 
