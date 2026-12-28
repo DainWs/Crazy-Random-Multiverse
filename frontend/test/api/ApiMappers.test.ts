@@ -150,7 +150,7 @@ describe('API Models and DTO Mappers', () => {
     it('toCard maps the attacks a piece of equipment adds', () => {
       const card = toCard({ catalogCode: { code: '1', type: 'EQUIPMENT' }, name: 'piece', type: 'EQUIPMENT', attacks: -1 });
 
-      expect(card.attacksBonus).toBe(-1);
+      expect(card.extraAttacksPerTurn).toBe(-1);
     });
 
     // CON-33

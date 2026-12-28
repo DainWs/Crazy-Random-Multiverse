@@ -108,7 +108,7 @@ class MemoryCardRepositoryTest {
 				.withPhysicalDamage(BASE_DAMAGE) //
 				.withNoneArmor() //
 				.withHealth(10) //
-				.withEquipment(Equipment.builder().withCode(PISTOL_CODE).withAttacks(1).build()) //
+				.withEquipment(Equipment.builder().withCode(PISTOL_CODE).withExtraAttacksPerTurn(1).build()) //
 				.build());
 
 		Warrior copy = (Warrior) repository.find(new CardCode(WARRIOR_CODE, CardType.WARRIOR));

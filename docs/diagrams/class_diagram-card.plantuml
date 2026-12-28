@@ -38,14 +38,14 @@ class Equipment {
  -damage: StatisticValue
  -armor: StatisticValue
  -health: StatisticValue
- -attacks: int
+ -extraAttacksPerTurn: int
  -skill: Skill
  +update(): void
  +getType(): CardType
  +getDamageValue(): StatisticValue
  +getArmorValue(): StatisticValue
  +getHealthValue(): StatisticValue
- +getAttacks(): int
+ +getExtraAttacksPerTurn(): int
  +hasSkill(): boolean
  +getSkill(): Skill
  +toString(): String
@@ -64,7 +64,7 @@ class EquipmentBuilder as "Builder" {
  +withHealth(double): Builder
  +withHealthBuff(double): Builder
  +withHealthDebuff(double): Builder
- +withAttacks(int): Builder
+ +withExtraAttacksPerTurn(int): Builder
  +build(): Equipment
 }
 

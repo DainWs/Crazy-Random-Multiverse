@@ -86,7 +86,7 @@ function applyStatistics(card: Card, dto: CardDto) {
     card.damage = toBonus('Damage', dto.damage);
     card.armor = toBonus('Armor', dto.armor);
     card.health = toBonus('Health', dto.health);
-    card.attacksBonus = dto.attacks ?? card.attacksBonus;
+    card.extraAttacksPerTurn = dto.attacks ?? card.extraAttacksPerTurn;
   } else {
     card.damage = toDamage(dto);
     card.armor = toArmor(dto);

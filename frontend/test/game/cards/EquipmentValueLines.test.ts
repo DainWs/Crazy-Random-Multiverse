@@ -48,7 +48,7 @@ describe('EquipmentValueLines', () => {
   // EQUIP-9
   it('lists the attacks per turn after the values', () => {
     const piece = createPiece();
-    piece.attacksBonus = 1;
+    piece.extraAttacksPerTurn = 1;
     piece.damage = Bonus('Damage', -2);
 
     expect(equipmentValueLines(piece)).toEqual([

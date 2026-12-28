@@ -512,7 +512,7 @@ class ModelMapperTest {
 	// CON-34, EQUIP-9
 	@Test
 	void testGivenEquipmentThatTakesAnAttack_whenMapCard_thenDtoHasWhatItAdds() {
-		Equipment equipment = Equipment.builder().withCode(1L).withAttacks(-1).build();
+		Equipment equipment = Equipment.builder().withCode(1L).withExtraAttacksPerTurn(-1).build();
 
 		CardDto cardDto = ModelMapper.mapCardToDto(equipment);
 

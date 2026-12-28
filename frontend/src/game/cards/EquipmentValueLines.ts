@@ -29,8 +29,9 @@ function equipmentValueLines(piece: Card): EquipmentValueLine[] {
     }
   }
 
-  if (piece.attacksBonus !== 0) {
-    lines.push({ value: piece.attacksBonus, text: `${getText('ui.card.attacks_per_turn')}: ${formatSigned(piece.attacksBonus)}` });
+  const extraAttacks = piece.extraAttacksPerTurn;
+  if (extraAttacks !== 0) {
+    lines.push({ value: extraAttacks, text: `${getText('ui.card.attacks_per_turn')}: ${formatSigned(extraAttacks)}` });
   }
 
   return lines;

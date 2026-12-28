@@ -135,7 +135,7 @@ public class MemoryCardRepository implements CardRepository, Deck {
 				.withDamage(prototype.getDamageValue().number())
 				.withArmor(prototype.getArmorValue().number())
 				.withHealth(prototype.getHealthValue().number())
-				.withAttacks(prototype.getAttacks())
+				.withExtraAttacksPerTurn(prototype.getExtraAttacksPerTurn())
 				.build();
 	}
 

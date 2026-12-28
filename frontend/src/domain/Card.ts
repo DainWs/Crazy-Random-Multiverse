@@ -70,7 +70,7 @@ class Card {
   public attacksPerTurn: number;
   public attacksLeft: number;
   /** What a piece of equipment adds to the attacks per turn of its card (EQUIP-9). */
-  public attacksBonus: number;
+  public extraAttacksPerTurn: number;
   /** Which copy of its code this card is in the hand (HAND-4). It is internal and never reaches the server. */
   public copyNumber: number;
 
@@ -88,7 +88,7 @@ class Card {
     this.isAttackAvailable = false;
     this.attacksPerTurn = DEFAULT_ATTACKS_PER_TURN;
     this.attacksLeft = DEFAULT_ATTACKS_PER_TURN;
-    this.attacksBonus = 0;
+    this.extraAttacksPerTurn = 0;
     this.copyNumber = 1;
   }
 

@@ -371,7 +371,7 @@ class CombatantEquipmentTest {
 	}
 
 	private Equipment equipmentWithAttacks(int amount) {
-		return Equipment.builder().withCode(CODE).withAttacks(amount).build();
+		return Equipment.builder().withCode(CODE).withExtraAttacksPerTurn(amount).build();
 	}
 
 	private void attackWith(Warrior warrior) {

@@ -104,7 +104,7 @@ public abstract class Combatant extends Card {
 	/** Equipment can leave the card without attacks (EQUIP-9). */
 	public int getAttacksPerTurn() {
 		int equipmentAttacks = this.equipment.stream() //
-				.mapToInt(Equipment::getAttacks) //
+				.mapToInt(Equipment::getExtraAttacksPerTurn) //
 				.sum();
 		return Math.max(0, this.baseAttacksPerTurn + equipmentAttacks);
 	}
