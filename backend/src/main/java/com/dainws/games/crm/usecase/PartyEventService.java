@@ -74,6 +74,7 @@ public class PartyEventService {
 
 	private void sendOrRemove(Party party) {
 		if (party.hasNoPerson()) {
+			party.releaseDeck(this.clock.instant());
 			this.repository.delete(party.getCode());
 		} else {
 			this.userClient.sendPartyInfo(party);

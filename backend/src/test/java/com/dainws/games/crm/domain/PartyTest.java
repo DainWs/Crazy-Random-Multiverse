@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,15 +19,19 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.dainws.games.crm.domain.builder.PartyBuilder;
+import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.card.Leader;
 import com.dainws.games.crm.domain.core.dealer.Deck;
+import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.domain.mode.GameModes;
 import com.dainws.games.crm.persistence.memory.MemoryCardRepository;
 
 class PartyTest {
+
+	private static final Instant NOW = Instant.parse("2026-01-01T10:00:00Z");
 
 	private User owner;
 	private User newcomer;
@@ -62,6 +67,70 @@ class PartyTest {
 		Party createdParty = Party.createWithDeck(this.owner, GameModes.CLASSIC, deckWithLeader);
 
 		assertSame(deckWithLeader, createdParty.getDeck());
+	}
+
+	// UPLOAD-1
+	@Test
+	void testGivenUploadedDeck_whenChangeDeck_thenThePartyPlaysWithIt() throws NotAllowedException {
+		UploadedDeck deck = new UploadedDeckBuilder().build();
+
+		this.party.changeDeck(deck, NOW);
+
+		assertSame(deck, this.party.getDeck());
+	}
+
+	// UPLOAD-2
+	@Test
+	void testGivenLockedParty_whenChangeDeck_thenCodeIsPartyLocked() {
+		this.party.setCurrentGame(new GameCode());
+		UploadedDeck deck = new UploadedDeckBuilder().build();
+
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.party.changeDeck(deck, NOW));
+
+		assertEquals(PartyExceptionCode.LOCKED, exception.getCode());
+	}
+
+	// UPLOAD-2
+	@Test
+	void testGivenLockedParty_whenUseServerDeck_thenCodeIsPartyLocked() {
+		this.party.setCurrentGame(new GameCode());
+
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.party.useServerDeck(NOW));
+
+		assertEquals(PartyExceptionCode.LOCKED, exception.getCode());
+	}
+
+	// UPLOAD-2
+	@Test
+	void testGivenPartyWithUploadedDeck_whenUseServerDeck_thenItHasNoUploadedDeck() throws NotAllowedException {
+		this.party.changeDeck(new UploadedDeckBuilder().build(), NOW);
+
+		this.party.useServerDeck(NOW);
+
+		assertTrue(this.party.getUploadedDeck().isEmpty());
+	}
+
+	// UPLOAD-2
+	@Test
+	void testGivenPartyWithUploadedDeck_whenItsOwnerLeaves_thenItKeepsItsDeck() throws NotAllowedException {
+		UploadedDeck deck = new UploadedDeckBuilder().build();
+		this.party.changeDeck(deck, NOW);
+		this.party.add(this.newcomer);
+
+		this.party.remove(this.owner);
+
+		assertSame(deck, this.party.getDeck());
+	}
+
+	// UPLOAD-6
+	@Test
+	void testGivenPartyWithUploadedDeck_whenChangeDeck_thenThePreviousOneIsUnusedSinceThen() throws NotAllowedException {
+		UploadedDeck previousDeck = new UploadedDeckBuilder().build();
+		this.party.changeDeck(previousDeck, NOW.minusSeconds(60));
+
+		this.party.changeDeck(new UploadedDeckBuilder().build(), NOW);
+
+		assertEquals(NOW, previousDeck.getUnusedSince());
 	}
 
 	@Test

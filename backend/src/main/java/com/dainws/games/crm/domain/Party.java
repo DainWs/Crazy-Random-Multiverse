@@ -1,9 +1,11 @@
 package com.dainws.games.crm.domain;
 
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -11,6 +13,7 @@ import java.util.function.Predicate;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.GameMode;
 import com.dainws.games.crm.domain.core.dealer.Deck;
+import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 
@@ -23,18 +26,19 @@ public class Party {
 	private UserCode ownerCode;
 	private GameCode currentGame;
 	private GameMode gameMode;
-	private Deck deck;
+	private Deck serverDeck;
+	private UploadedDeck uploadedDeck;
 	private int maxUsers;
 	private Map<UserCode, User> users;
 	private Set<UserCode> pendingRemoval;
 	private boolean isAiAvailable;
 
-	private Party(User partyOwner, GameMode gameMode, Deck deck) {
+	private Party(User partyOwner, GameMode gameMode, Deck serverDeck) {
 		this.partyCode = new PartyCode();
 		this.ownerCode = partyOwner.getCode();
 		this.currentGame = GameCode.NONE;
 		this.gameMode = gameMode;
-		this.deck = deck;
+		this.serverDeck = serverDeck;
 		this.users = new LinkedHashMap<>();
 		this.pendingRemoval = new HashSet<>();
 		this.users.put(partyOwner.getCode(), partyOwner);
@@ -43,7 +47,7 @@ public class Party {
 	
 	// DECK-4
 	private void ensureDeckHasLeader() throws NotAllowedException {
-		if (this.deck.drawLeader().isEmpty()) {
+		if (this.serverDeck.drawLeader().isEmpty()) {
 			throw new NotAllowedException(PartyExceptionCode.DECK_WITHOUT_LEADER);
 		}
 	}
@@ -195,9 +199,45 @@ public class Party {
 		return gameMode;
 	}
 
-	/** DECK-1 */
+	/** DECK-1, UPLOAD-1: the deck that its games are played with. */
 	public synchronized Deck getDeck() {
-		return this.deck;
+		if (this.uploadedDeck == null) {
+			return this.serverDeck;
+		}
+
+		return this.uploadedDeck;
+	}
+
+	public synchronized Optional<UploadedDeck> getUploadedDeck() {
+		return Optional.ofNullable(this.uploadedDeck);
+	}
+
+	public synchronized boolean usesDeck(UploadedDeck deck) {
+		return deck.equals(this.uploadedDeck);
+	}
+
+	/** UPLOAD-1, UPLOAD-2 */
+	public synchronized void changeDeck(UploadedDeck deck, Instant now) throws NotAllowedException {
+		this.ensureUnlocked();
+
+		this.releaseDeck(now);
+		this.uploadedDeck = deck;
+	}
+
+	/** UPLOAD-2 */
+	public synchronized void useServerDeck(Instant now) throws NotAllowedException {
+		this.ensureUnlocked();
+
+		this.releaseDeck(now);
+	}
+
+	/** The uploaded deck is no longer of this party, which is what happens when the party is deleted (UPLOAD-6). */
+	public synchronized void releaseDeck(Instant now) {
+		if (this.uploadedDeck != null) {
+			this.uploadedDeck.setUnusedSince(now);
+		}
+
+		this.uploadedDeck = null;
 	}
 
 	/** PARTY-8, AI-17: only AIs, or users deleted while the party is locked, are left. */

@@ -7,6 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -18,8 +21,10 @@ import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.UserPlayer;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.builder.PartyBuilder;
+import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
+import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
@@ -72,6 +77,22 @@ class PartyServiceTest {
 		partyService.joinParty(party.getCode(), joiner);
 
 		assertThat(userClient.getRecipients()).containsExactlyInAnyOrder(party.getOwner(), joiner);
+	}
+
+	// UPLOAD-6
+	@Test
+	void testGivenPartyWithUploadedDeck_whenTheLastPersonLeaves_thenTheDeckIsUnusedSinceThen() throws NotAllowedException {
+		Instant now = Instant.parse("2026-01-01T10:00:00Z");
+		PartyService partyService = new PartyService(new MemoryPartyRepository());
+		partyService.setClock(Clock.fixed(now, ZoneOffset.UTC));
+		UploadedDeck deck = new UploadedDeckBuilder().build();
+		Party party = this.createPartyOwnedBy("owner");
+		party.changeDeck(deck, Instant.EPOCH);
+		partyService.createParty(party);
+
+		partyService.leaveParty(party.getCode(), party.getOwner());
+
+		assertEquals(now, deck.getUnusedSince());
 	}
 
 	// SPEC-3

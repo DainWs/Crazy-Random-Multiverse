@@ -20,6 +20,11 @@ public class NotFoundException extends GameRuntimeException {
 		return new NotFoundException("card");
 	}
 	
+	/** UPLOAD-7 */
+	public static NotFoundException deckNotFound() {
+		return new NotFoundException("deck");
+	}
+
 	public static NotFoundException zoneNotFound() {
 		return new NotFoundException("zone");
 	}

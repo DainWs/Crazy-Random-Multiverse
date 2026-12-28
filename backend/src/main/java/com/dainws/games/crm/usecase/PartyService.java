@@ -1,5 +1,6 @@
 package com.dainws.games.crm.usecase;
 
+import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,9 +28,11 @@ public class PartyService {
 	private PartyEventService partyEventService;
 	private PartyRepository repository;
 	private GameRepository gameRepository;
+	private Clock clock;
 
 	public PartyService(PartyRepository repository) {
 		this.repository = repository;
+		this.clock = Clock.systemUTC();
 	}
 
 	public Party createParty(Party party) throws PartyException {
@@ -117,6 +120,7 @@ public class PartyService {
 			this.partyEventService.discardGameOf(party);
 		}
 
+		party.releaseDeck(this.clock.instant());
 		this.repository.delete(party.getCode());
 	}
 
@@ -143,6 +147,11 @@ public class PartyService {
 	@Autowired
 	public void setGameRepository(GameRepository gameRepository) {
 		this.gameRepository = gameRepository;
+	}
+
+	@Autowired
+	public void setClock(Clock clock) {
+		this.clock = clock;
 	}
 
 	@Autowired

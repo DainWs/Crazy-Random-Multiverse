@@ -17,6 +17,7 @@ import com.dainws.games.crm.domain.core.card.Spell;
 import com.dainws.games.crm.domain.core.card.Warrior;
 import com.dainws.games.crm.domain.core.card.WarriorRarity;
 import com.dainws.games.crm.domain.core.dealer.Deck;
+import com.dainws.games.crm.domain.core.dealer.DeckCode;
 import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.repositories.CardRepository;
 
@@ -33,6 +34,11 @@ public class MemoryCardRepository implements CardRepository, Deck {
 
 	public void remove(CardCode cardCode) {
 		this.cards.remove(cardCode);
+	}
+
+	@Override
+	public DeckCode getCode() {
+		return DeckCode.NONE;
 	}
 
 	@Override

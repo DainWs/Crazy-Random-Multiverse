@@ -20,11 +20,14 @@ import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.builder.PartyBuilder;
+import com.dainws.games.crm.domain.builder.UploadedDeckBuilder;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
+import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
+import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.persistence.memory.LockObservingGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
@@ -61,6 +64,21 @@ class PartyEventServiceTest {
 				.build();
 		this.party.setCurrentGame(this.game.getCode());
 		this.partyRepository.save(this.party);
+	}
+
+	// UPLOAD-6
+	@Test
+	void testGivenPartyWithUploadedDeckAndNobodyInIt_whenReleaseGameParties_thenTheDeckIsUnusedSinceThen()
+			throws NotAllowedException {
+		UploadedDeck deck = new UploadedDeckBuilder().build();
+		this.party.setCurrentGame(GameCode.NONE);
+		this.party.changeDeck(deck, Instant.EPOCH);
+		this.party.setCurrentGame(this.game.getCode());
+		this.party.removeWhenUnlocked(this.party.getOwner().getCode());
+
+		this.service.releaseGameParties(this.game.getCode());
+
+		assertEquals(NOW, deck.getUnusedSince());
 	}
 
 	@Test

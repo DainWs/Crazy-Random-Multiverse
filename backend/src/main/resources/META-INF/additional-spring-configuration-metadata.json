@@ -25,6 +25,16 @@
 	  "description": "Largest uploaded deck, packed or unpacked, default = \"500MB\""
 	},
 	{
+	  "name": "crm.deck.storage-limit",
+	  "type": "org.springframework.util.unit.DataSize",
+	  "description": "Room for the files of all the uploaded decks; when it is full, the unused ones are removed, default = \"2GB\""
+	},
+	{
+	  "name": "crm.deck.folder",
+	  "type": "java.nio.file.Path",
+	  "description": "Folder of the files of the uploaded decks, only for this server: when it starts it deletes the decks that are there, default = \"crm-decks\" in the temporary folder of the system"
+	},
+	{
 	  "name": "crm.ai.enabled",
 	  "type": "java.lang.Boolean",
 	  "description": "Whether the server offers AIs in the parties; it needs the local chat service of crm.ai.model, default = false"
