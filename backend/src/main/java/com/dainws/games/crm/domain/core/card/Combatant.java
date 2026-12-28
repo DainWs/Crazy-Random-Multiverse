@@ -23,8 +23,9 @@ public abstract class Combatant extends Card {
 	private Health baseHealth;
 	protected Skill skill;
 	
-	private int attacksPerTurn;
-	private int attacksLeft;
+	private int baseAttacksPerTurn;
+	private int attacksUsed;
+	private boolean inPlacementCooldown;
 
 	protected Combatant(long code) {
 		super(code);
@@ -34,13 +35,13 @@ public abstract class Combatant extends Card {
 		this.skill = Skill.NONE;
 		this.equipment = new ArrayList<>();
 
-		this.attacksPerTurn = DEFAULT_ATTACKS_PER_TURN;
-		this.attacksLeft = DEFAULT_ATTACKS_PER_TURN;
+		this.baseAttacksPerTurn = DEFAULT_ATTACKS_PER_TURN;
 	}
 	
 	/** The turn of the player of its zone ends: the card has all its attacks again (BOARD-8, BOARD-9). */
 	public void restoreAttacks() {
-		this.attacksLeft = this.attacksPerTurn;
+		this.attacksUsed = 0;
+		this.inPlacementCooldown = false;
 	}
 
 	public void update() {
@@ -54,7 +55,7 @@ public abstract class Combatant extends Card {
 	}
 	
 	public boolean canAttack() {
-		return this.attacksLeft > 0;
+		return this.getAttacksLeft() > 0;
 	}
 	
 	public AttackResult receiveDamageFrom(Combatant combatant) {
@@ -80,28 +81,40 @@ public abstract class Combatant extends Card {
 			throw new IllegalStateException("The combatant has no attacks left");
 		}
 
-		this.attacksLeft--;
+		this.attacksUsed++;
 	}
 
 	public void startPlacementCooldown() {
-		this.attacksLeft = 0;
+		this.inPlacementCooldown = true;
 	}
 
-	protected final void setAttacksPerTurn(int attacksPerTurn) {
-		if (attacksPerTurn < 1) {
+	protected final void setBaseAttacksPerTurn(int baseAttacksPerTurn) {
+		if (baseAttacksPerTurn < 1) {
 			throw new IllegalArgumentException("A combatant has at least one attack per turn");
 		}
 
-		this.attacksPerTurn = attacksPerTurn;
-		this.attacksLeft = attacksPerTurn;
+		this.baseAttacksPerTurn = baseAttacksPerTurn;
 	}
 
+	/** The attacks per turn without the equipment. */
+	public int getBaseAttacksPerTurn() {
+		return this.baseAttacksPerTurn;
+	}
+
+	/** Equipment can leave the card without attacks (EQUIP-9). */
 	public int getAttacksPerTurn() {
-		return this.attacksPerTurn;
+		int equipmentAttacks = this.equipment.stream() //
+				.mapToInt(Equipment::getAttacks) //
+				.sum();
+		return Math.max(0, this.baseAttacksPerTurn + equipmentAttacks);
 	}
 
 	public int getAttacksLeft() {
-		return this.attacksLeft;
+		if (this.inPlacementCooldown) {
+			return 0;
+		}
+
+		return Math.max(0, this.getAttacksPerTurn() - this.attacksUsed);
 	}
 
 	/** The effects of all the pieces add up and the limits apply to the total (EQUIP-4, EQUIP-5). */

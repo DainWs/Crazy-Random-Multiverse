@@ -35,6 +35,83 @@ class CombatantEquipmentTest {
 		assertEquals(2, warrior.getEquipment().size());
 	}
 
+	// EQUIP-9
+	@Test
+	void testGivenSeveralPieces_whenEquip_thenAttacksPerTurnAddUp() {
+		Warrior warrior = this.warriorWith(5, 0, 10);
+
+		warrior.equip(this.equipmentWithAttacks(3));
+		warrior.equip(this.equipmentWithAttacks(-1));
+
+		assertEquals(3, warrior.getAttacksPerTurn());
+	}
+
+	// EQUIP-9
+	@Test
+	void testGivenWarriorThatHasAttacked_whenEquipPieceWithOneAttack_thenItCanAttackAgain() {
+		Warrior warrior = this.warriorWith(5, 0, 10);
+		this.attackWith(warrior);
+
+		warrior.equip(this.equipmentWithAttacks(1));
+
+		assertEquals(1, warrior.getAttacksLeft());
+	}
+
+	// EQUIP-9, BOARD-8
+	@Test
+	void testGivenWarriorInPlacementCooldown_whenEquipPieceWithOneAttack_thenItCannotAttack() {
+		Warrior warrior = this.warriorWith(5, 0, 10);
+		warrior.startPlacementCooldown();
+
+		warrior.equip(this.equipmentWithAttacks(1));
+
+		assertFalse(warrior.canAttack());
+	}
+
+	// EQUIP-9, BOARD-9
+	@Test
+	void testGivenWarriorWithPieceOfOneAttack_whenRestoreAttacks_thenItHasTheTotal() {
+		Warrior warrior = this.warriorWith(5, 0, 10);
+		warrior.startPlacementCooldown();
+		warrior.equip(this.equipmentWithAttacks(1));
+
+		warrior.restoreAttacks();
+
+		assertEquals(2, warrior.getAttacksLeft());
+	}
+
+	// EQUIP-9
+	@Test
+	void testGivenLeader_whenEquipPieceThatTakesItsAttack_thenItCannotAttack() {
+		Leader leader = new Leader(CODE);
+
+		leader.equip(this.equipmentWithAttacks(-1));
+
+		assertFalse(leader.canAttack());
+	}
+
+	// EQUIP-9
+	@Test
+	void testGivenWarrior_whenEquipPieceThatTakesMoreAttacksThanItHas_thenAttacksPerTurnAreZero() {
+		Warrior warrior = this.warriorWith(5, 0, 10);
+
+		warrior.equip(this.equipmentWithAttacks(-5));
+
+		assertEquals(0, warrior.getAttacksPerTurn());
+	}
+
+	// EQUIP-9
+	@Test
+	void testGivenWarriorThatHasAttacked_whenEquipPiecesThatCancelOut_thenItCannotAttackAgain() {
+		Warrior warrior = this.warriorWith(5, 0, 10);
+		this.attackWith(warrior);
+
+		warrior.equip(this.equipmentWithAttacks(-1));
+		warrior.equip(this.equipmentWithAttacks(1));
+
+		assertFalse(warrior.canAttack());
+	}
+
 	// EQUIP-5
 	@Test
 	void testGivenWarriorWithTwoHealth_whenEquipPieceWithHealthPenalty_thenHealthIsZero() {
@@ -291,6 +368,15 @@ class CombatantEquipmentTest {
 
 	private Equipment equipmentWithHealth(double amount) {
 		return Equipment.builder().withCode(CODE).withHealth(amount).build();
+	}
+
+	private Equipment equipmentWithAttacks(int amount) {
+		return Equipment.builder().withCode(CODE).withAttacks(amount).build();
+	}
+
+	private void attackWith(Warrior warrior) {
+		Warrior target = this.warriorWith(5, 0, 10);
+		target.receiveDamageFrom(warrior);
 	}
 
 	private Warrior magicWarriorWithDamage(double damage) {

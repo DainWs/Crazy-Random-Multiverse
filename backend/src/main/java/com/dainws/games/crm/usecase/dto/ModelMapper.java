@@ -200,6 +200,7 @@ public class ModelMapper {
 			cardDto.setDamage(equipment.getDamageValue().number());
 			cardDto.setHealth(equipment.getHealthValue().number());
 			cardDto.setArmor(equipment.getArmorValue().number());
+			cardDto.setAttacks(equipment.getAttacks());
 		}
 
 		if (card.isType(CardType.WARRIOR)) {

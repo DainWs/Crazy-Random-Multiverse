@@ -132,6 +132,17 @@ class AiMessageWriterTest {
 		assertEquals(-0.75, equipmentDto.getDamage());
 	}
 
+	// AI-8, EQUIP-9
+	@Test
+	void testGivenEquipmentThatChangesTheAttacks_whenWrite_thenItSaysThem() {
+		Equipment equipment = Equipment.builder().withCode(3L).withAttacks(-1).build();
+		this.ai.getHand().addCard(equipment);
+
+		CardDto equipmentDto = this.write().getHand().get(2);
+
+		assertEquals(-1, equipmentDto.getAttacks());
+	}
+
 	// AI-9
 	@Test
 	void testGivenGame_whenWrite_thenPlaceListsTheWarriorAndTheFreeSlots() {

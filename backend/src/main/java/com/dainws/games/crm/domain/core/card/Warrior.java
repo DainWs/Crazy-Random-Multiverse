@@ -21,7 +21,7 @@ public class Warrior extends Combatant {
 		this.armor = builder.armor;
 		this.health = builder.health;
 		this.skill = builder.skill;
-		this.setAttacksPerTurn(builder.attacksPerTurn);
+		this.setBaseAttacksPerTurn(builder.attacksPerTurn);
 	}
 
 	public boolean isRarity(WarriorRarity rarity) {

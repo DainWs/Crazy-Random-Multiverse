@@ -112,6 +112,10 @@ public class AiMessageWriter {
 		cardDto.setDamage(this.toNumber(equipment.getDamageValue()));
 		cardDto.setArmor(this.toNumber(equipment.getArmorValue()));
 		cardDto.setHealth(this.toNumber(equipment.getHealthValue()));
+		if (equipment.getAttacks() != 0) {
+			cardDto.setAttacks(equipment.getAttacks());
+		}
+
 		return cardDto;
 	}
 

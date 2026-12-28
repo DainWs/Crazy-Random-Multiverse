@@ -38,6 +38,9 @@ public class CardDto {
 	@JsonProperty("maxHealth")
 	private Number maxHealth;
 
+	@JsonProperty("attacks")
+	private Integer attacks;
+
 	@JsonProperty("protected")
 	private Boolean protectedCard;
 
@@ -111,6 +114,14 @@ public class CardDto {
 
 	public void setMaxHealth(Number maxHealth) {
 		this.maxHealth = maxHealth;
+	}
+
+	public Integer getAttacks() {
+		return this.attacks;
+	}
+
+	public void setAttacks(Integer attacks) {
+		this.attacks = attacks;
 	}
 
 	public Boolean getProtectedCard() {

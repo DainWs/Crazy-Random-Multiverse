@@ -18,6 +18,14 @@ class LeaderTest {
 		assertTrue(leader.canAttack());
 	}
 
+	// CARD-10
+	@Test
+	void testGivenNewLeader_whenGetBaseAttacksPerTurn_thenItIsOne() {
+		Leader leader = CardBuilder.buildLeader();
+
+		assertEquals(1, leader.getBaseAttacksPerTurn());
+	}
+
 	@Test
 	void testGivenLeader_whenClone_thenCopyHasTheSameCodeAndStatistics() {
 		Leader leader = CardBuilder.buildLeader();

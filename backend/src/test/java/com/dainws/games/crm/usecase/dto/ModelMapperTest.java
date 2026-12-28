@@ -509,12 +509,22 @@ class ModelMapperTest {
 		assertThat(List.of(cardDto.getAttacks(), cardDto.getAttacksLeft())).containsExactly(1, 0);
 	}
 
-	// BOARD-9
+	// CON-34, EQUIP-9
 	@Test
-	void testGivenEquipment_whenMapCard_thenDtoHasNoAttacks() {
+	void testGivenEquipmentThatTakesAnAttack_whenMapCard_thenDtoHasWhatItAdds() {
+		Equipment equipment = Equipment.builder().withCode(1L).withAttacks(-1).build();
+
+		CardDto cardDto = ModelMapper.mapCardToDto(equipment);
+
+		assertThat(cardDto.getAttacks()).isEqualTo(-1);
+	}
+
+	// CON-34
+	@Test
+	void testGivenEquipment_whenMapCard_thenDtoHasNoAttacksLeft() {
 		CardDto cardDto = ModelMapper.mapCardToDto(CardBuilder.buildEquipment());
 
-		assertThat(cardDto.getAttacks()).isNull();
+		assertThat(cardDto.getAttacksLeft()).isNull();
 	}
 
 	// CARD-8

@@ -8,6 +8,7 @@ public class Equipment extends Card {
 	private StatisticValue damage;
 	private StatisticValue armor;
 	private StatisticValue health;
+	private int attacks;
 	private Skill skill;
 
 	private Equipment(Builder builder) {
@@ -15,6 +16,7 @@ public class Equipment extends Card {
 		this.damage = StatisticValue.from(builder.damage);
 		this.armor = StatisticValue.from(builder.armor);
 		this.health = StatisticValue.from(builder.health);
+		this.attacks = builder.attacks;
 		this.skill = builder.skill;
 	}
 	
@@ -40,6 +42,11 @@ public class Equipment extends Card {
 	public StatisticValue getHealthValue() {
 		return health;
 	}
+
+	/** What it adds to the attacks per turn of its card (EQUIP-9). */
+	public int getAttacks() {
+		return attacks;
+	}
 	
 	public boolean hasSkill() {
 		return this.skill.isPresent();
@@ -52,7 +59,8 @@ public class Equipment extends Card {
 	@Override
 	public String toString() {
 		String cardAsString = super.toString();
-		return "%s[DMG=%s,ARM=%s,HP=%s]".formatted(cardAsString, this.damage, this.armor, this.health);
+		return "%s[DMG=%s,ARM=%s,HP=%s,ATTACKS=%s]" //
+				.formatted(cardAsString, this.damage, this.armor, this.health, this.attacks);
 	}
 
 	public static Builder builder() {
@@ -64,6 +72,7 @@ public class Equipment extends Card {
 		private double damage;
 		private double armor;
 		private double health;
+		private int attacks;
 		private Skill skill;
 
 		private Builder() {
@@ -136,6 +145,11 @@ public class Equipment extends Card {
 			this.checkStatAmount(amount);
 
 			this.health = -amount;
+			return this;
+		}
+
+		public Builder withAttacks(int attacks) {
+			this.attacks = attacks;
 			return this;
 		}
 

@@ -99,6 +99,23 @@ class MemoryCardRepositoryTest {
 		assertEquals(3, copy.getAttacksLeft());
 	}
 
+	// EQUIP-9
+	@Test
+	void testGivenWarriorWithEquipmentOfOneAttack_whenFind_thenCopyAddsItOnce() throws NotFoundException {
+		MemoryCardRepository repository = new MemoryCardRepository();
+		repository.set(Warrior.commonWarriorBuilder() //
+				.withCode(WARRIOR_CODE) //
+				.withPhysicalDamage(BASE_DAMAGE) //
+				.withNoneArmor() //
+				.withHealth(10) //
+				.withEquipment(Equipment.builder().withCode(PISTOL_CODE).withAttacks(1).build()) //
+				.build());
+
+		Warrior copy = (Warrior) repository.find(new CardCode(WARRIOR_CODE, CardType.WARRIOR));
+
+		assertEquals(2, copy.getAttacksPerTurn());
+	}
+
 	@Test
 	void testGivenLeader_whenDrawLeader_thenCopyHasItsCodeAndStatistics() {
 		MemoryCardRepository repository = new MemoryCardRepository();

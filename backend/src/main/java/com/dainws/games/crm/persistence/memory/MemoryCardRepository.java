@@ -135,6 +135,7 @@ public class MemoryCardRepository implements CardRepository, Deck {
 				.withDamage(prototype.getDamageValue().number())
 				.withArmor(prototype.getArmorValue().number())
 				.withHealth(prototype.getHealthValue().number())
+				.withAttacks(prototype.getAttacks())
 				.build();
 	}
 
@@ -150,7 +151,7 @@ public class MemoryCardRepository implements CardRepository, Deck {
 				.withDamage(prototype.getBaseDamage())
 				.withArmor(prototype.getBaseArmor())
 				.withHealth(prototype.getBaseHealth())
-				.withAttacksPerTurn(prototype.getAttacksPerTurn());
+				.withAttacksPerTurn(prototype.getBaseAttacksPerTurn());
 
 		for (Equipment piece : prototype.getEquipment()) {
 			Equipment pieceCopy = this.cloneEquipment(piece);

@@ -12,7 +12,7 @@ public class Leader extends Combatant {
 		this.damage = Damage.newInstance(10, DamageType.PHYSICAL);
 		this.health = Health.newInstance(100);
 		this.armor = Armor.NONE;
-		this.setAttacksPerTurn(DEFAULT_ATTACKS_PER_TURN);
+		this.setBaseAttacksPerTurn(DEFAULT_ATTACKS_PER_TURN);
 	}
 
 	@Override
@@ -25,14 +25,9 @@ public class Leader extends Combatant {
 		return CardType.LEADER;
 	}
 
+	/** Every leader has the same values, so its code is all that a copy takes (CARD-10). */
 	public static Leader clone(Leader prototype) {
 		CardCode cardCode = prototype.getCode();
-
-		Leader leader = new Leader(cardCode.code());
-		leader.damage = prototype.getBaseDamage();
-		leader.armor = prototype.getBaseArmor();
-		leader.health = prototype.getBaseHealth();
-		leader.setAttacksPerTurn(prototype.getAttacksPerTurn());
-		return leader;
+		return new Leader(cardCode.code());
 	}
 }
