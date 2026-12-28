@@ -31,7 +31,7 @@ describe('toPlacement', () => {
   it('names the slot of the card that received the equipment', () => {
     const placement = toPlacement('PLAYER_EQUIP_CARD', details({ targetPlayer: player('p-2'), targetPosition: { row: 2, column: 1 } }), ROW_COUNT);
 
-    expect(placement).toEqual({ settled: [], equipped: { player: 'p-2', position: { row: 0, column: 1 } } });
+    expect(placement).toEqual({ settled: [], equipped: { slot: { player: 'p-2', position: { row: 0, column: 1 } } } });
   });
 
   describe('with equipment that killed its card', () => {
@@ -44,16 +44,12 @@ describe('toPlacement', () => {
 
     // VIEW-36, CON-21
     it('names the slot of the card that died', () => {
-      expect(deadly()?.deadlyEquipment?.slot).toEqual({ player: 'p-2', position: { row: 0, column: 1 } });
+      expect(deadly()?.equipped?.slot).toEqual({ player: 'p-2', position: { row: 0, column: 1 } });
     });
 
     // VIEW-36, CON-21
     it('carries the piece that killed it', () => {
-      expect(deadly()?.deadlyEquipment?.piece.health?.value).toBe(-5);
-    });
-
-    it('names no equipped card, because the board no longer has it', () => {
-      expect(deadly()?.equipped).toBeUndefined();
+      expect(deadly()?.equipped?.deadlyPiece?.health?.value).toBe(-5);
     });
   });
 

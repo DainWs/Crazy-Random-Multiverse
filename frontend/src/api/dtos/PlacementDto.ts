@@ -41,10 +41,10 @@ const toPlacement = (code: GameEventCode, details: EventDetailsDto, rowCount: nu
 
 function toEquipment({ sourceCard, targetDead }: EventDetailsDto, slot: SlotRef): Placement {
   if (targetDead && sourceCard) {
-    return { settled: [], deadlyEquipment: { slot, piece: toCard(sourceCard) as EquipmentCard } };
+    return { settled: [], equipped: { slot, deadlyPiece: toCard(sourceCard) as EquipmentCard } };
   }
 
-  return { settled: [], equipped: slot };
+  return { settled: [], equipped: { slot } };
 }
 
 export { toPlacement };

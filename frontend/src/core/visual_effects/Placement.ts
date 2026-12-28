@@ -1,17 +1,19 @@
 import type { CombatantCard } from '@/domain/Card';
-import type { Placement, SlotRef } from '@/domain/Placement';
+import type { EquippedSlot, Placement, SlotRef } from '@/domain/Placement';
 import type { StatisticType } from '@/domain/Statistics';
-import type CombatantView from '@/game/cards/CombatantView';
 import type ZoneSlotView from '@/game/zone/ZoneSlotView';
 import type { GameScene } from '@/scenes/Game';
 import type { FloatingText } from '@/core/visual_effects/FloatingTexts';
 import type { StatisticChange } from '@/core/visual_effects/StatisticCount';
 import { valueText } from '@/domain/Statistics';
+import CardClickHandler from '@/core/interactions/CardClickHandler';
 import { playDeath } from '@/core/visual_effects/Death';
 import { showFloatingTexts } from '@/core/visual_effects/FloatingTexts';
 import { playMotion } from '@/core/visual_effects/Motion';
 import { countStatistic } from '@/core/visual_effects/StatisticCount';
 import * as Constants from '@/core/Constants';
+import CombatantView from '@/game/cards/CombatantView';
+import EquipmentView from '@/game/cards/EquipmentView';
 
 /** The order the floating texts are stacked in, from the bottom up: damage, armor and health (VIEW-36). */
 const STATISTIC_ORDER: StatisticType[] = ['Damage', 'Armor', 'Health'];
@@ -62,7 +64,7 @@ async function playPlacement(scene: GameScene, placement: Placement, equippedBef
   const animations = placement.settled.map((ref) => settle(scene, findSlot(scene, ref)?.getCombatant()));
 
   if (placement.equipped) {
-    animations.push(playEquip(scene, findSlot(scene, placement.equipped), equippedBefore));
+    animations.push(playEquip(scene, placement.equipped, equippedBefore));
   }
 
   await Promise.all(animations);
@@ -88,8 +90,16 @@ function settle(scene: GameScene, view: CombatantView | null | undefined): Promi
   return playMotion(scene, { targets: view, to: { scaleX, scaleY }, duration: 'MEDIUM', curve: 'ENTER', kind: 'ESSENTIAL' });
 }
 
-/** At the same time: the settle, the piece sliding out and back, the values counting and the floating texts (VIEW-36). */
-async function playEquip(scene: GameScene, slot: ZoneSlotView | undefined, before: CombatantCard | undefined): Promise<void> {
+/**
+ * At the same time: the settle, the piece sliding out and back, the values counting and the floating texts. A card that dies with its
+ * piece plays its death after them (VIEW-36).
+ */
+async function playEquip(scene: GameScene, { slot: ref, deadlyPiece }: EquippedSlot, before: CombatantCard | undefined): Promise<void> {
+  const slot = findSlot(scene, ref);
+  if (slot && before && deadlyPiece) {
+    showDyingCard(scene, slot, before.equippedWith(deadlyPiece) as CombatantCard);
+  }
+
   const view = slot?.getCombatant();
   if (!slot || !view) {
     return;
@@ -103,16 +113,18 @@ async function playEquip(scene: GameScene, slot: ZoneSlotView | undefined, befor
   }
 
   await Promise.all(animations);
+  if (deadlyPiece) {
+    await playDeath(scene, view);
+  }
 }
 
-/**
- * The card in the slot, already with its piece, plays its equipment as any other and then dies with it. `before` is the card
- * without it (VIEW-36).
- */
-async function playDeadlyEquip(scene: GameScene, slot: ZoneSlotView, before: CombatantCard): Promise<void> {
-  const dyingCard = slot.getCombatant()!;
-  await playEquip(scene, slot, before);
-  await playDeath(scene, dyingCard);
+/** No board of the server has the card with the piece that kills it, so it is drawn here, and it takes no pointer. */
+function showDyingCard(scene: GameScene, slot: ZoneSlotView, card: CombatantCard) {
+  const view = new CombatantView(scene, card);
+  view.stackEquipment(card.equipment.map((piece) => new EquipmentView(scene, piece)));
+
+  CardClickHandler.cancelTargeting();
+  slot.replaceDyingCard(view);
 }
 
-export { playDeadlyEquip, playPlacement, statisticChanges, toFloatingText };
+export { playPlacement, statisticChanges, toFloatingText };

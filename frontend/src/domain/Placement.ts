@@ -8,20 +8,16 @@ type SlotRef = {
   position: ZonePosition;
 };
 
-/** The slot of a card that died with the piece of equipment it received, which the board of the event no longer has (EQUIP-5). */
-type DeadlyEquipment = {
+/** The card that received equipment. When it died with it, the piece that killed it: the board of the event no longer has the card (EQUIP-5). */
+type EquippedSlot = {
   slot: SlotRef;
-  piece: EquipmentCard;
+  deadlyPiece?: EquipmentCard;
 };
 
-/**
- * The cards an event of the board put in their slots: which ones settle (VIEW-35), and which one received equipment or died with
- * it (VIEW-36).
- */
+/** The cards an event of the board put in their slots: which ones settle (VIEW-35), and which one received equipment (VIEW-36). */
 type Placement = {
   settled: SlotRef[];
-  equipped?: SlotRef;
-  deadlyEquipment?: DeadlyEquipment;
+  equipped?: EquippedSlot;
 };
 
-export type { DeadlyEquipment, Placement, SlotRef };
+export type { EquippedSlot, Placement, SlotRef };
