@@ -603,3 +603,21 @@ On 2026-12-26 the product owner added to it the cards born with 0 health and the
 - [x] AI: the instructions say that a card can have more than one attack per turn, and the menu offers it while it has attacks left (`UPLOAD-11`, `AI-9`, `AI-11`). They also say that equipment can kill its own card (`EQUIP-5`)
 - [x] Decide with the product owner, with images, whether the number of attacks is seen on the card and where (`VIEW-14`), and how the death of a card by equipment looks (`EQUIP-5`, `VIEW-36`), before the next bullet
 - [x] Frontend: show the decimals (`CARD-8`), the current health with its heart and the attacks of a card (`VIEW-73`, `VIEW-14`), a card with 0 health (`CARD-9`) and the death of a card by equipment (`VIEW-36`), and the text of the help (`UI-35`)
+
+## Phase 17.2 — Uploaded decks: server
+
+Started at: `2ef9eb32` · Finished at: `2e1b0336`
+
+Review 1: changes requested at `dc1b043b`. Fixed in `16c30ebe` to `2f954530`.
+
+Review 2: changes requested at `2f954530`. Fixed in `0d88aeae` and `ee38f68a`.
+
+Review 3: approved with observations at `ee38f68a`. Its observations were fixed in `2e1b0336`. The product owner allowed this third round on 2026-12-28, besides the two of the ceiling.
+
+The frontend side of the contract of this phase is Phase 17.3. The details that the contract left out were closed by the product owner on 2026-12-28 (`FORMAT-1` to `FORMAT-3`, `FORMAT-5`, `CON-35`, `CON-38` to `CON-40`).
+
+- [x] Read and check a `.deck` (`FORMAT-1` to `FORMAT-9`), with every problem of `CON-40`. Tests with files made by the test: each `reason`, a zip that unpacks to more than it declares, a name that tries to leave the folder, a repeated key and too much nesting
+- [x] Keep the decks and their files until the restart, with the storage limit and the secret code (`UPLOAD-5` to `UPLOAD-8`)
+- [x] The endpoints of the deck of a party (`CON-35`) and `PartyDto.deck`, with their checks (`UPLOAD-1` to `UPLOAD-4`, `UPLOAD-7`)
+- [x] Play a game with the deck of its party: only the cards that can be dealt (`UPLOAD-9`), the deal without equipment (`DECK-6`), the texts of `CON-41` and the finding of a card of an action in that deck
+- [x] The manifest and the images of a game with an uploaded deck, only for its players (`CON-39`)

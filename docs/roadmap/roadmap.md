@@ -10,21 +10,6 @@ Phased work plan. One phase per session. Mark bullets `- [x]` in the same commit
 
 Added by the product owner on 2026-12-07 as "more cards to play" (`SCOPE-2`). On 2026-12-25 the product owner decided that they come from uploaded decks (`docs/specs/uploaded-decks.md`) instead of `CARD-5`, and that the first part deals only the cards without ability (`UPLOAD-9`). Three phases, in this order.
 
-## Phase 17.2 — Uploaded decks: server
-
-Started at: `2ef9eb32`
-Review 1: changes requested at `dc1b043b`
-Review 2: changes requested at `2f954530`
-The product owner allowed a third round on 2026-12-28, besides the two of the ceiling.
-
-The frontend side of the contract of this phase is Phase 17.3. The details that the contract left out were closed by the product owner on 2026-12-28 (`FORMAT-1` to `FORMAT-3`, `FORMAT-5`, `CON-35`, `CON-38` to `CON-40`).
-
-- [x] Read and check a `.deck` (`FORMAT-1` to `FORMAT-9`), with every problem of `CON-40`. Tests with files made by the test: each `reason`, a zip that unpacks to more than it declares, a name that tries to leave the folder, a repeated key and too much nesting
-- [x] Keep the decks and their files until the restart, with the storage limit and the secret code (`UPLOAD-5` to `UPLOAD-8`)
-- [x] The endpoints of the deck of a party (`CON-35`) and `PartyDto.deck`, with their checks (`UPLOAD-1` to `UPLOAD-4`, `UPLOAD-7`)
-- [x] Play a game with the deck of its party: only the cards that can be dealt (`UPLOAD-9`), the deal without equipment (`DECK-6`), the texts of `CON-41` and the finding of a card of an action in that deck
-- [x] The manifest and the images of a game with an uploaded deck, only for its players (`CON-39`)
-
 ## Phase 17.3 — Uploaded decks: screens
 
 - [ ] Decide with the product owner, with images, the look of the progress of an upload and of the dialog with the problems of a deck (`VIEW-71`), before the next bullets
@@ -96,6 +81,8 @@ Not tied to a phase.
 - [ ] Stop a failure to send `party:info` to one user from reaching the rest: `CommunicationClient.sendPartyInfo(User, Party)` has no `try`, unlike the sending of the events, so an exception would leave the other members of the party without it and reach the code that sends it (`PartyEventService`, `UserService.delete`). Found on 2026-12-25 in the review of Phase 15; no case has been seen
 - [ ] Keep a user from being stored again when they are deleted while a socket of theirs opens or closes: `ConnectionService` checks that the user exists, gets them and stores them in three steps, so `DisconnectedUserCleaner` can delete them in between, and then the connection fails or the deleted user is stored again. Older than Phase 15, found in its review on 2026-12-25; no case has been seen
 - [ ] Decide what the client does with a game event without `sequence`: `GameEventFilter` applies it and `EventDto` allows it, but `CON-9` gives a `sequence` to every event. Older than Phase 15, found in its review on 2026-12-25
+- [ ] Keep a removed party from being stored again when somebody joins it at that moment: `PartyService.joinParty` adds the user and then saves the party without its lock, so a party deleted in between comes back (`PARTY-8`). `PartyOwnerService` also saves the party after changing it. Older than Phase 17.2, found by reading in its review on 2026-12-28, not reproduced
+- [ ] Keep a game from starting in a party that is being removed: `PartyService.deleteParty` checks `isLocked()` before it takes the lock of the party, so when the last person leaves a party with two or more AIs while its game starts, a game without its party can be left (`PARTY-8`, `PARTY-9`). The check cannot simply move inside the lock: `discardGameOf` takes the lock of the game, and the order is first the game and then the party. Older than Phase 17.2, found by reading in its review on 2026-12-28, not reproduced
 
 ## Post-MVP
 
