@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.Instant;
 import java.util.List;
@@ -35,6 +36,7 @@ import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventPublisher;
 import com.dainws.games.crm.domain.core.event.LockRecordingPublisher;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
+import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.domain.mode.GameFactory;
 import com.dainws.games.crm.domain.mode.GameModes;
@@ -187,6 +189,19 @@ class GameServiceTest {
 		rival.finish();
 
 		assertSame(game.getDeck(), party.getDeck());
+	}
+
+	// PARTY-9: the second of two starts at once does not create another game
+	@Test
+	void testGivenPartyWithItsGame_whenLoadPartyGameAgain_thenThePartyKeepsItsGame() throws NotAllowedException {
+		this.useClassicMode();
+		Party party = this.createPartyOfTheUserAndAnAi();
+		Game game = this.gameService.loadPartyGame(party);
+
+		NotAllowedException exception = assertThrows(NotAllowedException.class, () -> this.gameService.loadPartyGame(party));
+
+		assertEquals(PartyExceptionCode.LOCKED, exception.getCode());
+		assertEquals(game.getCode(), party.getCurrentGame());
 	}
 
 	private Deck changeDeck(Party party) throws NotAllowedException {

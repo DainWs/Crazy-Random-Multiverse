@@ -14,6 +14,7 @@ import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
+import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.core.player.PlayerCode;
 import com.dainws.games.crm.domain.mode.GameFactory;
@@ -38,7 +39,7 @@ public class GameService {
 		this.gameFactory = gameFactory;
 	}
 
-	public Game loadPartyGame(Party party) {
+	public Game loadPartyGame(Party party) throws NotAllowedException {
 		this.logger.trace("Creating game for party {}", party.getCode());
 
 		Game game = this.createGame(party);
@@ -52,9 +53,11 @@ public class GameService {
 		return game;
 	}
 
-	// UPLOAD-2: a deck that arrives now is rejected, or the party would have a deck that is not the one of its game
-	private Game createGame(Party party) {
+	// PARTY-9, UPLOAD-2: another start or a deck that arrives now is rejected, so the party has one game and its deck
+	private Game createGame(Party party) throws NotAllowedException {
 		synchronized (party) {
+			party.ensureCanStart();
+
 			Game game = this.gameFactory.createGame(party);
 			party.setCurrentGame(game.getCode());
 			return game;

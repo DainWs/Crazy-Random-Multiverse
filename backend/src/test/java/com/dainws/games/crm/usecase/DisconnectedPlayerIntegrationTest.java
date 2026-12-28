@@ -155,7 +155,7 @@ class DisconnectedPlayerIntegrationTest {
 		return user;
 	}
 
-	private Game startGame() {
+	private Game startGame() throws NotAllowedException {
 		Game startedGame = this.gameService.loadPartyGame(this.party);
 		for (User user : this.party.getUsers()) {
 			this.gameService.loadCompleteFor(startedGame.getCode(), this.playerCodeOf(user));

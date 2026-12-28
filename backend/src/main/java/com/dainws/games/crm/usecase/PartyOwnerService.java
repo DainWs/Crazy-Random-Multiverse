@@ -67,7 +67,6 @@ public class PartyOwnerService {
 		Party party = this.getPartyOwnedBy(partyCode, supposedOwner);
 
 		try {
-			party.ensureCanStart();
 			this.gameService.loadPartyGame(party);
 		} catch (NotAllowedException e) {
 			throw new PartyException(e.getCode(), e);

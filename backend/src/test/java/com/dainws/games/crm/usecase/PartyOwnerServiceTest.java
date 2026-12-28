@@ -16,8 +16,11 @@ import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.UserPlatform;
 import com.dainws.games.crm.domain.builder.PartyBuilder;
 import com.dainws.games.crm.domain.core.GameCode;
+import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
+import com.dainws.games.crm.domain.mode.GameFactory;
+import com.dainws.games.crm.persistence.memory.MemoryGameRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
 import com.dainws.games.crm.usecase.dto.UpdatePartyRequest;
 import com.dainws.games.crm.usecase.dto.response.GameModeDto;
@@ -35,7 +38,10 @@ class PartyOwnerServiceTest {
 	@BeforeEach
 	void setUp() {
 		this.repository = new MemoryPartyRepository();
-		this.service = new PartyOwnerService(this.repository, null);
+		MemoryGameRepository gameRepository = new MemoryGameRepository();
+		GameFactory gameFactory = new GameFactory(gameRepository);
+		GameService gameService = new GameService(new GameLifeCycle(), gameRepository, gameFactory);
+		this.service = new PartyOwnerService(this.repository, gameService);
 		this.owner = new User("user-1", "Name", UserPlatform.WEB);
 		this.party = new PartyBuilder() //
 				.withOwner(this.owner) //
