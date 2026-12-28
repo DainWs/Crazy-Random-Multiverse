@@ -7,11 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,6 +29,8 @@ import com.dainws.games.crm.domain.core.GameFlow;
 import com.dainws.games.crm.domain.core.GameLifeCycle;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
 import com.dainws.games.crm.domain.core.GameStatusSetter;
+import com.dainws.games.crm.domain.core.dealer.Deck;
+import com.dainws.games.crm.domain.core.dealer.UploadedDeck;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventPublisher;
 import com.dainws.games.crm.domain.core.event.LockRecordingPublisher;
@@ -173,13 +170,13 @@ class GameServiceTest {
 	@Test
 	@Timeout(10)
 	void testGivenDeckThatArrivesWhileTheGameIsCreated_whenLoadPartyGame_thenThePartyKeepsTheDeckOfItsGame() throws Exception {
-		ExecutorService uploads = Executors.newSingleThreadExecutor();
+		RivalThread rival = new RivalThread();
 		GameFactory gameFactory = new GameFactory(this.gameRepository);
 		gameFactory.register(GameModes.CLASSIC, party -> new ClassicModeStrategy(party) {
 			// The game asks for its flow at the end, when it already has its deck
 			@Override
 			public GameFlow createGameFlow() {
-				GameServiceTest.this.changeDeckInAnotherThread(party, uploads);
+				rival.act(() -> GameServiceTest.this.changeDeck(party));
 				return super.createGameFlow();
 			}
 		});
@@ -187,28 +184,15 @@ class GameServiceTest {
 		Party party = this.createPartyOfTheUserAndAnAi();
 
 		Game game = this.gameService.loadPartyGame(party);
-		uploads.shutdown();
-		uploads.awaitTermination(5, TimeUnit.SECONDS);
+		rival.finish();
 
 		assertSame(game.getDeck(), party.getDeck());
 	}
 
-	/** It returns when the change has ended or has to wait for the party. */
-	private void changeDeckInAnotherThread(Party party, ExecutorService uploads) {
-		AtomicReference<Thread> uploader = new AtomicReference<>();
-		Future<?> upload = uploads.submit(() -> {
-			uploader.set(Thread.currentThread());
-			party.changeDeck(new UploadedDeckBuilder().build(), Instant.EPOCH);
-			return null;
-		});
-
-		while (!upload.isDone() && !this.isBlocked(uploader.get())) {
-			Thread.onSpinWait();
-		}
-	}
-
-	private boolean isBlocked(Thread thread) {
-		return thread != null && thread.getState() == Thread.State.BLOCKED;
+	private Deck changeDeck(Party party) throws NotAllowedException {
+		UploadedDeck deck = new UploadedDeckBuilder().build();
+		party.changeDeck(deck, Instant.EPOCH);
+		return deck;
 	}
 
 	private void useClassicMode() {

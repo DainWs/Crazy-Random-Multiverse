@@ -36,7 +36,12 @@ public class DeckImages {
 			cardByFileName.put(DeckImageKind.ILLUSTRATION.getFileNameOf(cardCode), cardCode);
 		}
 
-		ZipInputStream zip = new ZipInputStream(file, StandardCharsets.ISO_8859_1);
+		try (ZipInputStream zip = new ZipInputStream(file, StandardCharsets.ISO_8859_1)) {
+			this.writeImages(zip, cardByFileName);
+		}
+	}
+
+	private void writeImages(ZipInputStream zip, Map<String, Long> cardByFileName) throws IOException {
 		ZipEntry entry = zip.getNextEntry();
 		while (entry != null) {
 			if (cardByFileName.containsKey(entry.getName())) {

@@ -33,9 +33,7 @@ class DeckUnpacker {
 
 	DeckPackage unpack(InputStream content) throws IOException {
 		// A name that is not in UTF-8 is not of the format, and with this charset it can always be read
-		ZipInputStream zip = new ZipInputStream(content, StandardCharsets.ISO_8859_1);
-
-		try {
+		try (ZipInputStream zip = new ZipInputStream(content, StandardCharsets.ISO_8859_1)) {
 			ZipEntry entry = this.nextEntry(zip);
 			while (entry != null) {
 				this.unpackEntry(zip, entry.getName());

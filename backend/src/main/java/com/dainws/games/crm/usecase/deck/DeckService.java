@@ -17,6 +17,7 @@ import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.domain.repositories.DeckRepository;
 import com.dainws.games.crm.domain.repositories.PartyRepository;
 import com.dainws.games.crm.usecase.exception.DeckException;
+import com.dainws.games.crm.usecase.exception.PartyException;
 
 /**
  * The decks that the server keeps and the parties that use them. Its methods are synchronized so that a deck is never
@@ -41,9 +42,20 @@ public class DeckService {
 
 	/** The files of the deck are already in the storage, so they count for its limit. */
 	public synchronized void giveNewDeck(Party party, UploadedDeck deck) throws NotAllowedException {
+		this.ensureCanHaveDeck(party);
+
 		this.makeRoom();
 		party.changeDeck(deck, this.clock.instant());
 		this.deckRepository.save(deck);
+	}
+
+	// UPLOAD-3: checked before any deck is removed to make room
+	private void ensureCanHaveDeck(Party party) throws NotAllowedException {
+		if (!this.partyRepository.has(party.getCode())) {
+			throw PartyException.partyNotFound();
+		}
+
+		party.ensureUnlocked();
 	}
 
 	/** UPLOAD-6 */

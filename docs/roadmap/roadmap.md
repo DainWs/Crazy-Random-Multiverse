@@ -13,6 +13,7 @@ Added by the product owner on 2026-12-07 as "more cards to play" (`SCOPE-2`). On
 ## Phase 17.2 — Uploaded decks: server
 
 Started at: `2ef9eb32`
+Review 1: changes requested at `dc1b043b`
 
 The frontend side of the contract of this phase is Phase 17.3. The details that the contract left out were closed by the product owner on 2026-12-28 (`FORMAT-1` to `FORMAT-3`, `FORMAT-5`, `CON-35`, `CON-38` to `CON-40`).
 

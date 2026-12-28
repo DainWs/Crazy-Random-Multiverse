@@ -1,6 +1,7 @@
 package com.dainws.games.crm.usecase.deck;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -10,13 +11,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,9 +32,11 @@ import com.dainws.games.crm.domain.core.exception.NotFoundException;
 import com.dainws.games.crm.domain.core.exception.PartyExceptionCode;
 import com.dainws.games.crm.persistence.memory.MemoryDeckRepository;
 import com.dainws.games.crm.persistence.memory.MemoryPartyRepository;
+import com.dainws.games.crm.usecase.RivalThread;
 import com.dainws.games.crm.usecase.deck.format.DeckFileBuilder;
 import com.dainws.games.crm.usecase.deck.format.WebpImages;
 import com.dainws.games.crm.usecase.exception.DeckException;
+import com.dainws.games.crm.usecase.exception.PartyException;
 
 class DeckServiceTest {
 
@@ -117,6 +114,28 @@ class DeckServiceTest {
 		assertEquals(PartyExceptionCode.LOCKED, exception.getCode());
 	}
 
+	// UPLOAD-3
+	@Test
+	void testGivenRemovedParty_whenGiveNewDeck_thenCodeIsPartyNotFound() {
+		this.partyRepository.delete(this.party.getCode());
+
+		PartyException exception = assertThrows(PartyException.class, () -> this.giveNewDeckTo(this.party));
+
+		assertEquals("exception.party.not_found", exception.getCodeValue());
+	}
+
+	// UPLOAD-3, UPLOAD-6
+	@Test
+	void testGivenLockedPartyAndNoRoom_whenGiveNewDeck_thenTheUnusedDeckIsKept() throws Exception {
+		UploadedDeck unused = this.giveNewDeckTo(this.party);
+		this.giveNewDeckTo(this.party);
+		this.party.setCurrentGame(new GameCode());
+
+		assertThrows(NotAllowedException.class, () -> this.giveNewDeckTo(this.party));
+
+		assertFalse(this.isRemoved(unused));
+	}
+
 	// UPLOAD-6
 	@Test
 	void testGivenRoomForTheNewDeck_whenGiveNewDeck_thenTheUnusedOneIsKept() throws Exception {
@@ -178,56 +197,27 @@ class DeckServiceTest {
 
 	// UPLOAD-6
 	@Test
-	@Timeout(30)
-	void testGivenDeckChosenWhileOthersNeedRoom_whenEveryoneEnds_thenNoPartyHasARemovedDeck() throws Exception {
-		int rounds = 200;
-		UploadedDeck disputed = this.giveNewDeckTo(this.party);
-		this.service.giveServerDeck(this.party);
-		Party uploader = this.createParty();
-		CountDownLatch start = new CountDownLatch(1);
-		ExecutorService executor = Executors.newFixedThreadPool(2);
+	@Timeout(10)
+	void testGivenAnotherPartyThatNeedsRoom_whenGiveKeptDeck_thenTheChosenDeckIsNotRemoved() throws Exception {
+		Party rivalParty = this.createParty();
+		RivalThread rival = new RivalThread();
+		MemoryDeckRepository watchedRepository = new MemoryDeckRepository() {
+			// The deck is already found, but the party does not have it yet
+			@Override
+			public UploadedDeck find(DeckCode deckCode) {
+				UploadedDeck found = super.find(deckCode);
+				rival.act(() -> DeckServiceTest.this.giveNewDeckTo(rivalParty));
+				return found;
+			}
+		};
+		this.service = new DeckService(watchedRepository, this.partyRepository, this.storage);
+		UploadedDeck unused = this.giveNewDeckTo(this.party);
+		this.giveNewDeckTo(this.party);
 
-		Future<Integer> brokenChoices = executor.submit(() -> {
-			start.await();
-			return this.countChoicesOfRemovedDeck(disputed, rounds);
-		});
-		Future<?> uploads = executor.submit(() -> {
-			start.await();
-			this.giveNewDecks(uploader, KEPT_DECKS + 1);
-			return null;
-		});
-		start.countDown();
-		uploads.get();
-		executor.shutdown();
-		executor.awaitTermination(30, TimeUnit.SECONDS);
+		this.service.giveKeptDeck(this.party, unused.getCode());
+		rival.finish();
 
-		assertEquals(0, brokenChoices.get());
-	}
-
-	private int countChoicesOfRemovedDeck(UploadedDeck deck, int rounds) throws NotAllowedException {
-		List<UploadedDeck> removed = new ArrayList<>();
-		for (int i = 0; i < rounds; i++) {
-			this.choose(deck);
-			this.party.getUploadedDeck().filter(this::isRemoved).ifPresent(removed::add);
-			this.service.giveServerDeck(this.party);
-		}
-
-		return removed.size();
-	}
-
-	private void choose(UploadedDeck deck) throws NotAllowedException {
-		try {
-			this.service.giveKeptDeck(this.party, deck.getCode());
-		} catch (NotFoundException exception) {
-			// It was removed before the party chose it, which is right
-			this.service.giveServerDeck(this.party);
-		}
-	}
-
-	private void giveNewDecks(Party uploader, int amount) throws Exception {
-		for (int i = 0; i < amount; i++) {
-			this.giveNewDeckTo(uploader);
-		}
+		assertFalse(this.isRemoved(unused));
 	}
 
 	private UploadedDeck giveNewDeckTo(Party receiver) throws IOException, NotAllowedException {
