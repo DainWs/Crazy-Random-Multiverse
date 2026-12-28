@@ -13,6 +13,7 @@ Added by the product owner on 2026-12-07 as "more cards to play" (`SCOPE-2`). On
 ## Phase 17.3 — Uploaded decks: screens
 
 Started at: `48faf5ed`
+Review 1: approved with observations at `c2f6a270`
 
 On 2026-12-28 the product owner added to it the deck of the server as a `.deck` (`DECK-1`), when the texts of the cards had to leave the client (`CARD-7`): the second and the third bullets.
 
