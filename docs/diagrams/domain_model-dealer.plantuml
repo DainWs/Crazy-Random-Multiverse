@@ -4,7 +4,10 @@ title "Domain Model - Dealer"
 rectangle Game
 rectangle Dealer
 rectangle Round
+rectangle Party
 rectangle Deck
+rectangle ServerDeck
+rectangle UploadedDeck
 rectangle Card
 rectangle DealtCard
 
@@ -13,6 +16,9 @@ Dealer --> Round
 Round --> DealtCard : decide
 DealtCard --> Deck : from
 Dealer *--> Deck
+Party --> Deck : plays with
+Deck <|-- ServerDeck
+Deck <|-- UploadedDeck
 Deck o--> "1..N  " Card
 Dealer --> Card : dealt
 
@@ -29,5 +35,11 @@ end note
 note bottom of Deck
 	A **Deck** requires **at least 1 Leader**.
 	A category with **no cards** is **not dealt**
+end note
+
+note bottom of UploadedDeck
+	The **owner** of the **Party** uploads it.
+	Only the **Cards** that the game can
+	**play whole** are dealt
 end note
 @enduml

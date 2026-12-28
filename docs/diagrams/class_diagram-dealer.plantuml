@@ -5,6 +5,7 @@ class Dealer {
  -deck: Deck
  -dealStrategyFactory: DealStrategyFactory
  +Dealer(Deck)
+ +getDeck(): Deck
  +dealCardsToAlivePlayers(Game): void
  +dealCardsToPlayer(Game, Player): void
  +dealCardsToPlayer(Game, Player, DealStrategy): void
@@ -12,10 +13,38 @@ class Dealer {
 }
 
 interface Deck {
+ +getCode(): DeckCode
+ +isUploaded(): boolean
+ +findAll(): List<Card>
+ +find(CardCode): Card
  +drawWarrior(WarriorRarity): Optional<Warrior>
  +drawEquipment(): Optional<Equipment>
  +drawLeader(): Optional<Leader>
  +drawSpell(): Optional<Spell>
+}
+
+class UploadedDeck {
+ -code: DeckCode
+ -name: String
+ -cards: List<Card>
+ -random: RandomGenerator
+ -unusedSince: Instant
+ +getName(): String
+ +getCardCount(): int
+ +getUnusedSince(): Instant
+ +setUnusedSince(Instant): void
+ +setRandom(RandomGenerator): void
+ +{static} from(String, List<Card>): UploadedDeck
+}
+
+class DeckCode {
+ +{static} NONE: DeckCode
+ +text(): String
+ +equals(Object): boolean
+ +hashCode(): int
+ +toString(): String
+ +{static} random(): DeckCode
+ +{static} from(String): DeckCode
 }
 
 interface DealStrategy {
@@ -33,14 +62,24 @@ DealStrategyFactory ..> DealStrategy
 DealStrategy --> Deck
 
 Deck <|.. MemoryCardRepository
+Deck <|.. UploadedDeck
+Deck --> DeckCode
+UploadedDeck *--> DeckCode
 
 DealStrategy <|.. LeaderStrategy
 DealStrategy <|.. WarriorStrategy
 DealStrategy <|.. EquipmentStrategy
 DealStrategy <|.. SpellStrategy
+DealStrategy <|.. SpellSlotStrategy
 DealStrategy <|.. ComposedStrategy
 
 DealStrategyFactory <|.. RandomDealStrategyFactory
 DealStrategyFactory <|.. ClassicDealStrategyFactory
+ClassicDealStrategyFactory ..> SpellSlotStrategy
+
+note bottom of DeckCode
+ The code of an uploaded deck is a secret
+ of the user who uploaded it
+end note
 
 @enduml

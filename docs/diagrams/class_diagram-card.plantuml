@@ -3,10 +3,14 @@ title "Class diagram - Card"
 
 abstract class Card {
  -code: CardCode
+ -texts: CardTexts
  #Card(long)
  +getCode(): CardCode
  +{abstract} getType(): CardType
  +{abstract} copy(): Card
+ #copyTextsOf(Card): void
+ +getTexts(): Optional<CardTexts>
+ +setTexts(CardTexts): void
  +isType(CardType): boolean
  +equals(Object): boolean
  +hashCode(): int
@@ -25,6 +29,14 @@ class CardCode {
  +hashCode(): int
  +toString(): String
  +{static} from(String, CardType): CardCode
+}
+
+class CardTexts {
+ -name: String
+ -description: String
+ +CardTexts(String, String)
+ +getName(): String
+ +getDescription(): Optional<String>
 }
 
 class Spell {
@@ -169,6 +181,7 @@ enum WarriorRarity {
 }
 
 Card *--> CardCode
+Card o--> "0..1" CardTexts
 Card --> CardType
 CardCode --> CardType
 Card <|-- Spell
@@ -184,6 +197,11 @@ Combatant <|-- Warrior
 Equipment --> EquipmentBuilder
 Warrior --> WarriorBuilder
 Warrior *--> WarriorRarity
+
+note right of CardTexts
+ Only the cards of an uploaded deck
+ bring their texts
+end note
 
 note as SeeMore
  **See more:**
