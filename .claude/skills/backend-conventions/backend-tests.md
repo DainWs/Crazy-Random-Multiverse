@@ -234,7 +234,7 @@ Controllers are tested with `MockMvc` in standalone mode: `MockMvcBuilders.stand
 
 ## 14. Integration tests
 
-- `DisconnectedPlayerIntegrationTest` is the one that runs. It wires the real services by hand with in-memory repositories, because a Spring context would open the Socket.IO port. `GameBehaviorIntegrationTest` is abstract and has no subclass, so it does not run.
+- Three run. `DisconnectedPlayerIntegrationTest` wires the real services by hand with in-memory repositories, because the Spring context of the whole application would open the Socket.IO port. `AiClientIntegrationTest` calls a server of the JDK on a local port. `DeckUploadIntegrationTest` starts the real web server on a free local port, with a Spring context of only the beans that upload a deck (`DeckUploadTestConfiguration`). `GameBehaviorIntegrationTest` is abstract and has no subclass, so it does not run.
 - They use local doubles, never real services (`docs/constitution.md`, section 11).
 - Named `*IntegrationTest`; they do not run with `mvn test`. They are launched with `mvn verify -P integration-tests`, the command of the backend job of `.github/workflows/maven.yml`. That the job runs `DisconnectedPlayerIntegrationTest` on GitHub is not checked yet (`docs/roadmap/roadmap-test.md`, Pending checks).
 - An integration test builds its data with the domain and the services themselves, and replaces the clients, the scheduler and the publisher with fakes (`RecordingUserClient`, `ManualTaskScheduler`, `SynchronousEventPublisher`) and the clock with a fixed `Clock`, as `DisconnectedPlayerIntegrationTest` does.

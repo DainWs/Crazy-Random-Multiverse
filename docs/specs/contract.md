@@ -275,7 +275,7 @@ A request to an endpoint of the owner from any other user is rejected with `exce
 
 | Key | Meaning |
 |---|---|
-| `exception.access_denied.wrong_game` | The user is not a player of the game of the request: an action, `/ready` or the manifest. Also a spectator who left the game and requests its manifest (`CON-28`) |
+| `exception.access_denied.wrong_game` | The user is not a player of the game of the request: an action, `/ready`, the manifest or an image (`CON-39`). Also a spectator who left the game and requests its manifest or an image (`CON-28`) |
 | `exception.access_denied.identity_mismatch` | `sourcePlayer` is not the session user's player |
 | `exception.{game,player,card,zone,party,user,game_mode}.not_found` | The element does not exist |
 | `exception.party.user_is_not_party_owner` | Only the owner can do this (`CON-35`) |
@@ -288,7 +288,7 @@ A request to an endpoint of the owner from any other user is rejected with `exce
 | `exception.party.user_not_in_party` | The user who leaves, or the one kicked, is not a member (`PARTY-6`) |
 | `exception.party.max_users_out_of_range` | The capacity is outside 2 to 10 or below the current members (`PARTY-2`) |
 | `exception.party.not_enough_players` | `PARTY-9` |
-| `exception.party.deck_without_leader` | The deck of the party being created has no leader (`DECK-4`) |
+| `exception.party.deck_without_leader` | The deck of the party being created, or the uploaded one, has no leader that can be dealt (`DECK-4`, `UPLOAD-3`) |
 | `exception.deck.invalid` | The uploaded file does not follow the format (`UPLOAD-3`, `CON-40`) |
 | `exception.deck.too_large` | The uploaded file is over the maximum (`FORMAT-2`) |
 | `exception.deck.upload_in_progress` | The user is already uploading a deck (`UPLOAD-3`) |

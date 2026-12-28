@@ -106,6 +106,7 @@ abstract class Combatant {
  +getAttacksPerTurn(): int
  +getAttacksLeft(): int
  +equip(Equipment): ActionOutcome
+ #equipCopiesOf(List<Equipment>): void
  +isAlive(): boolean
  +hasSkill(): boolean
  +getEquipment(): List<Equipment>
