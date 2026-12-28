@@ -146,6 +146,13 @@ describe('API Models and DTO Mappers', () => {
       expect([card.attacksPerTurn, card.attacksLeft]).toEqual([3, 0]);
     });
 
+    // CON-34, EQUIP-9
+    it('toCard maps the attacks a piece of equipment adds', () => {
+      const card = toCard({ catalogCode: { code: '1', type: 'EQUIPMENT' }, name: 'piece', type: 'EQUIPMENT', attacks: -1 });
+
+      expect(card.attacksBonus).toBe(-1);
+    });
+
     // CON-33
     it('toCard keeps a damage and an armor of 0 with their types', () => {
       const card = toCard({

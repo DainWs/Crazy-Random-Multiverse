@@ -95,9 +95,9 @@ function defineArmorStat(scene: Phaser.Scene, totalWidth: number, totalHeight: n
   return [armor];
 }
 
-/** Only for a card with more than one attack per turn, in grey when it has none left (VIEW-73). */
+/** Not for a card with one attack per turn. In grey when it has none left, or none at all because of its equipment (VIEW-73). */
 function defineAttacksLeft(scene: Phaser.Scene, totalWidth: number, totalHeight: number, card: CombatantCard) {
-  if (!card.hasSeveralAttacks()) {
+  if (card.hasOneAttack()) {
     return [];
   }
 

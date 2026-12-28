@@ -71,6 +71,17 @@ describe('Card', () => {
     });
   });
 
+  // BOARD-9, EQUIP-9
+  describe('hasOneAttack', () => {
+    it.each([
+      { attacks: 0, expected: false },
+      { attacks: 1, expected: true },
+      { attacks: 2, expected: false }
+    ])('returns $expected with $attacks per turn', ({ attacks, expected }) => {
+      expect(toCard(createWarriorDto({ attacks })).hasOneAttack()).toBe(expected);
+    });
+  });
+
   // VIEW-36, EQUIP-5
   describe('equippedWith', () => {
     const equip = (piece: Partial<CardDto>) => {

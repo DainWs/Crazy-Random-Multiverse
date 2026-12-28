@@ -69,6 +69,8 @@ class Card {
   /** The attacks per turn of a combatant, and the ones it has left (BOARD-9). */
   public attacksPerTurn: number;
   public attacksLeft: number;
+  /** What a piece of equipment adds to the attacks per turn of its card (EQUIP-9). */
+  public attacksBonus: number;
   /** Which copy of its code this card is in the hand (HAND-4). It is internal and never reaches the server. */
   public copyNumber: number;
 
@@ -86,6 +88,7 @@ class Card {
     this.isAttackAvailable = false;
     this.attacksPerTurn = DEFAULT_ATTACKS_PER_TURN;
     this.attacksLeft = DEFAULT_ATTACKS_PER_TURN;
+    this.attacksBonus = 0;
     this.copyNumber = 1;
   }
 
@@ -109,8 +112,8 @@ class Card {
   }
 
   /**
-   * This card with one more piece, which it leaves as it is. Its maximum health does not change: it is for a card that dies with
-   * it (VIEW-36).
+   * This card with one more piece, which it leaves as it is. Its maximum health and its attacks do not change: it is for a card
+   * that dies with it (VIEW-36).
    */
   public equippedWith(piece: EquipmentCard): Card {
     const equipped = new Card(this);
@@ -122,6 +125,11 @@ class Card {
     equipped.equipment = [...this.equipment, piece];
 
     return equipped;
+  }
+
+  /** Every card without equipment nor values of its own has one attack per turn (BOARD-9). */
+  public hasOneAttack(): boolean {
+    return this.attacksPerTurn === DEFAULT_ATTACKS_PER_TURN;
   }
 
   public hasSeveralAttacks(): boolean {

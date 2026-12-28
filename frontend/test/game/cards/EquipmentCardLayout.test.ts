@@ -20,6 +20,14 @@ describe('EquipmentCardLayout', () => {
     expect(layout.valueArea(0, 1).y).toBe(layout.valueArea(1, 3).y);
   });
 
+  // EQUIP-9
+  it('keeps four values inside the band of the three', () => {
+    const last = layout.valueArea(3, 4);
+    const lastOfThree = layout.valueArea(2, 3);
+
+    expect(last.y + last.height / 2).toBeCloseTo(lastOfThree.y + lastOfThree.height / 2);
+  });
+
   it('keeps every value inside the card', () => {
     expect(layout.valueArea(2, 3).y + layout.valueArea(2, 3).height / 2).toBeLessThanOrEqual(150);
   });

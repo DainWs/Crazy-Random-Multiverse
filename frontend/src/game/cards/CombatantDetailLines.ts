@@ -17,7 +17,7 @@ function combatantDetailLines(card: Card, turn: CardTurn): string[] {
     lines.push(`${getText('ui.card.health')}: ${shareText(card.health.value, maxHealth)}`);
   }
 
-  if (card.hasSeveralAttacks()) {
+  if (card.isCombatant() && !card.hasOneAttack()) {
     lines.push(`${getText('ui.card.attacks_per_turn')}: ${card.attacksPerTurn}`);
   }
 

@@ -17,7 +17,7 @@ const STATISTIC_LABEL_KEYS: Record<StatisticType, string> = {
 
 const STATISTIC_ORDER: StatisticType[] = ['Damage', 'Armor', 'Health'];
 
-/** One line for each statistic a piece of equipment changes, with its sign (EQUIP-1, VIEW-14). */
+/** One line for each statistic a piece of equipment changes and one for the attacks per turn, with their sign (EQUIP-1, EQUIP-9, VIEW-14). */
 function equipmentValueLines(piece: Card): EquipmentValueLine[] {
   const lines: EquipmentValueLine[] = [];
 
@@ -27,6 +27,10 @@ function equipmentValueLines(piece: Card): EquipmentValueLine[] {
     if (value) {
       lines.push({ value, text: `${getText(STATISTIC_LABEL_KEYS[statisticType])}: ${formatSigned(value)}` });
     }
+  }
+
+  if (piece.attacksBonus !== 0) {
+    lines.push({ value: piece.attacksBonus, text: `${getText('ui.card.attacks_per_turn')}: ${formatSigned(piece.attacksBonus)}` });
   }
 
   return lines;

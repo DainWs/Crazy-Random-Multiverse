@@ -45,6 +45,18 @@ describe('EquipmentValueLines', () => {
     expect(texts).toEqual(['Daño: +0,8', 'Vida: -2,5']);
   });
 
+  // EQUIP-9
+  it('lists the attacks per turn after the values', () => {
+    const piece = createPiece();
+    piece.attacksBonus = 1;
+    piece.damage = Bonus('Damage', -2);
+
+    expect(equipmentValueLines(piece)).toEqual([
+      { value: -2, text: 'Daño: -2' },
+      { value: 1, text: 'Ataques por turno: +1' }
+    ]);
+  });
+
   it('lists nothing for a piece without values', () => {
     expect(equipmentValueLines(createPiece())).toEqual([]);
   });

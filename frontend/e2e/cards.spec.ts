@@ -98,6 +98,16 @@ test.describe('combatant with decimals and several attacks', () => {
 
     await expect(page).toHaveScreenshot('panel-no-health-no-attacks.png', { clip: TOOLTIP_AREA, maxDiffPixels: 0 });
   });
+
+  // EQUIP-9
+  test('shows that its equipment leaves a card without attacks', async ({ page, backend }) => {
+    const unarmed = { attacks: 0, attacksLeft: 0, attackAvailable: false, equipment: [createEquipment('30', { damage: 0, attacks: -1 })] };
+    await openGame(page, backend, withOwnWarrior(createPreparedGame(2), unarmed));
+
+    await hover(page, OWN_WARRIOR);
+
+    await expect(page).toHaveScreenshot('panel-attacks-taken.png', { clip: TOOLTIP_AREA, maxDiffPixels: 0 });
+  });
 });
 
 /**
@@ -135,6 +145,16 @@ test.describe('equipment card', () => {
         await hover(page, SOLE_HAND_CARD);
 
         await expect(page).toHaveScreenshot('panel-equipment-card.png', { clip: TOOLTIP_AREA, maxDiffPixels: 0 });
+    });
+
+    // EQUIP-9
+    test('shows the attacks per turn under the other values', async ({ page, backend }) => {
+        const prepared = createPreparedGame(2);
+        await openGame(page, backend, { ...prepared, hand: [createEquipment('30', { ...PISTOL, armor: 4, attacks: 1 })] });
+
+        await hover(page, SOLE_HAND_CARD);
+
+        await expect(page).toHaveScreenshot('panel-equipment-attacks.png', { clip: TOOLTIP_AREA, maxDiffPixels: 0 });
     });
 });
 

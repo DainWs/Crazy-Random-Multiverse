@@ -6,8 +6,8 @@ interface TextArea {
   height: number;
 }
 
-/** Most lines of values a piece of equipment can show: damage, armor and health. */
-const MAX_VALUE_LINES = 3;
+/** The lines the band holds at their full height: with a fourth one, the attacks per turn, all of them are lower (EQUIP-9). */
+const FULL_HEIGHT_LINES = 3;
 
 /** Top and bottom of the band under the artwork that holds the values, as a share of the card height from its center. */
 const VALUE_BAND_TOP = 0.18;
@@ -43,7 +43,7 @@ class EquipmentCardLayout {
   public valueArea(index: number, count: number): TextArea {
     const bandTop = this.height * VALUE_BAND_TOP;
     const bandHeight = this.height * (VALUE_BAND_BOTTOM - VALUE_BAND_TOP);
-    const lineHeight = bandHeight / MAX_VALUE_LINES;
+    const lineHeight = bandHeight / Math.max(FULL_HEIGHT_LINES, count);
     const groupTop = bandTop + (bandHeight - count * lineHeight) / 2;
 
     return {

@@ -25,9 +25,11 @@ interface CardDto {
   health?: number;
   maxHealth?: number;
 
+  /** The attacks per turn of a combatant, or what a piece of equipment adds to them (CON-34). */
+  attacks?: number;
+
   // Combatant 
   equipment?: CardDto[];
-  attacks?: number;
   attacksLeft?: number;
 
   // Runtime state, only meaningful for cards inside game.zones
@@ -84,10 +86,13 @@ function applyStatistics(card: Card, dto: CardDto) {
     card.damage = toBonus('Damage', dto.damage);
     card.armor = toBonus('Armor', dto.armor);
     card.health = toBonus('Health', dto.health);
+    card.attacksBonus = dto.attacks ?? card.attacksBonus;
   } else {
     card.damage = toDamage(dto);
     card.armor = toArmor(dto);
     card.health = toHealth(dto);
+    card.attacksPerTurn = dto.attacks ?? card.attacksPerTurn;
+    card.attacksLeft = dto.attacksLeft ?? card.attacksLeft;
   }
 }
 
@@ -105,8 +110,6 @@ const toCard = (dto: CardDto): Card => {
   card.isProtected = dto.protected ?? false;
   card.isAttackAvailable = dto.attackAvailable ?? false;
   card.isTargetable = dto.targetable ?? false;
-  card.attacksPerTurn = dto.attacks ?? card.attacksPerTurn;
-  card.attacksLeft = dto.attacksLeft ?? card.attacksLeft;
 
   const pieceDtos: CardDto[] = dto.equipment ?? [];
   card.equipment = pieceDtos.map((pieceDto) => toCard(pieceDto) as EquipmentCard);

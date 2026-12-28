@@ -35,6 +35,13 @@ describe('combatantDetailLines', () => {
     expect(lines).toEqual(['Vida: 12,75 de 20,5', 'Ataques por turno: 5', 'Ataques en este turno: 2 de 5']);
   });
 
+  // EQUIP-9
+  it('says that a card has no attacks per turn, without the ones left', () => {
+    const lines = combatantDetailLines(createWarrior({ attacks: 0, attacksLeft: 0 }), 'ITS_TURN');
+
+    expect(lines).toEqual(['Vida: 12,75 de 20,5', 'Ataques por turno: 0']);
+  });
+
   it('says nothing for a piece of equipment', () => {
     const piece = toCard({ catalogCode: { code: '1', type: 'EQUIPMENT' }, name: 'piece', type: 'EQUIPMENT', damage: 1, health: -5 });
 
