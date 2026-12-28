@@ -1,6 +1,7 @@
 package com.dainws.games.crm.domain.core.card;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -35,15 +36,26 @@ class LeaderTest {
 		assertEquals(leader.toString(), copy.toString());
 	}
 
+	// CARD-6
 	@Test
-	void testGivenLeaderWithEquipment_whenClone_thenCopyHasTheStatisticsOfTheLeaderAlone() {
+	void testGivenLeaderWithEquipment_whenClone_thenCopyHasItsStatisticsAndItsEquipment() {
 		Leader leader = CardBuilder.buildLeader();
-		String leaderAlone = leader.toString();
 		leader.equip(CardBuilder.buildEquipment());
 
 		Leader copy = Leader.clone(leader);
 
-		assertEquals(leaderAlone, copy.toString());
+		assertEquals(leader.toString(), copy.toString());
+	}
+
+	// CARD-6
+	@Test
+	void testGivenLeaderWithEquipment_whenClone_thenCopyHasItsOwnPiece() {
+		Leader leader = CardBuilder.buildLeader();
+		leader.equip(CardBuilder.buildEquipment());
+
+		Leader copy = Leader.clone(leader);
+
+		assertNotSame(leader.getEquipment().get(0), copy.getEquipment().get(0));
 	}
 
 	@Test

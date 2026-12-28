@@ -46,6 +46,7 @@ class Equipment {
  +getArmorValue(): StatisticValue
  +getHealthValue(): StatisticValue
  +getExtraAttacksPerTurn(): int
+ +{static} clone(Equipment): Equipment
  +hasSkill(): boolean
  +getSkill(): Skill
  +toString(): String

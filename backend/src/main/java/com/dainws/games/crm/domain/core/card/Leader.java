@@ -25,9 +25,16 @@ public class Leader extends Combatant {
 		return CardType.LEADER;
 	}
 
-	/** Every leader has the same values, so its code is all that a copy takes (CARD-10). */
+	/** Every leader has the same values, so a copy only takes its code and its equipment (CARD-6, CARD-10). */
 	public static Leader clone(Leader prototype) {
 		CardCode cardCode = prototype.getCode();
-		return new Leader(cardCode.code());
+
+		Leader leader = new Leader(cardCode.code());
+		for (Equipment piece : prototype.getEquipment()) {
+			Equipment pieceCopy = Equipment.clone(piece);
+			leader.equip(pieceCopy);
+		}
+
+		return leader;
 	}
 }

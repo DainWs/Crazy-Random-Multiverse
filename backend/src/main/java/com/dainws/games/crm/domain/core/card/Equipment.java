@@ -63,6 +63,17 @@ public class Equipment extends Card {
 				.formatted(cardAsString, this.damage, this.armor, this.health, this.extraAttacksPerTurn);
 	}
 
+	public static Equipment clone(Equipment prototype) {
+		CardCode cardCode = prototype.getCode();
+		return Equipment.builder() //
+				.withCode(cardCode.code()) //
+				.withDamage(prototype.getDamageValue().number()) //
+				.withArmor(prototype.getArmorValue().number()) //
+				.withHealth(prototype.getHealthValue().number()) //
+				.withExtraAttacksPerTurn(prototype.getExtraAttacksPerTurn()) //
+				.build();
+	}
+
 	public static Builder builder() {
 		return new Builder();
 	}
