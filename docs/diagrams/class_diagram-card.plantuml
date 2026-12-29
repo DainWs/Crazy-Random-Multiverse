@@ -200,8 +200,8 @@ Warrior --> WarriorBuilder
 Warrior *--> WarriorRarity
 
 note right of CardTexts
- Only the cards of an uploaded deck
- bring their texts
+ Every card of a deck
+ brings its texts
 end note
 
 note as SeeMore
