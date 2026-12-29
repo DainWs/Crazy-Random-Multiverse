@@ -24,6 +24,7 @@ On 2026-12-28 the product owner added to it the deck of the server as a `.deck` 
 - [x] Remember the uploaded decks in the browser, and forget the ones the server no longer has (`UPLOAD-5`, `UPLOAD-7`)
 - [x] The dialog with the problems of a rejected deck, with the text of each key of `CON-36` and `CON-40`
 - [x] Show the cards of an uploaded deck with their own texts and images (`CON-39`, `CON-41`). A test shows a card whose texts have HTML and parameters, and they are read as they are written (`FORMAT-7`)
+- [x] A file dropped on any screen is never opened by the browser, also while the connection is lost (`UI-38`). Asked by the product owner on 2026-12-29, after the first review
 - [ ] The person plays a whole game with a deck made with the card generator, once it writes the leaders without values (`CARD-10`, `FORMAT-5`; its file `docs/cambios-pendientes.md` says what to change), and what comes out is recorded in "Pending tasks"
 
 ## Phase 18 — Skins

@@ -7,6 +7,7 @@ import { GameScene } from '@/scenes/Game';
 import { Preloader } from '@/scenes/Preloader';
 import useAppController from '@/AppController';
 import { RENDER_SCALE } from '@/core/Constants';
+import FileDropSystem from '@/core/FileDropSystem';
 import KeyboardSystem from '@/core/KeyboardSystem';
 import SessionSystem from '@/core/SessionSystem';
 import MainMenuView from '@/views/MainMenuView.vue';
@@ -49,10 +50,12 @@ const controller = useAppController(config);
 
 onMounted(() => {
     KeyboardSystem.start();
+    FileDropSystem.start();
     controller.createGame();
 });
 onUnmounted(() => {
     controller.destroyGame();
+    FileDropSystem.stop();
     KeyboardSystem.stop();
 });
 

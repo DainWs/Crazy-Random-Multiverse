@@ -57,12 +57,14 @@ async function uploadDeck(page: Page, backend: BackendDouble, deck: typeof MESA)
     await expect(chosenTextOf(page)).toContainText(deck.name);
 }
 
-/** The browser drops files of the desktop on the page, which Playwright cannot do, so the events are made by hand. */
-async function dragFile(page: Page, type: 'dragover' | 'drop') {
-    await page.evaluate((eventType) => {
+/** The browser drops files of the desktop on the page, which Playwright cannot do, so the events are made by hand.
+ * Gives whether the browser would go on with the event, which opens the file. */
+function dragFile(page: Page, type: 'dragover' | 'drop'): Promise<boolean> {
+    return page.evaluate((eventType) => {
         const dataTransfer = new DataTransfer();
         dataTransfer.items.add(new File(['deck'], 'mesa.deck'));
-        window.dispatchEvent(new DragEvent(eventType, { dataTransfer, bubbles: true, cancelable: true }));
+
+        return window.dispatchEvent(new DragEvent(eventType, { dataTransfer, bubbles: true, cancelable: true }));
     }, type);
 }
 
@@ -273,6 +275,29 @@ test.describe('upload of a deck', () => {
         await dragFile(page, 'drop');
 
         expect(backend.lobbyRequests.filter((request) => request.endsWith('/deck'))).toEqual([]);
+    });
+});
+
+// UI-38
+test.describe('file dropped out of the party screen', () => {
+    test('is not opened by the browser on the main menu', async ({ page }) => {
+        await page.goto('/');
+        await expect(page.getByRole('menuitem')).toHaveCount(3);
+
+        const isOpened = await dragFile(page, 'drop');
+
+        expect(isOpened).toBe(false);
+    });
+
+    // UI-9
+    test('is not opened by the browser while the connection is lost', async ({ page, backend }) => {
+        await enterParty(page, backend);
+        backend.dropSocket();
+        await expect(page.getByText('Sin conexión. Reconectando...')).toBeVisible();
+
+        const isOpened = await dragFile(page, 'drop');
+
+        expect(isOpened).toBe(false);
     });
 });
 

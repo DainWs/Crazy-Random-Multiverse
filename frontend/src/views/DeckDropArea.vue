@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue';
+import { carriesFiles } from '@/core/FileDropSystem';
 import { getText } from '@/core/Texts';
 
 const props = defineProps<{ enabled: boolean }>();
@@ -8,16 +9,15 @@ const emit = defineEmits<{ dropped: [file: File] }>();
 
 const isFileOver = ref(false);
 
-function carriesFiles(event: DragEvent): boolean {
-    return event.dataTransfer?.types.includes('Files') ?? false;
-}
-
-/** The browser opens a dropped file unless the page says that it takes care of it, also when it does nothing with it (UI-38). */
+/** `FileDropSystem` rejects every file before, so one is only accepted while it can be uploaded (UI-38). */
 function onDragOver(event: DragEvent) {
-    if (carriesFiles(event)) {
-        event.preventDefault();
-        event.dataTransfer!.dropEffect = props.enabled ? 'copy' : 'none';
-        isFileOver.value = true;
+    if (!carriesFiles(event)) {
+        return;
+    }
+
+    isFileOver.value = true;
+    if (props.enabled) {
+        event.dataTransfer!.dropEffect = 'copy';
     }
 }
 
@@ -31,7 +31,6 @@ function onDragLeave(event: DragEvent) {
 function onDrop(event: DragEvent) {
     isFileOver.value = false;
     if (carriesFiles(event)) {
-        event.preventDefault();
         offerFirst(event.dataTransfer!.files);
     }
 }
