@@ -3,7 +3,7 @@
 What every player sees on the target when its armor or health changes with an attack (`PLAYER_ATTACK_CARD`). The target loses armor or health, never both, and the event carries what it actually lost (`COMBAT-4`, `CON-21`). The durations and curves are in `docs/specs/ui/motion-base.md`. Decided with the product owner on 2026-11-14.
 
 - **VIEW-6** At the impact of `VIEW-5`, at the same time:
-  - **Count.** The value of the target that changed, its health, its physical armor or its magic armor (`COMBAT-2`, `COMBAT-3`), counts down on the card from the old value to the new one, showing each whole number between them, in 400 ms, slowing down at the end (`VIEW-31`). It starts exactly at the old value and ends exactly at the new one, also when they have decimals (`CARD-8`): from 12.75 to 10.5 it shows 12,75, 12, 11 and 10,5. The heart empties with the health (`VIEW-73`). A hit that takes nothing counts nothing.
+  - **Count.** The value of the target that changed, its health, its physical armor or its magic armor (`COMBAT-2`, `COMBAT-3`), counts down on the card from the old value to the new one, showing each whole number between them, in 400 ms, slowing down at the end (`VIEW-31`). It starts exactly at the old value and ends exactly at the new one, also when they have decimals (`CARD-8`): from 12.75 to 10.5 it shows 12,75, 12, 11 and 10,5. The heart of a card of a basic deck empties with the health (`VIEW-73`), and the icon of one of a free deck does not change (`VIEW-74`). A hit that takes nothing counts nothing.
   - **Floating text.** A text with what the target lost appears at once:
     - Health: "−N" and a heart icon, in red.
     - Physical armor: "−N" and a shield icon, in steel grey.

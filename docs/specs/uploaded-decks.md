@@ -6,7 +6,7 @@ A deck of cards made outside the game (`VAR-3`) is uploaded as a file and played
 
 - **UPLOAD-1** The owner of a party that is not locked uploads a deck from the party screen (`UI-38`), and every game of that party is played with it from then on. A party whose owner chooses no deck plays with the deck of the server (`DECK-1`).
 - **UPLOAD-2** The owner can change the deck of the party for another one, or go back to the deck of the server, while the party is not locked (`exception.party.locked`). When the owner of the party changes (`PARTY-7`), the party keeps its deck and the new owner can change it.
-- **UPLOAD-3** The server checks the whole file before anything uses it (`FORMAT-1` to `FORMAT-10`). If something fails, it rejects the whole deck, says which cards fail and why (`CON-40`), and the party keeps the deck it had. A deck without a leader that can be dealt (`UPLOAD-9`) is rejected with the key of `DECK-4`. A user has one upload at a time (`exception.deck.upload_in_progress`). If the party locks or is removed while the file is uploaded or checked, the upload is rejected and its file is deleted.
+- **UPLOAD-3** The server checks the whole file before anything uses it (`FORMAT-1` to `FORMAT-10`, `FORMAT-12` and `FORMAT-13`). If something fails, it rejects the whole deck, says which cards fail and why (`CON-40`), and the party keeps the deck it had. A deck without a leader that can be dealt (`UPLOAD-9`) is rejected with the key of `DECK-4`. A user has one upload at a time (`exception.deck.upload_in_progress`). If the party locks or is removed while the file is uploaded or checked, the upload is rejected and its file is deleted.
 - **UPLOAD-4** Every member sees the name of the deck of the party and how many of its cards can be dealt (`UPLOAD-9`), but not the cards nor the code of `UPLOAD-5`.
 
 ## Lifetime
@@ -32,27 +32,27 @@ A deck is a file with the extension `.deck`: a zip with this content and nothing
 ```
 crm-game.deck
 ├─ deck.json       the data of every card
-├─ images/1        the illustration of card 1
-└─ frames/1        the special border of card 1, only if it has one
+└─ images/1        the image of card 1: its illustration, or the whole card (FORMAT-12)
 ```
 
-- **FORMAT-1** The file has `deck.json`, `images/<code>` for every card and `frames/<code>` for every card with `frame`, where `<code>` is the code of the card, without extension. A missing file or any other one rejects the deck. A second file with the same name, or an entry for a folder, counts as another file. A name of the zip is only compared with the expected ones: it is never used as a path. Sounds (`sounds/<code>/…` and the field `sounds`) are part of the design of the format and are rejected until they are built.
+- **FORMAT-1** The file has `deck.json` and `images/<code>` for every card, where `<code>` is the code of the card, without extension. A missing file or any other one rejects the deck. A second file with the same name, or an entry for a folder, counts as another file. A name of the zip is only compared with the expected ones: it is never used as a path. Sounds (`sounds/<code>/…` and the field `sounds`) are part of the design of the format and are rejected until they are built.
 - **FORMAT-2** The limits are the following. They are checked while the content is unpacked, without trusting the sizes that the zip declares. A `deck.json` over its maximum counts as one that cannot be read (`CON-40`).
 
 | File | Format | Size | Maximum |
 |---|---|---|---|
 | `deck.json` | JSON in UTF-8 | | 10 MB |
-| `images/<code>` | WebP | 512 × 512 | 1 MB |
-| `frames/<code>` | WebP with transparency | 512 × 768 | 1 MB |
+| `images/<code>` of a basic deck (`FORMAT-12`) | WebP | 512 × 512 | 1 MB |
+| `images/<code>` of a free deck (`FORMAT-12`) | WebP | 512 × 768 | 1 MB |
 | The whole deck, packed or unpacked | | | 500 MB, `crm.deck.max-size` (`exception.deck.too_large`) |
 
-- **FORMAT-3** The server checks that each image is a WebP without animation and reads its measures from its header, without decoding it. The header of a border has to say that it has transparency. An image with a correct header that the browser cannot decode follows `UI-21`. The server sends every image as `image/webp`, whatever is inside.
+- **FORMAT-3** The server checks that each image is a WebP without animation and reads its measures from its header, without decoding it. An image can have transparency, which is not checked. An image with a correct header that the browser cannot decode follows `UI-21`. The server sends every image as `image/webp`, whatever is inside.
 - **FORMAT-4** `deck.json` is an object with these fields. A field that is not in this file rejects the deck, here and in a card.
 
 | Field | Value |
 |---|---|
 | `formatVersion` | `1`. Any other rejects the deck |
 | `name` | Text, from 1 to 40 characters |
+| `mode` | Optional. `BASIC` or `FREE` (`FORMAT-12`). Without it, `BASIC` |
 | `tags` | Optional. At most 100 tags, each one of 1 to 20 uppercase letters without accents, digits or `_` |
 | `cards` | From 1 to 2,000 cards. At least one is a leader (`DECK-4`) |
 
@@ -73,7 +73,7 @@ crm-game.deck
 | `automatic` | | | | yes | Whether the spell is cast on its own (`SPELL-2`) |
 | `abilityText` | optional | optional | optional | yes | Text, up to 600 characters |
 | `abilities` | optional | optional | optional | optional | Its content is ignored for now (`UPLOAD-9`) |
-| `frame` | optional | optional | optional | optional | `true` if the card has a special border |
+| `places` | free deck | free deck | | | Required in a free deck, and a field that does not exist in a basic one. See `FORMAT-13` |
 
 - **FORMAT-6** A value is a number from -1,000,000 to 1,000,000, with at most 2 decimals, or `"INFINITE"`. In a warrior it is not negative, and its health is greater than 0, or 0 if its armor is greater than 0 (`CARD-9`). In a piece of equipment it is what it adds, and it can be negative (`EQUIP-1`).
 - **FORMAT-7** The texts are plain text. The client never interprets them as HTML nor as a translation with parameters.
@@ -81,17 +81,30 @@ crm-game.deck
 - **FORMAT-9** A repeated key inside an object of `deck.json`, a number that is not finite or a nesting of more than 32 levels rejects the deck.
 - **FORMAT-10** The file is a plain zip for now. **[OPEN]** How it is encrypted: it is decided at the end, and it does not change what is inside nor what is checked.
 
-### Special borders
+### Basic and free decks
 
-- **FORMAT-11** **[Post-MVP]** The special border of a card is checked but not drawn yet: the card has the frame of its rarity or type. When it is built, the illustration is drawn at the top of the card, 512 × 512, and the border over it, so it is seen through its transparent part. The game writes the name and the values in the same place as in the other cards, so the border has no texts printed. The zones of a border of 512 × 768, from its top left corner, are:
+- **FORMAT-12** `mode` says how the game draws every card of the deck, so a deck never mixes both. Decided by the product owner on 2026-12-30, in place of the special borders (`FORMAT-11`, removed), which forced every card into the same layout, with the texts and the icons of the game over the border.
+  - `BASIC`, a basic deck: the image of a card is its illustration, and the game draws the rest, which is the frame of its rarity or type, its name, its icons and its values (`VIEW-73`). The deck of the server is a basic deck.
+  - `FREE`, a free deck: the image of a card is the whole card, with its own frame, name, texts and icons, and the game only writes over it the values of a leader or a warrior (`VIEW-74`), because they change during the game. The values of equipment and spells do not change, so they are part of the image.
+- **FORMAT-13** `places` says where the game writes the values of a leader or a warrior of a free deck. It is an object with `damage`, `armor`, `health` and `attacks`, the four of them required, also in a card without armor or with one attack per turn, because equipment can change them (`EQUIP-1`, `EQUIP-9`). A leader has them although its values are not in the file (`CARD-10`). Approved by the product owner on 2026-12-30. Each place has these fields:
 
-| Zone | Center | Size | Icon |
-|---|---|---|---|
-| Name | 256, 58 | 256 × 38 | |
-| Illustration | 258, 253 | 471 × 440 | |
-| Armor | 256, 538 | 205 × 54 | Above, at 256, 455 |
-| Damage | 169, 653 | 143 × 75 | On the left, at 57, 653 |
-| Health | 343, 653 | 143 × 75 | On the right, at 455, 653 |
+| Field | Value |
+|---|---|
+| `x`, `y` | The center of the place, in pixels of the image from its top left corner. Whole numbers |
+| `width`, `height` | The size of the place, in pixels of the image. Whole numbers from 1. The place is whole inside the image |
+| `color` | The color of the number: `#` and 6 hexadecimal digits, in uppercase or lowercase |
+| `outline` | Optional. The color of the outline of the number, written as `color`. Without it, the number has no outline |
+
+The server does not check whether two places overlap, nor whether a number can be read over the image. For example, the places of a warrior:
+
+```json
+"places": {
+  "damage":  { "x": 169, "y": 653, "width": 143, "height": 61, "color": "#6D0F12" },
+  "armor":   { "x": 256, "y": 538, "width": 140, "height": 46, "color": "#6D0F12" },
+  "health":  { "x": 343, "y": 653, "width": 143, "height": 61, "color": "#6D0F12" },
+  "attacks": { "x": 110, "y": 565, "width": 110, "height": 60, "color": "#FFE6B0", "outline": "#120B08" }
+}
+```
 
 ## Scenarios
 
@@ -99,6 +112,16 @@ crm-game.deck
 - Given a party that plays with the deck of the server
 - When its owner uploads a deck where one card has no image
 - Then the upload is rejected, the owner reads the name of that card and that its image is missing, and the party still plays with the deck of the server
+
+**A free deck with a card without a place**
+- Given a free deck with a warrior whose `places` has no `attacks`, and a leader whose image is 512 × 512
+- When the owner of a party uploads it
+- Then the upload is rejected, with `exception.deck.problem.missing_field` for the warrior and `exception.deck.problem.wrong_image` for the leader
+
+**A deck without a mode**
+- Given a deck without `mode`, with a warrior that has `places`
+- When the owner of a party uploads it
+- Then the deck is a basic one, and it is rejected with `exception.deck.problem.unknown_field` for that warrior
 
 **The same deck in another party**
 - Given a person who uploaded a deck in a party and left it

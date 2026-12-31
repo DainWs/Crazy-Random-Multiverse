@@ -107,7 +107,7 @@ The `VIEW` rules: what is seen, never how it is built. Separate from the behavio
 | `docs/specs/ui/components/board.md` | The layout of the board, the rivals around the table, zoom and pan, window sizes, the tint of the own zone, the grid and the background | `VIEW-1`, `VIEW-2`, `VIEW-13`, `VIEW-19`, `VIEW-24`, `VIEW-26`, `VIEW-27`, `VIEW-45` |
 | `docs/specs/ui/components/camera-view.md` | The two cameras of the board, top-down and tilted | `VIEW-57` |
 | `docs/specs/ui/components/cards-side-panel.md` | The side panel of the card under the pointer, the line of an own card that can attack, and the maximum health and the attacks of a combatant | `VIEW-14`, `VIEW-59` |
-| `docs/specs/ui/components/cards-values.md` | What the card of a combatant shows of its values: the current health, the heart that empties and the attacks it has left | `VIEW-73` |
+| `docs/specs/ui/components/cards-values.md` | What the card of a combatant shows of its values: the current health, the heart that empties and the attacks it has left, and how a card of a free deck is drawn, with its whole image and its values in their own places | `VIEW-73`, `VIEW-74` |
 | `docs/specs/ui/components/game-loading.md` | The loading screen and its change to the board | `VIEW-29` |
 | `docs/specs/ui/components/game-notices.md` | The turn and round notices | `VIEW-15` |
 | `docs/specs/ui/components/game-result.md` | The result of the game | `VIEW-23` |

@@ -4,11 +4,11 @@ Phased work plan. One phase per session. Mark bullets `- [x]` in the same commit
 
 **MVP goal:** a complete game loop: deal -> placement -> combat -> victory/defeat.
 
-**MVP scope:** Phases 1 to 17.3 (including 2.5, 2.6, 5.5, 11.1 to 11.9, 12.1 to 12.3, 14.1 and 14.2). It ends when the AI plays (Phase 14.2) and there are more cards to play (Phases 17.1 to 17.3), decided by the product owner on 2026-12-07 and 2026-12-25, and when the section "MVP pre-delivery" is done, added by the product owner on 2026-12-12. Phase 18 and the Post-MVP section are out of it.
+**MVP scope:** Phases 1 to 17.4 (including 2.5, 2.6, 5.5, 11.1 to 11.9, 12.1 to 12.3, 14.1 and 14.2). It ends when the AI plays (Phase 14.2) and there are more cards to play (Phases 17.1 to 17.4), decided by the product owner on 2026-12-07, 2026-12-25 and 2026-12-30, and when the section "MVP pre-delivery" is done, added by the product owner on 2026-12-12. Phase 18 and the Post-MVP section are out of it.
 
 ## Phase 17 — More cards: uploaded decks
 
-Added by the product owner on 2026-12-07 as "more cards to play" (`SCOPE-2`). On 2026-12-25 the product owner decided that they come from uploaded decks (`docs/specs/uploaded-decks.md`) instead of `CARD-5`, and that the first part deals only the cards without ability (`UPLOAD-9`). Three phases, in this order.
+Added by the product owner on 2026-12-07 as "more cards to play" (`SCOPE-2`). On 2026-12-25 the product owner decided that they come from uploaded decks (`docs/specs/uploaded-decks.md`) instead of `CARD-5`, and that the first part deals only the cards without ability (`UPLOAD-9`). Three phases, in this order, and a fourth one, the free decks, added by the product owner on 2026-12-30.
 
 ## Phase 17.3 — Uploaded decks: screens
 
@@ -26,6 +26,19 @@ On 2026-12-28 the product owner added to it the deck of the server as a `.deck` 
 - [x] Show the cards of an uploaded deck with their own texts and images (`CON-39`, `CON-41`). A test shows a card whose texts have HTML and parameters, and they are read as they are written (`FORMAT-7`)
 - [x] A file dropped on any screen is never opened by the browser, also while the connection is lost (`UI-38`). Asked by the product owner on 2026-12-29, after the first review
 - [ ] The person plays a whole game with a deck made with the card generator, once it writes the leaders without values (`CARD-10`, `FORMAT-5`; its file `docs/cambios-pendientes.md` says what to change), and what comes out is recorded in "Pending tasks"
+
+## Phase 17.4 — Uploaded decks: free decks
+
+Added by the product owner on 2026-12-30, before the first delivery. The cards made with the special borders of the format could not look as wanted, because every border had to keep the same layout and the game drew its texts, its sword and its shield over it. A deck now chooses between the cards of today and whole images on which the game only writes the values (`FORMAT-12`, `FORMAT-13`), and the special borders leave the format. The generator changes on its side, as its file `docs/cambios-pendientes.md` says.
+
+- [ ] Decide with the product owner, with images at the size of the board, the green and the red of a value that the equipment changes and the grey of a card with no attacks left in a free deck, and write them in `VIEW-74` and `VIEW-52`, before the bullet that draws the cards
+- [ ] Backend: read and check `mode` and `places`, and the measures of the images of each mode (`FORMAT-1` to `FORMAT-5`, `FORMAT-12`, `FORMAT-13`), with their problems (`CON-40`). `frame` and `frames/` are no longer part of the format, and the deck of the server still opens, as a basic deck (`DECK-1`)
+- [ ] Backend: the manifest carries the mode of the deck and the places of each leader and warrior (`CON-43`)
+- [ ] Frontend: draw the cards of a free deck everywhere a card is seen, equipment included, also while their image is not there (`VIEW-74`, `UI-21`)
+- [ ] Frontend: the values of a free card count in their places after an attack and after an equipment (`VIEW-6`, `VIEW-36`), and the "×N" changes in its own (`VIEW-74`)
+- [ ] Frontend: the text "Atacar" of the help (`UI-35`), and the texts of the problems of a deck, which no longer speak of borders (`CON-40`)
+- [ ] Browser tests of a game with a free deck, with reference images of its cards at the size of the board with 2 and with 6 players
+- [ ] The person plays a whole game with a free deck made with the card generator, once it writes them, and what comes out is recorded in "Pending tasks"
 
 ## Phase 18 — Skins
 
@@ -99,7 +112,7 @@ Out of the MVP (`SCOPE-4`). When an item starts being worked out it becomes an i
 - Spells (including exposing `UseCardAction` and `UseSpellAction` in the API), autotrigger (`R`) spells and complex equipment effects
 - Teams: a team model in the backend (from the game configuration and from spells) and its exposure to the frontend (for example a `team` in each `ZoneDto`), and in the interface: display, team victory and dead teammates
 - Vote to kick a player in the middle of a game (the MVP has no turn time limit, so a disconnected player blocks the game until their user is deleted, and one who stays connected without acting blocks it until a session of the game expires, `TURN-4`, `USER-7`)
-- The rest of the uploaded decks (`docs/specs/uploaded-decks.md`), in this order: abilities, spells, sounds, special borders (`FORMAT-11`) and the encryption of the file (`FORMAT-10`). Phases 17.1 to 17.3 deal only the cards without ability (`UPLOAD-9`)
+- The rest of the uploaded decks (`docs/specs/uploaded-decks.md`), in this order: abilities, spells, sounds and the encryption of the file (`FORMAT-10`). Phases 17.1 to 17.4 deal only the cards without ability (`UPLOAD-9`)
 - Leaders do not repeat when the deck has enough for every player
 - Names and descriptions for the leaders (`CARD-5`)
 - Balance of the base content: higher rarities do not stand out (Alien, Epic, has 5 damage and 15 health, worse than Perro, Uncommon, with 10 and 10), and Argoth and Odin are not dealt, because the schedule has no slots for their rarities

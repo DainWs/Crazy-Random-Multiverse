@@ -144,8 +144,8 @@ Types of the details:
 - `UploadedDeckDto`: `{ code, name, cardCount }`. `code` is the secret of `UPLOAD-5` and `cardCount` the cards that can be dealt (`UPLOAD-9`), as in `PartyDto.deck`.
 - `PartyListDto`: `{ parties }`, a `PartyDto[]` whose `users` are empty: the list shows `userCount` (`UI-14`).
 - `gameMode`: `CLASSIC` is the only value in the MVP.
-- `ResourceManifestDto`: `{ fixed, dynamic }`, both `ResourceDto[]`. See `CON-28`.
-- `ResourceDto`: `{ key, type, url }`. `type` is `IMAGE` or `AUDIO`. See `CON-29` and `CON-30`.
+- `ResourceManifestDto`: `{ mode, fixed, dynamic }`. `mode` is `BASIC` or `FREE` (`CON-43`), and `fixed` and `dynamic` are `ResourceDto[]`. See `CON-28`.
+- `ResourceDto`: `{ key, type, url, places? }`. `type` is `IMAGE` or `AUDIO`. See `CON-29`, `CON-30` and, for `places`, `CON-43`.
 
 - **CON-41** `CardTextsDto` is `{ name, description? }`, the texts of a card, already in the language of its deck (`CARD-7`). `description` is absent for a card without one. Every card carries them, of an uploaded deck or of the one of the server, and the client shows them as they are, without translating them (`FORMAT-7`). Decided by the product owner on 2026-12-28, in place of the keys that the cards of the deck of the server carried.
 
@@ -225,7 +225,9 @@ Types of the fields:
 
 - **CON-31** Every entry of `fixed` must exist, because a failure blocks the load (`UI-12`). `dynamic` lists no audios, because sounds are **[Post-MVP]** (`VIEW-9`) and no deck has them (`FORMAT-1`). Decided by the product owner on 2026-12-28, in place of listing the audios of the deck of the server, of which only those of Perro, Policía and Odin existed. Their files stay in `backend/src/main/resources/static/resources/cards/warrior/` until decks can have sounds. **[OPEN]** The keys of the sounds of `VIEW-9` that do not belong to a combatant (turn and round changes, victory and defeat), and whether equipping has an `<action>` of its own.
 
-- **CON-39** `dynamic` lists the images of the cards of the deck of the game that can be dealt (`UPLOAD-9`), with the keys of `CON-30`, also with the deck of the server (decided by the product owner on 2026-12-28). Two decks can give the same key to different images, so the client keeps an image only while its key has the same `url`. **[Post-MVP]** It also lists `frame.card.<code>` for each card with a special border, whatever its type, because a code is unique in a deck (`FORMAT-5`), and the client draws the card with it, or with the frame of its rarity or type while it downloads or if it fails (`FORMAT-11`). The `url` of these resources is under the game (`GET /game/{gameCode}/resources/images/{cardCode}`), with the permissions and the errors of `CON-28`, instead of under `/resources` (`UPLOAD-8`). A card without an image there is rejected with `exception.card.not_found`. `fixed` does not change.
+- **CON-39** `dynamic` lists the images of the cards of the deck of the game that can be dealt (`UPLOAD-9`), with the keys of `CON-30`, also with the deck of the server (decided by the product owner on 2026-12-28). Two decks can give the same key to different images, so the client keeps an image only while its key has the same `url`. The `url` of these resources is under the game (`GET /game/{gameCode}/resources/images/{cardCode}`), with the permissions and the errors of `CON-28`, instead of under `/resources` (`UPLOAD-8`). A card without an image there is rejected with `exception.card.not_found`. `fixed` does not change.
+
+- **CON-43** `mode` of the manifest is the mode of the deck of the game (`FORMAT-12`), `BASIC` with the deck of the server, and it says how the client draws the cards (`VIEW-73`, `VIEW-74`). In a game with a free deck, each entry of `dynamic` for the image of a leader or a warrior carries `places`, with the content that its deck gives it (`FORMAT-13`), so an image and the places of its values arrive together. No other entry has `places`.
 
 ## REST API
 
@@ -255,18 +257,18 @@ A request to an endpoint of the owner from any other user is rejected with `exce
 
 ## Errors
 
-- **CON-40** `exception.deck.invalid` carries what is wrong besides the `key`: `{ key, problems, problemCount }`. `problems` is a list of `{ cardCode?, cardName?, reason }`, with the 20 first ones, and `problemCount` how many there are in all. First come the problems of the whole file, which have no card, and then those of the cards, in the order of `deck.json`. A card has each reason once, however many of its fields or images have it, and so have the fields of the deck (`FORMAT-4`). When `cards` is missing, is not a list, is empty or is over its maximum, neither the cards nor their images are checked, because nobody knows which images belong to the deck. When the type of a card is missing or wrong, its unknown fields are not reported, because which fields it can have depends on its type. `cardCode` is the decimal text of `CON-7`, and it and `cardName` are only sent when the card has a valid one. When the file cannot be read or its version is not known, that is the only problem, because the rest cannot be checked. `reason` is one of these keys, which the client translates:
+- **CON-40** `exception.deck.invalid` carries what is wrong besides the `key`: `{ key, problems, problemCount }`. `problems` is a list of `{ cardCode?, cardName?, reason }`, with the 20 first ones, and `problemCount` how many there are in all. First come the problems of the whole file, which have no card, and then those of the cards, in the order of `deck.json`. A card has each reason once, however many of its fields or images have it, and so have the fields of the deck (`FORMAT-4`). When `cards` is missing, is not a list, is empty or is over its maximum, neither the cards nor their images are checked, because nobody knows which images belong to the deck. When the type of a card is missing or wrong, its unknown fields are not reported, because which fields it can have depends on its type. When `mode` has a wrong value, neither the measures of the images nor `places` are checked, because they depend on it. `cardCode` is the decimal text of `CON-7`, and it and `cardName` are only sent when the card has a valid one. When the file cannot be read or its version is not known, that is the only problem, because the rest cannot be checked. `reason` is one of these keys, which the client translates:
 
 | `reason` | Meaning |
 |---|---|
 | `exception.deck.problem.unreadable` | The file is not a zip, or `deck.json` is missing, is over its maximum (`FORMAT-2`) or cannot be read (`FORMAT-9`) |
 | `exception.deck.problem.unknown_version` | The `formatVersion` is not known (`FORMAT-4`) |
 | `exception.deck.problem.unexpected_file` | The zip has a file that is not of the format, a repeated one or a folder (`FORMAT-1`). One problem for each |
-| `exception.deck.problem.missing_image` | The card has no image, or no border although it says it has one (`FORMAT-1`) |
-| `exception.deck.problem.wrong_image` | An image or a border is not a WebP of its measures, is animated or is over its maximum, or a border has no transparency (`FORMAT-2`, `FORMAT-3`) |
-| `exception.deck.problem.unknown_field` | A field that is not of the format, or not of that type of card (`FORMAT-4`, `FORMAT-5`) |
-| `exception.deck.problem.missing_field` | A required field is missing |
-| `exception.deck.problem.wrong_value` | A value is outside what its field admits (`FORMAT-4` to `FORMAT-6`) |
+| `exception.deck.problem.missing_image` | The card has no image (`FORMAT-1`) |
+| `exception.deck.problem.wrong_image` | An image is not a WebP of the measures of the mode of its deck, is animated or is over its maximum (`FORMAT-2`, `FORMAT-3`) |
+| `exception.deck.problem.unknown_field` | A field that is not of the format, not of that type of card or not of the mode of the deck (`FORMAT-4`, `FORMAT-5`, `FORMAT-13`) |
+| `exception.deck.problem.missing_field` | A required field is missing, also one of `places` (`FORMAT-13`) |
+| `exception.deck.problem.wrong_value` | A value is outside what its field admits (`FORMAT-4` to `FORMAT-6`, `FORMAT-13`) |
 | `exception.deck.problem.repeated_code` | Two cards have the same code |
 | `exception.deck.problem.sounds_not_supported` | The deck has sounds (`FORMAT-1`). Only one problem, of the whole file, however many it has |
 
