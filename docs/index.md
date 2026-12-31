@@ -154,3 +154,4 @@ Proposals not planned yet, one file each in `docs/ideas/`. How an idea changes s
 | `IDEA-006` | [Health after the hit](ideas/006-health-after-the-hit.md) | accepted | — | — |
 | `IDEA-007` | [Dim the rest while attacking](ideas/007-dim-the-rest-while-attacking.md) | accepted | `VIEW-4`, `UI-33` | Pending tasks |
 | `IDEA-008` | [Ability icons and how they are used](ideas/008-ability-icons.md) | idea | — | — |
+| `IDEA-009` | [Animated cards](ideas/009-animated-cards.md) | idea | — | — |
