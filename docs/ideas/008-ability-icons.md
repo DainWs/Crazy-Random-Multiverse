@@ -19,8 +19,10 @@ Said by the product owner on 2026-12-31.
 
 - **Icon.** Each ability has a square icon. It is in color when the ability is ready, and in black and white while it waits to be used again or when it is spent for good. An ability that is ready but cannot be used at that moment (the turn of another player, a disabled card, a condition that is not met) stays in color.
 - **Text at the right of the icon.** While it is ready, the uses left: "x2". While it waits, the rounds left: "2 R", where R means "Ronda", only when it can be used again.
-- **A single use in the whole game.** It has no text at all, neither before nor after it is used, so "x1" always means that the ability comes back.
-- **Passives.** They have an icon too, with a different frame, because they work on their own and are not clicked.
+- **A single use in the whole game.** It has no text at all, neither before nor after it is used, so "x1" always means that the ability comes back. One with several uses in the game loses its number when it has one left. Its description tells how many uses it has.
+- **Passives.** They have an icon too, with a different frame, because they work on their own and are not clicked. A passive has either a single use in the game or no limit, and it spends its use when it acts.
+- **When the card enters.** It depends on the ability, not on the card: some act when the card enters the board, and some can be used as soon as it is placed. The card still cannot attack until the next turn of its owner (`BOARD-8`).
+- **First click.** An ability that needs no target is used with the first click on its icon, also when it has a single use: a mistake is part of the fun. Each player can ask for a second click in the settings (`UI-33`).
 
 How the player uses an ability is chosen by the client, among three options shown in images. On the board, an icon drawn inside the card is about 5 px wide with 2 players and no zoom, so it cannot be clicked there without zooming in.
 
@@ -33,13 +35,11 @@ The images are local, in `docs/cartas/decisiones del cliente/uso de las habilida
 ## Open questions
 
 - **[OPEN]** Which of the three options is used. Decided by the client.
-- **[OPEN]** What an ability with several uses in the whole game shows when it has one left, because "x1" means that it comes back.
-- **[OPEN]** Whether using an ability takes an attack of the card (`BOARD-9`).
-- **[OPEN]** Whether a card that has just been placed can use its abilities (`BOARD-8`).
-- **[OPEN]** Whether an ability without a target is used with the first click or asks for a confirmation.
+- **[OPEN]** Whether an ability that the player uses takes an attack of the card (`BOARD-9`).
+- **[OPEN]** What an ability that cannot be used yet when its card enters shows, and whether an ability can wait several rounds before its first use.
 - **[OPEN]** How the other players see that an ability has been used.
 - **[OPEN]** Whether the abilities of an equipment have an icon on the card that carries it (`EQUIP-4`).
 - **[OPEN]** Where the icons are in a card of a basic deck and in one of a free deck (`FORMAT-12`), and how many fit.
-- **[OPEN]** What the format of a deck needs: the icon, the name and the text of each ability, and a wait of several rounds. The format of the generator only has the uses in the game and in each round.
+- **[OPEN]** What the format of a deck needs: the icon, the name and the text of each ability, a wait of several rounds, and whether it can be used when its card enters. The format of the generator only has the uses in the game and in each round.
 
 ## Decision
