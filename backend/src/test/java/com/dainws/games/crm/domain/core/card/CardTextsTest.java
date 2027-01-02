@@ -20,7 +20,7 @@ class CardTextsTest {
 		CardTexts texts = new CardTexts("Name", "Description");
 		card.setTexts(texts);
 
-		assertSame(texts, card.copy().getTexts().orElseThrow());
+		assertSame(texts, card.copy().getTexts());
 	}
 
 	// CON-41

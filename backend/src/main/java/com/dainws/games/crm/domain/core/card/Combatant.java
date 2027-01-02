@@ -58,7 +58,7 @@ public abstract class Combatant extends Card {
 		return this.getAttacksLeft() > 0;
 	}
 	
-	public ActionOutcome receiveDamageFrom(Combatant combatant) {
+	public CombatResult receiveDamageFrom(Combatant combatant) {
 		combatant.spendAttack();
 
 		StatisticValue armorBefore = this.armor.getValue();
@@ -75,10 +75,10 @@ public abstract class Combatant extends Card {
 	}
 
 	/** What the card gained does not count as lost (CON-21). */
-	private ActionOutcome outcomeSince(StatisticValue armorBefore, StatisticValue healthBefore) {
+	private CombatResult outcomeSince(StatisticValue armorBefore, StatisticValue healthBefore) {
 		StatisticValue armorDamage = armorBefore.minus(this.armor.getValue()).atLeastZero();
 		StatisticValue healthDamage = healthBefore.minus(this.health.getValue()).atLeastZero();
-		return new ActionOutcome(armorDamage, healthDamage, !this.isAlive());
+		return new CombatResult(armorDamage, healthDamage, !this.isAlive());
 	}
 	
 	private void spendAttack() {
@@ -99,12 +99,6 @@ public abstract class Combatant extends Card {
 		}
 
 		this.baseAttacksPerTurn = baseAttacksPerTurn;
-	}
-
-	protected final void equipCopiesOf(List<Equipment> pieces) {
-		for (Equipment piece : pieces) {
-			this.equip(piece.copy());
-		}
 	}
 
 	/** The attacks per turn without the equipment. */
@@ -129,7 +123,7 @@ public abstract class Combatant extends Card {
 	}
 
 	/** The effects of all the pieces add up and the limits apply to the total (EQUIP-4, EQUIP-5). */
-	public ActionOutcome equip(Equipment piece) {
+	public CombatResult equip(Equipment piece) {
 		StatisticValue armorBefore = this.armor.getValue();
 		StatisticValue healthBefore = this.health.getValue();
 

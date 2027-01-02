@@ -72,7 +72,13 @@ public class StatisticValue {
 		}
 
 		int maxDecimals = 2;
-		BigDecimal rounded = BigDecimal.valueOf(number).setScale(maxDecimals, RoundingMode.HALF_UP);
+		BigDecimal rounded = BigDecimal.valueOf(number) //
+				.setScale(maxDecimals, RoundingMode.HALF_UP);
+
+		if (rounded.doubleValue() == 0) {
+			return ZERO;
+		}
+
 		return new StatisticValue(rounded.doubleValue());
 	}
 }

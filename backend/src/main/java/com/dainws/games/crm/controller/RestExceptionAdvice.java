@@ -1,5 +1,8 @@
 package com.dainws.games.crm.controller;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -16,8 +19,10 @@ import com.dainws.games.crm.domain.core.exception.ExceptionCode;
 import com.dainws.games.crm.domain.core.exception.GameRuntimeException;
 import com.dainws.games.crm.domain.core.exception.InvalidCodeException;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
+import com.dainws.games.crm.usecase.deck.format.DeckProblem;
+import com.dainws.games.crm.usecase.deck.format.DeckProblems;
 import com.dainws.games.crm.usecase.deck.format.InvalidDeckException;
-import com.dainws.games.crm.usecase.dto.DeckMapper;
+import com.dainws.games.crm.usecase.dto.response.DeckProblemDto;
 import com.dainws.games.crm.usecase.dto.response.ExceptionCodeDto;
 import com.dainws.games.crm.usecase.dto.response.InvalidDeckDto;
 import com.dainws.games.crm.usecase.exception.UsecaseException;
@@ -40,7 +45,22 @@ public class RestExceptionAdvice {
 	@ExceptionHandler(InvalidDeckException.class)
 	public ResponseEntity<InvalidDeckDto> onInvalidDeck(InvalidDeckException exception) {
 		this.logger.debug("Rejecting a deck with {} problems", exception.getProblems().getCount());
-		return ResponseEntity.badRequest().body(DeckMapper.toInvalidDeckDto(exception));
+
+		DeckProblems problems = exception.getProblems();
+		List<DeckProblemDto> problemDtos = new ArrayList<>();
+		for (DeckProblem problem : problems.getList()) {
+			DeckProblemDto dto = new DeckProblemDto();
+			dto.setReason(problem.getReason().getKey());
+			problem.getCardCode().ifPresent(dto::setCardCode);
+			problem.getCardName().ifPresent(dto::setCardName);
+			problemDtos.add(dto);
+		}
+
+		InvalidDeckDto dto = new InvalidDeckDto();
+		dto.setKey(exception.getCodeValue());
+		dto.setProblems(problemDtos);
+		dto.setProblemCount(problems.getCount());
+		return ResponseEntity.badRequest().body(dto);
 	}
 
 	/** FORMAT-2 */
@@ -57,7 +77,8 @@ public class RestExceptionAdvice {
 	@ExceptionHandler(InvalidCodeException.class)
 	public ResponseEntity<ExceptionCodeDto> onInvalidCode(InvalidCodeException exception) {
 		this.logger.debug("Request carries an invalid code: {}", exception.getMessage());
-		return ResponseEntity.badRequest().body(new ExceptionCodeDto("exception.request.malformed"));
+		return ResponseEntity.badRequest() //
+				.body(new ExceptionCodeDto("exception.request.malformed"));
 	}
 
 	@ExceptionHandler(NotAllowedException.class)
@@ -69,11 +90,13 @@ public class RestExceptionAdvice {
 			MethodArgumentTypeMismatchException.class, MultipartException.class })
 	public ResponseEntity<ExceptionCodeDto> onUnreadableRequest(Exception exception) {
 		this.logger.debug("Request cannot be read: {}", exception.getMessage());
-		return ResponseEntity.badRequest().body(new ExceptionCodeDto("exception.request.malformed"));
+		return ResponseEntity.badRequest() //
+				.body(new ExceptionCodeDto("exception.request.malformed"));
 	}
 
 	private ResponseEntity<ExceptionCodeDto> badRequest(ExceptionCode exceptionCode) {
 		this.logger.debug("Rejecting request with {}", exceptionCode);
-		return ResponseEntity.badRequest().body(new ExceptionCodeDto(exceptionCode.value()));
+		return ResponseEntity.badRequest() //
+				.body(new ExceptionCodeDto(exceptionCode.value()));
 	}
 }

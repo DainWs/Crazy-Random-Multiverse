@@ -33,6 +33,33 @@ public class DeckProblems {
 		}
 	}
 
+	public String getMessage() {
+		return this.getMessage("The deck has some problems:");
+	}
+
+	public String getMessage(String startMessage) {
+		if (this.isEmpty()) {
+			return "There is no problem reported";
+		}
+
+		String none = "none";
+		String format = "- %s, card code: %s, card name: %s\n";
+
+		StringBuilder builder = new StringBuilder(startMessage + "\n");
+		for (DeckProblem problem : this.getList()) {
+			String cardCode = problem.getCardCode().orElse(none);
+			String cardName = problem.getCardName().orElse(none);
+			builder.append(format.formatted(problem.getReason().getKey(), cardCode, cardName));
+		}
+
+		return builder.toString();
+	}
+
+	public List<DeckProblem> getList() {
+		return Stream.concat(this.ofFile.stream(), this.ofCards.stream()) //
+				.toList();
+	}
+
 	public boolean isEmpty() {
 		return this.count == 0;
 	}
@@ -41,16 +68,8 @@ public class DeckProblems {
 		return this.count;
 	}
 
-	/** The ones of the whole file go first. */
-	public List<DeckProblem> getFirst() {
-		return Stream.concat(this.ofFile.stream(), this.ofCards.stream()) //
-				.limit(MAX_LISTED) //
-				.toList();
-	}
-
-	public static DeckProblems ofOnly(DeckProblemReason reason) {
-		DeckProblems problems = new DeckProblems();
-		problems.addOfFile(reason);
-		return problems;
+	@Override
+	public String toString() {
+		return this.getMessage();
 	}
 }

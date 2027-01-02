@@ -1,7 +1,7 @@
 package com.dainws.games.crm.domain.core.action;
 
 import com.dainws.games.crm.domain.core.board.Zone;
-import com.dainws.games.crm.domain.core.card.ActionOutcome;
+import com.dainws.games.crm.domain.core.card.CombatResult;
 import com.dainws.games.crm.domain.core.card.Combatant;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventDetails;
@@ -20,7 +20,7 @@ public class AttackAction extends PlayerTurnAction {
 		Combatant targetCombatant = this.getTargetCombatantFrom(context);
 		this.logTrace("El combatiente {} ataca al combatiente {}", sourceCombatant, targetCombatant);
 
-		ActionOutcome outcome = targetCombatant.receiveDamageFrom(sourceCombatant);
+		CombatResult combatResult = targetCombatant.receiveDamageFrom(sourceCombatant);
 		this.logTrace("El resultado ha sido: {}", targetCombatant);
 
 		if (!targetCombatant.isAlive()) {
@@ -29,7 +29,7 @@ public class AttackAction extends PlayerTurnAction {
 		}
 
 		EventDetails eventDetails = this.createEventDetailsFrom(context);
-		eventDetails.setActionOutcome(outcome);
+		eventDetails.setActionOutcome(ActionOutcome.from(combatResult));
 		this.notifyActionEvent(EventCode.PLAYER_ATTACK_CARD, eventDetails);
 		context.getGame().update();
 		return ActionResult.successful();

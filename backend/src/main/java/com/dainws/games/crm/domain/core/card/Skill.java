@@ -75,6 +75,10 @@ public class Skill {
 		return maxUses;
 	}
 
+	public Skill copy() {
+		return new Skill(this.effectId, this.cooldown, this.maxUses);
+	}
+
 	public static Skill createUniqueUseSkill(EffectId effectId, int amountOfUses) {
 		Objects.requireNonNull(effectId);
 		return new Skill(effectId, null, amountOfUses);

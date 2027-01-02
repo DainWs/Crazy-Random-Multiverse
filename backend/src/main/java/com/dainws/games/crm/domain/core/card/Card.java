@@ -17,16 +17,9 @@ public abstract class Card {
 
 	public abstract CardType getType();
 
-	/** Another card with the same values and its own equipment, because a deck deals the same card many times (DECK-2). */
-	public abstract Card copy();
-
-	protected final void copyTextsOf(Card card) {
-		this.texts = card.texts;
-	}
-
 	/** Every card of a deck brings them, and they reach the client as they are (CARD-7). */
-	public Optional<CardTexts> getTexts() {
-		return Optional.ofNullable(this.texts);
+	public CardTexts getTexts() {
+		return this.texts;
 	}
 
 	public void setTexts(CardTexts texts) {
@@ -36,6 +29,9 @@ public abstract class Card {
 	public boolean isType(CardType type) {
 		return Objects.equals(this.getType(), type);
 	}
+
+	/** Another card with the same values and its own equipment, because a deck deals the same card many times (DECK-2). */
+	public abstract Card copy();
 
 	@Override
 	public final boolean equals(Object obj) {

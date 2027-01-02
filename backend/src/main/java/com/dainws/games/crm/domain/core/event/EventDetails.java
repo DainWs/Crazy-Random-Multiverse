@@ -2,9 +2,10 @@ package com.dainws.games.crm.domain.core.event;
 
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameCode;
+import com.dainws.games.crm.domain.core.action.ActionOutcome;
 import com.dainws.games.crm.domain.core.board.Coordinate;
-import com.dainws.games.crm.domain.core.card.ActionOutcome;
 import com.dainws.games.crm.domain.core.card.Card;
+import com.dainws.games.crm.domain.core.card.CombatResult;
 import com.dainws.games.crm.domain.core.player.Player;
 
 public class EventDetails {
@@ -116,7 +117,7 @@ public class EventDetails {
 		return actionOutcome;
 	}
 
-	public void setActionOutcome(ActionOutcome actionOutcome) {
-		this.actionOutcome = actionOutcome;
+	public void setActionOutcome(ActionOutcome combatResult) {
+		this.actionOutcome = combatResult;
 	}
 }

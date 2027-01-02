@@ -9,10 +9,16 @@ import com.dainws.games.crm.domain.core.card.statistics.ArmorType;
 import com.dainws.games.crm.domain.core.card.statistics.Damage;
 import com.dainws.games.crm.domain.core.card.statistics.DamageType;
 import com.dainws.games.crm.domain.core.card.statistics.Health;
+import com.dainws.games.crm.domain.core.card.statistics.StatisticValue;
 
 public class Warrior extends Combatant {
 
 	private WarriorRarity rarity;
+
+	/* Use only to copy Warrior cards */
+	private Warrior(long code) {
+		super(code);
+	}
 
 	protected Warrior(Builder builder) {
 		super(builder.id);
@@ -40,16 +46,20 @@ public class Warrior extends Combatant {
 	@Override
 	public Warrior copy() {
 		CardCode cardCode = this.getCode();
+		Warrior warrior = new Warrior(cardCode.code());
+		warrior.setTexts(this.getTexts());
 
-		Warrior warrior = warriorBuilder(this.rarity) //
-				.withCode(cardCode.code()) //
-				.withDamage(this.getBaseDamage()) //
-				.withArmor(this.getBaseArmor()) //
-				.withHealth(this.getBaseHealth()) //
-				.withAttacksPerTurn(this.getBaseAttacksPerTurn()) //
-				.build();
-		warrior.equipCopiesOf(this.getEquipment());
-		warrior.copyTextsOf(this);
+		warrior.rarity = this.rarity;
+		warrior.damage = this.damage.copy();
+		warrior.armor = this.armor.copy();
+		warrior.health = this.health.copy();
+		warrior.skill = this.skill.copy();
+		warrior.setBaseAttacksPerTurn(this.getBaseAttacksPerTurn());;
+
+		for (Equipment piece : this.getEquipment()) {
+			warrior.equip(piece.copy());
+		}
+
 		return warrior;
 	}
 

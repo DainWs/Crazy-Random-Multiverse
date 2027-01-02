@@ -76,7 +76,7 @@ class DeckConfigurationTest {
 	@Test
 	void testGivenFileOfTheServer_whenCreateServerDeck_thenEveryCardCanBeDealt() throws Exception {
 		List<String> names = this.createServerDeck().findAll().stream() //
-				.map(card -> card.getTexts().orElseThrow().getName()) //
+				.map(card -> card.getTexts().getName()) //
 				.toList();
 
 		assertEquals(List.of("0", "1", "Hugo", "Perro", "Policía", "Jose", "Zombie", "Alien", "Argoth", "Odin", //
@@ -114,7 +114,7 @@ class DeckConfigurationTest {
 	@Test
 	void testGivenFileOfTheServer_whenCreateServerDeck_thenOnlyItsLeadersHaveNoDescription() throws Exception {
 		List<CardType> typesWithoutDescription = this.createServerDeck().findAll().stream() //
-				.filter(card -> card.getTexts().orElseThrow().getDescription().isEmpty()) //
+				.filter(card -> card.getTexts().getDescription().isEmpty()) //
 				.map(card -> card.getType()) //
 				.toList();
 

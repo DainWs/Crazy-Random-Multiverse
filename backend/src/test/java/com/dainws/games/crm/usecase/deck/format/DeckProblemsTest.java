@@ -23,7 +23,7 @@ class DeckProblemsTest {
 
 	@Test
 	void testGivenMoreProblemsThanTheOnesListed_whenGetFirst_thenReturnTwenty() {
-		assertEquals(20, this.problems.getFirst().size());
+		assertEquals(20, this.problems.getList().size());
 	}
 
 	@Test
@@ -35,6 +35,6 @@ class DeckProblemsTest {
 	void testGivenProblemOfTheFileAfterTheOnesOfTheCards_whenGetFirst_thenItIsTheFirstOne() {
 		this.problems.addOfFile(DeckProblemReason.UNEXPECTED_FILE);
 
-		assertEquals(DeckProblemReason.UNEXPECTED_FILE, this.problems.getFirst().get(0).getReason());
+		assertEquals(DeckProblemReason.UNEXPECTED_FILE, this.problems.getList().get(0).getReason());
 	}
 }

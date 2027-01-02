@@ -8,7 +8,6 @@ import com.dainws.games.crm.domain.Party;
 import com.dainws.games.crm.domain.User;
 import com.dainws.games.crm.domain.core.Game;
 import com.dainws.games.crm.domain.core.GameLifeCycle.Status;
-import com.dainws.games.crm.domain.core.board.Board;
 import com.dainws.games.crm.domain.core.board.Coordinate;
 import com.dainws.games.crm.domain.core.board.Zone;
 import com.dainws.games.crm.domain.core.card.Card;
@@ -22,12 +21,11 @@ import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.player.Player;
 import com.dainws.games.crm.domain.resources.GameResource;
 import com.dainws.games.crm.domain.resources.Manifest;
-import com.dainws.games.crm.usecase.dto.CardCodeDto;
-import com.dainws.games.crm.usecase.dto.PositionDto;
 import com.dainws.games.crm.usecase.dto.response.CardDto;
 import com.dainws.games.crm.usecase.dto.response.CardTextsDto;
 import com.dainws.games.crm.usecase.dto.response.GameDto;
 import com.dainws.games.crm.usecase.dto.response.GameModeDto;
+import com.dainws.games.crm.usecase.dto.response.PartyDeckDto;
 import com.dainws.games.crm.usecase.dto.response.PartyDto;
 import com.dainws.games.crm.usecase.dto.response.PartyListDto;
 import com.dainws.games.crm.usecase.dto.response.PlayerDto;
@@ -100,10 +98,17 @@ public class ModelMapper {
 
 		Optional<Deck> uploadedDeck = party.getUploadedDeck();
 		if (uploadedDeck.isPresent()) {
-			partyDto.setDeck(DeckMapper.toPartyDeckDto(uploadedDeck.get()));
+			partyDto.setDeck(toPartyDeckDto(uploadedDeck.get()));
 		}
 
 		return partyDto;
+	}
+
+	private static PartyDeckDto toPartyDeckDto(Deck deck) {
+		PartyDeckDto dto = new PartyDeckDto();
+		dto.setName(deck.getName());
+		dto.setCardCount(deck.getCardCount());
+		return dto;
 	}
 
 	public static GameDto mapGameToDto(Game game, Player viewer) {
@@ -198,11 +203,12 @@ public class ModelMapper {
 		cardCodeDto.setCode(card.getCode().codeText());
 		cardCodeDto.setType(card.getCode().type());
 		cardDto.setCatalogCode(cardCodeDto);
-		
-		card.getTexts() //
-				.map(ModelMapper::mapTextsToDto) //
-				.ifPresent(cardDto::setTexts);
 		cardDto.setType(card.getType());
+
+		CardTexts cardTexts = card.getTexts();
+		if (cardTexts != null) {
+			cardDto.setTexts(mapTextsToDto(cardTexts));
+		}
 
 		if (card.isType(CardType.EQUIPMENT)) {
 			Equipment equipment = (Equipment) card;

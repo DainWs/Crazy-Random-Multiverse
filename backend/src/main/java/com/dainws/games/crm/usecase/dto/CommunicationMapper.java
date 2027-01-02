@@ -2,7 +2,8 @@ package com.dainws.games.crm.usecase.dto;
 
 import java.util.List;
 
-import com.dainws.games.crm.domain.core.card.ActionOutcome;
+import com.dainws.games.crm.domain.core.action.ActionOutcome;
+import com.dainws.games.crm.domain.core.card.CombatResult;
 import com.dainws.games.crm.domain.core.event.Event;
 import com.dainws.games.crm.domain.core.event.EventCode;
 import com.dainws.games.crm.domain.core.event.EventDetails;

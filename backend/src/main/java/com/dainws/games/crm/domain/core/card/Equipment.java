@@ -11,6 +11,11 @@ public class Equipment extends Card {
 	private int extraAttacksPerTurn;
 	private Skill skill;
 
+	/* Use only to copy Equipment cards */
+	private Equipment(long code) {
+		super(code);
+	}
+
 	private Equipment(Builder builder) {
 		super(builder.code);
 		this.damage = StatisticValue.from(builder.damage);
@@ -59,14 +64,14 @@ public class Equipment extends Card {
 	@Override
 	public Equipment copy() {
 		CardCode cardCode = this.getCode();
-		Equipment equipment = Equipment.builder() //
-				.withCode(cardCode.code()) //
-				.withDamage(this.damage.number()) //
-				.withArmor(this.armor.number()) //
-				.withHealth(this.health.number()) //
-				.withExtraAttacksPerTurn(this.extraAttacksPerTurn) //
-				.build();
-		equipment.copyTextsOf(this);
+		Equipment equipment = new Equipment(cardCode.code());
+		equipment.setTexts(this.getTexts());
+		
+		equipment.damage = StatisticValue.from(this.damage.number());
+		equipment.armor = StatisticValue.from(this.armor.number());
+		equipment.health = StatisticValue.from(this.health.number());
+		equipment.extraAttacksPerTurn = this.getExtraAttacksPerTurn();
+		equipment.skill = this.skill.copy();
 		return equipment;
 	}
 

@@ -2,10 +2,10 @@ package com.dainws.games.crm.domain.core.action;
 
 import com.dainws.games.crm.domain.core.board.Coordinate;
 import com.dainws.games.crm.domain.core.board.Zone;
-import com.dainws.games.crm.domain.core.card.ActionOutcome;
 import com.dainws.games.crm.domain.core.card.Card;
 import com.dainws.games.crm.domain.core.card.CardCode;
 import com.dainws.games.crm.domain.core.card.CardType;
+import com.dainws.games.crm.domain.core.card.CombatResult;
 import com.dainws.games.crm.domain.core.card.Combatant;
 import com.dainws.games.crm.domain.core.card.Equipment;
 import com.dainws.games.crm.domain.core.event.EventCode;
@@ -26,7 +26,7 @@ public class EquipAction extends PlayerTurnAction {
 
 		Combatant combatant = this.getTargetCombatantFrom(context);
 		Equipment equipment = this.grabEquipmentFromHand(context);
-		ActionOutcome outcome = combatant.equip(equipment);
+		CombatResult combatResult = combatant.equip(equipment);
 
 		this.logTrace("{} ha sido equipado en el combatiente {}", equipment, combatant);
 
@@ -36,7 +36,7 @@ public class EquipAction extends PlayerTurnAction {
 		}
 
 		EventDetails eventDetails = this.createEventDetailsFrom(context);
-		eventDetails.setActionOutcome(outcome);
+		eventDetails.setActionOutcome(ActionOutcome.from(combatResult));
 		this.notifyActionEvent(EventCode.PLAYER_EQUIP_CARD, eventDetails);
 		context.getGame().update();
 		return ActionResult.successful();

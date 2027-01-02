@@ -28,7 +28,11 @@ public class Damage implements Statistic {
 	public DamageType getType() {
 		return type;
 	}
-	
+
+	public Damage copy() {
+		return newInstance(this.value.number(), type);
+	}
+
 	@Override
 	public String toString() {
 		if (this.equals(INFINITE)) {

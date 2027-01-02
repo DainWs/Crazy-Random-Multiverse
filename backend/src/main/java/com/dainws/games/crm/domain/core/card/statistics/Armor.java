@@ -50,6 +50,10 @@ public class Armor implements Statistic {
 		return this.type.canProtectAgainst(damage.getType());
 	}
 
+	public Armor copy() {
+		return newInstance(this.value.number(), type);
+	}
+
 	@Override
 	public String toString() {
 		return "%s %s".formatted(this.type, this.value);

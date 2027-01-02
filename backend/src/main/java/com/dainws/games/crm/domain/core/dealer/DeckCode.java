@@ -3,6 +3,8 @@ package com.dainws.games.crm.domain.core.dealer;
 import java.util.Objects;
 import java.util.UUID;
 
+import jakarta.annotation.Nullable;
+
 /** Who has the code of an uploaded deck can use it, so it is a secret and it never goes to the log (UPLOAD-5). */
 public class DeckCode {
 	private final String text;
@@ -37,6 +39,15 @@ public class DeckCode {
 
 	public static DeckCode random() {
 		return new DeckCode(UUID.randomUUID().toString());
+	}
+
+	@Nullable
+	public static DeckCode fromOptional(String text) {
+		if (text == null || text.isBlank()) {
+			return null;
+		}
+
+		return new DeckCode(text);
 	}
 
 	/** Any text is a code: the one that is of no deck is rejected when the deck is looked for (UPLOAD-7). */

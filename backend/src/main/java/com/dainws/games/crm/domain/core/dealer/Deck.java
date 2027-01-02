@@ -62,24 +62,28 @@ public class Deck {
 		List<Warrior> warriors = this.findAll(Warrior.class).stream() //
 				.filter(warrior -> warrior.isRarity(rarity)) //
 				.toList();
+
 		return this.pick(warriors) //
 				.map(Warrior::copy);
 	}
 
 	public Optional<Equipment> drawEquipment() {
 		List<Equipment> equipment = this.findAll(Equipment.class);
+
 		return this.pick(equipment) //
 				.map(Equipment::copy);
 	}
 
 	public Optional<Leader> drawLeader() {
 		List<Leader> leaders = this.findAll(Leader.class);
+
 		return this.pick(leaders) //
 				.map(Leader::copy);
 	}
 
 	public Optional<Spell> drawSpell() {
 		List<Spell> spells = this.findAll(Spell.class);
+
 		return this.pick(spells) //
 				.map(Spell::copy);
 	}
@@ -97,7 +101,9 @@ public class Deck {
 			return Optional.empty();
 		}
 
-		return Optional.of(candidates.get(this.random.nextInt(candidates.size())));
+		int nextRandom = this.random.nextInt(candidates.size());
+		T candidate = candidates.get(nextRandom);
+		return Optional.of(candidate);
 	}
 
 	/** When the last party that had it stopped using it (UPLOAD-6). It means nothing while a party uses it. */
@@ -115,14 +121,12 @@ public class Deck {
 
 	public static Deck from(String name, List<Card> cards) throws NotAllowedException {
 		Deck deck = new Deck(name, cards);
-		deck.ensureHasLeader();
-		return deck;
-	}
 
-	// DECK-4
-	private void ensureHasLeader() throws NotAllowedException {
-		if (this.drawLeader().isEmpty()) {
+		// DECK-4
+		if (deck.findAll(Leader.class).isEmpty()) {
 			throw new NotAllowedException(PartyExceptionCode.DECK_WITHOUT_LEADER);
 		}
+
+		return deck;
 	}
 }

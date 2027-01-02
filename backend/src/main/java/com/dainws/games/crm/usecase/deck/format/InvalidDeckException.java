@@ -25,14 +25,20 @@ public class InvalidDeckException extends UsecaseException {
 	}
 
 	public static InvalidDeckException unreadable() {
-		return new InvalidDeckException(DeckProblems.ofOnly(DeckProblemReason.UNREADABLE));
+		DeckProblems problems = new DeckProblems();
+		problems.addOfFile(DeckProblemReason.UNREADABLE);
+		return new InvalidDeckException(problems);
 	}
 
 	public static InvalidDeckException unreadable(Throwable cause) {
-		return new InvalidDeckException(DeckProblems.ofOnly(DeckProblemReason.UNREADABLE), cause);
+		DeckProblems problems = new DeckProblems();
+		problems.addOfFile(DeckProblemReason.UNREADABLE);
+		return new InvalidDeckException(problems, cause);
 	}
 
 	public static InvalidDeckException unknownVersion() {
-		return new InvalidDeckException(DeckProblems.ofOnly(DeckProblemReason.UNKNOWN_VERSION));
+		DeckProblems problems = new DeckProblems();
+		problems.addOfFile(DeckProblemReason.UNKNOWN_VERSION);
+		return new InvalidDeckException(problems);
 	}
 }

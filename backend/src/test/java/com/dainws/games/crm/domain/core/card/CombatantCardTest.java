@@ -135,10 +135,10 @@ abstract class CombatantCardTest extends CardTest {
 		Combatant combatantCard = this.createCombatantWithArmor(combatantCardArmor);
 		Combatant combatant = this.createCombatantCard();
 
-		ActionOutcome outcome = combatantCard.receiveDamageFrom(combatant);
+		CombatResult outcome = combatantCard.receiveDamageFrom(combatant);
 
 		double armorLost = combatantCardArmor.getValue().number() - combatantCard.getArmor().getValue().number();
-		assertEquals(armorLost, outcome.getArmorDamage().number());
+		assertEquals(armorLost, outcome.getTargetArmorDamage().number());
 	}
 
 	@Test
@@ -147,9 +147,9 @@ abstract class CombatantCardTest extends CardTest {
 		Combatant combatantCard = this.createCombatantWithArmor(combatantCardArmor);
 		Combatant combatant = this.createCombatantCard();
 
-		ActionOutcome outcome = combatantCard.receiveDamageFrom(combatant);
+		CombatResult outcome = combatantCard.receiveDamageFrom(combatant);
 
-		assertEquals(0, outcome.getHealthDamage().number());
+		assertEquals(0, outcome.getTargetHealthDamage().number());
 	}
 
 	@Test
@@ -158,10 +158,10 @@ abstract class CombatantCardTest extends CardTest {
 		Combatant combatantCard = this.createCombatantWithHealth(combatantCardHealth);
 		Combatant combatant = this.createCombatantCard();
 
-		ActionOutcome outcome = combatantCard.receiveDamageFrom(combatant);
+		CombatResult outcome = combatantCard.receiveDamageFrom(combatant);
 
 		double healthLost = combatantCardHealth.getValue().number() - combatantCard.getHealth().getValue().number();
-		assertEquals(healthLost, outcome.getHealthDamage().number());
+		assertEquals(healthLost, outcome.getTargetHealthDamage().number());
 	}
 
 	@Test
@@ -169,7 +169,7 @@ abstract class CombatantCardTest extends CardTest {
 		Combatant combatantCard = this.createCombatantWithHealth(Health.newInstance(10));
 		Combatant combatant = this.createCombatantCard();
 
-		ActionOutcome outcome = combatantCard.receiveDamageFrom(combatant);
+		CombatResult outcome = combatantCard.receiveDamageFrom(combatant);
 
 		assertTrue(outcome.isTargetDead());
 	}

@@ -27,7 +27,7 @@ public class Spell extends Card {
 		CardCode cardCode = this.getCode();
 
 		Spell spell = new Spell(cardCode.code(), this.effectId);
-		spell.copyTextsOf(this);
+		spell.setTexts(this.getTexts());
 		return spell;
 	}
 

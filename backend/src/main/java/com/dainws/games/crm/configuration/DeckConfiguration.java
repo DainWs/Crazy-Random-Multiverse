@@ -12,7 +12,7 @@ import org.springframework.core.io.Resource;
 import com.dainws.games.crm.domain.core.dealer.Deck;
 import com.dainws.games.crm.domain.core.exception.NotAllowedException;
 import com.dainws.games.crm.usecase.deck.DeckLoader;
-import com.dainws.games.crm.usecase.deck.format.DeckProblem;
+import com.dainws.games.crm.usecase.deck.format.DeckProblems;
 import com.dainws.games.crm.usecase.deck.format.InvalidDeckException;
 
 /** The server does not start when its own deck cannot be played (DECK-1, DECK-4). */
@@ -32,19 +32,12 @@ public class DeckConfiguration {
 		try {
 			return deckLoader.load(this.serverFile);
 		} catch (InvalidDeckException exception) {
-			exception.getProblems().getFirst().forEach(this::logProblem);
+			DeckProblems problems = exception.getProblems();
+			this.logger.error(problems.getMessage("The deck of the server has a problem:"));
 			throw exception;
 		} catch (NotAllowedException exception) {
 			this.logger.error("The deck of the server is rejected: {}", exception.getCodeValue());
 			throw exception;
 		}
-	}
-
-	private void logProblem(DeckProblem problem) {
-		String none = "none";
-		String cardCode = problem.getCardCode().orElse(none);
-		String cardName = problem.getCardName().orElse(none);
-		this.logger.error("The deck of the server has a problem: {}, card code: {}, card name: {}", //
-				problem.getReason().getKey(), cardCode, cardName);
 	}
 }

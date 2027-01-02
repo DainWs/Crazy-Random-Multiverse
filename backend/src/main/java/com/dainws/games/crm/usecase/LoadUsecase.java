@@ -1,7 +1,9 @@
 package com.dainws.games.crm.usecase;
 
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.Base64;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -51,8 +53,10 @@ public class LoadUsecase {
 	// CON-39
 	private void addCards(Manifest manifest, Game game) {
 		UriTemplate imagePath = new UriTemplate(IMAGE_PATH);
-		String gameCode = game.getCode().toBase64UrlSafe();
+		byte[] text = game.getCode().text().getBytes(StandardCharsets.UTF_8);
+		String gameCode = Base64.getUrlEncoder().withoutPadding().encodeToString(text);
 
+		// TODO ¿logica que posiblemente se pueda mover a Deck?
 		for (Card card : game.getDeck().findAll()) {
 			URI url = imagePath.expand(gameCode, card.getCode().codeText());
 			manifest.addCard(CardResource.from(card), url.toString());

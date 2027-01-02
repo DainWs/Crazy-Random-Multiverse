@@ -76,6 +76,12 @@ public class Health implements Statistic {
 		return maxValue;
 	}
 
+	public Health copy() {
+		StatisticValue clonedValue = StatisticValue.from(this.value.number());
+		StatisticValue clonedMaxValue = StatisticValue.from(this.maxValue.number());
+		return new Health(clonedValue, clonedMaxValue, this.everPositive);
+	}
+
 	@Override
 	public String toString() {
 		if (this.equals(INFINITE)) {

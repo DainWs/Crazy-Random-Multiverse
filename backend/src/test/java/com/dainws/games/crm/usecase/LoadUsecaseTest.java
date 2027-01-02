@@ -7,9 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -142,7 +144,10 @@ class LoadUsecaseTest {
 
 		Manifest manifest = this.getManifest();
 
-		String url = "/game/%s/resources/images/7".formatted(this.game.getCode().toBase64UrlSafe());
+
+		byte[] text = this.game.getCode().text().getBytes(StandardCharsets.UTF_8);
+		String gameCode = Base64.getUrlEncoder().withoutPadding().encodeToString(text);
+		String url = "/game/%s/resources/images/7".formatted(gameCode);
 		assertEquals(List.of(new GameResource("leader.7", ResourceType.IMAGE, url)), manifest.getDynamicResources());
 	}
 

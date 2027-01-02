@@ -12,8 +12,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.dainws.games.crm.domain.builder.CardBuilder;
 import com.dainws.games.crm.domain.builder.GameBuilder;
 import com.dainws.games.crm.domain.core.Game;
+import com.dainws.games.crm.domain.core.action.ActionOutcome;
 import com.dainws.games.crm.domain.core.board.ZoneWithLeader;
-import com.dainws.games.crm.domain.core.card.ActionOutcome;
+import com.dainws.games.crm.domain.core.card.CombatResult;
 import com.dainws.games.crm.domain.core.card.Warrior;
 import com.dainws.games.crm.domain.core.card.statistics.StatisticValue;
 import com.dainws.games.crm.domain.core.event.Event;
@@ -83,7 +84,8 @@ class CommunicationMapperTest {
 		Game game = this.createGame();
 		Player receiver = game.getPlayers().get(0);
 		EventDetails details = new EventDetails(game);
-		details.setActionOutcome(new ActionOutcome(StatisticValue.from(ARMOR_DAMAGE), StatisticValue.from(HEALTH_DAMAGE), false));
+		CombatResult result = this.combatResult(ARMOR_DAMAGE, HEALTH_DAMAGE, false);
+		details.setActionOutcome(ActionOutcome.from(result));
 		Event event = new Event(EventCode.PLAYER_ATTACK_CARD, details);
 
 		EventDetailsDto detailsDto = this.mapper.mapToDto(event, receiver).getDetails();
@@ -98,7 +100,8 @@ class CommunicationMapperTest {
 	void testGivenEventWithOutcome_whenMapToDto_thenDetailsSayWhetherTheTargetDied(boolean isTargetDead) {
 		Game game = this.createGame();
 		EventDetails details = new EventDetails(game);
-		details.setActionOutcome(new ActionOutcome(StatisticValue.ZERO, StatisticValue.ZERO, isTargetDead));
+		CombatResult result = this.combatResult(0, 0, isTargetDead);
+		details.setActionOutcome(ActionOutcome.from(result));
 		Event event = new Event(EventCode.PLAYER_EQUIP_CARD, details);
 
 		EventDetailsDto detailsDto = this.mapper.mapToDto(event, game.getPlayers().get(0)).getDetails();
@@ -181,5 +184,11 @@ class CommunicationMapperTest {
 		return eventDto.getDetails().getHand().stream() //
 				.map(card -> card.getCatalogCode().getCode()) //
 				.toList();
+	}
+	
+	private CombatResult combatResult(double armorDamage, double healthDamage, boolean isDead) {
+		StatisticValue armor = StatisticValue.from(armorDamage);
+		StatisticValue health = StatisticValue.from(healthDamage);
+		return new CombatResult(armor, health, isDead);
 	}
 }

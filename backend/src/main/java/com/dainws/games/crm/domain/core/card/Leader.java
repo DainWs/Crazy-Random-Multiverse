@@ -4,6 +4,7 @@ import com.dainws.games.crm.domain.core.card.statistics.Armor;
 import com.dainws.games.crm.domain.core.card.statistics.Damage;
 import com.dainws.games.crm.domain.core.card.statistics.DamageType;
 import com.dainws.games.crm.domain.core.card.statistics.Health;
+import com.dainws.games.crm.domain.core.card.statistics.StatisticValue;
 
 public class Leader extends Combatant {
 
@@ -29,10 +30,13 @@ public class Leader extends Combatant {
 	@Override
 	public Leader copy() {
 		CardCode cardCode = this.getCode();
-
 		Leader leader = new Leader(cardCode.code());
-		leader.equipCopiesOf(this.getEquipment());
-		leader.copyTextsOf(this);
+		leader.setTexts(this.getTexts());
+
+		for (Equipment piece : this.getEquipment()) {
+			leader.equip(piece.copy());
+		}
+
 		return leader;
 	}
 }

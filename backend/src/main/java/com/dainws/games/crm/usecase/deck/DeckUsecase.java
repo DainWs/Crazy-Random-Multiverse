@@ -68,15 +68,23 @@ public class DeckUsecase {
 	}
 
 	public void choose(User supposedOwner, PartyCode partyCode, DeckCode deckCode) throws NotAllowedException {
+		if (deckCode == null) {
+			this.chooseServerDeck(supposedOwner, partyCode);
+		} else {
+			this.chooseCustomDeck(supposedOwner, partyCode, deckCode);
+		}
+	}
+
+	private void chooseServerDeck(User supposedOwner, PartyCode partyCode) throws NotAllowedException {
 		Party party = this.partyOwnerService.getPartyOwnedBy(partyCode, supposedOwner);
-		this.deckService.giveKeptDeck(party, deckCode);
+		this.deckService.giveServerDeck(party);
 
 		this.userClient.sendPartyInfo(party);
 	}
-
-	public void chooseServerDeck(User supposedOwner, PartyCode partyCode) throws NotAllowedException {
+	
+	private void chooseCustomDeck(User supposedOwner, PartyCode partyCode, DeckCode deckCode) throws NotAllowedException {
 		Party party = this.partyOwnerService.getPartyOwnedBy(partyCode, supposedOwner);
-		this.deckService.giveServerDeck(party);
+		this.deckService.giveKeptDeck(party, deckCode);
 
 		this.userClient.sendPartyInfo(party);
 	}

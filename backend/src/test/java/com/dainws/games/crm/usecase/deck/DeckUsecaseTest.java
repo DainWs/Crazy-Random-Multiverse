@@ -223,7 +223,7 @@ class DeckUsecaseTest {
 	// UPLOAD-2
 	@Test
 	void testGivenParty_whenChooseServerDeck_thenEveryMemberReceivesTheParty() throws Exception {
-		this.usecase.chooseServerDeck(this.owner, this.partyCode);
+		this.usecase.choose(this.owner, this.partyCode, null);
 
 		assertEquals(List.of(this.owner, this.member), this.userClient.getRecipients());
 	}
@@ -245,7 +245,7 @@ class DeckUsecaseTest {
 	@Test
 	void testGivenUserWhoIsNotTheOwner_whenChoose_thenThePartyKeepsItsDeck() throws Exception {
 		Deck deck = this.upload(this.owner);
-		this.usecase.chooseServerDeck(this.owner, this.partyCode);
+		this.usecase.choose(this.owner, this.partyCode, null);
 		Deck serverDeck = this.party.getDeck();
 
 		assertThrows(PartyException.class, () -> this.usecase.choose(this.member, this.partyCode, deck.getCode()));

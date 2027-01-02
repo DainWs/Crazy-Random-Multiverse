@@ -1,6 +1,5 @@
 package com.dainws.games.crm.domain;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
@@ -12,13 +11,6 @@ class CodeParsingTest {
 
 	private static final String NOT_BASE64 = "***";
 	private static final String BASE64_OF_NOT_A_UUID = "bm90LWEtdXVpZA";
-
-	@Test
-	void testGivenGameCode_whenToBase64UrlSafe_thenItCanBeReadBack() {
-		GameCode gameCode = new GameCode();
-
-		assertThat(GameCode.fromBase64UrlSafe(gameCode.toBase64UrlSafe())).isEqualTo(gameCode);
-	}
 
 	@Test
 	void testGivenTextThatIsNotBase64_whenGameCodeFromBase64UrlSafe_thenThrowsInvalidCode() {

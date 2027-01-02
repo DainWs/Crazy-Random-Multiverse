@@ -75,7 +75,7 @@ class DeckReaderTest {
 	void testGivenCardWithItsTexts_whenRead_thenTheCardHasThem() throws IOException {
 		this.file.getWarrior().put("name", "Dragon").put("description", "It sleeps");
 
-		CardTexts texts = this.findWarrior(this.read(this.file.build())).getTexts().orElseThrow();
+		CardTexts texts = this.findWarrior(this.read(this.file.build())).getTexts();
 
 		assertEquals("Dragon: It sleeps", texts.getName() + ": " + texts.getDescription().orElseThrow());
 	}
@@ -85,7 +85,7 @@ class DeckReaderTest {
 	void testGivenTextsWithMarkupAndParameters_whenRead_thenTheyAreNotChanged() throws IOException {
 		this.file.getWarrior().put("name", "<b>{name}</b> @:leader | %s").put("description", "<img src=x> &amp; {{ 0 }}");
 
-		CardTexts texts = this.findWarrior(this.read(this.file.build())).getTexts().orElseThrow();
+		CardTexts texts = this.findWarrior(this.read(this.file.build())).getTexts();
 
 		assertEquals("<b>{name}</b> @:leader | %s: <img src=x> &amp; {{ 0 }}",
 				texts.getName() + ": " + texts.getDescription().orElseThrow());
@@ -96,7 +96,7 @@ class DeckReaderTest {
 	void testGivenCardWithoutDescription_whenRead_thenItsTextsHaveNone() throws IOException {
 		this.file.getWarrior().remove("description");
 
-		CardTexts texts = this.findWarrior(this.read(this.file.build())).getTexts().orElseThrow();
+		CardTexts texts = this.findWarrior(this.read(this.file.build())).getTexts();
 
 		assertTrue(texts.getDescription().isEmpty());
 	}
@@ -218,7 +218,7 @@ class DeckReaderTest {
 	void testGivenCardWithoutRightName_whenRead_thenTheProblemHasNoName() {
 		this.file.getWarrior().put("name", "");
 
-		DeckProblem problem = this.readRejection(this.file.build()).getFirst().get(0);
+		DeckProblem problem = this.readRejection(this.file.build()).getList().get(0);
 
 		assertTrue(problem.getCardName().isEmpty());
 	}
@@ -228,7 +228,7 @@ class DeckReaderTest {
 	void testGivenCardWithRightName_whenRead_thenTheProblemHasIt() {
 		this.file.getWarrior().put("attacks", 0);
 
-		DeckProblem problem = this.readRejection(this.file.build()).getFirst().get(0);
+		DeckProblem problem = this.readRejection(this.file.build()).getList().get(0);
 
 		assertEquals("Card 2", problem.getCardName().orElseThrow());
 	}
@@ -476,7 +476,7 @@ class DeckReaderTest {
 	}
 
 	private List<String> readProblems(byte[] deck) {
-		return this.readRejection(deck).getFirst().stream() //
+		return this.readRejection(deck).getList().stream() //
 				.map(this::describe) //
 				.toList();
 	}
